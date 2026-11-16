@@ -13,6 +13,7 @@ from typing import Any, Dict, Optional, Tuple
 from application.ports.outbound.mcp_ports import McpToolsPort
 from application.support.tools.action_tree import MCP_ACTION_TYPE, action_type_of, subactions_of
 from domain.entities.llm_response.action import Action
+from domain.value_objects.llm_request.tool import ToolDefinition
 
 # The answer of a tool of the contract starts with `key: value` lines (a status, a count, a coverage...): it is already clean.
 _CONTRACT_LINE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*:")
@@ -39,15 +40,22 @@ def direct_call_of(action: Action) -> Optional[DirectCall]:
 
 
 NOT_READ_ONLY = "The tool {tool!r} is not marked read-only by its server, so the fast path does not run it."
+NOT_OFFERED = "The tool {tool!r} is not offered by any server of this profile (the server may be an older version without it), so it was not called."
 
 
-def is_read_only(tool_name: str, mcp_list: list, mcp_tools: McpToolsPort) -> bool:
-    """Whether a tool of one of the servers is marked read-only (the listing is the one the step sees: its scope applies)."""
+def offered_tool(tool_name: str, mcp_list: list, mcp_tools: McpToolsPort) -> Optional[ToolDefinition]:
+    """The tool as one of the servers lists it, or None when none does (the listing is the one the step sees: its scope applies)."""
     for server in mcp_list:
         for tool in mcp_tools.list_tools(server["name"]):
             if tool.name == tool_name:
-                return tool.read_only
-    return False
+                return tool
+    return None
+
+
+def is_read_only(tool_name: str, mcp_list: list, mcp_tools: McpToolsPort) -> bool:
+    """Whether a tool of one of the servers is marked read-only. A tool no server offers is not."""
+    tool = offered_tool(tool_name, mcp_list, mcp_tools)
+    return bool(tool and tool.read_only)
 
 
 def call_directly(call: DirectCall, mcp_tools: McpToolsPort, mcp_list: Optional[list] = None, read_only_only: bool = False) -> Tuple[str, str]:
@@ -58,8 +66,12 @@ def call_directly(call: DirectCall, mcp_tools: McpToolsPort, mcp_list: Optional[
     `mcp_list`, the servers the step may use; without it nothing can be proved read-only, so the call is refused too.
 
     Raises NotImplementedError when the port cannot call a tool; the caller then lets a model do it, as it always did."""
-    if read_only_only and not is_read_only(call.tool, mcp_list or [], mcp_tools):
-        return "", NOT_READ_ONLY.format(tool=call.tool)
+    if read_only_only:
+        tool = offered_tool(call.tool, mcp_list or [], mcp_tools)
+        if tool is None:
+            return "", NOT_OFFERED.format(tool=call.tool)           # not the same as "not read-only": the server does not list it at all
+        if not tool.read_only:
+            return "", NOT_READ_ONLY.format(tool=call.tool)
     answer = mcp_tools.call_tool(call.tool, call.arguments)
     if answer.get("is_error"):
         return "", str(answer.get("error") or "")

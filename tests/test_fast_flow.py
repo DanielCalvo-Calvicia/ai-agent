@@ -141,6 +141,16 @@ def test_a_tool_that_is_not_read_only_is_refused_and_never_called(agent):
     assert "not marked read-only" in writer_input(llm)
 
 
+def test_a_tool_the_server_does_not_offer_is_said_so_and_never_called(agent):
+    tools = Tools()
+
+    _, llm, _ = run(agent, selects(tool_action("order_shipments")), tools)
+
+    assert tools.calls == []
+    text = writer_input(llm)
+    assert "is not offered by any server" in text and "not marked read-only" not in text
+
+
 def test_an_incomplete_call_is_not_made(agent):
     tools = Tools()
     incomplete = tool_action()

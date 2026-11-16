@@ -17,7 +17,7 @@ if PROJECT_ROOT not in sys.path:
 from application.ports.outbound.mcp_ports import McpToolsPort
 from application.support.tools.scoped_tools import ScopedTools
 from domain.value_objects.tools.tool_scope import ToolScope
-from application.support.tools.direct_call import NOT_READ_ONLY, DirectCall, call_directly, is_read_only
+from application.support.tools.direct_call import NOT_OFFERED, NOT_READ_ONLY, DirectCall, call_directly, is_read_only
 from application.support.tools.mcp_servers import describe_servers, server_names
 from domain.value_objects.llm_request.tool import ToolDefinition
 from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
@@ -140,6 +140,14 @@ def test_without_the_servers_nothing_can_be_proved_read_only_so_the_call_is_refu
 
 def test_a_tool_no_server_offers_is_not_read_only():
     assert is_read_only("unknown_tool", MCP_LIST, Recording(read_only=True)) is False
+
+
+def test_a_tool_no_server_offers_is_refused_as_not_offered_not_as_not_read_only():
+    port = Recording(read_only=True)
+
+    output, error = call_directly(DirectCall("unknown_tool", {"a": 1}), port, MCP_LIST, read_only_only=True)
+
+    assert output == "" and error == NOT_OFFERED.format(tool="unknown_tool") and "read-only" not in error and port.called == []
 
 
 def test_the_existing_callers_are_not_affected_by_the_check():
