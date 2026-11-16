@@ -1,5 +1,7 @@
 # ai-agent
 
+> **2026-11-16: fresh start.** `application/`, `composition_root/`, `domain/` and `infrastructure/` are now in `old/` (staged with `git mv`, not committed) and the new `domain/` is written from scratch in epic T-09 ([ADR-020](docs/decisions/ADR-020-domain-base-objects.md); layout in [domain-layout.md](docs/tasks/T-09_domain-base-objects/domain-layout.md)). **Nothing runs until `application/`, `infrastructure/` and `composition_root/` are written again:** the commands, paths and layout below describe the code in `old/` (read them with that prefix); `old/` is read, never edited, run or imported.
+
 The "mind" of OBLIVION. It receives what the user said (text), **decides**, and returns what to say, which arm movements to
 run and whether it is waiting for an answer. It **never controls hardware**: `brain_microservice` calls it once per utterance
 and acts on the answer (speaks it, moves the arms through the stepper).

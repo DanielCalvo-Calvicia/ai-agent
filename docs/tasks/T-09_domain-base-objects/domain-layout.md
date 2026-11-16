@@ -1,0 +1,358 @@
+# The domain layout (T-09)
+
+**Planned, agreed by the maintainer on 2026-11-16; nothing is built.** It is written from scratch with `old/` as the reference ([Q12](../../setup/questionnaires/Q12_domain-base-objects.md), [T-09.1](T-09.1_decisions.md)). This is the target of epic [T-09](T-09_domain-base-objects.md); [ADR-020](../../decisions/ADR-020-domain-base-objects.md) gives the reasons. Do not read it as the present layout: `docs/architecture/architecture.md` describes what exists. When T-09 is done, `docs/architecture/domain.md` replaces this file as the description.
+
+## Rules
+
+- One file, one reason to change. Constants, errors, rules and data never share a file.
+- A base object is `domain/base_objects/<object>/`: its **root file is named after the folder** (`profile/profile.py`), plus `value_objects/` and `entities/` (both always; an empty one holds only its `__init__.py`) and, when it has them, `helpers/` (pure functions of that object) and `errors/`. Every object of `llm/response/` and of `llm/request/` follows the same shape (`<object>/<object>.py` + `value_objects/`), the single-value ones too.
+- `operations/` holds the pure rules that need more than one base object.
+- The domain has no I/O, no variable, no logging, no sleep.
+- Package names use underscores. Each object's `__init__.py` re-exports its root class.
+
+## Layers and allowed imports
+
+```
+L8  operations
+L7  agent_configuration   session
+L6  profile
+L5  flow
+L4  step
+L3  model_set   mcp
+L2  llm/request   llm/response            (they never import each other)
+L1  llm/_shared   prompt   movement   user
+L0  _shared
+```
+
+| Object | May import |
+|---|---|
+| `_shared` | nothing |
+| `llm/_shared`, `prompt`, `movement`, `user` | `_shared` |
+| `llm/request`, `llm/response` | `llm/_shared`, `_shared` |
+| `model_set` | `llm/_shared`, `_shared` |
+| `mcp` | `llm` (all), `_shared` |
+| `step` | `prompt`, `llm/_shared`, `_shared` |
+| `flow` | `step`, `mcp`, `llm`, `movement`, `_shared` |
+| `profile` | `flow`, `step`, `prompt`, `model_set`, `mcp`, `_shared` |
+| `agent_configuration` | `profile`, `flow`, `step`, `prompt`, `model_set`, `_shared` |
+| `session` | `user`, `profile`, `flow`, `llm`, `movement`, `_shared` |
+| `operations` | any base object. Nothing imports `operations` |
+
+## The tree
+
+```
+domain/
+├── base_objects/
+│   │
+│   ├── _shared/                                              # L0: imports nothing
+│   │   ├── value_objects/
+│   │   │   ├── loaded.py                                     # Loaded: files one source could read (name -> dict) and why the others failed
+│   │   │   └── config_snapshot.py                            # ConfigSnapshot: every config file at start-up, as raw dicts
+│   │   ├── entities/
+│   │   └── errors/
+│   │       ├── domain_error.py                               # DomainError: base of every domain exception
+│   │       └── config_error.py                               # ConfigError: a configuration file is wrong (names file and problem)
+│   │
+│   ├── user/                                                 # L1: imports _shared
+│   │   ├── user.py                                           # User: who is talking to the robot (username, optional email)
+│   │   ├── value_objects/
+│   │   │   ├── username.py                                   # Username: required, not blank
+│   │   │   └── email.py                                      # Email: optional; personal data, never logged
+│   │   ├── entities/
+│   │   └── helpers/
+│   │       └── email_check.py                                # is a string a plausible email address
+│   │
+│   ├── llm/
+│   │   │
+│   │   ├── _shared/                                          # L1: imports _shared
+│   │   │   ├── intent/                                       # schema: intent {primary, secondary, confidence}
+│   │   │   │   ├── intent.py                                 # Intent: what the user is trying to do (request and response both carry it)
+│   │   │   │   └── value_objects/
+│   │   │   │       ├── primary_intent.py                     # intent.primary, enum: information_request, task_execution, content_generation,
+│   │   │   │       │                                         #   decision_support, clarification_request, system_operation
+│   │   │   │       ├── secondary_intents.py                  # intent.secondary: list of strings
+│   │   │   │       └── confidence.py                         # intent.confidence: number, checked between 0 and 1 (Q12-11)
+│   │   │   ├── value_objects/
+│   │   │   │   ├── selected_model.py                         # SelectedModel: provider + model id
+│   │   │   │   ├── supported_model.py                        # SupportedModel: the union of every provider's known ids
+│   │   │   │   ├── known_models.py                           # OpenAIModels, GoogleModels, AnthropicModels...: the ids the code knows
+│   │   │   │   ├── provider.py                               # Provider: google, anthropic, openai, ollama...
+│   │   │   │   ├── token_count.py                            # TokenCount: input, output, total
+│   │   │   │   ├── call_details.py                           # CallDetails: model, step, profile, flow, duration of one call
+│   │   │   │   ├── request_record.py                         # RequestRecord: one metrics record per LLM call
+│   │   │   │   └── cost.py                                   # CostUsd
+│   │   │   └── entities/
+│   │   │       └── tokens_usage.py                           # TokensUsage: what a response says it used
+│   │   │
+│   │   ├── request/                                          # L2: imports llm/_shared
+│   │   │   ├── request.py                                    # Request (Payload in old/): intent, model, system prompt, message, sampling, format, tools
+│   │   │   ├── helpers/
+│   │   │   │   └── request_validation.py                     # the cross-field rules Payload.__post_init__ holds today
+│   │   │   ├── message/
+│   │   │   │   ├── message.py                                # Message: one chat message
+│   │   │   │   └── value_objects/
+│   │   │   │       ├── role.py                               # Role: system, user, assistant
+│   │   │   │       └── content.py                            # Content: the text of the message
+│   │   │   ├── tool/
+│   │   │   │   ├── tool_definition.py                        # ToolDefinition: what the model is told about a tool (to_openai_dict)
+│   │   │   │   └── value_objects/
+│   │   │   │       ├── tool_name.py                          # name of the tool
+│   │   │   │       ├── tool_description.py                   # description shown to the model
+│   │   │   │       ├── tool_parameters.py                    # JSON schema of the tool's parameters
+│   │   │   │       └── read_only.py                          # the server says the tool changes nothing (MCP readOnlyHint)
+│   │   │   ├── reasoning/
+│   │   │   │   ├── reasoning.py                              # ReasoningConfig: reasoning settings of a call
+│   │   │   │   └── value_objects/
+│   │   │   │       └── reasoning_effort.py                   # ReasoningEffort: low, medium, high
+│   │   │   ├── response_format/
+│   │   │   │   ├── response_format.py                        # ResponseFormat: structured (schema) or plain text
+│   │   │   │   └── value_objects/
+│   │   │   │       ├── format_kind.py                        # structured | text
+│   │   │   │       └── json_schema.py                        # the schema a structured answer must follow
+│   │   │   ├── temperature/
+│   │   │   │   ├── temperature.py                             # Temperature: 0 to 2
+│   │   │   │   └── value_objects/                          # empty (Q12-6): only its __init__.py
+│   │   │   ├── top_p/
+│   │   │   │   ├── top_p.py                                   # TopP: 0 to 1
+│   │   │   │   └── value_objects/                          # empty (Q12-6): only its __init__.py
+│   │   │   └── max_tokens/
+│   │   │       ├── max_tokens.py                              # MaxTokens: positive limit
+│   │   │       └── value_objects/                          # empty (Q12-6): only its __init__.py
+│   │   │
+│   │   └── response/                                         # L2: imports llm/_shared
+│   │       ├── response.py                                   # Response: the root; one field per schema property below, in schema order
+│   │       ├── helpers/
+│   │       │   ├── from_model_json.py                        # build a Response from the model's JSON (pure part of response_mapper)
+│   │       │   └── strip_markup.py                           # removes tags a model leaks into spoken text
+│   │       │
+│   │       ├── user_goal/                                    # schema: user_goal {summary, expected_outcome}
+│   │       │   ├── user_goal.py                              # UserGoal: what the user wants and the reply to give
+│   │       │   └── value_objects/
+│   │       │       ├── summary.py                            # user_goal.summary: the goal in one line
+│   │       │       └── expected_outcome.py                   # user_goal.expected_outcome: the final text said to the user
+│   │       │
+│   │       ├── task_category/                                # schema: task_category {domain, type, complexity}
+│   │       │   ├── task_category.py                          # TaskCategory: how the triage classifies the request
+│   │       │   └── value_objects/
+│   │       │       ├── task_domain.py                        # .domain, enum: software, data, writing, design, research, operations,
+│   │       │       │                                         #   communication, system, movement
+│   │       │       ├── task_type.py                          # .type, enum: analysis, design, generation, modification, validation,
+│   │       │       │                                         #   classification, orchestration
+│   │       │       └── task_complexity.py                    # .complexity, enum: low, medium, high
+│   │       │
+│   │       ├── action/                                       # schema: $defs/action; actions is a list of them
+│   │       │   ├── action.py                                 # Action: one thing the plan does; holds `subactions` (a list of Action)
+│   │       │   └── value_objects/
+│   │       │       ├── action_id.py                          # .id: string
+│   │       │       ├── action_description.py                 # .description: what the action does, in words
+│   │       │       ├── action_type.py                        # .action_type, enum: analysis, generation, transformation, decision,
+│   │       │       │                                         #   retrieval, clarification, mcp_tool_call (+ MCP_ACTION_TYPE, the one copy)
+│   │       │       ├── dependencies.py                       # .dependencies: the action ids this action waits for
+│   │       │       ├── required_inputs.py                    # .required_inputs: inputs needed before it can run
+│   │       │       ├── mcp_context.py                        # .mcp_context: the server, tool and parameters of a tool call
+│   │       │       ├── mcp_server_id.py                      # .mcp_context.server_id
+│   │       │       ├── mcp_tool_name.py                      # .mcp_context.tool_name
+│   │       │       ├── mcp_parameters.py                     # .mcp_context.parameters: object
+│   │       │       ├── action_output.py                      # .output: what the action produced
+│   │       │       └── action_error.py                       # .error: what went wrong in the action
+│   │       │
+│   │       ├── missing_information/                          # schema: missing_information[] {field, why_needed, blocking}
+│   │       │   ├── missing_information.py                    # MissingInformation: ONE item (Response holds the list)
+│   │       │   └── value_objects/
+│   │       │       ├── missing_field.py                      # .field: the name of the missing field
+│   │       │       ├── why_needed.py                         # .why_needed: why it is needed
+│   │       │       └── blocking.py                           # .blocking: boolean, does it block the plan
+│   │       │
+│   │       ├── constraints/                                  # schema: constraints {format, language, tone, length}
+│   │       │   ├── constraints.py                            # Constraints: what the user asked of the answer
+│   │       │   └── value_objects/
+│   │       │       ├── output_format.py                      # .format, enum: json, markdown, plain_text, code, table
+│   │       │       ├── language.py                           # .language: string
+│   │       │       ├── tone.py                               # .tone, enum: formal, neutral, casual, technical
+│   │       │       └── length.py                             # .length, enum: short, medium, long
+│   │       │
+│   │       ├── safety_and_validation/                        # schema: safety_and_validation {sensitive, requires_confirmation}
+│   │       │   ├── safety_and_validation.py                  # SafetyAndValidation: safety verdict of the plan
+│   │       │   └── value_objects/
+│   │       │       ├── sensitive.py                          # .sensitive: boolean, touches sensitive data
+│   │       │       └── requires_confirmation.py              # .requires_confirmation: boolean, the user must agree first
+│   │       │
+│   │       ├── next_step/                                    # schema: next_step (the schema folder is called next_steps)
+│   │       │   ├── next_step.py                              # NextStep: the control flow of the run
+│   │       │   └── value_objects/
+│   │       │       ├── ready_to_execute.py                   # .ready_to_execute: boolean
+│   │       │       ├── next_step_status.py                   # .status, enum: proceed, awaiting_user_input, awaiting_confirmation,
+│   │       │       │                                         #   retry, error, complete
+│   │       │       ├── recommended_action.py                 # .recommended_action: what to do next, in words
+│   │       │       ├── blocking_reason.py                    # .blocking_reason: why the run cannot go on
+│   │       │       ├── requested_user_input.py               # .requested_user_input: list of what to ask the user
+│   │       │       └── retry_action_id.py                    # .retry_action_id: the action to run again
+│   │       │
+│   │       └── mcp_routing/                                  # schema: mcp_routing {required_servers}
+│   │           ├── mcp_routing.py                            # MCPRouting: which servers the request needs
+│   │           └── value_objects/
+│   │               └── required_servers.py                   # .required_servers: list, enum items: filesystem, system_internal
+│   │
+│   ├── prompt/                                               # L1: imports _shared
+│   │   ├── prompt.py                                         # Prompt: the text of a step's prompt and where it came from
+│   │   ├── value_objects/
+│   │   │   ├── prompt_ref.py                                 # PromptRef: a file under prompts/ or inline text
+│   │   │   ├── prompt_override.py                            # PromptOverride: append or replace, per profile and step
+│   │   │   ├── override_mode.py                              # APPEND, REPLACE
+│   │   │   └── schema_ref.py                                 # SchemaRef: which response schema a step uses
+│   │   ├── entities/
+│   │   └── helpers/
+│   │       └── apply_override.py                             # prompt + override -> prompt (generic rules stay in front)
+│   │
+│   ├── movement/                                             # L1: imports _shared
+│   │   ├── movement.py                                       # Movement: arm, direction, degrees
+│   │   ├── value_objects/
+│   │   │   ├── arm.py                                        # ARMS: the arms that exist
+│   │   │   ├── direction.py                                  # DIRECTIONS: the directions an arm can go
+│   │   │   ├── movement_limits.py                            # MAX_MOVEMENTS, MAX_DEGREES_PER_MOVEMENT, MAX_TOTAL_ROTATION
+│   │   │   └── speech_rate.py                                # DEFAULT_CHARS_PER_SECOND
+│   │   ├── entities/
+│   │   │   └── gesture.py                                    # Gesture: movements plus pause_seconds between them
+│   │   └── helpers/
+│   │       └── speech_seconds.py                             # speech_seconds(reply, chars_per_second)
+│   │
+│   ├── model_set/                                            # L3: imports llm/_shared
+│   │   ├── model_set.py                                      # ModelSet: step -> ordered ModelIds (first answers, rest are fallback)
+│   │   ├── value_objects/
+│   │   │   ├── fallback_list.py                              # FallbackList: the ordered, non-empty list of one step
+│   │   │   ├── model_price.py                                # price per million input / output tokens
+│   │   │   └── model_set_name.py                             # ModelSetName + DEFAULT_MODEL_SET ("proven")
+│   │   ├── entities/
+│   │   │   └── price_list.py                                 # PriceList: prices of every model the service knows
+│   │   └── helpers/
+│   │       └── check_model_set.py                            # a model set is well formed (lists, known ids)
+│   │
+│   ├── mcp/                                                  # L3: imports llm, _shared
+│   │   ├── mcp.py                                            # McpServer: name, allowed tools, job protocol name
+│   │   ├── value_objects/
+│   │   │   ├── tool_scope.py                                 # ToolScope: the tools one step may use
+│   │   │   ├── tool_limit.py                                 # ToolLimit: a `tools` limit of a profile, flow or step (the one copy)
+│   │   │   ├── tool_call_record.py                           # ToolCallRecord: name, outcome, duration, tries (never arguments or answers)
+│   │   │   ├── tool_failures.py                              # ToolFailures: the signal a tool failure raises
+│   │   │   ├── tool_wait_budget.py                           # ToolWaitBudget: the time a message may spend waiting for tools
+│   │   │   └── direct_call.py                                # DirectCall: a tool called in code, with no model
+│   │   ├── entities/
+│   │   └── helpers/
+│   │       ├── action_tree.py                                # subactions_of, in_execution_order (uses llm Action)
+│   │       ├── action_outputs.py                             # with_outputs: merge dependency and sub-action outputs into inputs
+│   │       └── confirmation_block.py                         # mark_mcp_actions_blocked + BLOCKED_BY_CONFIRMATION
+│   │
+│   ├── step/                                                 # L4: imports prompt, llm/_shared
+│   │   ├── step.py                                           # Step: DECLARATION. name, id, kind, labels, intent, format, reads, writes
+│   │   ├── value_objects/
+│   │   │   ├── step_name.py                                  # StepName + the table of step ids and names
+│   │   │   ├── step_kind.py                                  # StepKind: llm | code
+│   │   │   ├── state_field.py                                # StateField: the NAME of a FlowState field (a test keeps them equal)
+│   │   │   ├── step_reads.py                                 # the StateFields a step reads
+│   │   │   ├── step_writes.py                                # the StateFields a step writes
+│   │   │   ├── answer_pieces.py                              # which parts of schema/response/ a step answers with
+│   │   │   └── step_activity.py                              # the sentence that says what a step was doing (apologies)
+│   │   └── entities/
+│   │       ├── step_definition.py                            # StepDefinition: one step_defs/<name>.json as data
+│   │       └── step_info.py                                  # StepInfo: id, name and labels of a step in the catalog
+│   │
+│   ├── flow/                                                 # L5: imports step, mcp, llm, movement
+│   │   ├── flow.py                                           # Flow: DECLARATION. name, ordered StepRefs, hook names, tool limits, result source
+│   │   ├── value_objects/
+│   │   │   ├── flow_name.py                                  # FlowName: identification, conversation, special, movement, expression, fast
+│   │   │   ├── step_ref.py                                   # StepRef: a flow file entry (StepName, pause_if, retry_on_status, ToolLimit)
+│   │   │   ├── pause_condition_name.py                       # the names a `pause_if` may use
+│   │   │   ├── retry_rule.py                                 # retry_on_status: which statuses re-run a step
+│   │   │   ├── result_source.py                              # result_from: which step's output is the flow's result
+│   │   │   ├── hook_names.py                                 # names of on_pause / on_resume hooks
+│   │   │   ├── pause_kind.py                                 # INPUT (asked for information) and CONFIRMATION (asked for a yes or no)
+│   │   │   └── answer_check.py                               # Check: did the user's answer settle the question
+│   │   ├── entities/
+│   │   │   ├── flow_state.py                                 # FlowState: DATA ONLY. message, one field per Response part, history, answers
+│   │   │   ├── motion_flow_state.py                          # MotionFlowState(FlowState): adds the movements
+│   │   │   ├── expression_flow_state.py                      # ExpressionFlowState(FlowState): adds the emotion and the gesture
+│   │   │   ├── paused_run.py                                 # PausedRun: state, step index, kind, question, requested items, flow
+│   │   │   └── flow_result.py                                # FlowResult: reply, paused run, movements, flow, ended_early, gesture
+│   │   └── helpers/
+│   │       ├── state_loading.py                              # load_from(response), as_response(), take_over(other_state)
+│   │       ├── state_confirmation.py                         # confirm(): clears confirmation, sets next_step to "proceed"
+│   │       ├── state_pause_rules.py                          # needs_user_input, needs_confirmation, requires_confirmation, retry
+│   │       ├── state_prompt_text.py                          # message_with_history, history_as_dicts, answers_as_dicts, add_answer
+│   │       ├── state_reply.py                                # final_text: the speakable reply written by the last step
+│   │       └── pause_conditions.py                           # lookup: pause_condition_name -> predicate over FlowState
+│   │
+│   ├── profile/                                              # L6: imports flow, step, prompt, model_set, mcp
+│   │   ├── profile.py                                        # Profile: a named flow or step list, its ModelSet, prompt overrides, input needs
+│   │   ├── value_objects/
+│   │   │   ├── profile_name.py                               # ProfileName + DEFAULT_PROFILE ("default": needs no token)
+│   │   │   ├── profile_hash.py                               # ProfileHash: SHA-256 of what a profile is made of, without its token hash
+│   │   │   ├── token_hash.py                                 # TokenHash + NO_HASH
+│   │   │   ├── access_decision.py                            # AccessDecision: allowed or not, and the reason
+│   │   │   ├── access_reason.py                              # unknown_or_disabled_profile, no_token, wrong_token
+│   │   │   ├── input_needs.py                                # requires / accepts: the inputs a request must or may carry
+│   │   │   └── default_return.py                             # what the profile answers when the request names no `return`
+│   │   ├── entities/
+│   │   ├── helpers/
+│   │   │   └── token_check.py                                # sha256_hex + constant-time (hmac) comparison with a TokenHash
+│   │   └── errors/
+│   │       ├── inputs_error.py                               # InputsError: a request's inputs are missing or invalid
+│   │       └── profile_mismatch.py                           # ProfileMismatch: the waiting run's flow is not the one of the profile asked
+│   │
+│   ├── session/                                              # L7: imports user, profile, flow, llm, movement
+│   │   ├── session.py                                        # Session: the aggregate. id, user, name, history, pause
+│   │   ├── value_objects/
+│   │   │   ├── session_id.py                                 # SessionId
+│   │   │   ├── session_name.py                               # SessionName: the chat's name; blank means None; groups messages in the cost tracker
+│   │   │   ├── history_entry.py                              # HistoryEntry: one request (message, reply, optional Response); holds the user's words
+│   │   │   ├── history_limit.py                              # HistoryLimit: turns kept (the value of AI_AGENT_HISTORY_TURNS, read in application)
+│   │   │   ├── pause_id.py                                   # PauseId: the id of a waiting question; the answer must carry it
+│   │   │   ├── pause_refusal.py                              # PauseRefusal: pause_not_found | profile_mismatch
+│   │   │   └── pause_resolution.py                           # PauseResolution: paused run to resume or None, discarded flag, refusal or None
+│   │   ├── entities/
+│   │   │   ├── history.py                                    # History: ordered HistoryEntries; remember(...) keeps the last HistoryLimit turns
+│   │   │   ├── pause.py                                      # Pause: PausedRun + PauseId + the ProfileName that asked
+│   │   │   └── session_metrics.py                            # SessionMetrics: the RequestRecords of a session (holder to confirm, T-09.1 #5)
+│   │   ├── helpers/
+│   │   │   ├── history_messages.py                           # messages_of: HistoryEntries -> Messages (user, then reply when there is one)
+│   │   │   ├── run_response.py                               # response_of(FlowResult): the Response of a run, None when it has no user_goal
+│   │   │   └── resolve_pause.py                              # the rule of SessionService._question: id match, profile match, discard
+│   │   └── errors/
+│   │       └── session_not_found.py                          # SessionNotFound: the id is unknown (API: SESSION_NOT_FOUND)
+│   │
+│   └── agent_configuration/                                                # L7: imports profile, flow, step, prompt, model_set
+│       ├── agent_configuration.py                                          # AgentConfiguration: read-only registry of profiles, flows, StepDefinitions, Prompts + report
+│       ├── value_objects/
+│       │   └── problem_key.py                                # ProblemKey: "<kind>/<name>" ("profiles/special", "flows/fast")
+│       ├── entities/
+│       │   └── assembly_report.py                            # AssemblyReport: problems per ProblemKey, disabled profiles and why
+│       └── errors/
+│           └── unknown_profile.py                            # UnknownProfile: a missing or disabled profile (INVALID_PROFILE)
+│
+└── operations/                                               # L8: may import any base object; nothing imports operations
+    ├── assembly/
+    │   ├── check_data_flow.py                                # every step reads only what an earlier step writes
+    │   ├── check_response_schema.py                          # each object's value_objects/ equal the properties of full.schema.json
+    │   └── raise_on_errors.py                                # strict mode: the first problem of an AssemblyReport becomes a ConfigError
+    ├── models/
+    │   └── resolve_models.py                                 # most specific wins: flow step > override > flow > models > default
+    ├── prompting/
+    │   └── build_system_prompt.py                            # generic rules + step prompt + override + schema -> system text
+    ├── gesture/
+    │   └── build_gesture.py                                  # emotion -> random arm movements, every arm back where it started
+    ├── movement/
+    │   ├── refuse_movements.py                               # refusal_for(movements): the limits applied, a reason or None
+    │   └── refusal_texts.py                                  # the texts of every refusal
+    ├── failure/
+    │   ├── failure_kind.py                                   # the categories of a failure (capacity, quota, bad request...)
+    │   ├── classify_failure.py                               # classify(error) -> failure_kind
+    │   ├── retry_rules.py                                    # worth_retrying, capacity_problem, daily_quota_used_up
+    │   ├── agent_failure.py                                  # AgentFailure: a step failed for good (kind, step)
+    │   └── apology.py                                        # apology(kind, step), apology_for_unexpected, UNKNOWN_SESSION_APOLOGY
+    └── metrics/
+        ├── cost_of_call.py                                   # TokenCount x ModelPrice -> CostUsd
+        └── total_by.py                                       # SessionMetrics.total_by(profile | flow | step | model)
+```
+
+## What stays in `application/` (not domain)
+
+`PhaseRunner`, `Pipeline`, `ProfileRunner`, `AnswerChecker`, `Clarifier`, `ToolCaller`, `ActionExecutor`, `ScopedTools`, `ModelResolver` (reads the config source), the readers of variables (`max_attempts()`, `retry_wait_seconds()`, `AI_AGENT_HISTORY_TURNS`), `wait_before_retry`, the step registry and every step's `run(state)` wrapper, `clock.py`, the sessions store and the id generators, `SessionService`, the ports, the DTOs and the mappers.

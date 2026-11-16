@@ -1,5 +1,7 @@
 # CLAUDE.md: ai-agent
 
+> **2026-11-16: fresh start.** `application/`, `composition_root/`, `domain/` and `infrastructure/` are now in `old/` (staged with `git mv`, not committed) and the new `domain/` is written from scratch in epic T-09 ([ADR-020](docs/decisions/ADR-020-domain-base-objects.md); layout in [domain-layout.md](docs/tasks/T-09_domain-base-objects/domain-layout.md)). **Nothing runs until `application/`, `infrastructure/` and `composition_root/` are written again:** the commands, paths and layout below describe the code in `old/` (read them with that prefix); `old/` is read, never edited, run or imported.
+
 Port **7998** (`HTTP_ADDR`, default `:7998`). Python/FastAPI. The "mind" of OBLIVION: it receives what the user said and **decides what to do**.
 Status: prototype. Read `README.md` first, then `docs/architecture/architecture.md` (how it works), `docs/rules/schemas-and-prompts.md`,
 `docs/configuration/environment-variables.md` and `../CLAUDE.md` (workspace rules). Each doc says which parts are generated or historical (`docs/README.md`).

@@ -13,6 +13,7 @@ The order in which the tasks must be done, with the state of each one and the da
 | Todo | Ready to start when its dependencies are done |
 | Awaiting user | A decision needs an answer; it stops the chain |
 | Blocked | Waits for another task or for a decision |
+| Cancelled | Not going to be done; its file stays as a record (an ID is never reused) |
 
 Written on 2026-10-27.
 
@@ -151,3 +152,24 @@ Plan and reasons: [ADR-019](../decisions/ADR-019-fast-tool-path.md) (proposed). 
 | 86 | [T-08.9](T-08_fast-tool-path/T-08.9_first-real-run.md) | First real run of the profile | manual | Done | real run of the fixed messages, compared with `dynamics`; ask first | T-08.8 | 2026-11-11 |
 | 87 | [T-08.10](T-08_fast-tool-path/T-08.10_profile-own-steps.md) | A profile's own steps run | code | Done | a profile's own steps run like a flow file with the same steps; 1580 passed | T-08.1 | 2026-11-11 |
 | 88 | [T-08.11](T-08_fast-tool-path/T-08.11_triage-profile.md) | The profile with the triage (`dynamics_fast_triage`) | code | Done | for a client that sends only the message; its own steps | T-08.5, T-08.10 | 2026-11-11 |
+
+## I. T-09 The domain layer as base objects (added 2026-11-16)
+
+Plan and reasons: [ADR-020](../decisions/ADR-020-domain-base-objects.md) (accepted 2026-11-16); the layout is [domain-layout.md](T-09_domain-base-objects/domain-layout.md). Branch `feature_full_reorganitzation`. The code was moved to `old/` and the domain is written from scratch.
+
+| # | Task | Name | Kind | State | Detail | Depends on | Last updated |
+|---|---|---|---|---|---|---|---|
+| 89 | [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | The domain layer as base objects, written from scratch (epic) | epic | In progress | T-09.1 done, ADR-020 accepted; the code is in `old/`; no domain code yet; branch `feature_full_reorganitzation` | — | 2026-11-16 |
+| 90 | [T-09.1](T-09_domain-base-objects/T-09.1_decisions.md) | Decisions | decision | Done | Q12 answered 2026-11-16; four answers not the default | — | 2026-11-16 |
+| 91 | [T-09.13](T-09_domain-base-objects/T-09.13_fresh-start-preparation.md) | Fresh-start preparation | code | Done | three commits (T-08.4 edits, the move to `old/`, `tests/` to `old/tests/` and the new skeleton) | T-09.1 | 2026-11-16 |
+| 92 | [T-09.2](T-09_domain-base-objects/T-09.2_layer-and-shape-test.md) | The guard tests (layers, shape, schema, purity) | test | Todo | written before any object; pass on an empty domain | T-09.13 | 2026-11-16 |
+| 93 | [T-09.3](T-09_domain-base-objects/T-09.3_foundation-layers.md) | `_shared`, `user`, `llm/_shared`, `prompt`, `movement` | code | Todo | layers L0 and L1, ported from `old/` | T-09.2 | 2026-11-16 |
+| 94 | [T-09.4](T-09_domain-base-objects/T-09.4_llm-request-response.md) | `llm/request` and `llm/response` | code | Todo | one value object per schema property | T-09.3 | 2026-11-16 |
+| 95 | [T-09.5](T-09_domain-base-objects/T-09.5_model-set-and-mcp.md) | `model_set` and `mcp` | code | Todo | layer L3 | T-09.4 | 2026-11-16 |
+| 96 | [T-09.6](T-09_domain-base-objects/T-09.6_step-and-flow.md) | `step` and `flow` | code | Todo | declarations; `FlowState` split by responsibility | T-09.5 | 2026-11-16 |
+| 97 | [T-09.7](T-09_domain-base-objects/T-09.7_profile-and-agent.md) | `profile` and `agent_configuration` | code | Todo | profile hashes checked from the old algorithm | T-09.6 | 2026-11-16 |
+| 98 | [T-09.8](T-09_domain-base-objects/T-09.8_session.md) | `session` | code | Todo | `Session`, `Pause`, `resolve_pause` | T-09.3, T-09.7 | 2026-11-16 |
+| 99 | [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | Todo | pure rules of failure, models, prompting, metrics, assembly | T-09.6, T-09.7, T-09.8 | 2026-11-16 |
+| 100 | [T-09.11](T-09_domain-base-objects/T-09.11_documentation.md) | Documentation and ADR | docs | Todo | `docs/architecture/domain.md` | T-09.9 | 2026-11-16 |
+| 101 | [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | Todo | inventory of the old tests, data contract, ranges | T-09.9, T-09.11 | 2026-11-16 |
+| 102 | [T-09.10](T-09_domain-base-objects/T-09.10_remove-shims.md) | Remove the shims | code | Cancelled | no shims exist (the code is in `old/`); the ID is not reused | — | 2026-11-16 |

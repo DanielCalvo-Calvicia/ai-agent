@@ -1,0 +1,40 @@
+# ADR-020 — The domain layer is a set of base objects (`domain/base_objects/<object>/`) with one-way layers, plus `operations/`, written from scratch
+
+**Status:** Accepted (2026-11-16, by the maintainer in [Q12](../setup/questionnaires/Q12_domain-base-objects.md); epic [T-09](../tasks/T-09_domain-base-objects/T-09_domain-base-objects.md)). Nothing is built yet. It changes where objects live and splits some classes by responsibility; the data folders and the JSON schema do not change. The layout is [domain-layout.md](../tasks/T-09_domain-base-objects/domain-layout.md).
+
+## Context
+
+`domain/` held 55 files grouped by kind (`entities/`, `value_objects/`, `errors/`) and by the LLM call (`llm_request`, `llm_response`). The objects the service is about were not there: `Flow`, `Step`, `AssembledProfile`, `Agent`, `FlowState`, `PausedRun`, `UserSession`, `PromptOverride`, `SchemaRef` and the model-set data lived in `application/`, mixed with the code that runs them. Reading the code for this decision found:
+
+- `Flow` and `Step` hold functions bound to `PhaseRunner` and `McpToolsPort`, so they could not be domain objects as they were.
+- `FlowState` has seven responsibilities (data, load, convert, confirm, pause rules, prompt text, reply).
+- `failure.py` and `model_selection.py` mix pure rules with `os.environ` and `sleep`.
+- `Payload` imports a response object (`Intent`) and needs `SelectedModel` and `ToolDefinition`, so a layout that puts models or tools above the LLM objects would be circular.
+- Several schema properties (`confidence`, `tone`, `length`, `required_servers`...) have no class.
+
+The first plan moved the code piece by piece with a shim at every old path. On 2026-11-16 the maintainer moved `application/`, `composition_root/`, `domain/` and `infrastructure/` into `old/` instead, to start from a fresh place.
+
+## Decision
+
+1. The domain is `domain/base_objects/<object>/` and `domain/operations/`. Each base object has its **root file named after the folder** and **both `value_objects/` and `entities/`, even when empty**; `helpers/` and `errors/` when needed. The objects of `llm/response/` have one value object per schema property; every object of `llm/request/` has the same shape.
+2. **Layers go one way**, checked by a test: `_shared` < `llm/_shared`, `prompt`, `movement`, `user` < `llm/request`, `llm/response` < `model_set`, `mcp` < `step` < `flow` < `profile` < `agent_configuration`, `session` < `operations`. `llm/request` and `llm/response` never import each other; `Intent`, `SelectedModel` and the provider ids are in `llm/_shared`.
+3. **The domain is data and pure rules.** `Flow`, `Step` and `Profile` are declarations that run nothing; what builds and runs them is written with `application/` later. No file, variable, logging or sleep in the domain.
+4. A domain object may have `to_dict` and `from_dict` for its own fields (pure, no I/O); reading JSON files stays outside.
+5. A rule that needs two objects of the same layer goes to `operations/`. A class that mixes responsibilities is split by responsibility, one file each.
+6. `session` and `user` are base objects; the pause of a session (id, profile, run) is one object with its own rule, `resolve_pause`.
+7. The request object is `Request`; the registry of the configured service is `AgentConfiguration` (folder `agent_configuration/`).
+8. **Written from scratch, `old/` as reference.** The body of a pure rule is copied and adapted; what mixed responsibilities is rewritten. There are no shims. The old code is read, never edited, run or imported.
+9. **The data folders are a contract** (`config/`, `flows/`, `profiles/`, `step_defs/`, `model_sets/`, `prompts/`, `schema/`, `mcps/`): their format and the schema do not change; every real file loads into its typed object.
+10. **New value objects check sensible ranges, not only the schema.** The one such rule today: `confidence` is between 0 and 1.
+
+## Consequences
+
+- `old/` is the only copy of the working behaviour. Nothing runs (service, scripts, Docker image) until `application/`, `infrastructure/` and `composition_root/` exist again; `old/tests` is a list of behaviours to preserve, not code to repair. New tests are written per object under `tests/domain/`.
+- The four guard tests (layers, shape, schema, purity) are the checklist of the work.
+- **Decision 10 makes the domain stricter than the old service for `confidence`** (the schema allows any number). What the service does with a rejected model answer is not decided here: it is an open point of the `application/` redesign (T-10, not planned yet).
+- Package names use underscores; the new file names are the final ones (`action_id`, `task_domain`, `next_step_status`...), nothing is renamed later.
+- The documents of the other layers keep a "code in `old/`" note until their redesign.
+
+## Open points
+
+The `old/` reference may be refined later (Q12-10). The redesign of `application/` and `infrastructure/` is a later epic.
