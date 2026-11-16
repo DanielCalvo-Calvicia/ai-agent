@@ -190,7 +190,7 @@ Verified on 2026-10-27 against both projects.
 | [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | **The domain layer as base objects, written from scratch (epic)** | epic | in-progress (planned 2026-11-16; T-09.1 done, [ADR-020](../decisions/ADR-020-domain-base-objects.md) accepted; no domain code yet) |
 | [T-09.1](T-09_domain-base-objects/T-09.1_decisions.md) | Decisions | decision | done (2026-11-16) |
 | [T-09.13](T-09_domain-base-objects/T-09.13_fresh-start-preparation.md) | Fresh-start preparation | code | done (2026-11-16) |
-| [T-09.2](T-09_domain-base-objects/T-09.2_layer-and-shape-test.md) | The guard tests (layers, shape, schema, purity) | test | todo |
+| [T-09.2](T-09_domain-base-objects/T-09.2_layer-and-shape-test.md) | The guard tests (layers, shape, schema, purity) | test | done (2026-11-16) |
 | [T-09.3](T-09_domain-base-objects/T-09.3_foundation-layers.md) | `_shared`, `user`, `llm/_shared`, `prompt`, `movement` | code | todo |
 | [T-09.4](T-09_domain-base-objects/T-09.4_llm-request-response.md) | `llm/request` and `llm/response` | code | todo |
 | [T-09.5](T-09_domain-base-objects/T-09.5_model-set-and-mcp.md) | `model_set` and `mcp` | code | todo |

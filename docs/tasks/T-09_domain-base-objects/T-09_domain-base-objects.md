@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | in-progress (planned 2026-11-16; T-09.1 done the same day, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; T-09.13 done; no domain code yet) |
+| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13 and T-09.2 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; no domain code yet) |
 | Kind | epic |
 | Parent | project |
 | Depends on | — |
@@ -40,7 +40,7 @@
 |---|---|---|---|
 | 1 | [T-09.1 Decisions](T-09.1_decisions.md) | decision | done (2026-11-16) |
 | 2 | [T-09.13 Fresh-start preparation](T-09.13_fresh-start-preparation.md) | code | done (2026-11-16) |
-| 3 | [T-09.2 The guard tests](T-09.2_layer-and-shape-test.md) | test | todo |
+| 3 | [T-09.2 The guard tests](T-09.2_layer-and-shape-test.md) | test | done (2026-11-16) |
 | 4 | [T-09.3 `_shared`, `user`, `llm/_shared`, `prompt`, `movement`](T-09.3_foundation-layers.md) | code | todo |
 | 5 | [T-09.4 `llm/request` and `llm/response`](T-09.4_llm-request-response.md) | code | todo |
 | 6 | [T-09.5 `model_set` and `mcp`](T-09.5_model-set-and-mcp.md) | code | todo |
