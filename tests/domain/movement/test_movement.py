@@ -14,6 +14,8 @@ from domain.base_objects.movement.entities.gesture import Gesture
 from domain.base_objects.movement.helpers.speech_seconds import speech_seconds
 from domain.base_objects.movement.value_objects.arm import ARMS, Arm
 from domain.base_objects.movement.value_objects.direction import DIRECTIONS, Direction
+from domain.base_objects.movement.value_objects.emotion import DEFAULT_EMOTION, Emotion
+from domain.base_objects.movement.value_objects.intensity import DEFAULT_INTENSITY, Intensity
 from domain.base_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
 from domain.base_objects.movement.value_objects.speech_rate import DEFAULT_CHARS_PER_SECOND, DEFAULT_SPEECH_RATE, SpeechRate
 
@@ -135,3 +137,21 @@ class TestGesture:
 
     def test_two_gestures_with_the_same_movements_are_equal(self):
         assert Gesture((Movement("left", 45),)) == Gesture([Movement("left", 45)]) and math.isclose(Gesture().net_rotation("left"), 0)
+
+
+class TestEmotionAndIntensity:
+    """What the emotion reader says about an exchange (T-09.6)."""
+
+    def test_the_eight_emotions_and_the_calm_default(self):
+        assert [e.value for e in Emotion] == ["joy", "sadness", "anger", "fear", "surprise", "curiosity", "affection", "calm"]
+        assert DEFAULT_EMOTION is Emotion.CALM
+        with pytest.raises(InvalidValue, match="joy"):
+            Emotion.of("boredom")
+
+    def test_the_intensity_is_a_whole_number_from_one_to_five(self):
+        assert [Intensity(n).value for n in range(1, 6)] == [1, 2, 3, 4, 5] and DEFAULT_INTENSITY == Intensity(3) and Intensity().value == 3
+
+    @pytest.mark.parametrize("value", [0, 6, -1, 2.5, "3", True, None])
+    def test_anything_else_is_refused(self, value):
+        with pytest.raises(InvalidValue):
+            Intensity(value)

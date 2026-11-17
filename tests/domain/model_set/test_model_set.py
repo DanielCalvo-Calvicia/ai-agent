@@ -15,6 +15,7 @@ from domain.base_objects.model_set import ModelSet
 from domain.base_objects.model_set.entities.price_list import PriceList
 from domain.base_objects.model_set.helpers.check_model_set import check_model_set
 from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from domain.base_objects.model_set.value_objects.model_choice import ModelChoice
 from domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from domain.base_objects.model_set.value_objects.model_set_name import DEFAULT_MODEL_SET, ModelSetName
 from tests.domain.layout_rules import PROJECT_ROOT
@@ -258,3 +259,27 @@ class TestThePricesOfTheRepository:
 
     def test_the_price_of_a_known_model_is_the_one_of_the_file(self, prices):
         assert prices.price_of(LITE) == ModelPrice(0.25, 1.5)
+
+
+class TestModelChoice:
+    """A flow or a step names its models as a list of ids or as the name of a model set (T-09.6)."""
+
+    def test_a_list_is_a_fallback_list_and_a_text_is_the_name_of_a_set(self):
+        assert ModelChoice.from_value([LITE, FLASH]).models.ids() == [LITE, FLASH]
+        choice = ModelChoice.from_value("claude_haiku")
+        assert choice.models is None and choice.set_name.value == "claude_haiku"
+
+    def test_it_is_written_back_as_it_was_read(self):
+        for value in ([LITE, FLASH], "claude_haiku"):
+            assert ModelChoice.from_value(value).to_value() == value
+
+    @pytest.mark.parametrize("value", [None, 3, {"default": [LITE]}, True])
+    def test_anything_else_is_refused(self, value):
+        with pytest.raises(InvalidValue, match="must be a list of model ids or the name of a model set"):
+            ModelChoice.from_value(value)
+
+    def test_it_is_one_of_the_two_never_both_or_none(self):
+        with pytest.raises(InvalidValue):
+            ModelChoice(None, None)
+        with pytest.raises(InvalidValue):
+            ModelChoice(FallbackList.of([LITE]), ModelSetName("claude_haiku"))

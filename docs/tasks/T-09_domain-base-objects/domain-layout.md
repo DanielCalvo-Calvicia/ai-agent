@@ -31,8 +31,8 @@ L0  _shared
 | `llm/request`, `llm/response` | `llm/_shared`, `_shared` |
 | `model_set` | `llm/_shared`, `_shared` |
 | `mcp` | `llm` (all), `_shared` |
-| `step` | `prompt`, `llm/_shared`, `_shared` |
-| `flow` | `step`, `mcp`, `llm`, `movement`, `_shared` |
+| `step` | `prompt`, `model_set`, `mcp`, `llm/_shared`, `_shared` |
+| `flow` | `step`, `mcp`, `model_set`, `movement`, `llm`, `_shared` |
 | `profile` | `flow`, `step`, `prompt`, `model_set`, `mcp`, `_shared` |
 | `agent_configuration` | `profile`, `flow`, `step`, `prompt`, `model_set`, `_shared` |
 | `session` | `user`, `profile`, `flow`, `llm`, `movement`, `_shared` |
@@ -211,6 +211,8 @@ domain/
 │   │   ├── value_objects/
 │   │   │   ├── arm.py                                        # ARMS: the arms that exist
 │   │   │   ├── direction.py                                  # DIRECTIONS: the directions an arm can go
+│   │   │   ├── emotion.py                                    # Emotion: the eight emotions the emotion reader may name; DEFAULT_EMOTION (calm)
+│   │   │   ├── intensity.py                                  # Intensity: 1 to 5; DEFAULT_INTENSITY (3)
 │   │   │   ├── movement_limits.py                            # MAX_MOVEMENTS, MAX_DEGREES_PER_MOVEMENT, MAX_TOTAL_ROTATION
 │   │   │   └── speech_rate.py                                # DEFAULT_CHARS_PER_SECOND
 │   │   ├── entities/
@@ -222,6 +224,7 @@ domain/
 │   │   ├── model_set.py                                      # ModelSet: `default` and one ordered FallbackList per step name (read from a file of model_sets/)
 │   │   ├── value_objects/
 │   │   │   ├── fallback_list.py                              # FallbackList: the ordered, non-empty list of one step (first answers, rest are fallback)
+│   │   │   ├── model_choice.py                               # ModelChoice: how a flow or step names its models: a list of ids or the name of a model set
 │   │   │   ├── model_price.py                                # price per million input / output tokens
 │   │   │   └── model_set_name.py                             # ModelSetName + DEFAULT_MODEL_SET ("proven")
 │   │   ├── entities/
@@ -251,44 +254,48 @@ domain/
 │   │       ├── read_only_check.py                            # read_only_refusal: why the fast path does not run a tool (ADR-019)
 │   │       └── contract_shape.py                             # has_contract_shape(text): an answer that starts with the `key: value` lines of the contract
 │   │
-│   ├── step/                                                 # L4: imports prompt, llm/_shared
-│   │   ├── step.py                                           # Step: DECLARATION. name, id, kind, labels, intent, format, reads, writes
+│   ├── step/                                                 # L4: imports prompt, model_set, mcp, llm/_shared
+│   │   ├── step.py                                               # Step: DECLARATION of one step_defs/<name>.json (kind rules, reads, writes, prompt, models, answer pieces). Runs nothing
 │   │   ├── value_objects/
-│   │   │   ├── step_name.py                                  # StepName + the table of step ids and names
-│   │   │   ├── step_kind.py                                  # StepKind: llm | code
-│   │   │   ├── state_field.py                                # StateField: the NAME of a FlowState field (a test keeps them equal)
-│   │   │   ├── step_reads.py                                 # the StateFields a step reads
-│   │   │   ├── step_writes.py                                # the StateFields a step writes
-│   │   │   ├── answer_pieces.py                              # which parts of schema/response/ a step answers with
-│   │   │   └── step_activity.py                              # the sentence that says what a step was doing (apologies)
-│   │   └── entities/
-│   │       ├── step_definition.py                            # StepDefinition: one step_defs/<name>.json as data
-│   │       └── step_info.py                                  # StepInfo: id, name and labels of a step in the catalog
+│   │   │   ├── step_name.py                                      # StepName (not an enum: a step is a file)
+│   │   │   ├── step_id.py                                        # StepId: the legacy number of a step (whole, 1 or more)
+│   │   │   ├── step_kind.py                                      # StepKind: llm | llm_per_action | code
+│   │   │   ├── step_group.py                                     # StepGroup: the six groups of steps, with rank and is_text
+│   │   │   ├── state_field.py                                    # StateField: the NAME of a FlowState field (a test keeps config/state_fields.json equal to them)
+│   │   │   ├── step_read.py                                      # StepRead: key, field, optional
+│   │   │   ├── function_name.py                                  # FunctionName: a function of the runtime, by name
+│   │   │   ├── step_functions.py                                 # StepFunctions: input / apply / extra function names
+│   │   │   ├── format_name.py                                    # FormatName: the response format of a step
+│   │   │   ├── answer_piece.py                                   # AnswerPiece: one part of schema/response/ and the MCP servers it may use
+│   │   │   └── answer_pieces.py                                  # AnswerPieces: pieces + required, or one schema file
+│   │   └── entities/                                             # (empty: a step has no identity beyond its name)
 │   │
-│   ├── flow/                                                 # L5: imports step, mcp, llm, movement
-│   │   ├── flow.py                                           # Flow: DECLARATION. name, ordered StepRefs, hook names, tool limits, result source
+│   ├── flow/                                                 # L5: imports step, mcp, model_set, movement, llm
+│   │   ├── flow.py                                               # Flow: DECLARATION of one flows/<name>.json: ordered StepRefs, hook names, tool limits, models, result_from. Runs nothing
 │   │   ├── value_objects/
-│   │   │   ├── flow_name.py                                  # FlowName: identification, conversation, special, movement, expression, fast
-│   │   │   ├── step_ref.py                                   # StepRef: a flow file entry (StepName, pause_if, retry_on_status, ToolLimit)
-│   │   │   ├── pause_condition_name.py                       # the names a `pause_if` may use
-│   │   │   ├── retry_rule.py                                 # retry_on_status: which statuses re-run a step
-│   │   │   ├── result_source.py                              # result_from: which step's output is the flow's result
-│   │   │   ├── hook_names.py                                 # names of on_pause / on_resume hooks
-│   │   │   ├── pause_kind.py                                 # INPUT (asked for information) and CONFIRMATION (asked for a yes or no)
-│   │   │   └── answer_check.py                               # Check: did the user's answer settle the question
+│   │   │   ├── flow_name.py                                      # FlowName (not an enum: a flow is a file)
+│   │   │   ├── step_ref.py                                       # StepRef: a flow entry (step, pause_if, retry_on_status as a bool, tools)
+│   │   │   ├── pause_condition_name.py                           # the names a `pause_if` may use (needs_user_input)
+│   │   │   ├── hook_name.py                                      # HookName: user_clarification, answer_checker
+│   │   │   ├── pause_kind.py                                     # INPUT (asked for information) and CONFIRMATION (asked for a yes or no)
+│   │   │   ├── check_verdict.py                                  # CheckVerdict: answered, confirmed, declined, not_answered, stop
+│   │   │   └── answer_check.py                                   # Check: did the user's answer settle the question (from_model, fitted_to(kind), FALLBACK_MESSAGE)
 │   │   ├── entities/
-│   │   │   ├── flow_state.py                                 # FlowState: DATA ONLY. message, one field per Response part, history, answers
-│   │   │   ├── motion_flow_state.py                          # MotionFlowState(FlowState): adds the movements
-│   │   │   ├── expression_flow_state.py                      # ExpressionFlowState(FlowState): adds the emotion and the gesture
-│   │   │   ├── paused_run.py                                 # PausedRun: state, step index, kind, question, requested items, flow
-│   │   │   └── flow_result.py                                # FlowResult: reply, paused run, movements, flow, ended_early, gesture
+│   │   │   ├── flow_state.py                                     # FlowState: DATA ONLY. message, one field per Response part, history, answers
+│   │   │   ├── motion_flow_state.py                              # MotionFlowState(FlowState): adds the movements
+│   │   │   ├── expression_flow_state.py                          # ExpressionFlowState(FlowState): adds the emotion and the gesture
+│   │   │   ├── paused_run.py                                     # PausedRun: state, step index, kind, question, requested items, flow
+│   │   │   └── flow_result.py                                    # FlowResult: reply, paused run, movements, flow, ended_early, gesture
 │   │   └── helpers/
-│   │       ├── state_loading.py                              # load_from(response), as_response(), take_over(other_state)
-│   │       ├── state_confirmation.py                         # confirm(): clears confirmation, sets next_step to "proceed"
-│   │       ├── state_pause_rules.py                          # needs_user_input, needs_confirmation, requires_confirmation, retry
-│   │       ├── state_prompt_text.py                          # message_with_history, history_as_dicts, answers_as_dicts, add_answer
-│   │       ├── state_reply.py                                # final_text: the speakable reply written by the last step
-│   │       └── pause_conditions.py                           # lookup: pause_condition_name -> predicate over FlowState
+│   │       ├── state_loading.py                                  # load_from(response), as_response(), take_over(other_state)
+│   │       ├── state_confirmation.py                             # confirm(): clears confirmation, sets next_step to "proceed"
+│   │       ├── state_pause_rules.py                              # needs_user_input, needs_confirmation, requires_confirmation, next_step_says_retry
+│   │       ├── state_prompt_text.py                              # message_with_history, history_as_dicts, answers_as_dicts, add_answer
+│   │       ├── state_reply.py                                    # final_text: the speakable reply written by the last step
+│   │       ├── state_casts.py                                    # as_motion, as_expression (TypeError for a state of the wrong kind)
+│   │       ├── pause_conditions.py                               # CONDITIONS, should_pause: pause_condition_name -> predicate over FlowState
+│   │       ├── result_builders.py                                # RESULT_BUILDERS by step name: reply, nothing, movements, gesture
+│   │       └── new_state.py                                      # STATE_OF_STEP, state_class_for, new_state: which state class a flow starts with
 │   │
 │   ├── profile/                                              # L6: imports flow, step, prompt, model_set, mcp
 │   │   ├── profile.py                                        # Profile: a named flow or step list, its ModelSet, prompt overrides, input needs

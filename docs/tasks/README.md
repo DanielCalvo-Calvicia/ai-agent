@@ -194,7 +194,7 @@ Verified on 2026-10-27 against both projects.
 | [T-09.3](T-09_domain-base-objects/T-09.3_foundation-layers.md) | `_shared`, `user`, `llm/_shared`, `prompt`, `movement` | code | done (2026-11-17) |
 | [T-09.4](T-09_domain-base-objects/T-09.4_llm-request-response.md) | `llm/request` and `llm/response` | code | done (2026-11-17) |
 | [T-09.5](T-09_domain-base-objects/T-09.5_model-set-and-mcp.md) | `model_set` and `mcp` | code | done (2026-11-17) |
-| [T-09.6](T-09_domain-base-objects/T-09.6_step-and-flow.md) | `step` and `flow` | code | todo |
+| [T-09.6](T-09_domain-base-objects/T-09.6_step-and-flow.md) | `step` and `flow` | code | done (2026-11-17) |
 | [T-09.7](T-09_domain-base-objects/T-09.7_profile-and-agent.md) | `profile` and `agent_configuration` | code | todo |
 | [T-09.8](T-09_domain-base-objects/T-09.8_session.md) | `session` | code | todo |
 | [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | todo |
