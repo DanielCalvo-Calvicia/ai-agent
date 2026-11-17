@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2, T-09.3, T-09.4, T-09.5, T-09.6 and T-09.7 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; layers L0 to L6 and the registry `agent_configuration` are written, `session` and `operations` are not) |
+| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2, T-09.3, T-09.4, T-09.5, T-09.6, T-09.7 and T-09.8 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; every layer up to L7 is written, only `operations` is not) |
 | Kind | epic |
 | Parent | project |
 | Depends on | — |
@@ -46,7 +46,7 @@
 | 6 | [T-09.5 `model_set` and `mcp`](T-09.5_model-set-and-mcp.md) | code | done (2026-11-17) |
 | 7 | [T-09.6 `step` and `flow`](T-09.6_step-and-flow.md) | code | done (2026-11-17) |
 | 8 | [T-09.7 `profile` and `agent_configuration`](T-09.7_profile-and-agent.md) | code | done (2026-11-17) |
-| 9 | [T-09.8 `session`](T-09.8_session.md) | code | todo |
+| 9 | [T-09.8 `session`](T-09.8_session.md) | code | done (2026-11-17) |
 | 10 | [T-09.9 `operations`](T-09.9_operations.md) | code | todo |
 | — | [T-09.10 Remove the shims](T-09.10_remove-shims.md) | code | cancelled (no shims exist) |
 | 11 | [T-09.11 Documentation and ADR](T-09.11_documentation.md) | docs | todo |

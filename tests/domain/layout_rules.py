@@ -111,7 +111,7 @@ ALLOWED_IMPORTS: Dict[str, Set[str]] = {
     "flow": {"step", "mcp", "model_set", "movement", "_shared"} | _LLM,
     "profile": {"flow", "step", "prompt", "model_set", "mcp", "_shared"},
     "agent_configuration": {"profile", "flow", "step", "prompt", "model_set", "_shared"},
-    "session": {"user", "profile", "flow", "movement", "_shared"} | _LLM,
+    "session": {"user", "profile", "flow", "mcp", "movement", "_shared"} | _LLM,
 }
 LLM_PARTS = ("_shared", "request", "response")
 

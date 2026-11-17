@@ -35,7 +35,7 @@ L0  _shared
 | `flow` | `step`, `mcp`, `model_set`, `movement`, `llm`, `_shared` |
 | `profile` | `flow`, `step`, `prompt`, `model_set`, `mcp`, `_shared` |
 | `agent_configuration` | `profile`, `flow`, `step`, `prompt`, `model_set`, `_shared` |
-| `session` | `user`, `profile`, `flow`, `llm`, `movement`, `_shared` |
+| `session` | `user`, `profile`, `flow`, `mcp`, `llm`, `movement`, `_shared` |
 | `operations` | any base object. Nothing imports `operations` |
 
 ## The tree
@@ -323,20 +323,20 @@ domain/
 │   │       ├── inputs_error.py                               # InputsError (code MISSING_INPUT | INVALID_INPUT): a request's inputs are missing or invalid
 │   │       └── profile_mismatch.py                           # ProfileMismatch: the waiting run's flow is not the one of the profile asked
 │   │
-│   ├── session/                                              # L7: imports user, profile, flow, llm, movement
-│   │   ├── session.py                                        # Session: the aggregate. id, user, name, history, pause
+│   ├── session/                                              # L7: imports user, profile, flow, mcp, llm, movement
+│   │   ├── session.py                                        # Session: the aggregate. session_id, user, name, history, pause; start(), remember(), wait_for(), stop_waiting()
 │   │   ├── value_objects/
 │   │   │   ├── session_id.py                                 # SessionId
 │   │   │   ├── session_name.py                               # SessionName: the chat's name; blank means None; groups messages in the cost tracker
 │   │   │   ├── history_entry.py                              # HistoryEntry: one request (message, reply, optional Response); holds the user's words
 │   │   │   ├── history_limit.py                              # HistoryLimit: turns kept (the value of AI_AGENT_HISTORY_TURNS, read in application)
-│   │   │   ├── pause_id.py                                   # PauseId: the id of a waiting question; the answer must carry it
+│   │   │   ├── pause_id.py                                   # PauseId: the id of a waiting question; the answer must carry it (made by the application)
 │   │   │   ├── pause_refusal.py                              # PauseRefusal: pause_not_found | profile_mismatch
 │   │   │   └── pause_resolution.py                           # PauseResolution: paused run to resume or None, discarded flag, refusal or None
 │   │   ├── entities/
 │   │   │   ├── history.py                                    # History: ordered HistoryEntries; remember(...) keeps the last HistoryLimit turns
 │   │   │   ├── pause.py                                      # Pause: PausedRun + PauseId + the ProfileName that asked
-│   │   │   └── session_metrics.py                            # SessionMetrics: the RequestRecords of a session (holder to confirm, T-09.1 #5)
+│   │   │   └── session_metrics.py                            # SessionMetrics: the RequestRecords and ToolCallRecords of the calls made while a session runs (data only; roll-ups are operations/metrics)
 │   │   ├── helpers/
 │   │   │   ├── history_messages.py                           # messages_of: HistoryEntries -> Messages (user, then reply when there is one)
 │   │   │   ├── run_response.py                               # response_of(FlowResult): the Response of a run, None when it has no user_goal

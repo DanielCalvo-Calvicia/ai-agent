@@ -1,0 +1,7 @@
+from domain.base_objects._shared.value_objects.value_enum import ValueEnum
+
+
+class PauseRefusal(ValueEnum):
+    """Why a message that carries a `pause_id` cannot answer the waiting question. The HTTP layer turns them into `PAUSE_NOT_FOUND` and `PROFILE_MISMATCH`."""
+    PAUSE_NOT_FOUND = "pause_not_found"        # nothing is waiting, or the id is not the waiting one
+    PROFILE_MISMATCH = "profile_mismatch"      # the id is right but another profile asks: the run stays paused

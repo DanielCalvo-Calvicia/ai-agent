@@ -1,0 +1,25 @@
+from dataclasses import dataclass
+from typing import Optional
+
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from domain.base_objects.llm.response.response import Response
+
+
+@dataclass(frozen=True)
+class HistoryEntry:
+    """What a session remembers of ONE request: the words of the user, the reply that was sent and, when the run had one, the structured Response.
+
+    `reply` may be empty (a movement that went ahead in silence); `response` is None for an exchange remembered as text only. The steps read the entries
+    as messages (`helpers/history_messages.py`). It holds the user's words: no log line, metric or span ever holds a HistoryEntry.
+    """
+    message: str
+    reply: str
+    response: Optional[Response] = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.message, str) or not self.message.strip():
+            raise InvalidValue("The message of a history entry cannot be empty.")
+        if not isinstance(self.reply, str):
+            raise InvalidValue("The reply of a history entry must be a text (empty when nothing was said).")
+        if self.response is not None and not isinstance(self.response, Response):
+            raise InvalidValue("The response of a history entry must be a Response or nothing.")
