@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13 and T-09.2 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; no domain code yet) |
+| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2 and T-09.3 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; layers L0 and L1 are written, the rest is not) |
 | Kind | epic |
 | Parent | project |
 | Depends on | — |
@@ -31,7 +31,7 @@
 | `FlowState` holds seven responsibilities | data in `flow/entities/flow_state.py`; one helper file per responsibility |
 | `failure.py` mixes pure rules with `os.environ` and `sleep` | rules in `operations/failure/`; variable readers and waits are not ported |
 | `Payload.intent` imports a response object; `Payload.model` needs the model set | `Intent` and `SelectedModel` are in `llm/_shared` so `llm/request` never imports `llm/response` |
-| Some schema properties have no class (`confidence`, `tone`, `length`, `required_servers`...) | every property has a value object; `confidence` is checked between 0 and 1 |
+| Some schema properties have no class (`confidence`, `tone`, `length`, `required_servers`...) | every property has a value object |
 | No test checks the direction of imports inside `domain/` | `tests/domain/test_layers.py`, `test_shape.py`, `test_schema.py`, `test_purity.py` |
 
 ## Subtasks
@@ -41,7 +41,7 @@
 | 1 | [T-09.1 Decisions](T-09.1_decisions.md) | decision | done (2026-11-16) |
 | 2 | [T-09.13 Fresh-start preparation](T-09.13_fresh-start-preparation.md) | code | done (2026-11-16) |
 | 3 | [T-09.2 The guard tests](T-09.2_layer-and-shape-test.md) | test | done (2026-11-16) |
-| 4 | [T-09.3 `_shared`, `user`, `llm/_shared`, `prompt`, `movement`](T-09.3_foundation-layers.md) | code | todo |
+| 4 | [T-09.3 `_shared`, `user`, `llm/_shared`, `prompt`, `movement`](T-09.3_foundation-layers.md) | code | done (2026-11-17) |
 | 5 | [T-09.4 `llm/request` and `llm/response`](T-09.4_llm-request-response.md) | code | todo |
 | 6 | [T-09.5 `model_set` and `mcp`](T-09.5_model-set-and-mcp.md) | code | todo |
 | 7 | [T-09.6 `step` and `flow`](T-09.6_step-and-flow.md) | code | todo |
@@ -63,12 +63,12 @@
 - **Dependencies go one way** (layers in [domain-layout.md](domain-layout.md)); a rule needing two objects of the same layer goes to `operations/`.
 - Package names use underscores (`base_objects`, `value_objects`, `model_set`, `agent_configuration`); every object folder re-exports its root class in `__init__.py`.
 - **The data folders and the JSON schema do not change.** If an object seems to need a change there, stop and ask.
-- **A new rule stricter than the schema is listed** in T-09.12 *Notes* with a test (today only `confidence`, 0 to 1).
+- **A new rule stricter than the schema or the old code is listed** in T-09.12 *Notes* with a test (T-09.3 adds some: see [T-09.1](T-09.1_decisions.md), "Consequence of 11").
 - No log line, metric or span holds a tool argument or a tool answer; `Email`, `Username` and `HistoryEntry` hold personal data and the user's words and are never logged.
 - **Nothing runs until `application/`, `infrastructure/` and `composition_root/` exist again.** No real call to a model or to the real service. Commit and push only when the maintainer asks.
 - Use dated notes in history; correct documents that describe the present. Never describe as working something that is not.
 
 ## Open points
 
-- **What the service does when the domain rejects a model answer** (for example `confidence` of 1.2): fail the call, clamp the value or retry. Not decided here; it belongs to the `application/` redesign (T-10), which is not planned yet.
+- **What the service does when the domain rejects a model answer** (for example a primary intent outside the schema's six, which the old code accepted): fail the call, clamp the value or retry. Not decided here; it belongs to the `application/` redesign (T-10), which is not planned yet.
 - The `old/` reference may be refined later (Q12-10, "on the future will have refinement").

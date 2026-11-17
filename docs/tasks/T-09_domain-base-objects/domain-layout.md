@@ -51,6 +51,7 @@ domain/
 │   │   ├── entities/
 │   │   └── errors/
 │   │       ├── domain_error.py                               # DomainError: base of every domain exception
+│   │       ├── invalid_value.py                              # InvalidValue: a value object was given a value it does not accept (also a ValueError)
 │   │       └── config_error.py                               # ConfigError: a configuration file is wrong (names file and problem)
 │   │
 │   ├── user/                                                 # L1: imports _shared
@@ -71,7 +72,7 @@ domain/
 │   │   │   │       ├── primary_intent.py                     # intent.primary, enum: information_request, task_execution, content_generation,
 │   │   │   │       │                                         #   decision_support, clarification_request, system_operation
 │   │   │   │       ├── secondary_intents.py                  # intent.secondary: list of strings
-│   │   │   │       └── confidence.py                         # intent.confidence: number, checked between 0 and 1 (Q12-11)
+│   │   │   │       └── confidence.py                         # intent.confidence: number from 0 to 1 (the schema's minimum and maximum)
 │   │   │   ├── value_objects/
 │   │   │   │   ├── selected_model.py                         # SelectedModel: provider + model id
 │   │   │   │   ├── supported_model.py                        # SupportedModel: the union of every provider's known ids
@@ -198,7 +199,6 @@ domain/
 │   │   ├── value_objects/
 │   │   │   ├── prompt_ref.py                                 # PromptRef: a file under prompts/ or inline text
 │   │   │   ├── prompt_override.py                            # PromptOverride: append or replace, per profile and step
-│   │   │   ├── override_mode.py                              # APPEND, REPLACE
 │   │   │   └── schema_ref.py                                 # SchemaRef: which response schema a step uses
 │   │   ├── entities/
 │   │   └── helpers/

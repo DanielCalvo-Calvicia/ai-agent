@@ -25,13 +25,13 @@ The first plan moved the code piece by piece with a shim at every old path. On 2
 7. The request object is `Request`; the registry of the configured service is `AgentConfiguration` (folder `agent_configuration/`).
 8. **Written from scratch, `old/` as reference.** The body of a pure rule is copied and adapted; what mixed responsibilities is rewritten. There are no shims. The old code is read, never edited, run or imported.
 9. **The data folders are a contract** (`config/`, `flows/`, `profiles/`, `step_defs/`, `model_sets/`, `prompts/`, `schema/`, `mcps/`): their format and the schema do not change; every real file loads into its typed object.
-10. **New value objects check sensible ranges, not only the schema.** The one such rule today: `confidence` is between 0 and 1.
+10. **New value objects check sensible ranges, not only the schema.** The rules of T-09.3 that are stricter than the old code are listed in T-09.1, "Consequence of 11" (a primary intent is one of the schema's six, an email has the shape name@domain, a count of tokens or a cost is not negative...). *Corrected 2026-11-17:* the first text named `confidence` between 0 and 1, but the schema already says so and the old `Intent` already checked it.
 
 ## Consequences
 
 - `old/` is the only copy of the working behaviour. Nothing runs (service, scripts, Docker image) until `application/`, `infrastructure/` and `composition_root/` exist again; `old/tests` is a list of behaviours to preserve, not code to repair. New tests are written per object under `tests/domain/`.
 - The four guard tests (layers, shape, schema, purity) are the checklist of the work.
-- **Decision 10 makes the domain stricter than the old service for `confidence`** (the schema allows any number). What the service does with a rejected model answer is not decided here: it is an open point of the `application/` redesign (T-10, not planned yet).
+- **Decision 10 makes the domain stricter than the old service in the places T-09.1 lists** (for example a primary intent outside the schema's six, which the old code accepted). What the service does with a rejected model answer is not decided here: it is an open point of the `application/` redesign (T-10, not planned yet).
 - Package names use underscores; the new file names are the final ones (`action_id`, `task_domain`, `next_step_status`...), nothing is renamed later.
 - The documents of the other layers keep a "code in `old/`" note until their redesign.
 

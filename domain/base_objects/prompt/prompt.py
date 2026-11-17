@@ -1,0 +1,19 @@
+from dataclasses import dataclass
+from typing import Optional
+
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
+
+
+@dataclass(frozen=True)
+class Prompt:
+    """The text of a step's prompt and, when it is known, where it came from (a file under prompts/ or text written in a profile).
+
+    A step with no prompt text has no Prompt at all, so the text is never blank.
+    """
+    text: str
+    source: Optional[PromptRef] = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.text, str) or not self.text.strip():
+            raise InvalidValue("A prompt needs a text that is not blank.")

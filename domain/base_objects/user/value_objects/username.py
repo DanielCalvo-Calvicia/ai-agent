@@ -1,0 +1,16 @@
+from dataclasses import dataclass, field
+
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
+
+
+@dataclass(frozen=True)
+class Username:
+    """The name a user starts a session with. Required, never blank. Personal data: never logged (its repr hides it)."""
+    value: str = field(repr=False)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.value, str) or not self.value.strip():
+            raise InvalidValue("A username cannot be empty.")
+
+    def __str__(self) -> str:
+        return self.value
