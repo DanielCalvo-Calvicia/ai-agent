@@ -31,6 +31,13 @@ class AssemblyReport:
             raise InvalidValue("A problem needs a message that is not blank.")
         return AssemblyReport({**self.problems, key: self.problems.get(key, ()) + (message,)})
 
+    def merged_with(self, other: "AssemblyReport") -> "AssemblyReport":
+        """A new report with the problems of both: for a key in both, this report's messages first."""
+        merged = dict(self.problems)
+        for key, messages in other.problems.items():
+            merged[key] = merged.get(key, ()) + messages
+        return AssemblyReport(merged)
+
     @property
     def has_problems(self) -> bool:
         return bool(self.problems)

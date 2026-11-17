@@ -356,28 +356,32 @@ domain/
 │
 └── operations/                                               # L8: may import any base object; nothing imports operations
     ├── assembly/
-    │   ├── check_data_flow.py                                # every step reads only what an earlier step writes
-    │   ├── check_step_names.py                               # the keys of a model set and the overrides of a profile are steps (the part of the old check_model_set that needs the steps)
-    │   ├── check_response_schema.py                          # each object's value_objects/ equal the properties of full.schema.json
+    │   ├── check_step_names.py                               # flows list declared steps (none per-action); model set keys are steps with a model; steps read and write fields of the catalog; flow and step tools exist -> AssemblyReport
+    │   ├── check_profile_references.py                       # a profile's flow, model sets, overrides, flow changes, inputs, initial state and tools exist and fit; its data flow -> AssemblyReport
+    │   ├── check_data_flow.py                                # every step reads only what an earlier step, an input or the initial state gives; the result step writes user_goal
+    │   ├── check_tool_names.py                               # the names in one `tools` limit are servers and tools of mcps/
+    │   ├── runtime_steps.py                                  # RUNTIME_PROMPT_STEPS: answer_checker, user_clarification (have models, are not step_defs, prompts cannot change)
     │   └── raise_on_errors.py                                # strict mode: the first problem of an AssemblyReport becomes a ConfigError
     ├── models/
-    │   └── resolve_models.py                                 # most specific wins: flow step > override > flow > models > default
+    │   └── resolve_models.py                                 # most specific wins: flow step > override > flow > models > step default; the whole list is replaced
     ├── prompting/
-    │   └── build_system_prompt.py                            # generic rules + step prompt + override + schema -> system text
+    │   └── build_system_prompt.py                            # generic rules + capabilities + date + step text (with the override) -> the SYSTEM Message
     ├── gesture/
-    │   └── build_gesture.py                                  # emotion -> random arm movements, every arm back where it started
+    │   ├── build_gesture.py                                  # emotion + intensity + ideas + speech seconds + rng + limits -> Gesture (every arm back where it started)
+    │   └── gesture_seconds.py                                # movement_seconds, gesture_seconds
     ├── movement/
-    │   ├── refuse_movements.py                               # refusal_for(movements): the limits applied, a reason or None
-    │   └── refusal_texts.py                                  # the texts of every refusal
+    │   ├── refuse_movements.py                               # refusal_for(movements, limits): a sentence to say, or None
+    │   └── refusal_texts.py                                  # the sentences of every refusal
     ├── failure/
-    │   ├── failure_kind.py                                   # the categories of a failure (capacity, quota, bad request...)
-    │   ├── classify_failure.py                               # classify(error) -> failure_kind
-    │   ├── retry_rules.py                                    # worth_retrying, capacity_problem, daily_quota_used_up
-    │   ├── agent_failure.py                                  # AgentFailure: a step failed for good (kind, step)
-    │   └── apology.py                                        # apology(kind, step), apology_for_unexpected, UNKNOWN_SESSION_APOLOGY
+    │   ├── failure_kind.py                                   # FailureKind: connection, timeout, rate_limit, auth, not_found, bad_request, bad_answer, reported_error, unknown
+    │   ├── classify_failure.py                               # classify_failure(error) -> FailureKind
+    │   ├── retry_rules.py                                    # worth_retrying, capacity_problem, daily_quota_used_up, seconds_to_wait
+    │   ├── apology.py                                        # STEP_ACTIVITIES by step name, EXPLANATIONS, apology(kind, step), explanation_of, UNKNOWN_SESSION_APOLOGY
+    │   └── agent_failure.py                                  # AgentFailure (kind, step, cause) and apology_for_unexpected
     └── metrics/
-        ├── cost_of_call.py                                   # TokenCount x ModelPrice -> CostUsd
-        └── total_by.py                                       # SessionMetrics.total_by(profile | flow | step | model)
+        ├── cost_of_call.py                                   # billed_output_tokens, cost_of_call(ModelPrice, tokens) -> CostUsd or None
+        ├── total_by.py                                       # total_by, duration_by over RequestRecords by profile | flow | step | model | client
+        └── message_cost.py                                   # message_cost(records): the sum of the calls that have a price
 ```
 
 ## What stays in `application/` (not domain)

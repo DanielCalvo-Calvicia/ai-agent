@@ -197,7 +197,7 @@ Verified on 2026-10-27 against both projects.
 | [T-09.6](T-09_domain-base-objects/T-09.6_step-and-flow.md) | `step` and `flow` | code | done (2026-11-17) |
 | [T-09.7](T-09_domain-base-objects/T-09.7_profile-and-agent.md) | `profile` and `agent_configuration` | code | done (2026-11-17) |
 | [T-09.8](T-09_domain-base-objects/T-09.8_session.md) | `session` | code | done (2026-11-17) |
-| [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | todo |
+| [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | done (2026-11-17) |
 | [T-09.11](T-09_domain-base-objects/T-09.11_documentation.md) | Documentation and ADR | docs | todo |
 | [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | todo |
 | [T-09.10](T-09_domain-base-objects/T-09.10_remove-shims.md) | Remove the shims | code | cancelled (2026-11-16) |
