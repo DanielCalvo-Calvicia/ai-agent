@@ -187,7 +187,7 @@ Verified on 2026-10-27 against both projects.
 | [T-08.9](T-08_fast-tool-path/T-08.9_first-real-run.md) | First real run of the profile | manual | done |
 | [T-08.10](T-08_fast-tool-path/T-08.10_profile-own-steps.md) | A profile's own steps run | code | done (2026-11-11) |
 | [T-08.11](T-08_fast-tool-path/T-08.11_triage-profile.md) | The profile with the triage (`dynamics_fast_triage`) | code | done |
-| [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | **The domain layer as base objects, written from scratch (epic)** | epic | in-progress (planned 2026-11-16; T-09.1 done, [ADR-020](../decisions/ADR-020-domain-base-objects.md) accepted; no domain code yet) |
+| [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | **The domain layer as base objects, written from scratch (epic)** | epic | done (2026-11-17; every task but the cancelled T-09.10 done, [ADR-020](../decisions/ADR-020-domain-base-objects.md) accepted: 218 modules and 1972 tests under `domain/` and `tests/domain/`; the pull request and the `application/` redesign are next) |
 | [T-09.1](T-09_domain-base-objects/T-09.1_decisions.md) | Decisions | decision | done (2026-11-16) |
 | [T-09.13](T-09_domain-base-objects/T-09.13_fresh-start-preparation.md) | Fresh-start preparation | code | done (2026-11-16) |
 | [T-09.2](T-09_domain-base-objects/T-09.2_layer-and-shape-test.md) | The guard tests (layers, shape, schema, purity) | test | done (2026-11-16) |
@@ -199,5 +199,5 @@ Verified on 2026-10-27 against both projects.
 | [T-09.8](T-09_domain-base-objects/T-09.8_session.md) | `session` | code | done (2026-11-17) |
 | [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | done (2026-11-17) |
 | [T-09.11](T-09_domain-base-objects/T-09.11_documentation.md) | Documentation and ADR | docs | done (2026-11-17) |
-| [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | todo |
+| [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | done (2026-11-17) |
 | [T-09.10](T-09_domain-base-objects/T-09.10_remove-shims.md) | Remove the shims | code | cancelled (2026-11-16) |

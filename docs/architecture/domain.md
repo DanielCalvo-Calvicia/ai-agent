@@ -1,6 +1,6 @@
 # The domain layer (`domain/`)
 
-**Built in epic T-09 (2026-11-16 to 2026-11-17), [ADR-020](../decisions/ADR-020-domain-base-objects.md).** The domain is written from scratch; the previous one is in `old/domain/` (read, never edited or imported). **Nothing runs yet:** `application/`, `infrastructure/` and `composition_root/` are written again in a later epic, so the rest of the documents (`architecture.md`, `api.md`...) still describe the code in `old/`. This file describes what exists: **218 modules under `domain/`, 1919 tests under `tests/domain/`.**
+**Built in epic T-09 (2026-11-16 to 2026-11-17), [ADR-020](../decisions/ADR-020-domain-base-objects.md).** The domain is written from scratch; the previous one is in `old/domain/` (read, never edited or imported). **Nothing runs yet:** `application/`, `infrastructure/` and `composition_root/` are written again in a later epic, so the rest of the documents (`architecture.md`, `api.md`...) still describe the code in `old/`. This file describes what exists: **218 modules under `domain/`, 1972 tests under `tests/domain/`.**
 
 The plan it was built from, with the decisions and the differences found on the way, is [domain-layout.md](../tasks/T-09_domain-base-objects/domain-layout.md) and the task files of the epic.
 

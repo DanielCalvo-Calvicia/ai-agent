@@ -37,7 +37,7 @@ The first plan moved the code piece by piece with a shim at every old path. On 2
 
 ## What was built (2026-11-17)
 
-The domain has 218 modules (198 in 14 base objects, 20 in `operations/`) and 1919 tests under `tests/domain/`; every real file of the data folders loads into its typed object and is written back exactly as it is. Described in [docs/architecture/domain.md](../architecture/domain.md). What differs from the plan above, each in its task file:
+The domain has 218 modules (198 in 14 base objects, 20 in `operations/`) and 1972 tests under `tests/domain/`; every real file of the data folders loads into its typed object and is written back exactly as it is. Described in [docs/architecture/domain.md](../architecture/domain.md). What differs from the plan above, each in its task file:
 
 - **`Flow`, `Step` and `Profile` are declarations**, as decided; a profile that lists its own steps holds an anonymous `Flow` named like the profile (T-09.7). `FlowState` is data only and its seven responsibilities are nine functions in `flow/helpers/` (T-09.6).
 - **`SessionMetrics` is in `session/entities/` as data only**; the roll-ups are `operations/metrics` (T-09.8, T-09.9).

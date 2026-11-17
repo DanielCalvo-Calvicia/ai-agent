@@ -159,7 +159,7 @@ Plan and reasons: [ADR-020](../decisions/ADR-020-domain-base-objects.md) (accept
 
 | # | Task | Name | Kind | State | Detail | Depends on | Last updated |
 |---|---|---|---|---|---|---|---|
-| 89 | [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | The domain layer as base objects, written from scratch (epic) | epic | In progress | T-09.1 done, ADR-020 accepted; the code is in `old/`; no domain code yet; branch `feature_full_reorganitzation` | — | 2026-11-16 |
+| 89 | [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | The domain layer as base objects, written from scratch (epic) | epic | Done | the domain is written (218 modules, 1972 tests, `docs/architecture/domain.md`); the rest of the code is in `old/` until T-10; branch `feature_full_reorganitzation`, pull request not opened | — | 2026-11-17 |
 | 90 | [T-09.1](T-09_domain-base-objects/T-09.1_decisions.md) | Decisions | decision | Done | Q12 answered 2026-11-16; four answers not the default | — | 2026-11-16 |
 | 91 | [T-09.13](T-09_domain-base-objects/T-09.13_fresh-start-preparation.md) | Fresh-start preparation | code | Done | three commits (T-08.4 edits, the move to `old/`, `tests/` to `old/tests/` and the new skeleton) | T-09.1 | 2026-11-16 |
 | 92 | [T-09.2](T-09_domain-base-objects/T-09.2_layer-and-shape-test.md) | The guard tests (layers, shape, schema, purity) | test | Done | 128 tests in 4 files, about 1 s; rules run on an in-memory tree; each rule also proved on a synthetic domain | T-09.13 | 2026-11-16 |
@@ -171,5 +171,5 @@ Plan and reasons: [ADR-020](../decisions/ADR-020-domain-base-objects.md) (accept
 | 98 | [T-09.8](T-09_domain-base-objects/T-09.8_session.md) | `session` | code | Done | `Session`, `History`, `Pause`, `resolve_pause` with the five cases of the old `_question`; `SessionMetrics` as data; 56 new tests | T-09.3, T-09.7 | 2026-11-17 |
 | 99 | [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | Done | 20 modules: gesture, movement, failure, models, prompting, metrics, assembly checks that return an `AssemblyReport`; the real files pass every check; 231 new tests; `check_response_schema` stays a test tool | T-09.6, T-09.7, T-09.8 | 2026-11-17 |
 | 100 | [T-09.11](T-09_domain-base-objects/T-09.11_documentation.md) | Documentation and ADR | docs | Done | `docs/architecture/domain.md` made from the real files; ADR-020 says what was built; the old paths carry `old/` | T-09.9 | 2026-11-17 |
-| 101 | [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | Todo | inventory of the old tests, data contract, ranges | T-09.9, T-09.11 | 2026-11-16 |
+| 101 | [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | Done | the 67 old test files inventoried; data contract over the real files and the schema; 41 tests for the rules stricter than the old code; 1972 tests pass | T-09.9, T-09.11 | 2026-11-17 |
 | 102 | [T-09.10](T-09_domain-base-objects/T-09.10_remove-shims.md) | Remove the shims | code | Cancelled | no shims exist (the code is in `old/`); the ID is not reused | — | 2026-11-16 |
