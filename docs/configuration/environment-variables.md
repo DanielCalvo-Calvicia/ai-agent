@@ -72,7 +72,7 @@ service runs on one model set, `proven` (`DEFAULT_MODEL_SET`). A model set file:
 Step names: `triage_specialist`, `project_manager`, `safety_quality_gatekeeper`, `cognitive_worker`, `mcp_operator`,
 `data_engineer`, `draft_writer`, `editor_in_chief`, `answer_checker`, `user_clarification`, `motion_planner` and `emotion_reader`. An unknown
 step, model set or model fails when the model set is used (at start for the one the service runs on), with the file and the key in the message. A model id must exist in
-`domain/value_objects/llm_request/model_catalog.py`.
+`domain/base_objects/llm/_shared/value_objects/known_models.py` (`old/domain/value_objects/llm_request/model_catalog.py` before 2026-11-16).
 
 Model sets shipped (the ten tables of the old `step_models.json`, with the fallbacks of each written in its lists): `proven` (**the one the service runs on**: every step on `gemini-3.1-flash-lite`, which has an end-to-end run of 2026-09-21 and answered 10 free-tier calls in a row, then `gemini-3.5-flash-lite` and `gemini-3-flash-preview` as fallback; it replaces `gemini-2.5-flash`, which Google no longer gives to new keys), `budget`, `balanced`,
 `quality`, `budget50`, `budget50_groq`, `claude_sonnet`, `claude_haiku` (Claude through Anthropic's OpenAI-compatible endpoint, ADR-013: `claude-haiku-4-5` on every step and `claude-sonnet-5-5` for the planner; needs `ANTHROPIC_API_KEY`; run once on 2026-10-28), `claude_mixed` (`claude-haiku-4-5` on every step except the planner, the writer and the editor, which use `claude-sonnet-5-5`; run on 2026-10-28) and `google_free` (`gemini-3.1-flash-lite` for triage, cleaning, checker, question and emotion reader, `gemini-3.6-flash` for the

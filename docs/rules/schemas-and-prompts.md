@@ -98,8 +98,9 @@ Claude models get a copy of the schema, not the files of `schema/response/`: `in
 
 1. Edit `schema/response/<tree>/full.schema.json`, then run `scripts/split_schemas.py --write`.
 2. Edit the prompt that tells the model about the field.
-3. Edit the domain object (`domain/value_objects/llm_response/<section>/`) and the mapper
-   (`application/mappers/outbound/response_mapper.py`, one function per section) so the value is read.
+3. Edit the domain object: `domain/base_objects/llm/response/<object>/` has **one value object per property** of the schema (`value_objects/<property>.py`), and
+   `tests/domain/test_schema.py` fails when the folders and `full.schema.json` differ, so the schema and the objects cannot drift. Then the mapper
+   (`old/application/mappers/outbound/response_mapper.py` until `application/` is rewritten; one function per section) so the value is read.
 4. If a phase must use the new piece, add it to that phase's `SCHEMAS` (and `REQUIRED`) and to its `apply`.
 5. Run the tests. The golden test will fail because the schema or prompt changed: read the diff, and regenerate it on
    purpose with `UPDATE_GOLDEN=1 python -m pytest tests/test_flow_golden.py`.
@@ -111,4 +112,4 @@ Claude models get a copy of the schema, not the files of `schema/response/`: `in
 - `constraints`, `mcp_routing` and `missing_information` have schemas, domain objects and mapper functions, but no phase asks
   for them today.
 - `next_step.retry_action_id` is read and kept, but nothing acts on it.
-- `Payload` imports `Intent` from `llm_response`: a request carries the intent of its call.
+- A request carries the intent of its call, so `Intent` lives in `llm/_shared` and both `llm/request` and `llm/response` use it without importing each other (ADR-020).

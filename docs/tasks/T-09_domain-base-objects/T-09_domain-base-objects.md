@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2, T-09.3, T-09.4, T-09.5, T-09.6, T-09.7, T-09.8 and T-09.9 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; every layer is written; what is left is the documents (T-09.11) and the verification (T-09.12)) |
+| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2, T-09.3, T-09.4, T-09.5, T-09.6, T-09.7, T-09.8, T-09.9 and T-09.11 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; every layer is written; what is left is the verification (T-09.12)) |
 | Kind | epic |
 | Parent | project |
 | Depends on | — |
@@ -49,7 +49,7 @@
 | 9 | [T-09.8 `session`](T-09.8_session.md) | code | done (2026-11-17) |
 | 10 | [T-09.9 `operations`](T-09.9_operations.md) | code | done (2026-11-17) |
 | — | [T-09.10 Remove the shims](T-09.10_remove-shims.md) | code | cancelled (no shims exist) |
-| 11 | [T-09.11 Documentation and ADR](T-09.11_documentation.md) | docs | todo |
+| 11 | [T-09.11 Documentation and ADR](T-09.11_documentation.md) | docs | done (2026-11-17) |
 | 12 | [T-09.12 Verification](T-09.12_verification.md) | test | todo |
 
 ## Exit criteria

@@ -89,7 +89,7 @@ exactly "this session no longer exists here": open a new one and, for a message,
 ```text
 composition_root/   app wiring (main.py)
 application/        ports, DTOs, services, runtime/ (profile, flow, step, state), assembly/ (start-up), support/, system prompts
-domain/             entities/ and value_objects/, each grouped in llm_request / llm_response / movement
+domain/             base_objects/<object>/ (14 objects in 8 layers) and operations/<purpose>/: data and pure rules, see docs/architecture/domain.md (the old one is in old/domain/)
 infrastructure/     FastAPI inbound adapter, LLM adapter (ai_sdk), MCP client, Langfuse reporter
 profiles/ flows/ step_defs/ model_sets/   data folders of PR-005 (each has a README); `flows/` holds the six flows as JSON (T-05.12), `step_defs/` holds the declaration of every step (T-05.16)
 prompts/            one prompt per phase (<id>_<name>.txt), the generic rules and capabilities.txt

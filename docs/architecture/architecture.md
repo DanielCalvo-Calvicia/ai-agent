@@ -131,7 +131,7 @@ reply -> gesture(reply, message)             (not after movement: the user asked
 - `special` and `dynamics` start with their own triage: a client that asks `identification` and then `special` classifies twice, and the service does not report it.
 - A run that stopped to ask the user is resumed by the next message **of the same profile** (`PausedRun.flow`); another profile gets `ProfileMismatch` (T-05.9 turns it into `PROFILE_MISMATCH`).
 - The domain comes from triage (`task_category.domain`, an enum of nine values, defined in the schema and in
-  `domain/value_objects/llm_response/task_category/domain.py`). The triage prompt tells the model what each value means.
+  `old/domain/value_objects/llm_response/task_category/domain.py`). The triage prompt tells the model what each value means.
 
 - `speak_movements` is Brain's setting. It is put in the movement flow's state for the message (also for a resumed run,
   so the answer to a question uses the setting of its own message).
@@ -161,7 +161,7 @@ movement (motion planner). Stop and decline end the run with a fixed sentence (`
 
 A `tools` object (`{"servers": [...], "tools": [...]}`) can be set at five levels: the profile, `flows.<flow>` of the profile, the flow file, a step of the flow file (`{"step": ..., "tools": ...}`) and `overrides.<step>` of the profile. A level names whole servers and/or single tools (`server.tool`, or a bare name when only one server has it; assembly refuses a bare name two servers share); **a level that sets nothing sets no limit; `{"servers": []}` is no tool**. The tools a step may use are those **every level that is set allows** (the narrowest wins): a flow or a step that names a tool the profile does not allow gets nothing extra. The outer limit stays `allowed_tools` of `mcps/*.json`.
 
-`Pipeline` builds each step with the servers and the tools port of its own scope (`domain/value_objects/tools/tool_scope.py`: `ToolScope`; `application/support/tools/scoped_tools.py`: `ScopedTools`, `scoped`), so the planner and the MCP operator are **shown only** the allowed tools (and a server with none left is not shown). Each server descriptor of a limited scope carries the scope: the LLM adapter (`infrastructure/outbound/llm/shared/tools/resolver.py`) exposes only the allowed tools to the model and runs them through `MCPToolExecutor.execute(..., scope=)`, which **refuses** any other and calls no server (outcome `not_found`, no try). The tools of the action executor are those of the step `action_executor` (its MCP operator runs inside it). `ProfileRunner.servers_of(profile, step)` says which servers a profile or a step may use. No log, metric or span holds an argument or an answer, as before.
+`Pipeline` builds each step with the servers and the tools port of its own scope (`old/domain/value_objects/tools/tool_scope.py`: `ToolScope`; `application/support/tools/scoped_tools.py`: `ScopedTools`, `scoped`), so the planner and the MCP operator are **shown only** the allowed tools (and a server with none left is not shown). Each server descriptor of a limited scope carries the scope: the LLM adapter (`infrastructure/outbound/llm/shared/tools/resolver.py`) exposes only the allowed tools to the model and runs them through `MCPToolExecutor.execute(..., scope=)`, which **refuses** any other and calls no server (outcome `not_found`, no try). The tools of the action executor are those of the step `action_executor` (its MCP operator runs inside it). `ProfileRunner.servers_of(profile, step)` says which servers a profile or a step may use. No log, metric or span holds an argument or an answer, as before.
 
 ### 4.3 The prompt of a step in a profile (T-05.14)
 
@@ -192,7 +192,7 @@ registers itself in `runtime/step/registry.py` (`register_step(__name__, kind)`:
 | 20 | `motion_planner` | `step_defs/motion_planner.json` | movement | Writes the ordered movement list, `is_motion_request` and a short `spoken_reply`; asks the user when the arm or the degrees are missing |
 | 21 | `motion_validator` | `movement/motion_validator.py` | movement | **No LLM call.** Valid arm and direction, degrees within limits, at most 20 movements and 3600 degrees in total; one bad movement refuses the whole sequence |
 | 30 | `emotion_reader` | `step_defs/emotion_reader.json` | expression | Reads the feeling of an exchange (what the user said and what the robot answers): `emotion`, `intensity` 1 to 5 and up to 3 optional movements of its own |
-| 31 | `gesture_builder` | `expression/gesture_builder.py` | expression | **No LLM call.** Builds the gesture: random movements shaped by the emotion (`domain/operations/gesture.py`), about as long as the speech, every arm back where it started; the motion validator checks it and a refused gesture is dropped |
+| 31 | `gesture_builder` | `expression/gesture_builder.py` | expression | **No LLM call.** Builds the gesture: random movements shaped by the emotion (`old/domain/operations/gesture.py`), about as long as the speech, every arm back where it started; the motion validator checks it and a refused gesture is dropped |
 | 99 | `user_clarification` | `common/user_clarification.py` | the runtime | Writes the question for the user (plain text, temperature 0.7, 2000 tokens) |
 
 A phase's answer is one JSON object built from the schema pieces it names in `SCHEMAS` (section 5.1 of
@@ -276,11 +276,14 @@ other type to the cognitive worker (4). Rules:
 
 ## 9. `domain/`
 
+> **2026-11-17: the domain was rewritten (epic T-09, ADR-020).** The new `domain/` is described in [domain.md](domain.md). This section describes the previous
+> one, now in `old/domain/`, which the code of `application/` and `infrastructure/` in `old/` still imports.
+
 Pure data, no file or network access, with one file per concept. `entities/` and `value_objects/` each have three
 subfolders by what uses them:
 
 ```text
-domain/
+old/domain/
   entities/
     llm_request/    payload.py                       what is sent to a model
     llm_response/   action.py, response.py, tokens_usage.py   what comes back
@@ -348,11 +351,11 @@ response mapper builds them from the LLM's JSON, one function per section.
 - **A new flow:** a file in `flows/` (its steps in order, `pause_if` and `retry_on_status`, `on_pause` and `on_resume` if a step can ask, `result_from`) and a profile in `profiles/` that names it; no Python while it uses the steps, conditions and hooks that exist (`scripts/check_agent.py` says what is wrong)
   (the client chooses the profile; the domain in the schema and the triage prompt only if it is a new one).
 - **A new domain value:** `schema/response/general/full.schema.json` (then `python scripts/split_schemas.py --write`),
-  `domain/value_objects/llm_response/task_category/domain.py`, the triage prompt, and the client's table from domain to profile (`docs/api/api.md`).
+  `old/domain/value_objects/llm_response/task_category/domain.py`, the triage prompt, and the client's table from domain to profile (`docs/api/api.md`).
 - **A new field in an answer:** the full schema, the prompt, the domain object and the response mapper, together
   (`rules/schemas-and-prompts.md`, section 4).
 - **A new provider:** a row in `infrastructure/outbound/llm/shared/providers/routes.py`, its key and URL in `LLMConfig`, its
-  models in `domain/value_objects/llm_request/model_catalog.py`. A provider with limits of its own on the schema (Claude) gets its own copy of it inside the adapter (`shared/schemas/anthropic_schema.py`), never a change of the schemas of the phases.
+  models in `old/domain/value_objects/llm_request/model_catalog.py`. A provider with limits of its own on the schema (Claude) gets its own copy of it inside the adapter (`shared/schemas/anthropic_schema.py`), never a change of the schemas of the phases.
 
 If a change alters a prompt, a schema, a model (a model set or a profile too: a profile block pins the models of its profile) or a message format, regenerate the golden file on purpose
 (`UPDATE_GOLDEN=1 python -m pytest tests/test_flow_golden.py`) and read the diff first.

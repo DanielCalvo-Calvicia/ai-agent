@@ -1,6 +1,6 @@
 # The domain layout (T-09)
 
-**Planned, agreed by the maintainer on 2026-11-16; nothing is built.** It is written from scratch with `old/` as the reference ([Q12](../../setup/questionnaires/Q12_domain-base-objects.md), [T-09.1](T-09.1_decisions.md)). This is the target of epic [T-09](T-09_domain-base-objects.md); [ADR-020](../../decisions/ADR-020-domain-base-objects.md) gives the reasons. Do not read it as the present layout: `docs/architecture/architecture.md` describes what exists. When T-09 is done, `docs/architecture/domain.md` replaces this file as the description.
+**Built on 2026-11-16 and 2026-11-17 (T-09.1 to T-09.9); this file is the plan, kept with the differences each task found, and [docs/architecture/domain.md](../../architecture/domain.md) is the description of what exists.** It was written from scratch with `old/` as the reference ([Q12](../../setup/questionnaires/Q12_domain-base-objects.md), [T-09.1](T-09.1_decisions.md)). This was the target of epic [T-09](T-09_domain-base-objects.md); [ADR-020](../../decisions/ADR-020-domain-base-objects.md) gives the reasons. Do not read it as the present layout: where a task file says it differs (and it says so in its *Result*), the task file is right, and `domain.md` is read from the real files.
 
 ## Rules
 

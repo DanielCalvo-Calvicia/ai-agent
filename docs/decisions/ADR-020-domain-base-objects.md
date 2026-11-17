@@ -1,6 +1,6 @@
 # ADR-020 — The domain layer is a set of base objects (`domain/base_objects/<object>/`) with one-way layers, plus `operations/`, written from scratch
 
-**Status:** Accepted (2026-11-16, by the maintainer in [Q12](../setup/questionnaires/Q12_domain-base-objects.md); epic [T-09](../tasks/T-09_domain-base-objects/T-09_domain-base-objects.md)). Nothing is built yet. It changes where objects live and splits some classes by responsibility; the data folders and the JSON schema do not change. The layout is [domain-layout.md](../tasks/T-09_domain-base-objects/domain-layout.md).
+**Status:** Accepted (2026-11-16, by the maintainer in [Q12](../setup/questionnaires/Q12_domain-base-objects.md); epic [T-09](../tasks/T-09_domain-base-objects/T-09_domain-base-objects.md)). **Built on 2026-11-16 and 2026-11-17** (T-09.1 to T-09.9; see *What was built* below). It changes where objects live and splits some classes by responsibility; the data folders and the JSON schema do not change. The layout is [domain-layout.md](../tasks/T-09_domain-base-objects/domain-layout.md).
 
 ## Context
 
@@ -34,6 +34,21 @@ The first plan moved the code piece by piece with a shim at every old path. On 2
 - **Decision 10 makes the domain stricter than the old service in the places T-09.1 lists** (for example a primary intent outside the schema's six, which the old code accepted). What the service does with a rejected model answer is not decided here: it is an open point of the `application/` redesign (T-10, not planned yet).
 - Package names use underscores; the new file names are the final ones (`action_id`, `task_domain`, `next_step_status`...), nothing is renamed later.
 - The documents of the other layers keep a "code in `old/`" note until their redesign.
+
+## What was built (2026-11-17)
+
+The domain has 218 modules (198 in 14 base objects, 20 in `operations/`) and 1919 tests under `tests/domain/`; every real file of the data folders loads into its typed object and is written back exactly as it is. Described in [docs/architecture/domain.md](../architecture/domain.md). What differs from the plan above, each in its task file:
+
+- **`Flow`, `Step` and `Profile` are declarations**, as decided; a profile that lists its own steps holds an anonymous `Flow` named like the profile (T-09.7). `FlowState` is data only and its seven responsibilities are nine functions in `flow/helpers/` (T-09.6).
+- **`SessionMetrics` is in `session/entities/` as data only**; the roll-ups are `operations/metrics` (T-09.8, T-09.9).
+- **Ids are not made in the domain** (`SessionId`, `PauseId`): the application makes them.
+- **`operations/` returns reports instead of raising:** the assembly checks give an `AssemblyReport`, so one wrong profile disables only itself; `raise_on_errors` is the strict mode (T-09.9).
+- **`check_response_schema` stayed a test tool** (`tests/domain/layout_rules.py`): it reads files, which an operation may not do.
+- **Cross-object checks live in `operations/assembly`**, not in the objects: a flow lists declared steps, a model set names steps that have a model, a profile's overrides name steps of its flow, and so on (T-09.6, T-09.7, T-09.9).
+- **`session` may import `mcp`** (`SessionMetrics` holds `ToolCallRecord`), and `step` may import `model_set` and `mcp`: the table of layers in `layout_rules.py` was widened in T-09.6 and T-09.8.
+- **The rules stricter than the old code** are listed in each task file and gathered in T-09.12.
+
+Dropped from the first plan: `StepDefinition`, `StepInfo`, `retry_rule`, `result_source` (a step is a `Step`, `retry_on_status` is a bool of `StepRef`, `result_from` a `StepName`), `step_activity` as an object (a table of `operations/failure`).
 
 ## Open points
 

@@ -11,4 +11,5 @@ CONDITIONS: Dict[PauseConditionName, Callable[[FlowState], bool]] = {
 
 
 def should_pause(condition: PauseConditionName, state: FlowState) -> bool:
+    """Whether the flow must stop after the step that just wrote `state` and ask the user, by the named condition of its `pause_if`."""
     return CONDITIONS[condition](state)
