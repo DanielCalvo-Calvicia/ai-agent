@@ -168,3 +168,10 @@ class TestPrompt:
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
             Prompt("x").text = "y"
+
+
+class TestPromptRefWrittenBack:
+    def test_it_is_written_as_a_profile_writes_it(self):
+        assert PromptRef(file="prompts/x.txt").to_dict() == {"file": "prompts/x.txt"} and PromptRef(text="Be short.").to_dict() == {"text": "Be short."}
+        for ref in (PromptRef(file="prompts/x.txt"), PromptRef(text="Be short.")):
+            assert PromptRef.from_dict(ref.to_dict()) == ref

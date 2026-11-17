@@ -51,6 +51,7 @@ domain/
 │   │   │   ├── value_enum.py                                 # ValueEnum: base of the enums that are the values of a schema property (of(): the member or InvalidValue)
 │   │   │   ├── non_blank_text.py                             # NonBlankText: base of the value objects that are one text, never blank
 │   │   │   ├── flag.py                                       # Flag: base of the value objects that are one true-or-false (a real bool)
+│   │   │   ├── sha256_hex.py                                 # Sha256Hex: base of the hash values (TokenHash, ProfileHash): 64 lower-case hex characters
 │   │   │   └── text_list.py                                  # TextList: base of the value objects that are a list of non-blank texts
 │   │   ├── entities/
 │   │   └── errors/
@@ -199,7 +200,7 @@ domain/
 │   ├── prompt/                                               # L1: imports _shared
 │   │   ├── prompt.py                                         # Prompt: the text of a step's prompt and where it came from
 │   │   ├── value_objects/
-│   │   │   ├── prompt_ref.py                                 # PromptRef: a file under prompts/ or inline text
+│   │   │   ├── prompt_ref.py                                 # PromptRef: a file under prompts/ or inline text (from_dict / to_dict)
 │   │   │   ├── prompt_override.py                            # PromptOverride: append or replace, per profile and step
 │   │   │   └── schema_ref.py                                 # SchemaRef: which response schema a step uses
 │   │   ├── entities/
@@ -239,7 +240,7 @@ domain/
 │   │   │   ├── transport.py                                  # Transport: sse | streamable_http | stdio
 │   │   │   ├── job_settings.py                               # JobSettings: protocol name, read tool, cancel tool, recall tools (ADR-018)
 │   │   │   ├── tool_scope.py                                 # ToolScope: the tools one step may use
-│   │   │   ├── tool_limit.py                                 # ToolLimit: a `tools` limit of a profile, flow or step (the one copy)
+│   │   │   ├── tool_limit.py                                 # ToolLimit: a `tools` limit of a profile, flow or step (the one copy); from_value refuses what is not an object; to_dict
 │   │   │   ├── tool_outcome.py                               # ToolOutcome: how a tool call ended (12 values)
 │   │   │   ├── tool_call_record.py                           # ToolCallRecord: name, outcome, duration, tries (never arguments or answers)
 │   │   │   ├── tool_wait_budget.py                           # ToolWaitBudget: the time a message may spend waiting for tools (immutable)
@@ -298,20 +299,28 @@ domain/
 │   │       └── new_state.py                                      # STATE_OF_STEP, state_class_for, new_state: which state class a flow starts with
 │   │
 │   ├── profile/                                              # L6: imports flow, step, prompt, model_set, mcp
-│   │   ├── profile.py                                        # Profile: a named flow or step list, its ModelSet, prompt overrides, input needs
+│   │   ├── profile.py                                            # Profile: DECLARATION of one profiles/<name>.json: a flow name OR its own steps (an anonymous Flow named like the profile), ModelChoice, ToolLimit, inputs, overrides. Runs nothing
 │   │   ├── value_objects/
-│   │   │   ├── profile_name.py                               # ProfileName + DEFAULT_PROFILE ("default": needs no token)
-│   │   │   ├── profile_hash.py                               # ProfileHash: SHA-256 of what a profile is made of, without its token hash
-│   │   │   ├── token_hash.py                                 # TokenHash + NO_HASH
-│   │   │   ├── access_decision.py                            # AccessDecision: allowed or not, and the reason
-│   │   │   ├── access_reason.py                              # unknown_or_disabled_profile, no_token, wrong_token
-│   │   │   ├── input_needs.py                                # requires / accepts: the inputs a request must or may carry
-│   │   │   └── default_return.py                             # what the profile answers when the request names no `return`
-│   │   ├── entities/
+│   │   │   ├── profile_name.py                               # ProfileName (lower case, digits, `_`) + DEFAULT_PROFILE ("default": needs no token)
+│   │   │   ├── token_hash.py                                 # TokenHash (Sha256Hex) + NO_HASH, the placeholder of 64 zeros
+│   │   │   ├── profile_hash.py                               # ProfileHash (Sha256Hex): the hash of what a profile is made of, without its token hash
+│   │   │   ├── access_reason.py                              # unknown_or_disabled_profile, no_token, wrong_token (for the log only)
+│   │   │   ├── access_decision.py                            # AccessDecision: granted, or refused with an AccessReason
+│   │   │   ├── input_needs.py                                # InputNeeds: requires / accepts, the state fields a request must or may carry
+│   │   │   ├── default_return.py                             # DefaultReturn: text | full
+│   │   │   ├── profile_settings.py                           # ProfileSettings: history_turns, max_mcp_calls_per_message (checked, not applied yet)
+│   │   │   ├── step_override.py                              # StepOverride: `overrides.<step>`: models, tools, prompt_replace, prompt_append (PromptRef)
+│   │   │   ├── flow_override.py                              # FlowOverride: `flows.<flow>`: models, tools, models of single steps
+│   │   │   └── tested_on.py                                  # TestedOn: the day of the last real run, YYYY-MM-DD (a note, not hashed)
+│   │   ├── entities/                                         # (empty: a profile has no identity beyond its name)
 │   │   ├── helpers/
-│   │   │   └── token_check.py                                # sha256_hex + constant-time (hmac) comparison with a TokenHash
+│   │   │   ├── token_check.py                                # hash_token, token_matches: constant-time (hmac.compare_digest), a placeholder matches nobody
+│   │   │   ├── decide_access.py                              # decide_access(name, profile or None, token) -> AccessDecision
+│   │   │   ├── check_inputs.py                               # accepted_inputs (missing / unknown), check_plain_input, the lists of structured, plain and internal inputs
+│   │   │   ├── check_waiting_run.py                          # a waiting run is resumed only by a profile that runs the same flow (ProfileMismatch)
+│   │   │   └── compute_profile_hash.py                       # compute_profile_hash(profile, flow files, model set files, prompt texts): the old algorithm, byte for byte
 │   │   └── errors/
-│   │       ├── inputs_error.py                               # InputsError: a request's inputs are missing or invalid
+│   │       ├── inputs_error.py                               # InputsError (code MISSING_INPUT | INVALID_INPUT): a request's inputs are missing or invalid
 │   │       └── profile_mismatch.py                           # ProfileMismatch: the waiting run's flow is not the one of the profile asked
 │   │
 │   ├── session/                                              # L7: imports user, profile, flow, llm, movement
@@ -336,11 +345,12 @@ domain/
 │   │       └── session_not_found.py                          # SessionNotFound: the id is unknown (API: SESSION_NOT_FOUND)
 │   │
 │   └── agent_configuration/                                                # L7: imports profile, flow, step, prompt, model_set
-│       ├── agent_configuration.py                                          # AgentConfiguration: read-only registry of profiles, flows, StepDefinitions, Prompts + report
+│       ├── agent_configuration.py                                          # AgentConfiguration: read-only registry (profiles, flows, steps, model sets, step prompts by name) + the AssemblyReport; profile(), flow_of(), step(), prompt_of()
 │       ├── value_objects/
+│       │   ├── problem_kind.py                               # ProblemKind: profiles, flows, step_defs, model_sets, state_fields
 │       │   └── problem_key.py                                # ProblemKey: "<kind>/<name>" ("profiles/special", "flows/fast")
 │       ├── entities/
-│       │   └── assembly_report.py                            # AssemblyReport: problems per ProblemKey, disabled profiles and why
+│       │   └── assembly_report.py                            # AssemblyReport: problems per ProblemKey; disabled() profiles and why; all_problems()
 │       └── errors/
 │           └── unknown_profile.py                            # UnknownProfile: a missing or disabled profile (INVALID_PROFILE)
 │

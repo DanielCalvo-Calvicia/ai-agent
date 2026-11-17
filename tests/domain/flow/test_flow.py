@@ -59,6 +59,7 @@ class TestStepRef:
         ({"step": "a", "pause_it": "needs_user_input"}, "'pause_it'"),
         ({"step": "a", "pause_if": "invented"}, "needs_user_input"),
         ({"step": "a", "retry_on_status": "yes"}, "retry_on_status must be true or false"),
+        ({"step": "a", "tools": ["s"]}, "tools must be an object"),
         ({}, "Step name cannot be empty"),
         ({"step": ""}, "Step name cannot be empty"),
         (3, "a step of a flow is a name or an object"),
@@ -107,6 +108,8 @@ class TestFlow:
         ({"surprise": 1}, "unknown key 'surprise'"),
         ({"about": 3}, "about must be a text"),
         ({"models": {"default": ["gemini-3.1-flash-lite"]}}, "must be a list of model ids or the name of a model set"),
+        ({"tools": "dynamics"}, "tools must be an object"),
+        ({"tools": {"server": ["s"]}}, "'server'"),
     ])
     def test_a_wrong_flow_is_refused_and_says_what_is_wrong(self, changes, message):
         with pytest.raises(InvalidValue, match=message):

@@ -73,7 +73,7 @@ class Flow:
             about=about,
             on_pause=HookName.of(data["on_pause"]) if data.get("on_pause") is not None else None,
             on_resume=HookName.of(data["on_resume"]) if data.get("on_resume") is not None else None,
-            tools=ToolLimit.of(data["tools"]) if isinstance(data.get("tools"), Mapping) else None,
+            tools=ToolLimit.from_value(data["tools"]) if data.get("tools") is not None else None,
             models=ModelChoice.from_value(data["models"]) if data.get("models") is not None else None,
         )
 
@@ -89,7 +89,7 @@ class Flow:
             data["on_resume"] = self.on_resume.value
         data["result_from"] = self.result_from.value
         if self.tools is not None:
-            data["tools"] = {"servers": sorted(self.tools.servers), "tools": sorted(self.tools.tools)}
+            data["tools"] = self.tools.to_dict()
         if self.models is not None:
             data["models"] = self.models.to_value()
         return data

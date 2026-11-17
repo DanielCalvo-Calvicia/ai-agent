@@ -133,7 +133,7 @@ class Step:
             function=FunctionName(data["function"]) if "function" in data else None,
             functions=StepFunctions.from_dict(data["functions"]) if "functions" in data else StepFunctions(),
             write_always=data.get("write_always", False),
-            tools=ToolLimit.of(data["tools"]) if "tools" in data else None,
+            tools=ToolLimit.from_value(data["tools"]) if data.get("tools") is not None else None,
             data_reads=tuple(data_reads),
         )
 
@@ -166,7 +166,7 @@ class Step:
         if not self.functions.is_empty():
             data["functions"] = self.functions.to_dict()
         if self.tools is not None:
-            data["tools"] = {"servers": sorted(self.tools.servers), "tools": sorted(self.tools.tools)}
+            data["tools"] = self.tools.to_dict()
         if self.data_reads:
             data["data"] = {"reads": list(self.data_reads)}
         return data

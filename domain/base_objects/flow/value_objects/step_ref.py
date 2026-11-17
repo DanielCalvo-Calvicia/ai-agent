@@ -38,7 +38,7 @@ class StepRef:
             step=StepName(item.get("step")),
             pause_if=PauseConditionName.of(item["pause_if"]) if item.get("pause_if") is not None else None,
             retry_on_status=item.get("retry_on_status", False),
-            tools=ToolLimit.of(item["tools"]) if isinstance(item.get("tools"), Mapping) else None,
+            tools=ToolLimit.from_value(item["tools"]) if item.get("tools") is not None else None,
         )
 
     def to_entry(self) -> Dict[str, Any]:
@@ -48,5 +48,5 @@ class StepRef:
         if self.retry_on_status:
             entry["retry_on_status"] = True
         if self.tools is not None:
-            entry["tools"] = {"servers": sorted(self.tools.servers), "tools": sorted(self.tools.tools)}
+            entry["tools"] = self.tools.to_dict()
         return entry

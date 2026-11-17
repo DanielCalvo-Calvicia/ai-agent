@@ -1,0 +1,25 @@
+import re
+
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from domain.base_objects._shared.value_objects.non_blank_text import NonBlankText
+
+DEFAULT_PROFILE = "default"        # the profile a request with no `profile` runs: the only one that needs no token
+
+_PROFILE_NAME = re.compile(r"[a-z0-9][a-z0-9_]*")
+
+
+class ProfileName(NonBlankText):
+    """The public name of a profile, what a client sends in `profile` and the name of its file: lower-case letters, digits and `_`, starting with a letter or a digit.
+
+    It is not an enum: a profile is a file, and a new file is a new profile.
+    """
+    label = "Profile name"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not _PROFILE_NAME.fullmatch(self.value):
+            raise InvalidValue(f"Profile name {self.value!r} must use lower-case letters, digits and `_`, and start with a letter or a digit.")
+
+    @property
+    def is_default(self) -> bool:
+        return self.value == DEFAULT_PROFILE

@@ -77,6 +77,24 @@ class TestToolLimit:
         with pytest.raises(InvalidValue, match="not blank"):
             ToolLimit.of(definition)
 
+    def test_a_key_other_than_servers_and_tools_is_refused(self):
+        with pytest.raises(InvalidValue, match="'server'"):
+            ToolLimit.of({"server": [DYN]})
+
+    @pytest.mark.parametrize("value", ["dynamics", ["a"], 3, True])
+    def test_what_a_file_writes_under_tools_must_be_an_object(self, value):
+        with pytest.raises(InvalidValue, match="must be an object"):
+            ToolLimit.from_value(value)
+        assert ToolLimit.from_value({"servers": [DYN]}) == ToolLimit.of({"servers": [DYN]})
+
+    def test_it_is_written_as_a_file_writes_it(self):
+        assert ToolLimit.of({"servers": [DYN]}).to_dict() == {"servers": [DYN]}
+        assert ToolLimit.of({"tools": ["a"]}).to_dict() == {"tools": ["a"]}
+        assert ToolLimit.of({"servers": [DYN, AWS], "tools": ["b", "a"]}).to_dict() == {"servers": sorted([DYN, AWS]), "tools": ["a", "b"]}
+        assert ToolLimit.of({}).to_dict() == {"servers": []}                          # no tool at all stays written
+        for limit in (ToolLimit.of({"servers": [DYN]}), ToolLimit.of({"tools": ["a"]}), ToolLimit(), ToolLimit.of({"servers": ["s"], "tools": ["a"]})):
+            assert ToolLimit.of(limit.to_dict()) == limit
+
     def test_it_is_immutable_and_compares_by_value(self):
         assert ToolLimit.of({"servers": [DYN]}) == ToolLimit.of({"servers": [DYN]})
         with pytest.raises(dataclasses.FrozenInstanceError):

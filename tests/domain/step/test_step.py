@@ -65,6 +65,11 @@ class TestAnLlmStep:
         with pytest.raises(InvalidValue, match="under prompts/"):
             Step.from_dict({**LLM, "prompt": {"file": "elsewhere/x.txt"}})
 
+    @pytest.mark.parametrize("tools", ["dynamics", ["a"], {"server": ["a"]}])
+    def test_tools_that_are_not_an_object_with_servers_and_tools_are_refused_not_ignored(self, tools):
+        with pytest.raises(InvalidValue):
+            Step.from_dict({**LLM, "tools": tools})
+
     def test_it_can_name_functions_and_always_write_and_limit_its_tools(self):
         step = Step.from_dict({**LLM, "functions": {"input": "message_with_history"}, "write_always": True, "tools": {"servers": ["s"]}, "data": {"reads": ["x"]}})
         assert step.functions.input.value == "message_with_history" and step.write_always is True

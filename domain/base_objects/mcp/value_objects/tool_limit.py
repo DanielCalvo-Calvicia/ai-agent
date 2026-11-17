@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, FrozenSet, Mapping
+from typing import Any, Dict, FrozenSet, Mapping
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
@@ -24,6 +24,9 @@ class ToolLimit:
     @classmethod
     def of(cls, definition: Mapping[str, Any]) -> "ToolLimit":
         """From the `tools` object of a level: `{"servers": [...], "tools": [...]}`, each part optional."""
+        unknown = [key for key in definition if key not in ("servers", "tools")]
+        if unknown:
+            raise InvalidValue(f"The tools of a level have the key {unknown[0]!r}, which is not one of: servers, tools.")
         parts = {}
         for name in ("servers", "tools"):
             value = definition.get(name) or ()
@@ -31,6 +34,22 @@ class ToolLimit:
                 raise InvalidValue(f"The {name} of a tool limit must be a list of names, not {value!r}.")
             parts[name] = value
         return cls(frozenset(parts["servers"]), frozenset(parts["tools"]))
+
+    @classmethod
+    def from_value(cls, value: Any) -> "ToolLimit":
+        """From what a file writes under `tools`: an object. Anything else (a text, a list) is refused, never read as no limit."""
+        if not isinstance(value, Mapping):
+            raise InvalidValue(f"tools must be an object with `servers` and `tools`, not {value!r}.")
+        return cls.of(value)
+
+    def to_dict(self) -> Dict[str, Any]:
+        """As a file writes it: `tools` only when there are some; `servers` when there are some or when nothing at all is allowed (`{"servers": []}`)."""
+        data: Dict[str, Any] = {}
+        if self.servers or not self.tools:
+            data["servers"] = sorted(self.servers)
+        if self.tools:
+            data["tools"] = sorted(self.tools)
+        return data
 
     def allows(self, server: str, tool: str) -> bool:
         return server in self.servers or tool in self.tools or f"{server}.{tool}" in self.tools

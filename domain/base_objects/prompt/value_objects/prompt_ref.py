@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
@@ -34,3 +34,7 @@ class PromptRef:
             raise InvalidValue('A prompt reference must be {"file": "prompts/..."} or {"text": "..."}.')
         source, content = next(iter(value.items()))
         return cls(**{source: content})
+
+    def to_dict(self) -> Dict[str, str]:
+        """As a profile writes it: `{"file": "prompts/..."}` or `{"text": "..."}`."""
+        return {"file": self.file} if self.file is not None else {"text": self.text}
