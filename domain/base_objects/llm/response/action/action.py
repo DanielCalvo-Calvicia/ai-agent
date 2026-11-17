@@ -45,6 +45,9 @@ class Action:
            output: Optional[str] = None, error: Optional[str] = None) -> "Action":
         """An action from plain values. A part that is empty is None: an empty `action_type`, `dependencies`, `required_inputs`,
         `output` or `error` gives no object, and the MCP context is built only when the server, the tool and the arguments are all given."""
+        for name, value in (("dependencies", dependencies), ("required_inputs", required_inputs)):
+            if isinstance(value, str):          # a text is not a list: it must not be split into letters
+                raise InvalidValue(f"{name} must be a list of texts, not {value!r}.")
         dependency_list = list(dependencies or [])
         input_list = list(required_inputs or [])
         return cls(

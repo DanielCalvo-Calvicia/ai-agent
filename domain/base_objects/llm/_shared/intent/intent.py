@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, Mapping
 
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm._shared.intent.value_objects.confidence import DEFAULT_HIGH_CONFIDENCE, Confidence
 from domain.base_objects.llm._shared.intent.value_objects.primary_intent import PrimaryIntent
 from domain.base_objects.llm._shared.intent.value_objects.secondary_intents import SecondaryIntents
@@ -16,6 +17,8 @@ class Intent:
     @classmethod
     def of(cls, primary: str, secondary: Iterable[str] = (), confidence: float = 0.0) -> "Intent":
         """An intent from plain values: the primary as its text, the others as a list, the confidence as a number."""
+        if isinstance(secondary, str):          # a text is not a list: it must not be split into letters
+            raise InvalidValue(f"The secondary intents must be a list of texts, not {secondary!r}.")
         return cls(PrimaryIntent.of(primary), SecondaryIntents(tuple(secondary)), Confidence(confidence))
 
     @classmethod

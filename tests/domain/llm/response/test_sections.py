@@ -129,6 +129,12 @@ class TestNextStep:
         with pytest.raises(InvalidValue, match="proceed, awaiting_user_input, awaiting_confirmation, retry, error, complete"):
             NextStep.of(status)
 
+    def test_the_requested_user_input_is_a_list_a_text_is_not_split_into_letters(self):
+        with pytest.raises(InvalidValue, match="requested_user_input must be a list of texts"):
+            NextStep.of("awaiting_user_input", requested_user_input="city")
+        with pytest.raises(InvalidValue, match="requested_user_input must be a list of texts"):
+            NextStep.from_dict({"status": "awaiting_user_input", "requested_user_input": "city"})
+
     def test_a_ready_to_execute_that_is_not_a_bool_is_refused(self):
         with pytest.raises(InvalidValue):
             NextStep.of("proceed", "yes")

@@ -68,6 +68,13 @@ class TestHowItIsMade:
         context = _action(server_id=" dynamics ", tool_name="\tcustomer_card\n", parameters={"a": 1}).mcp_context
         assert (context.server_id.value, context.tool_name.value) == ("dynamics", "customer_card")
 
+    @pytest.mark.parametrize("name", ["dependencies", "required_inputs"])
+    def test_a_text_is_not_a_list_it_is_not_split_into_letters(self, name):
+        with pytest.raises(InvalidValue, match=f"{name} must be a list of texts"):
+            Action.of("a1", "d", **{name: "a1"})
+        with pytest.raises(InvalidValue, match=f"{name} must be a list of texts"):
+            Action.from_dict({"id": "a1", "description": "d", name: "city"})
+
     def test_a_bad_dependency_or_input_is_refused_when_the_action_is_made(self):
         with pytest.raises(InvalidValue):
             _action(dependencies=[""])

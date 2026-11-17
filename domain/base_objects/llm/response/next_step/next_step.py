@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, Mapping, Optional
 
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.response.next_step.value_objects.blocking_reason import BlockingReason
 from domain.base_objects.llm.response.next_step.value_objects.next_step_status import NextStepStatus
 from domain.base_objects.llm.response.next_step.value_objects.ready_to_execute import ReadyToExecute
@@ -28,6 +29,8 @@ class NextStep:
            blocking_reason: Optional[str] = None, requested_user_input: Optional[Iterable[str]] = None,
            retry_action_id: Optional[str] = None) -> "NextStep":
         """A next step from plain values. A text or a list that is empty, and a `ready_to_execute` that is None, give no object."""
+        if isinstance(requested_user_input, str):          # a text is not a list: it must not be split into letters
+            raise InvalidValue(f"requested_user_input must be a list of texts, not {requested_user_input!r}.")
         inputs = list(requested_user_input or [])
         return cls(
             status=NextStepStatus.of(status),

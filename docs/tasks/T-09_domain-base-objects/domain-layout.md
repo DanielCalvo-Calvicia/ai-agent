@@ -219,30 +219,37 @@ domain/
 │   │       └── speech_seconds.py                             # speech_seconds(reply, chars_per_second)
 │   │
 │   ├── model_set/                                            # L3: imports llm/_shared
-│   │   ├── model_set.py                                      # ModelSet: step -> ordered ModelIds (first answers, rest are fallback)
+│   │   ├── model_set.py                                      # ModelSet: `default` and one ordered FallbackList per step name (read from a file of model_sets/)
 │   │   ├── value_objects/
-│   │   │   ├── fallback_list.py                              # FallbackList: the ordered, non-empty list of one step
+│   │   │   ├── fallback_list.py                              # FallbackList: the ordered, non-empty list of one step (first answers, rest are fallback)
 │   │   │   ├── model_price.py                                # price per million input / output tokens
 │   │   │   └── model_set_name.py                             # ModelSetName + DEFAULT_MODEL_SET ("proven")
 │   │   ├── entities/
 │   │   │   └── price_list.py                                 # PriceList: prices of every model the service knows
 │   │   └── helpers/
-│   │       └── check_model_set.py                            # a model set is well formed (lists, known ids)
+│   │       └── check_model_set.py                            # a file of model_sets/ gives its ModelSet, or a ConfigError that names the file (not: which keys are steps)
 │   │
 │   ├── mcp/                                                  # L3: imports llm, _shared
-│   │   ├── mcp.py                                            # McpServer: name, allowed tools, job protocol name
+│   │   ├── mcp.py                                            # McpServer: transport, url or command, allowed tools, job settings (a server of mcps/*.json)
 │   │   ├── value_objects/
+│   │   │   ├── server_name.py                                # ServerName: the key of a server in its file
+│   │   │   ├── transport.py                                  # Transport: sse | streamable_http | stdio
+│   │   │   ├── job_settings.py                               # JobSettings: protocol name, read tool, cancel tool, recall tools (ADR-018)
 │   │   │   ├── tool_scope.py                                 # ToolScope: the tools one step may use
 │   │   │   ├── tool_limit.py                                 # ToolLimit: a `tools` limit of a profile, flow or step (the one copy)
+│   │   │   ├── tool_outcome.py                               # ToolOutcome: how a tool call ended (12 values)
 │   │   │   ├── tool_call_record.py                           # ToolCallRecord: name, outcome, duration, tries (never arguments or answers)
-│   │   │   ├── tool_failures.py                              # ToolFailures: the signal a tool failure raises
-│   │   │   ├── tool_wait_budget.py                           # ToolWaitBudget: the time a message may spend waiting for tools
+│   │   │   ├── tool_wait_budget.py                           # ToolWaitBudget: the time a message may spend waiting for tools (immutable)
 │   │   │   └── direct_call.py                                # DirectCall: a tool called in code, with no model
 │   │   ├── entities/
+│   │   │   └── tool_failures.py                              # ToolFailures: what a step learned about its calls (the context variable is the application's)
 │   │   └── helpers/
-│   │       ├── action_tree.py                                # subactions_of, in_execution_order (uses llm Action)
+│   │       ├── action_tree.py                                # subactions_of, action_type_of, in_execution_order (uses llm Action)
 │   │       ├── action_outputs.py                             # with_outputs: merge dependency and sub-action outputs into inputs
-│   │       └── confirmation_block.py                         # mark_mcp_actions_blocked + BLOCKED_BY_CONFIRMATION
+│   │       ├── confirmation_block.py                         # mark_mcp_actions_blocked + BLOCKED_BY_CONFIRMATION
+│   │       ├── direct_call_of.py                             # direct_call_of(action): the call code can make for an action, or None
+│   │       ├── read_only_check.py                            # read_only_refusal: why the fast path does not run a tool (ADR-019)
+│   │       └── contract_shape.py                             # has_contract_shape(text): an answer that starts with the `key: value` lines of the contract
 │   │
 │   ├── step/                                                 # L4: imports prompt, llm/_shared
 │   │   ├── step.py                                           # Step: DECLARATION. name, id, kind, labels, intent, format, reads, writes
@@ -333,6 +340,7 @@ domain/
 └── operations/                                               # L8: may import any base object; nothing imports operations
     ├── assembly/
     │   ├── check_data_flow.py                                # every step reads only what an earlier step writes
+    │   ├── check_step_names.py                               # the keys of a model set and the overrides of a profile are steps (the part of the old check_model_set that needs the steps)
     │   ├── check_response_schema.py                          # each object's value_objects/ equal the properties of full.schema.json
     │   └── raise_on_errors.py                                # strict mode: the first problem of an AssemblyReport becomes a ConfigError
     ├── models/

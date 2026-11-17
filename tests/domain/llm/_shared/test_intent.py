@@ -99,6 +99,12 @@ class TestIntent:
         intent = Intent.of("task_execution")
         assert intent.secondary.values == () and intent.confidence.value == 0.0
 
+    def test_the_secondary_intents_are_a_list_a_text_is_not_split_into_letters(self):
+        with pytest.raises(InvalidValue, match="must be a list of texts"):
+            Intent.of("information_request", "task_execution")
+        with pytest.raises(InvalidValue, match="must be a list of texts"):
+            Intent.from_dict({"primary": "information_request", "secondary": "task_execution"})
+
     def test_an_empty_primary_is_refused(self):
         with pytest.raises(InvalidValue):
             Intent.of("", [], 0.5)

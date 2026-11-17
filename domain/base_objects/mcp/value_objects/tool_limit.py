@@ -1,0 +1,40 @@
+from dataclasses import dataclass
+from typing import Any, FrozenSet, Mapping
+
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
+
+
+@dataclass(frozen=True)
+class ToolLimit:
+    """Which tools ONE level allows (a profile, a flow, a step: PR-005 section 5, T-05.13): whole servers and/or single tools.
+
+    A tool is written `server.tool`, or as a bare name that is the tool of whichever server has it. A level that names nothing sets no limit
+    (it is not a ToolLimit at all); a level that names an empty list allows no tool. The tools a step may use are those every level that is set allows.
+    """
+    servers: FrozenSet[str] = frozenset()
+    tools: FrozenSet[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        for name in ("servers", "tools"):
+            names = getattr(self, name)
+            if any(not isinstance(item, str) or not item.strip() for item in names):
+                raise InvalidValue(f"The {name} of a tool limit are names that are not blank.")
+            object.__setattr__(self, name, frozenset(names))
+
+    @classmethod
+    def of(cls, definition: Mapping[str, Any]) -> "ToolLimit":
+        """From the `tools` object of a level: `{"servers": [...], "tools": [...]}`, each part optional."""
+        parts = {}
+        for name in ("servers", "tools"):
+            value = definition.get(name) or ()
+            if isinstance(value, str) or not isinstance(value, (list, tuple, set, frozenset)):
+                raise InvalidValue(f"The {name} of a tool limit must be a list of names, not {value!r}.")
+            parts[name] = value
+        return cls(frozenset(parts["servers"]), frozenset(parts["tools"]))
+
+    def allows(self, server: str, tool: str) -> bool:
+        return server in self.servers or tool in self.tools or f"{server}.{tool}" in self.tools
+
+    def may_use(self, server: str) -> bool:
+        """Whether some tool of the server can be allowed (a bare tool name may belong to any server)."""
+        return server in self.servers or any("." not in name or name.startswith(f"{server}.") for name in self.tools)
