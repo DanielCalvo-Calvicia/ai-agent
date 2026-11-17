@@ -1,0 +1,31 @@
+from dataclasses import dataclass
+from typing import Any, Dict, Mapping
+
+from domain.base_objects.llm.response.constraints.value_objects.language import Language
+from domain.base_objects.llm.response.constraints.value_objects.length import Length
+from domain.base_objects.llm.response.constraints.value_objects.output_format import OutputFormat
+from domain.base_objects.llm.response.constraints.value_objects.tone import Tone
+
+
+@dataclass(frozen=True)
+class Constraints:
+    """schema: constraints. What the user asked of the answer: its format, language, tone and length. All four, as the schema requires.
+
+    (The old code let an empty text through for each, a language out of five and the tone `informal`; the schema says otherwise,
+    and no step asks for this part today.)
+    """
+    output_format: OutputFormat
+    language: Language
+    tone: Tone
+    length: Length
+
+    @classmethod
+    def of(cls, format: str, language: str, tone: str, length: str) -> "Constraints":
+        return cls(OutputFormat.of(format), Language(language), Tone.of(tone), Length.of(length))
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "Constraints":
+        return cls.of(data.get("format", ""), data.get("language", ""), data.get("tone", ""), data.get("length", ""))
+
+    def to_dict(self) -> Dict[str, str]:
+        return {"format": self.output_format.value, "language": self.language.value, "tone": self.tone.value, "length": self.length.value}

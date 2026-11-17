@@ -1,0 +1,15 @@
+from dataclasses import dataclass
+from typing import Any, Dict, Mapping
+
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
+
+
+@dataclass(frozen=True)
+class ToolParameters:
+    """The JSON schema of the arguments of a tool: an object (the server's own, kept as it came)."""
+    value: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.value, Mapping):
+            raise InvalidValue(f"The parameters of a tool must be a JSON schema object, not {self.value!r}.")
+        object.__setattr__(self, "value", dict(self.value))

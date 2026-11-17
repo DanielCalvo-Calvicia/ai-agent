@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2 and T-09.3 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; layers L0 and L1 are written, the rest is not) |
+| Status | in-progress (planned 2026-11-16; T-09.1, T-09.13, T-09.2, T-09.3 and T-09.4 done, [ADR-020](../../decisions/ADR-020-domain-base-objects.md) accepted; layers L0 to L2 are written, the rest is not) |
 | Kind | epic |
 | Parent | project |
 | Depends on | — |
@@ -42,7 +42,7 @@
 | 2 | [T-09.13 Fresh-start preparation](T-09.13_fresh-start-preparation.md) | code | done (2026-11-16) |
 | 3 | [T-09.2 The guard tests](T-09.2_layer-and-shape-test.md) | test | done (2026-11-16) |
 | 4 | [T-09.3 `_shared`, `user`, `llm/_shared`, `prompt`, `movement`](T-09.3_foundation-layers.md) | code | done (2026-11-17) |
-| 5 | [T-09.4 `llm/request` and `llm/response`](T-09.4_llm-request-response.md) | code | todo |
+| 5 | [T-09.4 `llm/request` and `llm/response`](T-09.4_llm-request-response.md) | code | done (2026-11-17) |
 | 6 | [T-09.5 `model_set` and `mcp`](T-09.5_model-set-and-mcp.md) | code | todo |
 | 7 | [T-09.6 `step` and `flow`](T-09.6_step-and-flow.md) | code | todo |
 | 8 | [T-09.7 `profile` and `agent_configuration`](T-09.7_profile-and-agent.md) | code | todo |

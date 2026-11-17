@@ -47,7 +47,11 @@ domain/
 │   ├── _shared/                                              # L0: imports nothing
 │   │   ├── value_objects/
 │   │   │   ├── loaded.py                                     # Loaded: files one source could read (name -> dict) and why the others failed
-│   │   │   └── config_snapshot.py                            # ConfigSnapshot: every config file at start-up, as raw dicts
+│   │   │   ├── config_snapshot.py                            # ConfigSnapshot: every config file at start-up, as raw dicts
+│   │   │   ├── value_enum.py                                 # ValueEnum: base of the enums that are the values of a schema property (of(): the member or InvalidValue)
+│   │   │   ├── non_blank_text.py                             # NonBlankText: base of the value objects that are one text, never blank
+│   │   │   ├── flag.py                                       # Flag: base of the value objects that are one true-or-false (a real bool)
+│   │   │   └── text_list.py                                  # TextList: base of the value objects that are a list of non-blank texts
 │   │   ├── entities/
 │   │   └── errors/
 │   │       ├── domain_error.py                               # DomainError: base of every domain exception
@@ -87,15 +91,13 @@ domain/
 │   │   │
 │   │   ├── request/                                          # L2: imports llm/_shared
 │   │   │   ├── request.py                                    # Request (Payload in old/): intent, model, system prompt, message, sampling, format, tools
-│   │   │   ├── helpers/
-│   │   │   │   └── request_validation.py                     # the cross-field rules Payload.__post_init__ holds today
 │   │   │   ├── message/
 │   │   │   │   ├── message.py                                # Message: one chat message
 │   │   │   │   └── value_objects/
-│   │   │   │       ├── role.py                               # Role: system, user, assistant
+│   │   │   │       ├── role.py                               # Role: system, user, assistant, tool
 │   │   │   │       └── content.py                            # Content: the text of the message
 │   │   │   ├── tool/
-│   │   │   │   ├── tool_definition.py                        # ToolDefinition: what the model is told about a tool (to_openai_dict)
+│   │   │   │   ├── tool.py                                   # ToolDefinition: what the model is told about a tool (to_openai_dict)
 │   │   │   │   └── value_objects/
 │   │   │   │       ├── tool_name.py                          # name of the tool
 │   │   │   │       ├── tool_description.py                   # description shown to the model
@@ -106,18 +108,18 @@ domain/
 │   │   │   │   └── value_objects/
 │   │   │   │       └── reasoning_effort.py                   # ReasoningEffort: low, medium, high
 │   │   │   ├── response_format/
-│   │   │   │   ├── response_format.py                        # ResponseFormat: structured (schema) or plain text
+│   │   │   │   ├── response_format.py                        # ResponseFormat: a structured answer, a name and a JSON schema (a call with none answers in plain text)
 │   │   │   │   └── value_objects/
-│   │   │   │       ├── format_kind.py                        # structured | text
+│   │   │   │       ├── schema_name.py                        # the name the provider shows for the schema
 │   │   │   │       └── json_schema.py                        # the schema a structured answer must follow
 │   │   │   ├── temperature/
-│   │   │   │   ├── temperature.py                             # Temperature: 0 to 2
+│   │   │   │   ├── temperature.py                             # Temperature: 0 to 1
 │   │   │   │   └── value_objects/                          # empty (Q12-6): only its __init__.py
 │   │   │   ├── top_p/
 │   │   │   │   ├── top_p.py                                   # TopP: 0 to 1
 │   │   │   │   └── value_objects/                          # empty (Q12-6): only its __init__.py
 │   │   │   └── max_tokens/
-│   │   │       ├── max_tokens.py                              # MaxTokens: positive limit
+│   │   │       ├── max_tokens.py                              # MaxTokens: a whole number of one or more
 │   │   │       └── value_objects/                          # empty (Q12-6): only its __init__.py
 │   │   │
 │   │   └── response/                                         # L2: imports llm/_shared
