@@ -1,6 +1,6 @@
 """T-09.2: the shape of the domain folders (docs/tasks/T-09_domain-base-objects/domain-layout.md).
 
-A base object has a root file named after its folder, `value_objects/` and `entities/` (even empty) and optionally
+A base object has a root file named after its folder, `value_objects/` (even empty) and optionally `entities/`,
 `helpers/` and `errors/`. `llm/` is a container; `llm/request` and `llm/response` hold objects; every object inside `llm/`
 is `<object>/<object>.py` plus `value_objects/`. The first test reads the real `domain/` (it passes while it is empty); the
 rest break one rule at a time in a small domain built in a temporary folder.
@@ -44,6 +44,13 @@ def test_every_base_object_of_the_layout_is_accepted():
     assert _found(files) == []
 
 
+def test_entities_are_optional_an_object_without_them_is_valid():
+    files = valid_domain()
+    for path in ("base_objects/user/entities/__init__.py", "base_objects/_shared/entities/__init__.py"):
+        del files[path]
+    assert _found(files) == []
+
+
 def test_an_empty_section_holds_only_its_init():
     files = valid_domain()
     assert files["base_objects/user/entities/__init__.py"] == ""
@@ -52,7 +59,6 @@ def test_an_empty_section_holds_only_its_init():
 
 @pytest.mark.parametrize("name, change, message", [
     ("no root file", lambda f: _without(f, "base_objects/user/user.py"), "the root file user.py is missing"),
-    ("no entities folder", lambda f: _without(f, "base_objects/user/entities/__init__.py"), "entities/ is missing"),
     ("no value_objects folder", lambda f: _without(f, "base_objects/user/value_objects/__init__.py"), "value_objects/ is missing"),
     ("a stray file", lambda f: {**f, "base_objects/user/helper.py": "x = 1\n"}, "must be its root file"),
     ("a section that is not allowed", lambda f: {**f, "base_objects/user/extra/__init__.py": ""}, "not allowed here"),
@@ -75,7 +81,6 @@ def test_an_empty_section_holds_only_its_init():
     ("an object of llm without value_objects", lambda f: _without(f, "base_objects/llm/response/user_goal/value_objects/__init__.py"), "value_objects/ is missing"),
     ("an object of llm without its root", lambda f: _without(f, "base_objects/llm/response/user_goal/user_goal.py"), "user_goal.py is missing"),
     ("an object of llm with an extra section", lambda f: {**f, "base_objects/llm/response/user_goal/entities/__init__.py": ""}, "not allowed here"),
-    ("_shared without entities", lambda f: _without(f, "base_objects/_shared/entities/__init__.py"), "entities/ is missing"),
     ("llm/_shared without value_objects", lambda f: _without(f, "base_objects/llm/_shared/value_objects/__init__.py"), "value_objects/ is missing"),
     ("operations with a folder inside a folder", lambda f: {**f, "operations/failure/deep/__init__.py": ""}, "sections hold only .py files"),
     ("operations with a stray file", lambda f: {**f, "operations/rule.py": "x = 1\n"}, "holds folders, one per purpose"),

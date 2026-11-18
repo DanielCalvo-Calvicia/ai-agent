@@ -11,9 +11,9 @@ import os
 
 import pytest
 
+from domain.base_objects.llm.response.response import Response
 from domain.base_objects.agent_configuration import AgentConfiguration
 from domain.base_objects.flow import Flow
-from domain.base_objects.llm.response.helpers.from_model_json import from_model_json
 from domain.base_objects.mcp.mcp import McpServer
 from domain.base_objects.model_set import ModelSet
 from domain.base_objects.model_set.entities.price_list import PriceList
@@ -119,7 +119,7 @@ class TestAResponseFromTheSchemas:
     def test_an_answer_made_from_the_schema_is_read_into_every_part_of_a_response(self, schema, everything):
         answer = example(schema, schema.get("$defs", {}), everything=everything)
         assert set(answer) == set(schema["required"])
-        response = from_model_json(answer, USAGE)
+        response = Response.from_model_json(answer, USAGE)
         for part in ("intent", "user_goal", "task_category", "actions", "missing_information", "constraints", "safety_and_validation", "next_step", "mcp_routing"):
             if part == "missing_information" and not everything:
                 assert response.missing_information is None                  # the schema allows an empty list, which the domain reads as nothing missing
@@ -135,7 +135,7 @@ class TestAResponseFromTheSchemas:
             for value in node["enum"]:
                 changed = json.loads(json.dumps(answer))
                 changed[section][field] = value
-                assert from_model_json(changed, USAGE) is not None, (section, field, value)
+                assert Response.from_model_json(changed, USAGE) is not None, (section, field, value)
 
     def test_the_schemas_of_the_movement_and_the_expression_flow_have_the_values_the_domain_knows(self):
         from domain.base_objects.movement.value_objects.emotion import Emotion

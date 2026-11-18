@@ -3,6 +3,7 @@ from typing import Optional, Tuple
 
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
+from domain.base_objects.llm.response.response import Response
 from domain.base_objects.movement.movement import Movement
 
 
@@ -17,3 +18,10 @@ class FlowResult:
     state: Optional[FlowState] = None           # the state it ended with
     ended_early: bool = False                   # the user cut the run short (stop or decline): the reply is final, nothing more is to be run
     gesture: bool = False                       # `movements` are an expressive gesture for the reply, not movements the user asked for
+
+    def as_response(self) -> Optional[Response]:
+        """The structured Response a run ends with, or None when it has no `user_goal` (a run of plain code: the movement of a profile that got no
+        classification, the gesture). A request adds a history entry only when it has one."""
+        if not isinstance(self.state, FlowState) or self.state.user_goal is None:
+            return None
+        return self.state.as_response()

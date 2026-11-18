@@ -6,7 +6,7 @@ import json
 import jsonschema
 import pytest
 
-from domain.base_objects.llm.response.helpers.from_model_json import from_model_json
+from domain.base_objects.llm.response.response import Response
 from tests.domain.layout_rules import SCHEMA_FILE
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
@@ -71,14 +71,14 @@ def test_the_instances_made_from_the_schema_are_valid_for_it(schema, instance):
 
 
 def test_the_domain_reads_every_instance_of_the_schema(instance):
-    response = from_model_json(instance, USAGE)
+    response = Response.from_model_json(instance, USAGE)
     assert response.intent is not None and response.user_goal is not None and response.task_category is not None
     assert response.actions and response.constraints is not None and response.safety_and_validation is not None
     assert response.next_step is not None and response.mcp_routing is not None
 
 
 def test_what_the_domain_writes_is_valid_for_the_schema(schema, instance):
-    written = from_model_json(instance, USAGE).to_dict()
+    written = Response.from_model_json(instance, USAGE).to_dict()
     assert set(written) <= set(ROOT_PROPERTIES)
     assert "missing_information" in written or not instance["missing_information"]      # an empty list is not written
     for name in written:
@@ -86,15 +86,15 @@ def test_what_the_domain_writes_is_valid_for_the_schema(schema, instance):
 
 
 def test_what_the_domain_writes_it_reads_back_the_same(instance):
-    written = from_model_json(instance, USAGE).to_dict()
-    assert from_model_json(written, USAGE).to_dict() == written
+    written = Response.from_model_json(instance, USAGE).to_dict()
+    assert Response.from_model_json(written, USAGE).to_dict() == written
 
 
 @pytest.mark.parametrize("name", ROOT_PROPERTIES)
 def test_each_property_of_the_schema_alone_is_read_and_written_back_valid(schema, name):
     """A step answers with a few properties of the schema, not all of them."""
     made = _instance(schema, True)
-    response = from_model_json({name: made[name]}, USAGE)
+    response = Response.from_model_json({name: made[name]}, USAGE)
     written = response.to_dict()
     if name == "missing_information":
         assert written["missing_information"] and len(written["missing_information"]) == 1
@@ -127,4 +127,4 @@ def test_a_value_the_schema_refuses_is_refused_by_the_domain_too(schema, name, c
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(broken, schema)
     with pytest.raises(ValueError):
-        from_model_json(broken, USAGE)
+        Response.from_model_json(broken, USAGE)

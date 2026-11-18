@@ -8,11 +8,9 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.helpers.state_loading import load_from
 from domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from domain.base_objects.llm.request.message.value_objects.role import Role
-from domain.base_objects.llm.response.helpers.from_model_json import from_model_json
 from domain.base_objects.llm.response.response import Response
 from domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
 from domain.base_objects.mcp.value_objects.tool_outcome import ToolOutcome
@@ -22,9 +20,6 @@ from domain.base_objects.session.entities.history import History
 from domain.base_objects.session.entities.pause import Pause
 from domain.base_objects.session.entities.session_metrics import SessionMetrics
 from domain.base_objects.session.errors.session_not_found import SessionNotFound
-from domain.base_objects.session.helpers.history_messages import messages_of
-from domain.base_objects.session.helpers.resolve_pause import resolve_pause
-from domain.base_objects.session.helpers.run_response import response_of
 from domain.base_objects.session.value_objects.history_entry import HistoryEntry
 from domain.base_objects.session.value_objects.history_limit import DEFAULT_HISTORY_TURNS, HistoryLimit
 from domain.base_objects.session.value_objects.pause_id import PauseId
@@ -81,7 +76,7 @@ class TestSmallValues:
 
 class TestHistoryEntry:
     def test_it_keeps_the_words_the_reply_and_the_response(self):
-        response = from_model_json(ANSWER, USAGE)
+        response = Response.from_model_json(ANSWER, USAGE)
         entry = HistoryEntry("hi", "hello", response)
         assert entry.message == "hi" and entry.reply == "hello" and entry.response is response and HistoryEntry("hi", "").response is None
 
@@ -131,10 +126,10 @@ class TestTheMessagesAreTheSameAsBefore:
         assert len(history.messages()) == 2
 
     def test_the_messages_of_nothing_are_nothing(self):
-        assert messages_of([]) == [] and History().messages() == []
+        assert History().messages() == []
 
     def test_the_response_stays_with_its_entry(self):
-        response = from_model_json(ANSWER, USAGE)
+        response = Response.from_model_json(ANSWER, USAGE)
         history = History()
         history.remember("hi", "hello", HistoryLimit(3), response)
         assert history.entries[0].response is response
@@ -155,21 +150,21 @@ class TestTheMessagesAreTheSameAsBefore:
 class TestTheResponseOfARun:
     def _classified(self):
         state = FlowState(message="hello")
-        load_from(state, from_model_json(ANSWER, USAGE))
+        state.load_from(Response.from_model_json(ANSWER, USAGE))
         return FlowResult(reply="", state=state)
 
     def test_a_run_with_a_user_goal_gives_a_response_with_every_field_of_the_state(self):
         result = self._classified()
-        response = response_of(result)
+        response = result.as_response()
         assert isinstance(response, Response)
         assert response.user_goal is result.state.user_goal and response.task_category is result.state.task_category
         assert response.intent is result.state.intent and response.next_step is result.state.next_step
 
     def test_a_run_with_no_user_goal_gives_none(self):
-        assert response_of(FlowResult(reply="x", state=FlowState(message="hello"))) is None
+        assert FlowResult(reply="x", state=FlowState(message="hello")).as_response() is None
 
     def test_a_run_of_plain_code_with_no_state_gives_none(self):
-        assert response_of(FlowResult(reply="x")) is None
+        assert FlowResult(reply="x").as_response() is None
 
 
 def _pause(pause_id="p" * 32, profile="special"):
@@ -197,6 +192,14 @@ class TestPause:
 
 
 SPECIAL, CHAT = ProfileName("special"), ProfileName("chat")
+
+
+def resolve(waiting, request_pause_id, profile, profile_named):
+    """What a message does to the question a session waits for: the session holds `waiting` (or nothing) and decides."""
+    session = Session.start("s", "u")
+    if waiting is not None:
+        session.wait_for(waiting)
+    return session.resolve_pause(request_pause_id, profile, profile_named)
 RIGHT_ID = PauseId("p" * 32)
 
 
@@ -204,39 +207,39 @@ class TestResolvePause:
     """The five cases of `SessionService._question`, plus the one that follows from them."""
 
     def test_an_id_with_nothing_waiting_is_not_found(self):
-        assert resolve_pause(None, RIGHT_ID, SPECIAL, True) == PauseResolution(refusal=PauseRefusal.PAUSE_NOT_FOUND)
+        assert resolve(None, RIGHT_ID, SPECIAL, True) == PauseResolution(refusal=PauseRefusal.PAUSE_NOT_FOUND)
 
     def test_an_id_that_is_not_the_waiting_one_is_not_found(self):
-        assert resolve_pause(_pause(), PauseId("0" * 32), SPECIAL, True).refusal is PauseRefusal.PAUSE_NOT_FOUND
+        assert resolve(_pause(), PauseId("0" * 32), SPECIAL, True).refusal is PauseRefusal.PAUSE_NOT_FOUND
 
     def test_the_right_id_and_another_profile_is_a_mismatch_and_the_run_stays_paused(self):
         waiting = _pause()
-        resolution = resolve_pause(waiting, RIGHT_ID, CHAT, True)
+        resolution = resolve(waiting, RIGHT_ID, CHAT, True)
         assert resolution.refusal is PauseRefusal.PROFILE_MISMATCH and resolution.run is None and not resolution.discarded
         assert waiting.run is not None                                      # nothing was consumed
 
     def test_the_right_id_and_the_same_profile_resumes_the_run(self):
         waiting = _pause()
-        assert resolve_pause(waiting, RIGHT_ID, SPECIAL, True) == PauseResolution(run=waiting.run)
+        assert resolve(waiting, RIGHT_ID, SPECIAL, True) == PauseResolution(run=waiting.run)
 
     def test_the_right_id_resumes_whether_or_not_the_profile_was_named_in_the_request(self):
         waiting = _pause()
-        assert resolve_pause(waiting, RIGHT_ID, SPECIAL, False).run is waiting.run
+        assert resolve(waiting, RIGHT_ID, SPECIAL, False).run is waiting.run
 
     def test_no_id_and_nothing_waiting_is_nothing(self):
-        assert resolve_pause(None, None, SPECIAL, True) == PauseResolution() == resolve_pause(None, None, SPECIAL, False)
+        assert resolve(None, None, SPECIAL, True) == PauseResolution() == resolve(None, None, SPECIAL, False)
 
     def test_no_id_and_a_profile_named_discards_the_waiting_question(self):
-        resolution = resolve_pause(_pause(), None, SPECIAL, True)
+        resolution = resolve(_pause(), None, SPECIAL, True)
         assert resolution == PauseResolution(discarded=True) and resolution.run is None
 
     def test_no_id_and_no_profile_named_is_a_legacy_request_and_answers_the_question(self):
         waiting = _pause()
-        assert resolve_pause(waiting, None, ProfileName("default"), False).run is waiting.run
+        assert resolve(waiting, None, ProfileName("default"), False).run is waiting.run
 
     def test_a_legacy_request_answers_whatever_profile_it_will_run(self):
         waiting = _pause(profile="special")
-        assert resolve_pause(waiting, None, CHAT, False).run is waiting.run
+        assert resolve(waiting, None, CHAT, False).run is waiting.run
 
 
 class TestPauseResolution:
@@ -299,7 +302,7 @@ class TestSession:
     def test_the_answer_of_a_session_resolves_against_its_own_pause(self):
         session = Session.start("s1", "ana")
         session.wait_for(_pause())
-        assert resolve_pause(session.pause, RIGHT_ID, SPECIAL, True).run is session.waiting_run
+        assert session.resolve_pause(RIGHT_ID, SPECIAL, True).run is session.waiting_run
 
     def test_two_sessions_do_not_share_their_history(self):
         first, second = Session.start("a", "u"), Session.start("b", "u")

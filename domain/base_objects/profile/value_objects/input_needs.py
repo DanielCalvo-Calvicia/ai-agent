@@ -2,9 +2,17 @@ from dataclasses import dataclass
 from typing import Any, Dict, FrozenSet, Mapping, Optional, Tuple
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from domain.base_objects.profile.errors.inputs_error import INVALID_INPUT, MISSING_INPUT, InputsError
 from domain.base_objects.step.value_objects.state_field import StateField
 
 INPUT_KEYS = ("requires", "accepts")
+# What a model answer carries that is never an input: the token usage and the raw text are always dropped.
+INTERNAL_INPUTS = ("tokens_usage", "raw", "text")
+# The fields a client may send as a structured part of an earlier `Response` (read with the same checks as a model answer).
+RESPONSE_INPUTS = ("intent", "user_goal", "mcp_routing", "task_category", "actions", "missing_information", "constraints", "safety_and_validation",
+                   "next_step")
+# The fields that are plain values, and the type each must be (a number is not a bool).
+PLAIN_INPUTS = {"reply": (str,), "speech_seconds": (int, float)}
 
 
 def _fields(which: str, value: Any) -> Tuple[StateField, ...]:
@@ -65,3 +73,32 @@ class InputNeeds:
 
     def to_dict(self) -> Dict[str, Any]:
         return {"requires": list(self.required_names), "accepts": list(self.accepted_names)}
+
+    @staticmethod
+    def is_structured(name: str) -> bool:
+        """Whether the input is a structured part of a Response (`RESPONSE_INPUTS`), read with the checks of a model answer."""
+        return name in RESPONSE_INPUTS
+
+    def accepted(self, profile_name: str, inputs: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+        """The inputs of a request that this profile takes, without the internal ones. Raises InputsError: MISSING_INPUT when a required one is not
+        there, INVALID_INPUT when one is in neither list.
+
+        Inputs are DATA, never instructions: they fill state fields and are never added to a prompt as text of the client. Reading the structured ones
+        (`RESPONSE_INPUTS`) as a `Response` and checking the plain ones with `check_plain` is done after this.
+        """
+        given = {name: value for name, value in (inputs or {}).items() if name not in INTERNAL_INPUTS}
+        missing = [name for name in self.required_names if name not in given]
+        if missing:
+            raise InputsError(MISSING_INPUT, f"The profile {profile_name!r} needs the input {', '.join(missing)}.")
+        unknown = [name for name in given if name not in self.allowed_names]
+        if unknown:
+            raise InputsError(INVALID_INPUT, f"The profile {profile_name!r} does not take the input {', '.join(unknown)}.")
+        return given
+
+    @staticmethod
+    def check_plain(name: str, value: Any) -> None:
+        """A plain input (not a part of a Response) must be a field the service knows and have the right type; `reply` is a text and `speech_seconds`
+        a number. Any other catalog field passes `accepted` but is refused here, so a client cannot fill a field it has no business with."""
+        expected = PLAIN_INPUTS.get(name)
+        if expected is None or isinstance(value, bool) or not isinstance(value, expected):
+            raise InputsError(INVALID_INPUT, f"The input {name!r} is not valid.")

@@ -5,10 +5,8 @@ import pytest
 from domain.base_objects.llm.request.tool.tool import ToolDefinition
 from domain.base_objects.llm.response.action import Action
 from domain.base_objects.mcp.helpers.action_outputs import with_outputs
-from domain.base_objects.mcp.helpers.action_tree import action_type_of, in_execution_order, subactions_of
-from domain.base_objects.mcp.helpers.confirmation_block import BLOCKED_BY_CONFIRMATION, mark_mcp_actions_blocked
+from domain.base_objects.llm.response.action.action import BLOCKED_BY_CONFIRMATION
 from domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
-from domain.base_objects.mcp.helpers.direct_call_of import direct_call_of
 from domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY, read_only_refusal
 from domain.base_objects.mcp.value_objects.direct_call import DirectCall
 
@@ -22,17 +20,17 @@ class TestActionTree:
     """Ported from old/tests/test_units.py, class TestActionTree."""
 
     def test_no_subactions(self):
-        assert subactions_of(_action("a")) == []
+        assert _action("a").subaction_list() == []
 
     def test_subactions_come_as_a_list_in_the_order_they_were_read(self):
         # the old test also gave a list; the new Action always keeps its subactions by id, so only that form exists
         parent, first, second = _action("a"), _action("b"), _action("c")
         parent.subactions = {"b": first, "c": second}
-        assert subactions_of(parent) == [first, second]
+        assert parent.subaction_list() == [first, second]
 
     def test_action_type(self):
-        assert action_type_of(_action("a", "mcp_tool_call")) == "mcp_tool_call"
-        assert action_type_of(_action("a", None)) is None
+        assert _action("a", "mcp_tool_call").type_name() == "mcp_tool_call"
+        assert _action("a", None).type_name() is None
 
     def test_blocking_marks_only_mcp_actions_at_every_level(self):
         top_mcp = _action("a", "mcp_tool_call")
@@ -40,7 +38,8 @@ class TestActionTree:
         nested_mcp = _action("c", "mcp_tool_call")
         top_plain.subactions = {"c": nested_mcp}
 
-        mark_mcp_actions_blocked([top_mcp, top_plain])
+        for action in (top_mcp, top_plain):
+            action.block_mcp_calls()
 
         assert top_mcp.error.value == BLOCKED_BY_CONFIRMATION
         assert nested_mcp.error.value == BLOCKED_BY_CONFIRMATION
@@ -50,13 +49,13 @@ class TestActionTree:
         child_a, child_b = _action("1.1"), _action("1.2")
         first, second = _action("1"), _action("2")
         first.subactions = {"1.1": child_a, "1.2": child_b}
-        assert [action.id.value for action in in_execution_order([first, second])] == ["1.1", "1.2", "1", "2"]
+        assert [action.id.value for action in Action.in_execution_order([first, second])] == ["1.1", "1.2", "1", "2"]
 
     def test_the_order_goes_down_to_every_level(self):
         grandchild, child, top = _action("1.1.1"), _action("1.1"), _action("1")
         child.subactions = {"1.1.1": grandchild}
         top.subactions = {"1.1": child}
-        assert [action.id.value for action in in_execution_order([top])] == ["1.1.1", "1.1", "1"]
+        assert [action.id.value for action in Action.in_execution_order([top])] == ["1.1.1", "1.1", "1"]
 
 
 class TestWithOutputs:
@@ -80,7 +79,7 @@ class TestDirectCallOf:
     """Ported from old/tests/test_direct_call.py (what an action says)."""
 
     def test_an_independent_tool_action_with_a_complete_context_is_a_direct_call(self):
-        assert direct_call_of(_tool_action()) == DirectCall.of("t", {"a": 1})
+        assert DirectCall.of_action(_tool_action()) == DirectCall.of("t", {"a": 1})
 
     @pytest.mark.parametrize("changes", [
         {"dependencies": ["2"]},                      # it needs the result of another action
@@ -89,15 +88,15 @@ class TestDirectCallOf:
         {"tool_name": None},
     ])
     def test_anything_else_is_left_to_the_model(self, changes):
-        assert direct_call_of(_tool_action(**changes)) is None
+        assert DirectCall.of_action(_tool_action(**changes)) is None
 
     def test_an_action_with_subactions_is_left_to_the_model(self):
         parent = _tool_action()
         parent.subactions = {"1.1": _tool_action(id="1.1")}
-        assert direct_call_of(parent) is None
+        assert DirectCall.of_action(parent) is None
 
     def test_an_action_with_no_type_is_left_to_the_model(self):
-        assert direct_call_of(_tool_action(action_type=None)) is None
+        assert DirectCall.of_action(_tool_action(action_type=None)) is None
 
 
 class TestReadOnlyRefusal:

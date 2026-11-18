@@ -1,5 +1,5 @@
 """T-09.6: the state a flow carries (base_objects/flow/entities): FlowState, MotionFlowState, ExpressionFlowState, PausedRun, FlowResult. The state classes are
-DATA ONLY; and `config/state_fields.json`, the closed catalog of what a step may read and write, must be equal to their fields (it was a test of the old code too)."""
+plain working data with the rules that belong to the state; and `config/state_fields.json`, the closed catalog of what a step may read and write, must be equal to their fields (it was a test of the old code too)."""
 import dataclasses
 import json
 import os
@@ -27,10 +27,17 @@ class TestFlowState:
         assert all(getattr(state, name) is None for name in (
             "intent", "user_goal", "mcp_routing", "task_category", "actions", "missing_information", "constraints", "safety_and_validation", "next_step"))
 
-    @pytest.mark.parametrize("cls", [FlowState, MotionFlowState, ExpressionFlowState])
-    def test_it_is_data_only_it_has_fields_and_no_method(self, cls):
-        """The seven things the old FlowState did besides holding data are the functions of flow/helpers."""
-        assert not [name for name, value in vars(cls).items() if callable(value) and not name.startswith("__")]
+    def test_its_rules_are_its_methods_and_the_two_subclasses_add_only_a_cast(self):
+        """The things the old FlowState did besides holding data are its methods (they were helper files for a while); a rule that needs other objects too
+        is a function of flow/helpers, not here."""
+        def own(cls):
+            fields_of = {field.name for field in dataclasses.fields(cls)}
+            return {name for name in vars(cls) if not name.startswith("_") and name not in fields_of}
+
+        assert own(FlowState) == {"load_from", "as_response", "take_over", "needs_user_input", "needs_confirmation", "next_step_says_retry",
+                                  "requires_confirmation", "confirm", "history_as_dicts", "answers_as_dicts", "add_answer", "message_with_history",
+                                  "final_text"}
+        assert own(MotionFlowState) == {"cast"} and own(ExpressionFlowState) == {"cast"}
 
     def test_two_states_do_not_share_their_lists(self):
         first, second = FlowState(message="a"), FlowState(message="b")

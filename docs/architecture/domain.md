@@ -1,13 +1,13 @@
 # The domain layer (`domain/`)
 
-**Built in epic T-09 (2026-11-16 to 2026-11-17), [ADR-020](../decisions/ADR-020-domain-base-objects.md).** The domain is written from scratch; the previous one is in `old/domain/` (read, never edited or imported). **Nothing runs yet:** `application/`, `infrastructure/` and `composition_root/` are written again in a later epic, so the rest of the documents (`architecture.md`, `api.md`...) still describe the code in `old/`. This file describes what exists: **218 modules under `domain/`, 1972 tests under `tests/domain/`.**
+**Built in epic T-09 (2026-11-16 to 2026-11-17), [ADR-020](../decisions/ADR-020-domain-base-objects.md).** The domain is written from scratch; the previous one is in `old/domain/` (read, never edited or imported). **Nothing runs yet:** `application/`, `infrastructure/` and `composition_root/` are written again in a later epic, so the rest of the documents (`architecture.md`, `api.md`...) still describe the code in `old/`. This file describes what exists: **196 modules under `domain/`, 1968 tests under `tests/domain/`.**
 
 The plan it was built from, with the decisions and the differences found on the way, is [domain-layout.md](../tasks/T-09_domain-base-objects/domain-layout.md) and the task files of the epic.
 
 ## Rules
 
 - One file, one reason to change. Constants, errors, rules and data never share a file; one public class per file (the only exception is the catalog of known models).
-- A base object is `domain/base_objects/<object>/`: its **root file is named after the folder** (`profile/profile.py`), plus `value_objects/` and `entities/` (both always; an empty one holds only its `__init__.py`) and, when it has them, `helpers/` (pure functions of that object) and `errors/`. The objects of `llm/` follow the same shape (`<object>/<object>.py` plus `value_objects/`).
+- A base object is `domain/base_objects/<object>/`: its **root file is named after the folder** (`profile/profile.py`), plus `value_objects/` (always, even empty: it then holds only its `__init__.py`) and, when it has something for them, `entities/`, `helpers/` and `errors/`. **A function that is tied to one value object or entity is its method**, not a helper: `helpers/` holds only what is not attached to a single object (it works on plain data, on a collection, or needs several objects). The objects of `llm/` follow the same shape (`<object>/<object>.py` plus `value_objects/`).
 - **The domain is data and pure rules.** `Flow`, `Step` and `Profile` are *declarations*: they hold names, lists and limits and run nothing. No file, variable, logging, clock or sleep in the domain; a rule that needs randomness takes the generator as an argument.
 - An object may have `to_dict` and `from_dict` for its own fields; reading the JSON files stays outside.
 - A rule that needs more than one object goes to `operations/`; a class that mixed responsibilities is split by responsibility.
@@ -65,19 +65,19 @@ What is sent to a model: `Request`, `Message` and `Role`, `Temperature`, `TopP`,
 
 ### `llm/response`
 
-What a model answers, with one value object per property of `schema/response/general/full.schema.json` (a test checks it): `Response`, `Intent` parts, `UserGoal`, `TaskCategory`, `Action`, `NextStep`, `MissingInformation`, `Constraints`, `SafetyAndValidation`, `McpRouting`; `helpers/` builds a `Response` from a model's JSON (`from_model_json`) and strips stray markup.
+What a model answers, with one value object per property of `schema/response/general/full.schema.json` (a test checks it): `Response`, `Intent` parts, `UserGoal`, `TaskCategory`, `Action`, `NextStep`, `MissingInformation`, `Constraints`, `SafetyAndValidation`, `McpRouting`; `Response.from_model_json` builds one from a model's JSON (`Response.from_sections` from the parts a client sent back); `helpers/strip_markup` cleans stray markup out of a text.
 
 ### `prompt`
 
-A prompt as data: `Prompt`, `PromptRef` (a file under `prompts/` or inline text), `PromptOverride` (replace and append, per profile and step), `SchemaRef`, and `apply_override`.
+A prompt as data: `Prompt`, `PromptRef` (a file under `prompts/` or inline text), `PromptOverride` (replace and append, per profile and step; `apply` gives the text of a step with it), `SchemaRef`.
 
 ### `movement`
 
-The arms: `Movement`, `Arm`, `Direction`, `Emotion`, `Intensity`, `MovementLimits`, `SpeechRate`, `Gesture` and `speech_seconds`. A `Movement` does not check itself on purpose: the rule that refuses a bad one is `operations/movement`, and it must see the bad value to answer in words.
+The arms: `Movement`, `Arm`, `Direction`, `Emotion`, `Intensity`, `MovementLimits`, `SpeechRate` (`seconds_for` a reply), `Gesture`. A `Movement` does not check itself on purpose: the rule that refuses a bad one is `operations/movement`, and it must see the bad value to answer in words.
 
 ### `user`
 
-Who talks to the robot: `User`, `Username`, `Email` (and its shape check). Personal data.
+Who talks to the robot: `User`, `Username`, `Email` (including its shape check). Personal data.
 
 ### `model_set`
 
@@ -93,11 +93,11 @@ A `Step` is the declaration of one `step_defs/<name>.json`: kind (`llm`, `llm_pe
 
 ### `flow`
 
-A `Flow` is the declaration of one `flows/<name>.json` (ordered `StepRef`s, hooks, `result_from`, tool limits, models). `FlowState` and its two subclasses are data only; each rule that used to be a method (load, confirm, pause rules, prompt text, reply, result, which state a flow starts with) is a function in `helpers/`. Also `PausedRun`, `FlowResult` and `Check` (the verdict on an answer to a question).
+A `Flow` is the declaration of one `flows/<name>.json` (ordered `StepRef`s, hooks, `result_from`, tool limits, models). `FlowState` holds the working data of a message and the rules that belong to it alone, as methods (load or give back a `Response`, confirm, the pause and retry questions, the prompt text, the final reply); its two subclasses add a `cast`. Only what needs several objects is a function in `helpers/` (which state a flow starts with, the result of a flow). Also `PausedRun`, `FlowResult` and `Check` (the verdict on an answer to a question).
 
 ### `profile`
 
-A `Profile` is the declaration of one `profiles/<name>.json`: a flow name or its own steps, models, tools, inputs, default return, step and flow changes. Around it: the token and profile hashes, `decide_access` (constant time), the checks of a request's inputs, `compute_profile_hash` (the old algorithm, byte for byte).
+A `Profile` is the declaration of one `profiles/<name>.json`: a flow name or its own steps, models, tools, inputs, default return, step and flow changes. `Profile.compute_hash` is the old hash, byte for byte; `TokenHash.matches` checks a token in constant time; `InputNeeds` checks the inputs of a request; `helpers/decide_access` puts a name, a profile (or none) and a token together.
 
 ### `agent_configuration`
 
@@ -105,7 +105,7 @@ A `Profile` is the declaration of one `profiles/<name>.json`: a flow name or its
 
 ### `session`
 
-`Session` (user, `History`, `Pause`) and the rule that says what a message does to a waiting question, `resolve_pause`; `SessionMetrics` holds the records of a run. No id is made here: the application makes them.
+`Session` (user, `History`, `Pause`) and the rule that says what a message does to a waiting question, `Session.resolve_pause`; `SessionMetrics` holds the records of a run. No id is made here: the application makes them.
 
 ## `operations/`
 
@@ -153,25 +153,18 @@ domain/
           entities/
               expression_flow_state.py           The state of the expression flow: the exchange (`message` is what the user said, `reply` what the robot answers), the emotion found in it and the m...
               flow_result.py                     What a flow returns for a message: the reply for the user, the run that is still waiting for them (if any) and, for the movement and expression flo...
-              flow_state.py                      What the steps of a flow read and write while ONE message travels through it.
+              flow_state.py                      What the steps of a flow read and write while ONE message travels through it, with the rules that belong to it alone: take the parts of a response,...
               motion_flow_state.py               The state of the movement flow: everything of the shared state (the triage of `identification` filled it), plus the movement sequence.
               paused_run.py                      Everything needed to continue where a flow stopped to ask the user, without planning again: the state, the step that left the flow waiting, what wa...
           helpers/
               new_state.py                       The class of the state of a flow that runs these steps: the one of the first step that needs its own, else the shared one.
-              pause_conditions.py                Whether the flow must stop after the step that just wrote `state` and ask the user, by the named condition of its `pause_if`.
               result_builders.py                 The final text the last writer left: conversation, special and fast.
-              state_casts.py                     The movement flow's state.
-              state_confirmation.py              The user agreed: nothing needs confirmation any more and the flow can go on.
-              state_loading.py                   Takes every structured part of a step's response (the triage starts the state this way).
-              state_pause_rules.py               True when next_step signals the flow must pause for the user (`awaiting_user_input` or `awaiting_confirmation`).
-              state_prompt_text.py               The earlier turns as the steps are told them: `{"role", "content"}`, oldest first.
-              state_reply.py                     The reply for the user: the expected outcome the last step wrote, with no stray markup (it is spoken aloud).
           value_objects/
               answer_check.py                    The verdict on a reply to a question the assistant asked: what it is, the answer it holds (for `answered`) and what to say when it is not one.
               check_verdict.py                   What the next message of the user is, when a run is waiting for an answer: the answer, a yes, a no, something that is not an answer, or a request t...
               flow_name.py                       The name of a flow: the name of its `flows/<name>.json` and the `flow` field of an answer (`identification`, `conversation`, `special`, `movement`,...
               hook_name.py                       The fixed list of names a flow file may use for what is not a step: `on_pause` (turn the missing inputs into a question) and `on_resume` (decide wh...
-              pause_condition_name.py            The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `pause_conditions`; a flow cannot in...
+              pause_condition_name.py            The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `holds`; a flow cannot invent one.
               pause_kind.py                      What a run that stopped asked the user: for information (`input`), or for a yes or a no before it runs something (`confirmation`).
               step_ref.py                        One entry of the `steps` of a flow file: which step runs at this place, and the rules of the place.
       llm/
@@ -246,7 +239,6 @@ domain/
                       output_format.py                   schema: constraints.format.
                       tone.py                            schema: constraints.tone.
               helpers/
-                  from_model_json.py                 The tokens a provider reported.
                   strip_markup.py                    The text without stray tags, and without the blanks they leave.
               mcp_routing/
                   mcp_routing.py                     schema: mcp_routing.
@@ -289,10 +281,7 @@ domain/
               tool_failures.py                   What one attempt of a step learned about its tool calls: did one end in a failure that asking again cannot fix, and which calls were made.
           helpers/
               action_outputs.py                  `base` plus the results of the actions this one needs (and of its subactions, when it has any).
-              action_tree.py                     The subactions of an action as a flat list, in the order they were read; empty when it has none.
-              confirmation_block.py              Marks every MCP tool-call action in the tree as failed with the confirmation-blocked message, subactions first.
               contract_shape.py                  Whether an answer already starts with the `key: value` lines of the tool contract, so no model has to clean it.
-              direct_call_of.py                  The call code can make for this action, or None when a model has to run it: an action that is not a tool call, that needs the result of another act...
               read_only_check.py                 Why the fast path does not run a tool, or None when it may (ADR-019, T-08.4).
           value_objects/
               direct_call.py                     The call an action describes: the tool and its arguments, as the plan wrote them.
@@ -308,8 +297,6 @@ domain/
           model_set.py                       A named table of which models answer which step: `default` for the steps that say nothing, and one ordered list per step.
           entities/
               price_list.py                      The price of every model the service knows, by model id.
-          helpers/
-              check_model_set.py                 The model set of a file of `model_sets/`, or a ConfigError that names the file and says what is wrong with it: a list that is not a list or is empt...
           value_objects/
               fallback_list.py                   The models a step may use, in order: the first answers, the next ones replace it when it is out of capacity (ADR-014).
               model_choice.py                    What one level of a profile or a flow says about models (its `models`): an ordered list of model ids, or the name of a model set.
@@ -319,8 +306,6 @@ domain/
           movement.py                        One arm movement of a sequence: which arm, how many degrees, and in which direction.
           entities/
               gesture.py                         The arm movements that go with a spoken reply, in order, each with the pause before it (`pause_seconds`).
-          helpers/
-              speech_seconds.py                  How long the robot takes to say `reply`, from its length (blanks at the ends do not count).
           value_objects/
               arm.py                             The arms the robot has.
               direction.py                       The two ways an arm turns.
@@ -334,11 +319,7 @@ domain/
               inputs_error.py                    The `inputs` of a request are missing or invalid.
               profile_mismatch.py                The run waiting for the user belongs to another flow than the one of the profile asked (the API answers PROFILE_MISMATCH).
           helpers/
-              check_inputs.py                    The inputs of a request that the profile takes, without the internal ones.
-              check_waiting_run.py               A run that asked the user a question is resumed by the next message of a profile that runs THE SAME flow (`dynamics` and `default` share one, so ei...
-              compute_profile_hash.py            The SHA-256 of the canonical JSON of what the profile is made of, the same algorithm as the old `AssembledProfile.profile_hash`: - its own file wit...
               decide_access.py                   May a request that asked for `name` with `token` run `profile`? `profile` is what the registry has under that name: None for an unknown or a disabl...
-              token_check.py                     The SHA-256, in hex, of the token a client sent.
           value_objects/
               access_decision.py                 Whether a request may run the profile it asked for: allowed (no reason), or refused with the reason that goes to the log.
               access_reason.py                   Why a request was refused a profile.
@@ -353,8 +334,6 @@ domain/
               token_hash.py                      The SHA-256 of the token a client must send to use a profile (`token_sha256` of the file).
       prompt/
           prompt.py                          The text of a step's prompt and, when it is known, where it came from (a file under prompts/ or text written in a profile).
-          helpers/
-              apply_override.py                  The step's part of the system prompt with the override applied: replace first, then append.
           value_objects/
               prompt_override.py                 What a profile may do to the prompt of one step: replace the step's prompt text, add text after it, or both.
               prompt_ref.py                      Where a prompt text comes from: a file under prompts/ (`file`) or text written in the profile itself (`text`), never both.
@@ -367,10 +346,6 @@ domain/
               session_metrics.py                 The records of the calls made while a session runs, in order: one RequestRecord per LLM call and one ToolCallRecord per MCP tool call.
           errors/
               session_not_found.py               No started session has that id (the service was restarted, or the id is wrong).
-          helpers/
-              history_messages.py                The remembered exchanges as the steps read them, oldest first: the message of the user, then the reply when there is one (a blank reply is not a me...
-              resolve_pause.py                   What a message does to the question that is waiting (the rule of the old `SessionService._question`).
-              run_response.py                    The structured Response a run ends with, or None when it has no `user_goal` (a run of plain code: the movement of a profile that got no classificat...
           value_objects/
               history_entry.py                   What a session remembers of ONE request: the words of the user, the reply that was sent and, when the run had one, the structured Response.
               history_limit.py                   How many REQUESTS a session remembers (not messages: a request with no reply is still one).
@@ -395,10 +370,8 @@ domain/
               step_read.py                       One field a step reads: the state field, the key the model is told it under, and whether it may be missing (no step before has to write it).
       user/
           user.py                            Who is talking to the robot: a username and, when the client gave one, an email address.
-          helpers/
-              email_check.py                     Whether `text` has the shape of an email address: one "@", something before it and something after it, no blanks.
           value_objects/
-              email.py                           The email address of a user, when the client gave one.
+              email.py                           Check basic address shape only; the domain and deliverability are not verified.
               username.py                        The name a user starts a session with.
   operations/
       assembly/

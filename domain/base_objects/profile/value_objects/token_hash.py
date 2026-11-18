@@ -1,3 +1,7 @@
+import hashlib
+import hmac
+from typing import Optional
+
 from domain.base_objects._shared.value_objects.sha256_hex import Sha256Hex
 
 NO_HASH = "0" * 64        # the placeholder a profile holds before its token is set, and what an unknown profile is compared with (no token has this hash)
@@ -14,3 +18,18 @@ class TokenHash(Sha256Hex):
     def is_placeholder(self) -> bool:
         """True for the 64 zeros a new profile starts with: nobody can use a profile until a real hash replaces it."""
         return self.value == NO_HASH
+
+    @classmethod
+    def of_token(cls, token: str) -> "TokenHash":
+        """The hash of the token a client sent (SHA-256, in hex)."""
+        return cls(hashlib.sha256(token.encode("utf-8")).hexdigest())
+
+    def matches(self, token: Optional[str]) -> bool:
+        """Whether `token` is the token this hash was made from.
+
+        The comparison is constant-time and always happens, even when there is no token, so refusing one takes as long as refusing another. A placeholder
+        hash (64 zeros) matches nobody, not even the empty token.
+        """
+        given = TokenHash.of_token(token).value if isinstance(token, str) and token else NO_HASH
+        matches = hmac.compare_digest(given, self.value)
+        return matches and not self.is_placeholder

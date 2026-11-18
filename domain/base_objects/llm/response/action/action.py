@@ -1,20 +1,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, Mapping, Optional
+from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.response.action.value_objects.action_description import ActionDescription
 from domain.base_objects.llm.response.action.value_objects.action_error import ActionError
 from domain.base_objects.llm.response.action.value_objects.action_id import ActionId
 from domain.base_objects.llm.response.action.value_objects.action_output import ActionOutput
-from domain.base_objects.llm.response.action.value_objects.action_type import ActionType
+from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE, ActionType
 from domain.base_objects.llm.response.action.value_objects.dependencies import Dependencies
 from domain.base_objects.llm.response.action.value_objects.mcp_context import McpContext
 from domain.base_objects.llm.response.action.value_objects.mcp_parameters import McpParameters
 from domain.base_objects.llm.response.action.value_objects.required_inputs import RequiredInputs
 
 MAX_SUBACTIONS = 10      # the most subactions one action may have: the `maxItems` of the schema
+BLOCKED_BY_CONFIRMATION = "Execution blocked: requires user confirmation before running MCP tools."
 
 
 @dataclass(eq=False)
@@ -144,3 +145,30 @@ class Action:
 
     def requires_input(self) -> bool:
         return self.required_inputs is not None and len(self.required_inputs) > 0
+
+    # -- its place in the tree of the plan ---------------------------------------------------------------------------------
+
+    def subaction_list(self) -> List["Action"]:
+        """The subactions of this action as a flat list, in the order they were read; empty when it has none."""
+        return list(self.subactions.values()) if self.subactions else []
+
+    def type_name(self) -> Optional[str]:
+        """The type of this action as text (`mcp_tool_call`...), or None when it has none."""
+        return self.action_type.value if self.action_type else None
+
+    def block_mcp_calls(self) -> None:
+        """Marks every MCP tool-call action of this tree (this one and its subactions, subactions first) as failed with the confirmation-blocked
+        message. The others are left as they are."""
+        for subaction in self.subaction_list():
+            subaction.block_mcp_calls()
+        if self.type_name() == MCP_ACTION_TYPE:
+            self.mark_failed(BLOCKED_BY_CONFIRMATION)
+
+    @staticmethod
+    def in_execution_order(actions: List["Action"]) -> List["Action"]:
+        """Every action of the trees, each parent after its subactions, in plan order."""
+        ordered: List[Action] = []
+        for action in actions:
+            ordered.extend(Action.in_execution_order(action.subaction_list()))
+            ordered.append(action)
+        return ordered

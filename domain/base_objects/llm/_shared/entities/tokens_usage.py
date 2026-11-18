@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Any, Mapping
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
@@ -15,3 +16,8 @@ class TokensUsage:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise InvalidValue(f"{name} must be a whole number of zero or more, not {value!r}.")
+
+    @classmethod
+    def from_usage(cls, usage: Mapping[str, Any]) -> "TokensUsage":
+        """The tokens a provider reported. KeyError when `prompt_tokens`, `completion_tokens` or `total_tokens` is missing."""
+        return cls(usage["prompt_tokens"], usage["completion_tokens"], usage["total_tokens"])

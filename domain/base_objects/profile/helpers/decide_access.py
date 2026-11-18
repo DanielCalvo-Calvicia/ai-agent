@@ -1,10 +1,10 @@
 from typing import Optional
 
-from domain.base_objects.profile.helpers.token_check import token_matches
 from domain.base_objects.profile.profile import Profile
 from domain.base_objects.profile.value_objects.access_decision import AccessDecision
 from domain.base_objects.profile.value_objects.access_reason import AccessReason
 from domain.base_objects.profile.value_objects.profile_name import ProfileName
+from domain.base_objects.profile.value_objects.token_hash import NO_HASH, TokenHash
 
 
 def decide_access(name: ProfileName, profile: Optional[Profile], token: Optional[str]) -> AccessDecision:
@@ -14,7 +14,8 @@ def decide_access(name: ProfileName, profile: Optional[Profile], token: Optional
     `default` needs no token. The others need the right one. An unknown profile, a disabled one and a wrong token are the same refusal for the client;
     the reason is only for the log and never holds the token. The token is a check against a mistake, not access control (Q08-8).
     """
-    matches = token_matches(profile.token_hash if profile is not None else None, token)       # always computed: same time whatever the answer
+    expected = profile.token_hash if profile is not None and profile.token_hash is not None else TokenHash(NO_HASH)
+    matches = expected.matches(token)                                                            # always computed: same time whatever the answer
     if profile is None:
         return AccessDecision.refused(AccessReason.UNKNOWN_OR_DISABLED_PROFILE)
     if name.is_default:

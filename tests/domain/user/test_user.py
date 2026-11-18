@@ -5,7 +5,6 @@ import pytest
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.user import User
-from domain.base_objects.user.helpers.email_check import is_plausible_email
 from domain.base_objects.user.value_objects.email import Email
 from domain.base_objects.user.value_objects.username import Username
 
@@ -32,18 +31,18 @@ class TestUsername:
             Username("a").value = "b"
 
 
-class TestEmailCheck:
+class TestEmail:
     @pytest.mark.parametrize("text", ["name@example.test", "a@b", "first.last+tag@sub.example.test"])
     def test_what_has_the_shape_of_an_address_is_plausible(self, text):
-        assert is_plausible_email(text)
+        assert Email(text).value == text
 
     @pytest.mark.parametrize("text", ["", "name", "@example.test", "name@", "name@@example.test", "a@b@c", "na me@example.test",
                                       "name@exa mple.test", "name@example.test ", " name@example.test"])
     def test_what_is_obviously_wrong_is_not(self, text):
-        assert not is_plausible_email(text)
+        with pytest.raises(InvalidValue):
+            Email(text)
 
 
-class TestEmail:
     def test_a_plausible_address_is_kept(self):
         assert Email("name@example.test").value == "name@example.test" and str(Email("name@example.test")) == "name@example.test"
 

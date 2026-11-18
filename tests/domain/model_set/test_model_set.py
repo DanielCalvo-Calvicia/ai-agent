@@ -13,7 +13,6 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from domain.base_objects.model_set import ModelSet
 from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.model_set.helpers.check_model_set import check_model_set
 from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
 from domain.base_objects.model_set.value_objects.model_choice import ModelChoice
 from domain.base_objects.model_set.value_objects.model_price import ModelPrice
@@ -113,22 +112,22 @@ class TestModelSet:
 
 class TestCheckModelSet:
     def test_it_gives_the_model_set_of_a_good_file(self):
-        assert check_model_set("ok", {"schema_version": 1, "name": "ok", "default": [FLASH]}).default.ids() == [FLASH]
+        assert ModelSet.from_file("ok", {"schema_version": 1, "name": "ok", "default": [FLASH]}).default.ids() == [FLASH]
 
     def test_a_mistake_is_a_config_error_that_names_the_file(self):
         # ported: "a model set with an unknown model is refused" and "needs `default` or at least one step"
         with pytest.raises(ConfigError, match="model_sets/bad.json: default: 'nope'"):
-            check_model_set("bad", {"default": ["nope"]})
+            ModelSet.from_file("bad", {"default": ["nope"]})
         with pytest.raises(ConfigError, match="model_sets/bad.json: A model set needs `default` or at least one step"):
-            check_model_set("bad", {"schema_version": 1, "name": "bad", "_about": "no entries"})
+            ModelSet.from_file("bad", {"schema_version": 1, "name": "bad", "_about": "no entries"})
 
     def test_a_config_error_is_still_a_value_error(self):
         with pytest.raises(ValueError, match="model_sets/bad.json"):
-            check_model_set("bad", {"default": []})
+            ModelSet.from_file("bad", {"default": []})
 
     def test_an_unknown_step_is_not_its_business(self):
         """The steps are above the model sets: a key that is not a step is found by operations/assembly (T-09.9), with the profiles."""
-        assert check_model_set("typo", {"project_manger": [FLASH]}).steps["project_manger"].ids() == [FLASH]
+        assert ModelSet.from_file("typo", {"project_manger": [FLASH]}).steps["project_manger"].ids() == [FLASH]
 
 
 class TestModelSetName:
@@ -195,7 +194,7 @@ def shipped():
     sets = {}
     for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "model_sets", "*.json"))):
         name = os.path.basename(path)[:-5]
-        sets[name] = check_model_set(name, _read("model_sets", os.path.basename(path)))
+        sets[name] = ModelSet.from_file(name, _read("model_sets", os.path.basename(path)))
     return sets
 
 

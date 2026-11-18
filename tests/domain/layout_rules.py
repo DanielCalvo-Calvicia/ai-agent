@@ -120,8 +120,8 @@ LLM_PARTS = ("_shared", "request", "response")
 # ---------------------------------------------------------------------------------------------------------------------
 BASE_OBJECTS = {"_shared", "user", "prompt", "movement", "model_set", "mcp", "step", "flow", "profile", "session",
                 "agent_configuration"}
-REQUIRED_SECTIONS = ("value_objects", "entities")
-OPTIONAL_SECTIONS = ("helpers", "errors")
+REQUIRED_SECTIONS = ("value_objects",)                  # always there, even empty; `entities/`, `helpers/` and `errors/` exist only when the object has something for them
+OPTIONAL_SECTIONS = ("entities", "helpers", "errors")
 NAME_RE = re.compile(r"^[a-z_][a-z0-9_]*$")
 FORBIDDEN_FILE_STEMS = {"id", "type", "domain", "error", "field", "status", "output", "description"}
 # Files allowed to hold more than one public class (path relative to `domain/`).
@@ -332,7 +332,7 @@ def _check_llm(tree: DomainTree, folder: str, out: List[str]) -> None:
         if sub not in LLM_PARTS:
             out.append(f"{sub_rel}/: not one of {', '.join(LLM_PARTS)}")
         elif sub == "_shared":
-            _check_object(tree, sub_rel, out, root=None, required=REQUIRED_SECTIONS, optional=(), nested=True)
+            _check_object(tree, sub_rel, out, root=None, required=REQUIRED_SECTIONS, optional=("entities",), nested=True)
         else:
             _check_object(tree, sub_rel, out, root=sub, required=(), optional=("helpers",), nested=True)
 
@@ -368,7 +368,7 @@ def shape_violations(tree: DomainTree) -> List[str]:
             elif name == "llm":
                 _check_llm(tree, rel, out)
             elif name == "_shared":
-                _check_object(tree, rel, out, root=None, required=REQUIRED_SECTIONS, optional=("errors",), nested=False)
+                _check_object(tree, rel, out, root=None, required=REQUIRED_SECTIONS, optional=("entities", "errors"), nested=False)
             elif name in BASE_OBJECTS:
                 _check_object(tree, rel, out, root=name, required=REQUIRED_SECTIONS, optional=OPTIONAL_SECTIONS,
                               nested=False)

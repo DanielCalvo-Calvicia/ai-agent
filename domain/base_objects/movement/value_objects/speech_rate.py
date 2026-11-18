@@ -20,4 +20,9 @@ class SpeechRate:
             raise InvalidValue(f"The speech rate must be a finite number above zero, not {value!r}.")
 
 
+    def seconds_for(self, reply: str) -> float:
+        """How long the robot takes to say `reply`, from its length (blanks at the ends do not count)."""
+        return len(reply.strip()) / self.chars_per_second
+
+
 DEFAULT_SPEECH_RATE = SpeechRate()

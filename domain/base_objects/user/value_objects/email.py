@@ -1,19 +1,26 @@
 from dataclasses import dataclass, field
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.user.helpers.email_check import is_plausible_email
+
+
+def _is_plausible_email(text: str) -> bool:
+    """Check basic address shape only; the domain and deliverability are not verified."""
+    if any(character.isspace() for character in text):
+        return False
+    local, separator, domain = text.partition("@")
+    return bool(separator) and bool(local) and bool(domain) and "@" not in domain
 
 
 @dataclass(frozen=True)
 class Email:
-    """The email address of a user, when the client gave one. Plausible in shape (see email_check), not verified.
+    """The email address of a user, when the client gave one. Plausible in shape, not verified.
 
     Personal data: never logged (its repr hides it).
     """
     value: str = field(repr=False)
 
     def __post_init__(self) -> None:
-        if not isinstance(self.value, str) or not is_plausible_email(self.value):
+        if not isinstance(self.value, str) or not _is_plausible_email(self.value):
             raise InvalidValue("An email must look like name@domain, with no spaces.")
 
     def __str__(self) -> str:

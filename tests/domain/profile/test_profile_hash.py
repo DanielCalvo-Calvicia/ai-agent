@@ -1,4 +1,4 @@
-"""T-09.7: the hash of a profile (base_objects/profile/helpers/compute_profile_hash). The old code cannot run now, so the check is the algorithm of
+"""T-09.7: the hash of a profile (`Profile.compute_hash`). The old code cannot run now, so the check is the algorithm of
 `AssembledProfile.profile_hash` of old/application/assembly/assemble.py written out again here (`old_algorithm`), compared over the nine real profiles, plus
 one value worked out by hand for a tiny profile. The old fixtures print no hash (`docs/models/profiles.md` has none), so there is no recorded value to copy."""
 import glob
@@ -10,7 +10,6 @@ import pytest
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.profile import Profile
-from domain.base_objects.profile.helpers.compute_profile_hash import compute_profile_hash
 from domain.base_objects.profile.value_objects.profile_hash import ProfileHash
 from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from tests.domain.layout_rules import PROJECT_ROOT
@@ -39,12 +38,12 @@ TINY = {"schema_version": 1, "name": "mine", "flow": "f", "models": "m", "tools"
 
 
 def _hash(data=TINY, flows=FLOWS, sets=SETS, prompts=None):
-    return compute_profile_hash(Profile.from_dict(data, data["name"]), flows, sets, prompts or {}).value
+    return Profile.from_dict(data, data["name"]).compute_hash(flows, sets, prompts or {}).value
 
 
 class TestTheHash:
     def test_it_is_a_profile_hash_of_64_hex_characters(self):
-        value = compute_profile_hash(Profile.from_dict(TINY, "mine"), FLOWS, SETS, {})
+        value = Profile.from_dict(TINY, "mine").compute_hash(FLOWS, SETS, {})
         assert isinstance(value, ProfileHash) and len(value.value) == 64
         with pytest.raises(InvalidValue):
             ProfileHash("not a hash")
@@ -105,19 +104,19 @@ class TestTheHashOfTheRealProfiles:
             profile = Profile.from_dict(data, name)
             prompts = self._prompts(profile)
             expected = old_algorithm(data, files["flows"].get(data.get("flow")), files["model_sets"].get(data.get("models")), prompts)
-            assert compute_profile_hash(profile, files["flows"], files["model_sets"], prompts).value == expected, name
+            assert profile.compute_hash(files["flows"], files["model_sets"], prompts).value == expected, name
 
     def test_two_profiles_have_two_hashes_even_when_they_run_the_same_flow(self, files):
         values = {}
         for name, data in files["profiles"].items():
             profile = Profile.from_dict(data, name)
-            values[name] = compute_profile_hash(profile, files["flows"], files["model_sets"], self._prompts(profile)).value
+            values[name] = profile.compute_hash(files["flows"], files["model_sets"], self._prompts(profile)).value
         assert len(set(values.values())) == len(values)
         assert values["special"] != values["dynamics"]
 
     def test_a_prompt_that_changes_changes_the_hash_of_the_profile_that_uses_it(self, files):
         profile = Profile.from_dict(files["profiles"]["special"], "special")
         prompts = self._prompts(profile)
-        before = compute_profile_hash(profile, files["flows"], files["model_sets"], prompts).value
+        before = profile.compute_hash(files["flows"], files["model_sets"], prompts).value
         prompts["draft_writer"] = PromptOverride(append=prompts["draft_writer"].append + " Be short.")
-        assert compute_profile_hash(profile, files["flows"], files["model_sets"], prompts).value != before
+        assert profile.compute_hash(files["flows"], files["model_sets"], prompts).value != before

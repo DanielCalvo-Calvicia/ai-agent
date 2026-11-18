@@ -11,7 +11,6 @@ import pytest
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.movement import Movement
 from domain.base_objects.movement.entities.gesture import Gesture
-from domain.base_objects.movement.helpers.speech_seconds import speech_seconds
 from domain.base_objects.movement.value_objects.arm import ARMS, Arm
 from domain.base_objects.movement.value_objects.direction import DIRECTIONS, Direction
 from domain.base_objects.movement.value_objects.emotion import DEFAULT_EMOTION, Emotion
@@ -81,17 +80,17 @@ class TestSpeechRate:
 
 class TestSpeechSeconds:
     def test_it_is_the_length_over_the_rate(self):
-        assert speech_seconds("x" * 28) == 2.0
-        assert speech_seconds("hello", SpeechRate(5)) == 1.0
+        assert DEFAULT_SPEECH_RATE.seconds_for("x" * 28) == 2.0
+        assert SpeechRate(5).seconds_for("hello") == 1.0
 
     def test_blanks_at_the_ends_do_not_count(self):
-        assert speech_seconds("   hello   ") == speech_seconds("hello")
+        assert DEFAULT_SPEECH_RATE.seconds_for("   hello   ") == DEFAULT_SPEECH_RATE.seconds_for("hello")
 
     def test_an_empty_reply_takes_no_time(self):
-        assert speech_seconds("") == 0.0 and speech_seconds("   ") == 0.0
+        assert DEFAULT_SPEECH_RATE.seconds_for("") == 0.0 and DEFAULT_SPEECH_RATE.seconds_for("   ") == 0.0
 
     def test_a_faster_robot_takes_less_time(self):
-        assert speech_seconds("x" * 42, SpeechRate(28)) < speech_seconds("x" * 42)
+        assert SpeechRate(28).seconds_for("x" * 42) < DEFAULT_SPEECH_RATE.seconds_for("x" * 42)
 
 
 class TestGesture:

@@ -4,6 +4,8 @@
 
 ## Rules
 
+> **2026-11-17, after T-09.12:** `entities/` is optional (only `value_objects/` must exist, even empty): where this file says both always exist, read "`value_objects/` always, `entities/` when the object has entities". Also: where this plan lists a file under `helpers/` that works on one object (`state_loading`, `state_confirmation`, `state_pause_rules`, `state_prompt_text`, `state_reply`, `state_casts`, `pause_conditions`, `from_model_json`, `action_tree`, `confirmation_block`, `direct_call_of`, `check_model_set`, `speech_seconds`, `check_inputs`, `check_waiting_run`, `compute_profile_hash`, `token_check`, `apply_override`, `history_messages`, `resolve_pause`, `run_response`, `email_check`), that function is now a method of the object (see ADR-020, last bullet of *What was built*). `domain.md` lists what exists.
+
 - One file, one reason to change. Constants, errors, rules and data never share a file.
 - A base object is `domain/base_objects/<object>/`: its **root file is named after the folder** (`profile/profile.py`), plus `value_objects/` and `entities/` (both always; an empty one holds only its `__init__.py`) and, when it has them, `helpers/` (pure functions of that object) and `errors/`. Every object of `llm/response/` and of `llm/request/` follows the same shape (`<object>/<object>.py` + `value_objects/`), the single-value ones too.
 - `operations/` holds the pure rules that need more than one base object.

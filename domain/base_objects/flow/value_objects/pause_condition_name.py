@@ -1,7 +1,14 @@
 from domain.base_objects._shared.value_objects.value_enum import ValueEnum
+from domain.base_objects.flow.entities.flow_state import FlowState
 
 
 class PauseConditionName(ValueEnum):
-    """The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `pause_conditions`; a flow cannot invent one.
+    """The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `holds`; a flow cannot invent one.
     A condition reads the state a step just wrote and says whether the flow must stop and ask the user."""
     NEEDS_USER_INPUT = "needs_user_input"
+
+    def holds(self, state: FlowState) -> bool:
+        """Whether the flow must stop after the step that just wrote `state` and ask the user, by this condition of its `pause_if`."""
+        if self is PauseConditionName.NEEDS_USER_INPUT:
+            return state.needs_user_input()
+        raise NotImplementedError(self.value)       # a new condition is added here, with its test

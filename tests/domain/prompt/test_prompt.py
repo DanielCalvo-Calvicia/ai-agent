@@ -8,7 +8,6 @@ import pytest
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.prompt import Prompt
-from domain.base_objects.prompt.helpers.apply_override import apply_override
 from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from domain.base_objects.prompt.value_objects.prompt_ref import SOURCE_KEYS, PromptRef
 from domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
@@ -19,31 +18,27 @@ class TestApplyOverride:
     """Ported from old/tests/test_prompt_overrides.py (TestPromptOverride): the same inputs give the same texts."""
 
     def test_no_override_leaves_the_prompt_as_it_is(self):
-        assert apply_override("the step prompt", PromptOverride()) == "the step prompt"
+        assert PromptOverride().apply("the step prompt") == "the step prompt"
 
     def test_append_goes_after_the_prompt_after_a_blank_line(self):
-        assert apply_override("the step prompt", PromptOverride(append="more")) == "the step prompt\n\nmore"
+        assert PromptOverride(append="more").apply("the step prompt") == "the step prompt\n\nmore"
 
     def test_replace_takes_the_place_of_the_prompt(self):
-        assert apply_override("the step prompt", PromptOverride(replace="new")) == "new"
+        assert PromptOverride(replace="new").apply("the step prompt") == "new"
 
     def test_replace_and_append_together_replace_first_then_append(self):
-        assert apply_override("old", PromptOverride(replace="new", append="more")) == "new\n\nmore"
+        assert PromptOverride(replace="new", append="more").apply("old") == "new\n\nmore"
 
     # --- new: the cases the old class left to its callers
-    def test_no_override_at_all_gives_the_step_text(self):
-        assert apply_override("the step prompt", None) == "the step prompt"
-        assert apply_override(None, None) is None
-
     def test_appending_to_a_step_with_no_text_gives_the_appended_text(self):
-        assert apply_override(None, PromptOverride(append="only this")) == "only this"
-        assert apply_override("", PromptOverride(append="only this")) == "only this"
+        assert PromptOverride(append="only this").apply(None) == "only this"
+        assert PromptOverride(append="only this").apply("") == "only this"
 
     def test_replacing_a_step_with_no_text_gives_the_replacement(self):
-        assert apply_override(None, PromptOverride(replace="new")) == "new"
+        assert PromptOverride(replace="new").apply(None) == "new"
 
     def test_an_empty_override_on_a_step_with_no_text_gives_nothing(self):
-        assert apply_override(None, PromptOverride()) is None
+        assert PromptOverride().apply(None) is None
 
 
 class TestPromptOverride:

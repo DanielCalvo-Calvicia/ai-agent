@@ -3,7 +3,6 @@ from typing import List, Optional
 
 from domain.base_objects.llm.request.message import Message
 from domain.base_objects.llm.response.response import Response
-from domain.base_objects.session.helpers.history_messages import messages_of
 from domain.base_objects.session.value_objects.history_entry import HistoryEntry
 from domain.base_objects.session.value_objects.history_limit import HistoryLimit
 
@@ -24,4 +23,4 @@ class History:
 
     def messages(self) -> List[Message]:
         """The entries as messages for the steps: a NEW list each time, so a step cannot change what the session remembers."""
-        return messages_of(self.entries)
+        return [message for entry in self.entries for message in entry.messages()]

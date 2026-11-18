@@ -2,13 +2,13 @@ from typing import Callable, Dict, Optional
 
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.helpers.state_casts import as_expression, as_motion
-from domain.base_objects.flow.helpers.state_reply import final_text
+from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
+from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
 
 
 def reply_of_the_state(state: FlowState) -> FlowResult:
     """The final text the last writer left: conversation, special and fast."""
-    return FlowResult(reply=final_text(state))
+    return FlowResult(reply=state.final_text())
 
 
 def nothing_to_say(state: FlowState) -> FlowResult:
@@ -19,7 +19,7 @@ def nothing_to_say(state: FlowState) -> FlowResult:
 def movements_of_the_state(state: FlowState) -> FlowResult:
     """What to say and the movements to run, in order. A refusal is always said. Movements that go ahead are announced only when `speak_movements`
     is on. When nothing moves and nothing was refused (the message was not a movement after all), the planner's line is said: the user must hear something."""
-    state = as_motion(state)
+    state = MotionFlowState.cast(state)
     movements = tuple(state.movements)
     if state.motion_rejection:
         reply = state.motion_rejection
@@ -32,7 +32,7 @@ def movements_of_the_state(state: FlowState) -> FlowResult:
 
 def gesture_of_the_state(state: FlowState) -> FlowResult:
     """The gesture. The reply is not this flow's: the client keeps the one the answering profile wrote."""
-    state = as_expression(state)
+    state = ExpressionFlowState.cast(state)
     return FlowResult(reply="", movements=tuple(state.movements), gesture=True)
 
 

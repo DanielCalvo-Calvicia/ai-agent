@@ -1,3 +1,5 @@
+import hashlib
+import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, Mapping, Optional
 
@@ -7,14 +9,17 @@ from domain.base_objects.flow.value_objects.flow_name import FlowName
 from domain.base_objects.flow.value_objects.step_ref import StepRef
 from domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 from domain.base_objects.model_set.value_objects.model_choice import ModelChoice
+from domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
 from domain.base_objects.profile.value_objects.default_return import DefaultReturn
 from domain.base_objects.profile.value_objects.flow_override import FlowOverride
 from domain.base_objects.profile.value_objects.input_needs import InputNeeds
+from domain.base_objects.profile.value_objects.profile_hash import ProfileHash
 from domain.base_objects.profile.value_objects.profile_name import ProfileName
 from domain.base_objects.profile.value_objects.profile_settings import ProfileSettings
 from domain.base_objects.profile.value_objects.step_override import StepOverride
 from domain.base_objects.profile.value_objects.tested_on import TestedOn
 from domain.base_objects.profile.value_objects.token_hash import TokenHash
+from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from domain.base_objects.step.value_objects.state_field import StateField
 from domain.base_objects.step.value_objects.step_name import StepName
 
@@ -23,6 +28,7 @@ KNOWN_KEYS = ("schema_version", "name", "about", "token_sha256", "flow", "steps"
               "overrides", "flows", "initial_state", "tested", "result_from", "on_pause", "on_resume")
 OWN_FLOW_KEYS = ("result_from", "on_pause", "on_resume")      # what a profile that lists its own steps says about them, as a flow file does (T-08.10)
 SCHEMA_VERSION = 1
+NOT_HASHED = ("token_sha256", "tested")      # the token is a check against a mistake and `tested` is a note: neither changes what a client gets
 
 
 @dataclass(frozen=True)
@@ -81,6 +87,34 @@ class Profile:
     def flow_change(self) -> Optional[FlowOverride]:
         """What this profile changes about the flow it runs (`flows.<that flow>`), if anything."""
         return self.flows.get(self.flow_name.value)
+
+    def check_waiting_run(self, waiting_flow: str) -> None:
+        """A run that asked the user a question is resumed by the next message of a profile that runs THE SAME flow (`dynamics` and `default` share one, so
+        either can take the answer). Raises ProfileMismatch otherwise."""
+        if waiting_flow != self.flow_name.value:
+            raise ProfileMismatch(f"the run waiting for the user belongs to the flow {waiting_flow!r}, not to profile {self.name.value!r}")
+
+    def compute_hash(self, flows: Mapping[str, Mapping[str, Any]], model_sets: Mapping[str, Mapping[str, Any]],
+                     prompts: Mapping[str, PromptOverride]) -> ProfileHash:
+        """The SHA-256 of the canonical JSON of what this profile is made of, the same algorithm as the old `AssembledProfile.profile_hash`:
+
+        - its own file without the token hash and the `tested` note (with its `schema_version`, as the file has it);
+        - the flow FILE it runs (`flows`: the files as read, by name), nothing when it lists its own steps;
+        - the model set FILE it names (`model_sets`), nothing when its `models` is a list or not there;
+        - the text of its prompt overrides, by step, sorted (`prompts`: the texts, read by the application).
+
+        A model, a step, a tool or a prompt that changes changes the hash; a token does not.
+        """
+        own = {"schema_version": SCHEMA_VERSION, **self.to_dict()}
+        set_name = self.models.set_name.value if self.models is not None and self.models.set_name is not None else None
+        content = {
+            "profile": {key: value for key, value in own.items() if key not in NOT_HASHED},
+            "flow": flows.get(self.flow.value) if self.flow is not None else None,
+            "model_set": model_sets.get(set_name) if set_name is not None else None,
+            "prompts": {step: {"replace": override.replace, "append": override.append} for step, override in sorted(prompts.items())},
+        }
+        canonical = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+        return ProfileHash(hashlib.sha256(canonical.encode("utf-8")).hexdigest())
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any], name: Optional[str] = None) -> "Profile":

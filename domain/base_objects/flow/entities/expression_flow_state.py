@@ -17,3 +17,10 @@ class ExpressionFlowState(FlowState):
     intensity: Intensity = field(default_factory=lambda: DEFAULT_INTENSITY)
     improvised: List[Movement] = field(default_factory=list)                 # movements the emotion reader suggested on its own (optional, a few)
     movements: List[Movement] = field(default_factory=list)                  # the gesture the builder made (empty when the validator refused it)
+
+    @classmethod
+    def cast(cls, state: FlowState) -> "ExpressionFlowState":
+        """The expression flow's state. Its flow always builds one: anything else is a wiring mistake (TypeError)."""
+        if not isinstance(state, cls):
+            raise TypeError(f"the expression flow needs an ExpressionFlowState, got {type(state).__name__}")
+        return state

@@ -1,7 +1,9 @@
 from dataclasses import dataclass
-from typing import Optional
+from typing import List, Optional
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from domain.base_objects.llm.request.message import Message
+from domain.base_objects.llm.request.message.value_objects.role import Role
 from domain.base_objects.llm.response.response import Response
 
 
@@ -23,3 +25,10 @@ class HistoryEntry:
             raise InvalidValue("The reply of a history entry must be a text (empty when nothing was said).")
         if self.response is not None and not isinstance(self.response, Response):
             raise InvalidValue("The response of a history entry must be a Response or nothing.")
+
+    def messages(self) -> List[Message]:
+        """This request as the steps read it: the message of the user, then the reply when there is one (a blank reply is not a message)."""
+        messages = [Message.of(Role.USER, self.message)]
+        if self.reply.strip():
+            messages.append(Message.of(Role.ASSISTANT, self.reply))
+        return messages

@@ -1,8 +1,10 @@
 from dataclasses import dataclass
-from typing import Any, Dict, Mapping
+from typing import Any, Dict, Mapping, Optional
 
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.request.tool.value_objects.tool_name import ToolName
+from domain.base_objects.llm.response.action.action import Action
+from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE
 
 
 @dataclass(frozen=True)
@@ -23,3 +25,16 @@ class DirectCall:
     @classmethod
     def of(cls, tool: str, arguments: Mapping[str, Any]) -> "DirectCall":
         return cls(ToolName(tool), arguments)
+
+    @classmethod
+    def of_action(cls, action: Action) -> Optional["DirectCall"]:
+        """The call code can make for this action, or None when a model has to run it: an action that is not a tool call, that needs the result of
+        another action (dependencies, subactions), or whose `mcp_context` is not complete (it lacks the tool or the arguments)."""
+        if action.type_name() != MCP_ACTION_TYPE:
+            return None
+        if action.has_dependencies() or action.subaction_list():
+            return None
+        context = action.mcp_context
+        if context is None or not context.parameters.value:
+            return None
+        return cls.of(context.tool_name.value, context.parameters.value)

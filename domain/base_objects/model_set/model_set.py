@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Any, Dict, Mapping, Optional
 
+from domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
 from domain.base_objects.model_set.value_objects.model_set_name import ModelSetName
@@ -50,6 +51,19 @@ class ModelSet:
             else:
                 steps[key] = models
         return cls(ModelSetName(name if name is not None else data.get("name")), default, steps)
+
+    @classmethod
+    def from_file(cls, name: str, data: Mapping[str, Any]) -> "ModelSet":
+        """The model set of a file of `model_sets/`, or a ConfigError that names the file and says what is wrong with it: a list that is not
+        a list or is empty, a model the catalog does not have, a model listed twice, a set with no entry.
+
+        It cannot say that a key is not a step: the steps are above the model sets. Which names are steps is checked together with the
+        profiles (operations/assembly).
+        """
+        try:
+            return cls.from_dict(data, name)
+        except InvalidValue as error:
+            raise ConfigError(f"model_sets/{name}.json: {error}") from None
 
     def to_dict(self) -> Dict[str, Any]:
         """The entries as a file has them (without `schema_version`, `name` and the comments)."""

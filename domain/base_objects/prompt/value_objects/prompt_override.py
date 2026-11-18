@@ -20,3 +20,14 @@ class PromptOverride:
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise InvalidValue(f"The {name} of a prompt override must be a text that is not blank, or nothing.")
+
+    def apply(self, step_prompt: Optional[str]) -> Optional[str]:
+        """The step's part of the system prompt with this override applied: replace first, then append.
+
+        An override that only appends to a step with no text gives the appended text. The generic rules that stay in front of every prompt are
+        not this method's business: it takes and gives the step's part.
+        """
+        text = self.replace if self.replace is not None else step_prompt
+        if self.append:
+            text = f"{text}\n\n{self.append}" if text else self.append
+        return text
