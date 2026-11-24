@@ -1,8 +1,8 @@
 """T-10.4: the tools a step may use for a profile: every level that is set allows them (the cases of `old/tests/test_profile_tools.py`, PR-005 section 5, T-05.13)."""
 from application.gateways.tools.tool_scopes import ToolScopes
-from domain.base_objects.flow.flow import Flow
-from domain.base_objects.llm.request.tool.tool import ToolDefinition
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
+from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeMcpTools
 
 FLOW = {

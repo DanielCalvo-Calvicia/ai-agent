@@ -3,7 +3,7 @@ import pytest
 
 from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.gateways.tools.direct_tool_call import DirectToolCall
-from domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
+from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
 from domain.base_objects.mcp.value_objects.direct_call import DirectCall
 from tests.application.fakes import FakeMcpTools
 

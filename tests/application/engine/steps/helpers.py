@@ -15,9 +15,9 @@ from domain.operations.prompting.model_input_text import ModelInputText
 from application.engine.steps.step_builder import StepBuilder
 from application.gateways.tools.tool_servers import ToolServers
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.step.step import Step
 from tests.application.fakes import FakeClock, RepositoryResources
 from tests.application.engine.llm.helpers import Chain
 

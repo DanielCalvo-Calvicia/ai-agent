@@ -10,15 +10,15 @@ from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.schemas.answer_schema import AnswerSchema
 from application.gateways.files.schema_loader import SchemaLoader
 from application.engine.llm.step_caller import StepCaller
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.llm.request.tool.tool import ToolDefinition
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.step.step import Step
 from tests.application.fakes import FakeClock, RepositoryResources, ScriptedLLM
 from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, Chain, HttpError, answer
-from domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 
@@ -179,9 +179,9 @@ def test_a_code_step_calls_no_model():
 
 
 def test_a_prompt_the_runtime_runs_itself_is_called_with_its_own_format_and_its_prompt_file():
-    from domain.base_objects.llm._shared.intent.intent import Intent
-    from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
-    from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+    from engine.domain.base_objects.llm._shared.intent.intent import Intent
+    from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+    from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
     caller, chain = _caller(ScriptedLLM(answer("checked")))
     format_ = ResponseFormat.of("answer_checker_phase9_response_format", {"type": "object"})
     step_response = caller.call(

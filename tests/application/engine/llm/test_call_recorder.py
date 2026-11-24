@@ -2,8 +2,8 @@
 from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
 from application.engine.llm.call_recorder import CallRecorder
 from application.engine.metrics.helpers.reported_texts import reported_input_text, reported_output_text
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from tests.application.engine.llm.helpers import FAST, Chain, answer
 from application.dtos.outbound.llm import Response
 from tests.application.fakes import ScriptedLLM

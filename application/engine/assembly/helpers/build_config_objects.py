@@ -1,14 +1,14 @@
 from typing import Callable, Dict, Tuple
 
 from application.dtos.outbound.config import ConfigSnapshot
-from domain.base_objects.agent_configuration.entities.assembly_report import AssemblyReport
-from domain.base_objects.agent_configuration.value_objects.config_objects import ConfigObjects
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
-from domain.base_objects.flow.flow import Flow
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.config_objects import ConfigObjects
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
+from engine.domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `AgentAssembler`; the tests also use it.

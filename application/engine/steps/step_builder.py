@@ -7,11 +7,11 @@ from domain.operations.flow.plain_apply import PlainApply
 from domain.operations.flow.plain_input import PlainInput
 from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
 from application.gateways.tools.tool_servers import ToolServers
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.value_objects.step_ref import StepRef
-from domain.base_objects.step.step import Step
-from domain.base_objects.step.value_objects.step_kind import StepKind
+from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
+from engine.domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 
 
 # Used by: `FlowBuilder`; the tests also use it.

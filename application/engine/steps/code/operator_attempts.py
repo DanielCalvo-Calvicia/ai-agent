@@ -9,7 +9,7 @@ from application.gateways.settings.agent_settings import AgentSettings
 from application.engine.steps.code.action_asker import ActionAsker
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.step import Step
 
 logger = get_logger(__name__)
 

@@ -1,6 +1,6 @@
 from shared_logging import get_logger
 
-from application.engine.assembly.assembly_result import DEFAULT_PROFILE, AssemblyResult
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import DEFAULT_PROFILE, AssemblyResult
 from composition_root.startup_error import StartupError
 
 logger = get_logger(__name__)

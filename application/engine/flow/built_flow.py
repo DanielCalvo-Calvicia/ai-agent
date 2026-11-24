@@ -4,10 +4,10 @@ from typing import List, Tuple
 from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.flow.flow import Flow
 from domain.base_objects.flow.helpers.new_state import new_state
 from domain.base_objects.flow.helpers.result_builders import result_builder
-from domain.base_objects.llm.request.message.message import Message
+from engine.domain.base_objects.llm.request.message.message import Message
 
 
 # Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.

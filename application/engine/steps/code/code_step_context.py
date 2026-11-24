@@ -10,7 +10,7 @@ from domain.operations.prompting.model_input_text import ModelInputText
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.tool_servers import ToolServers
 from domain.base_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `FlowBuilder`, `ActionExecutor`, `GestureBuilder`, `build_code_step()`, `MotionValidator`, `ToolCaller`; the tests also use it.

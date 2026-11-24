@@ -17,8 +17,8 @@ from application.engine.session.session_registry import SessionRegistry
 from application.engine.session.session_service import SessionService
 from application.gateways.settings.agent_settings import AgentSettings
 from application.gateways.tools.context_tool_activity import ContextToolActivity
-from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 from tests.application.engine.profile.helpers import ASSEMBLED
 

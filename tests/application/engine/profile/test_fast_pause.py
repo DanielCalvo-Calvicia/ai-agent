@@ -63,7 +63,7 @@ def test_a_missing_value_pauses_the_profile_with_its_own_steps_at_the_triage_and
 
 def test_only_the_same_profile_can_resume_the_run_of_a_profile_with_its_own_steps():
     import pytest
-    from domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
+    from engine.domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
     harness = Harness(
         ok(**{**TRIAGE, **ASK}),
         text("What do you want me to do?"),

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 def _is_plausible_email(text: str) -> bool:

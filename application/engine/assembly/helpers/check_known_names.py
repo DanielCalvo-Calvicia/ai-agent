@@ -2,11 +2,11 @@ from typing import Mapping
 
 from application.engine.steps.code.helpers.code_steps import code_step_names
 from application.engine.steps.helpers.named_functions import named_function_names
-from domain.base_objects.agent_configuration.entities.assembly_report import AssemblyReport
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
-from domain.base_objects.step.step import Step
-from domain.base_objects.step.value_objects.step_kind import StepKind
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
+from engine.domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 
 FUNCTION_SLOTS = ("input", "apply", "extra")
 

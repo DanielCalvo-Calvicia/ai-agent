@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 MIN_INTENSITY = 1
 MAX_INTENSITY = 5

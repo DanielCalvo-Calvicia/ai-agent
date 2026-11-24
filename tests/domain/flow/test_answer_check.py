@@ -3,7 +3,7 @@ import pytest
 
 from domain.base_objects.flow.value_objects.answer_check import FALLBACK_MESSAGE, Check
 from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 
 V = CheckVerdict
 INPUT, CONFIRMATION = PauseKind.INPUT, PauseKind.CONFIRMATION

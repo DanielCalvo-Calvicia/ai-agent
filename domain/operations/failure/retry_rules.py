@@ -1,5 +1,5 @@
-from domain.operations.failure.classify_failure import classify_failure
-from domain.operations.failure.failure_kind import FailureKind
+from engine.domain.operations.failure.classify_failure import classify_failure
+from engine.domain.operations.failure.failure_kind import FailureKind
 
 NOT_WORTH_RETRYING = (
     400,

@@ -1,10 +1,10 @@
 from typing import Optional
 
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.profile.profile import Profile
 from domain.base_objects.profile.value_objects.access_decision import AccessDecision
 from domain.base_objects.profile.value_objects.access_reason import AccessReason
-from domain.base_objects.profile.value_objects.profile_name import ProfileName
-from domain.base_objects.profile.value_objects.token_hash import NO_HASH, TokenHash
+from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
+from engine.domain.base_objects.profile.value_objects.token_hash import NO_HASH, TokenHash
 
 
 def decide_access(name: ProfileName, profile: Optional[Profile], token: Optional[str]) -> AccessDecision:

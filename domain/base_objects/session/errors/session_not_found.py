@@ -1,4 +1,4 @@
-from domain.base_objects._shared.errors.domain_error import DomainError
+from engine.domain.base_objects._shared.errors.domain_error import DomainError
 
 
 # Used by: no other production code; only the tests use it.

@@ -10,8 +10,8 @@ from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
 from domain.base_objects.flow.helpers.new_state import STATE_OF_STEP, new_state, state_class_for
 from domain.base_objects.flow.helpers.result_builders import (RESULT_BUILDERS, gesture_of_the_state, movements_of_the_state, nothing_to_say,
                                                               reply_of_the_state, result_builder)
-from domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.llm.response import Response
 from domain.base_objects.llm.response.next_step import NextStep
 from domain.base_objects.llm.response.safety_and_validation import SafetyAndValidation

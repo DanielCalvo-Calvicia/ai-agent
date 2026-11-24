@@ -1,7 +1,7 @@
 from shared_logging import get_logger
 
 from application.engine.steps.code.code_step_context import CodeStepContext
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.operations.gesture.build_gesture import build_gesture

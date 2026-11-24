@@ -6,22 +6,22 @@ with a rejected answer (fail the call, clamp the value, retry) is not decided he
 """
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects._shared.value_objects.sha256_hex import Sha256Hex
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.flow import Flow
-from domain.base_objects.flow.value_objects.step_ref import StepRef
-from domain.base_objects.llm._shared.entities.tokens_usage import TokensUsage
-from domain.base_objects.llm._shared.intent.value_objects.confidence import Confidence
-from domain.base_objects.llm._shared.intent.value_objects.primary_intent import PrimaryIntent
-from domain.base_objects.llm._shared.value_objects.cost import CostUsd
-from domain.base_objects.llm.request.max_tokens.max_tokens import MaxTokens
-from domain.base_objects.llm.request.response_format.value_objects.json_schema import JsonSchema
-from domain.base_objects.llm.request.temperature.temperature import Temperature
-from domain.base_objects.llm.request.tool.value_objects.read_only import ReadOnly
-from domain.base_objects.llm.request.tool.value_objects.tool_name import ToolName
-from domain.base_objects.llm.request.tool.value_objects.tool_parameters import ToolParameters
-from domain.base_objects.llm.request.top_p.top_p import TopP
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.value_objects.sha256_hex import Sha256Hex
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.flow import Flow
+from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
+from engine.domain.base_objects.llm._shared.value_objects.tokens_usage import TokensUsage
+from engine.domain.base_objects.llm._shared.intent.value_objects.confidence import Confidence
+from engine.domain.base_objects.llm._shared.intent.value_objects.primary_intent import PrimaryIntent
+from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
+from engine.domain.base_objects.llm.request.max_tokens.max_tokens import MaxTokens
+from engine.domain.base_objects.llm.request.response_format.value_objects.json_schema import JsonSchema
+from engine.domain.base_objects.llm.request.temperature.temperature import Temperature
+from engine.domain.base_objects.llm.request.tool.value_objects.read_only import ReadOnly
+from engine.domain.base_objects.llm.request.tool.value_objects.tool_name import ToolName
+from engine.domain.base_objects.llm.request.tool.value_objects.tool_parameters import ToolParameters
+from engine.domain.base_objects.llm.request.top_p.top_p import TopP
 from domain.base_objects.llm.response.action.action import Action
 from domain.base_objects.llm.response.action.value_objects.action_type import ActionType
 from domain.base_objects.llm.response.action.value_objects.dependencies import Dependencies
@@ -30,35 +30,35 @@ from domain.base_objects.llm.response.mcp_routing.value_objects.required_servers
 from domain.base_objects.llm.response.missing_information.value_objects.blocking import Blocking
 from domain.base_objects.llm.response.next_step.value_objects.requested_user_input import RequestedUserInput
 from domain.base_objects.llm.response.user_goal.value_objects.summary import Summary
-from domain.base_objects.mcp.mcp import McpServer
-from domain.base_objects.mcp.value_objects.job_settings import JobSettings
-from domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
-from domain.base_objects.mcp.value_objects.tool_scope import ToolScope
-from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.mcp.mcp import McpServer
+from engine.domain.base_objects.mcp.value_objects.job_settings import JobSettings
+from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
+from engine.domain.base_objects.mcp.value_objects.tool_scope import ToolScope
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
 from domain.base_objects.movement.entities.gesture import Gesture
 from domain.base_objects.movement.movement import Movement
 from domain.base_objects.movement.value_objects.movement_limits import MovementLimits
-from domain.base_objects.movement.value_objects.speech_rate import SpeechRate
-from domain.base_objects.profile import Profile
-from domain.base_objects.profile.value_objects.profile_name import ProfileName
-from domain.base_objects.profile.value_objects.profile_settings import ProfileSettings
-from domain.base_objects.profile.value_objects.tested_on import TestedOn
-from domain.base_objects.prompt.prompt import Prompt
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
-from domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
+from engine.domain.base_objects.settings.value_objects.speech_rate import SpeechRate
+from engine.domain.base_objects.profile import Profile
+from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
+from engine.domain.base_objects.profile.value_objects.profile_settings import ProfileSettings
+from engine.domain.base_objects.profile.value_objects.tested_on import TestedOn
+from engine.domain.base_objects.prompt.prompt import Prompt
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
+from engine.domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
 from domain.base_objects.session.value_objects.history_entry import HistoryEntry
-from domain.base_objects.session.value_objects.history_limit import HistoryLimit
+from engine.domain.base_objects.settings.value_objects.history_limit import HistoryLimit
 from domain.base_objects.session.value_objects.session_id import SessionId
-from domain.base_objects.step import Step
+from engine.domain.base_objects.step import Step
 from domain.base_objects.user.value_objects.email import Email
 from domain.base_objects.user.value_objects.username import Username
-from domain.operations.assembly.check_step_names import check_step_names
-from domain.operations.metrics.total_by import total_by
-from domain.base_objects.model_set import ModelSet
+from engine.domain.operations.assembly.check_step_names import check_step_names
+from engine.domain.operations.metrics.total_by import total_by
+from engine.domain.base_objects.model_set import ModelSet
 from domain.operations.models.resolve_models import resolve_models
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 
 LITE = "gemini-3.1-flash-lite"
 TOKEN = "ab" * 32
@@ -431,7 +431,7 @@ class TestT0909:
         assert any("runs once per action" in message for message in report.all_problems())
 
     def test_02_a_flow_change_of_a_profile_names_a_flow_that_exists(self):
-        from domain.operations.assembly.check_profile_references import check_profile_references
+        from engine.domain.operations.assembly.check_profile_references import check_profile_references
         flow = Flow.from_dict({"name": "main", "steps": ["writer"], "result_from": "writer"})
         profile = Profile.from_dict(
             {

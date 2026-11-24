@@ -1,8 +1,8 @@
 from dataclasses import dataclass, replace
 from typing import Any, Dict, List, Mapping, Optional, Union
 
-from domain.base_objects.llm._shared.entities.tokens_usage import TokensUsage
-from domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.tokens_usage import TokensUsage
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from domain.base_objects.llm.response.action.action import Action
 from domain.base_objects.llm.response.constraints.constraints import Constraints
 from domain.base_objects.llm.response.mcp_routing.mcp_routing import MCPRouting

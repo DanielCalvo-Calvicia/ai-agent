@@ -1,8 +1,8 @@
 """T-10.4: the `LLM call` line holds names, counts, cost and duration and never a text (constraint 5; the static keys are checked by `test_logging.py`)."""
 from application.engine.metrics.helpers import log_llm_call as log_llm_call_module
 from application.engine.metrics.helpers.log_llm_call import log_llm_call
-from domain.base_objects.llm._shared.value_objects.cost import CostUsd
-from domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
+from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 
 
 class _Logger:

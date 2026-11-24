@@ -3,8 +3,8 @@ import dataclasses
 
 import pytest
 
-from domain.base_objects._shared.value_objects.config_snapshot import ConfigSnapshot
-from domain.base_objects._shared.value_objects.loaded import Loaded
+from engine.domain.base_objects._shared.value_objects.config_snapshot import ConfigSnapshot
+from engine.domain.base_objects._shared.value_objects.loaded import Loaded
 
 
 class TestLoaded:

@@ -1,14 +1,14 @@
 from typing import Any, Dict, Mapping
 
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
 from domain.base_objects.llm.response.response import Response
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.profile.value_objects.input_needs import InputNeeds
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.profile.value_objects.input_needs import InputNeeds
 
 
 # Used by: `ProfileRunner`, `ApplicationServices`; the tests also use it.

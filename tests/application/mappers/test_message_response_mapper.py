@@ -4,7 +4,7 @@ from application.mappers.inbound.helpers.message_response_mapper import message_
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from domain.base_objects.movement import Movement
 
 

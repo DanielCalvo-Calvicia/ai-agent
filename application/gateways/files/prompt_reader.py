@@ -1,15 +1,15 @@
 from typing import Dict, Mapping, Tuple
 
 from application.ports.outbound.config_source_port import ConfigSourcePort
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.agent_configuration.entities.assembly_report import AssemblyReport
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.prompt.prompt import Prompt
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.prompt.prompt import Prompt
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
+from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `AgentAssembler`, `ApplicationServices`; the tests also use it.

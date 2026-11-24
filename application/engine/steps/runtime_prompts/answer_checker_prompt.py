@@ -4,10 +4,10 @@ from application.engine.llm.schemas.answer_schema import AnswerSchema
 from domain.operations.prompting.model_input_text import ModelInputText
 from domain.base_objects.flow.entities.paused_run import PausedRun
 from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
-from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
 
 
 # Used by: `AnswerChecker`, `FlowBuilder`; the tests also use it.

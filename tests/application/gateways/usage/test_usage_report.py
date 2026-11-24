@@ -2,7 +2,7 @@
 from application.dtos.outbound.tools import ToolCallRecord
 from application.dtos.outbound.usage import CallDetails
 from application.gateways.usage.usage_report import UsageReport
-from domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from tests.application.fakes import RecordingUsageReporter
 
 RECORD = RequestRecord(

@@ -1,7 +1,7 @@
 from typing import Any, Dict, Sequence
 
 from application.gateways.files.schema_loader import SchemaLoader
-from domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
+from engine.domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
 
 
 ACTIONS_SCHEMA_FILE = "general/actions/actions.schema.json"      # every step that plans or processes actions names it in its declaration

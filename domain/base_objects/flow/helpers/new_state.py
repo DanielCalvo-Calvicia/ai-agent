@@ -3,7 +3,7 @@ from typing import Dict, Iterable, List, Type
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.llm.request.message.message import Message
+from engine.domain.base_objects.llm.request.message.message import Message
 
 # The state a flow starts with follows its steps: a flow with the motion planner starts a MotionFlowState, one with the emotion reader an
 # ExpressionFlowState, any other the shared FlowState.

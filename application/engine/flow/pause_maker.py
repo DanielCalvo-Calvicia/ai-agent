@@ -1,11 +1,11 @@
 from application.engine.flow.clarifier import Clarifier
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.flow import Flow
-from domain.base_objects.flow.value_objects.hook_name import HookName
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.flow.value_objects.hook_name import HookName
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 
 
 # Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.

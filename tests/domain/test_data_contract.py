@@ -12,16 +12,16 @@ import os
 import pytest
 
 from domain.base_objects.llm.response.response import Response
-from domain.base_objects.agent_configuration import AgentConfiguration
-from domain.base_objects.flow import Flow
-from domain.base_objects.mcp.mcp import McpServer
-from domain.base_objects.model_set import ModelSet
-from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.profile import Profile
-from domain.base_objects.step import Step
-from domain.operations.assembly.check_profile_references import check_profile_references
-from domain.operations.assembly.check_step_names import check_step_names
-from domain.operations.assembly.raise_on_errors import raise_on_errors
+from engine.domain.base_objects.agent_configuration import AgentConfiguration
+from engine.domain.base_objects.flow import Flow
+from engine.domain.base_objects.mcp.mcp import McpServer
+from engine.domain.base_objects.model_set import ModelSet
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.profile import Profile
+from engine.domain.base_objects.step import Step
+from engine.domain.operations.assembly.check_profile_references import check_profile_references
+from engine.domain.operations.assembly.check_step_names import check_step_names
+from engine.domain.operations.assembly.raise_on_errors import raise_on_errors
 from tests.domain.layout_rules import PROJECT_ROOT
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}

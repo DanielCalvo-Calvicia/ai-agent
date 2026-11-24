@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
+from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
 
 
 # Used by: `BuiltFlow`, `StepAttempts`, `StepBuilder`; the tests also use it.

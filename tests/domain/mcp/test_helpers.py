@@ -2,12 +2,12 @@
 old/tests/test_units.py, the first part of old/tests/test_direct_call.py and the checks of old/tests/test_read_only_tools.py that need no server."""
 import pytest
 
-from domain.base_objects.llm.request.tool.tool import ToolDefinition
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from domain.base_objects.llm.response.action import Action
-from domain.base_objects.mcp.helpers.action_outputs import with_outputs
+from engine.domain.base_objects.mcp.helpers.action_outputs import with_outputs
 from domain.base_objects.llm.response.action.action import BLOCKED_BY_CONFIRMATION
-from domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
-from domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY, read_only_refusal
+from engine.domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
+from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY, read_only_refusal
 from domain.base_objects.mcp.value_objects.direct_call import DirectCall
 
 

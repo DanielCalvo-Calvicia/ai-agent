@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.response.action import Action
 from domain.base_objects.llm.response.action.action import MAX_SUBACTIONS
 from domain.base_objects.llm.response.action.value_objects.action_type import ActionType

@@ -2,10 +2,10 @@
 import dataclasses
 
 from application.gateways.files.file_existence_check import FileExistenceCheck
-from domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
-from domain.base_objects.step.step import Step
-from domain.base_objects.step.value_objects.answer_piece import AnswerPiece
-from domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
+from engine.domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
+from engine.domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.value_objects.answer_piece import AnswerPiece
+from engine.domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
 from tests.application.engine.assembly.helpers import real_items
 from tests.application.fakes import FakeResources, RepositoryResources
 

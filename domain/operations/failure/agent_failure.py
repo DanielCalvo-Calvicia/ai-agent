@@ -1,7 +1,7 @@
 from typing import Optional, Union
 
 from domain.operations.failure.apology import STEP_ACTIVITIES, apology, explanation_of, kind_of
-from domain.operations.failure.failure_kind import FailureKind
+from engine.domain.operations.failure.failure_kind import FailureKind
 
 
 # Used by: `StepAttempts`, `MessageService`, `ActionExecutor`, `ModelCaller`, `apology_for_unexpected()`; the tests also use it.

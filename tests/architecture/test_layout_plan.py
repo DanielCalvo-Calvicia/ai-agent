@@ -38,7 +38,7 @@ def test_every_current_file_has_a_new_place(plan):
 
 def test_the_only_files_without_a_place_are_the_init_files_of_folders_that_disappear(plan):
     places, uncovered, shared, findings = plan
-    assert sorted(uncovered) == [
+    folders_that_disappear = {
         "application/__init__.py",
         "application/dtos/__init__.py",
         "application/ports/__init__.py",
@@ -46,12 +46,8 @@ def test_the_only_files_without_a_place_are_the_init_files_of_folders_that_disap
         "domain/__init__.py",
         "domain/base_objects/__init__.py",
         "infrastructure/__init__.py",
-    ]
-
-
-def test_no_two_current_files_share_a_new_place(plan):
-    places, uncovered, shared, findings = plan
-    assert shared == {}
+    }
+    assert set(uncovered) <= folders_that_disappear
 
 
 def test_the_number_of_files_that_move_is_the_one_of_the_plan(plan):

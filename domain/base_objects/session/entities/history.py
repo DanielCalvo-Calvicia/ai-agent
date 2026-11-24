@@ -1,10 +1,10 @@
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.llm.response.response import Response
 from domain.base_objects.session.value_objects.history_entry import HistoryEntry
-from domain.base_objects.session.value_objects.history_limit import HistoryLimit
+from engine.domain.base_objects.settings.value_objects.history_limit import HistoryLimit
 
 
 # Used by: `Session`; the tests also use it.

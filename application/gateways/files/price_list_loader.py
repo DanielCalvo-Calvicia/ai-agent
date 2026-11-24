@@ -1,7 +1,7 @@
 from shared_logging import get_logger
 
 from application.ports.outbound.resource_port import ResourcePort
-from domain.base_objects.model_set.entities.price_list import PriceList
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 
 logger = get_logger(__name__)
 

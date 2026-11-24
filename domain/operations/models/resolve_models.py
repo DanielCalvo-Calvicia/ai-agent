@@ -1,10 +1,10 @@
 from typing import List, Mapping, Optional, Tuple
 
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
-from domain.base_objects.model_set.value_objects.model_choice import ModelChoice
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.model_set.value_objects.model_choice import ModelChoice
+from engine.domain.base_objects.profile.profile import Profile
 
 STEP_DEFAULT = "step default"      # the source reported when no level of the profile says anything
 

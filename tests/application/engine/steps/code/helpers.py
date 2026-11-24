@@ -15,8 +15,8 @@ from domain.operations.prompting.model_input_text import ModelInputText
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.tool_servers import ToolServers
 from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeRandom, FakeSettings, RepositoryResources, ScriptedLLM
 from tests.application.engine.llm.helpers import Chain
 from tests.application.engine.steps.helpers import ROOT, USAGE, step

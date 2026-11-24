@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import pytest
 
 from domain.operations.prompting.model_input_text import ModelInputText
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
 from domain.base_objects.movement import Movement
 from tests.application.engine.steps.helpers import full_state
 

@@ -3,19 +3,19 @@ import math
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
-from domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
-from domain.base_objects.llm.request.message import Message
-from domain.base_objects.llm.request.message.value_objects.role import Role
-from domain.base_objects.llm.request.request import STEP_MAX_TOKENS, STEP_TEMPERATURE, Request
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
+from engine.domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message.value_objects.role import Role
+from engine.domain.base_objects.llm.request.request import STEP_MAX_TOKENS, STEP_TEMPERATURE, Request
 from domain.base_objects.llm.response import Response
 from domain.base_objects.llm.response.action import Action
 from domain.base_objects.llm.response.next_step import NextStep
-from domain.base_objects.mcp.value_objects.tool_answer import ToolAnswer
+from engine.domain.base_objects.mcp.value_objects.tool_answer import ToolAnswer
 from domain.base_objects.movement import Movement
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}

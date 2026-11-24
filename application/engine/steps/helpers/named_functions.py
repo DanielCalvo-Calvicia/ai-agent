@@ -1,10 +1,10 @@
 from typing import Any, Callable, Dict, Tuple
 
 from application.gateways.tools.tool_servers import ToolServers
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.mcp.helpers.action_outputs import with_outputs
+from engine.domain.base_objects.mcp.helpers.action_outputs import with_outputs
 from domain.operations.flow.emotion_result import emotion_result
 from domain.operations.flow.load_from_response import load_from_response
 from domain.operations.flow.motion_plan_result import motion_plan_result

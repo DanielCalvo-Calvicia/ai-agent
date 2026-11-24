@@ -289,7 +289,7 @@ def read_config(path: str = MODEL_SETS_DIR) -> Dict[str, Any]:
     The model sets in the shape the tables use: `profile` is the set the service runs on and `profiles` has, for each set,
     the first model of every entry (the others of a list are its fallback) and its `_about` text.
     """
-    from domain.base_objects.model_set.value_objects.model_set_name import DEFAULT_MODEL_SET
+    from engine.domain.base_objects.model_set.value_objects.model_set_name import DEFAULT_MODEL_SET
 
     profiles: Dict[str, Dict[str, Any]] = {}
     for name, model_set in read_model_sets(path).items():

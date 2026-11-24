@@ -1,9 +1,9 @@
 from typing import Mapping, Optional
 
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.profile.profile import Profile
 from domain.operations.models.resolve_models import resolve_models
 
 

@@ -7,8 +7,8 @@ import pytest
 
 from domain.operations.failure.agent_failure import AgentFailure, apology_for_unexpected
 from domain.operations.failure.apology import EXPLANATIONS, STEP_ACTIVITIES, UNKNOWN_SESSION_APOLOGY, apology, explanation_of, kind_of
-from domain.operations.failure.classify_failure import classify_failure
-from domain.operations.failure.failure_kind import FailureKind
+from engine.domain.operations.failure.classify_failure import classify_failure
+from engine.domain.operations.failure.failure_kind import FailureKind
 from domain.operations.failure.retry_rules import capacity_problem, daily_quota_used_up, seconds_to_wait, worth_retrying
 
 

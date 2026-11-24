@@ -3,9 +3,9 @@ from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
 from application.gateways.model.retry_wait import RetryWait
 from application.gateways.model.retrying_caller import RetryingCaller
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
 from tests.application.fakes import FakeClock, FakeSettings, ScriptedLLM
 from tests.application.engine.llm.helpers import HttpError, Timeout, answer
 

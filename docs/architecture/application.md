@@ -77,7 +77,6 @@ application/
     engine/
         assembly/
             agent_assembler.py               Builds the whole agent from the files, once, at start, and refuses what cannot work: every file into its object, the checks over objects of `operat...
-            assembly_result.py               What assembling the agent gives: the configuration (with the report of what was wrong), the hash of each profile, what each profile does to the pro...
             helpers/
                 build_config_objects.py
                 check_known_names.py

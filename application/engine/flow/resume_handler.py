@@ -2,14 +2,14 @@ from typing import Callable, List
 
 from application.engine.flow.answer_checker import AnswerChecker
 from application.engine.messages.messages import DECLINED_TEXT, STOPPED_TEXT
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.flow.flow import Flow
 from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
-from domain.base_objects.flow.value_objects.hook_name import HookName
-from domain.base_objects.llm.request.message.message import Message
+from engine.domain.base_objects.flow.value_objects.hook_name import HookName
+from engine.domain.base_objects.llm.request.message.message import Message
 
 
 # Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.

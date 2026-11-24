@@ -14,6 +14,7 @@ Two things are written here as data and as functions over files read as text (no
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -313,14 +314,50 @@ def import_findings(texts_by_path: Dict[str, str], module_paths: Dict[str, str])
     return findings
 
 
+TABLE_RELATIVE_PATH = "docs/tasks/T-12_three-module-layout/old-to-new.md"
+TABLE_ROW = re.compile(r"^\| `([^`]+)` \| `([^`]+)` \|")
+
+
+def table_pairs(root: Path = PROJECT_ROOT) -> List[Tuple[str, str]]:
+    """The (old path, new path) rows of `old-to-new.md`: the record of the plan that stays true while the files move."""
+    table_path = root / TABLE_RELATIVE_PATH
+    pairs: List[Tuple[str, str]] = []
+    if not table_path.is_file():
+        return pairs
+    for line in table_path.read_text(encoding="utf-8").splitlines():
+        match = TABLE_ROW.match(line)
+        if match is not None:
+            pairs.append((match.group(1), match.group(2)))
+    return pairs
+
+
+def already_moved_pairs(old_files: Dict[str, str], root: Path = PROJECT_ROOT) -> List[Tuple[str, str]]:
+    """The rows of the table whose file has already moved: the old path is gone and the new one is there."""
+    moved: List[Tuple[str, str]] = []
+    for old_path, new_path in table_pairs(root):
+        if old_path not in old_files and (root / new_path).is_file():
+            moved.append((old_path, new_path))
+    return moved
+
+
 def plan_findings(root: Path = PROJECT_ROOT) -> Tuple[Dict[str, str], List[str], Dict[str, List[str]], Set[Tuple[str, str, str, str]]]:
-    """The plan over the current files: (places, uncovered, shared, findings)."""
+    """The plan over the files as they are today, while they move: (places, uncovered, shared, findings).
+
+    `places` has a row for every file of the plan: the files still in the old folders (placed by the rules) and the ones that already moved (their old path
+    comes from `old-to-new.md`). `findings` look at the imports of both and of every other file of the new tree.
+    """
     old_files = load_python_files(LEGACY_FOLDERS, root)
     places, uncovered, shared = plan_of(list(old_files))
-    texts_by_new_path: Dict[str, str] = {}
+    new_files = load_python_files(MODULES, root)
+    texts_by_new_path: Dict[str, str] = dict(new_files)
     module_paths: Dict[str, str] = {}
+    for new_path in new_files:
+        module_paths[module_name_of(new_path)] = new_path
     for old_path, new_path in places.items():
         texts_by_new_path[new_path] = old_files[old_path]
+        module_paths[module_name_of(old_path)] = new_path
+    for old_path, new_path in already_moved_pairs(old_files, root):
+        places[old_path] = new_path
         module_paths[module_name_of(old_path)] = new_path
     findings = import_findings(texts_by_new_path, module_paths)
     return places, uncovered, shared, findings

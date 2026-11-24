@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.profile.value_objects.access_reason import AccessReason
 
 

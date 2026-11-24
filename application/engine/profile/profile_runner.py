@@ -3,10 +3,10 @@ from typing import Any, List, Mapping, Optional
 from application.engine.flow.flow_builder import FlowBuilder
 from application.engine.metrics.message_metrics import MessageMetrics
 from application.engine.profile.state_inputs import StateInputs
-from domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
+from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.llm.request.message.message import Message
+from engine.domain.base_objects.llm.request.message.message import Message
 
 
 # Used by: `MessageService`, `ApplicationServices`, `ProfileRuns`; the tests also use it.

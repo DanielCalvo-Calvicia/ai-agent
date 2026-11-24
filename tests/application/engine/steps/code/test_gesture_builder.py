@@ -4,7 +4,7 @@ import dataclasses
 import pytest
 
 from application.engine.steps.code.gesture_builder import GestureBuilder
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.movement import Movement

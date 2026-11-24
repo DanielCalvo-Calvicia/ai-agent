@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.flow.entities.paused_run import PausedRun
 from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal
 

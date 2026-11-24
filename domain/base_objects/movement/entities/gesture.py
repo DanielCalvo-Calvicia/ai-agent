@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass
 from typing import Tuple
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.movement.movement import Movement
 from domain.base_objects.movement.value_objects.arm import ARMS
 from domain.base_objects.movement.value_objects.direction import Direction

@@ -14,7 +14,7 @@ from domain.base_objects.flow.entities.action_results import ActionResults
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.llm.response.action.action import Action
 from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.step import Step
 from domain.operations.failure.agent_failure import AgentFailure
 from application.gateways.tools.tool_servers import ToolServers
 from application.gateways.settings.agent_settings import AgentSettings

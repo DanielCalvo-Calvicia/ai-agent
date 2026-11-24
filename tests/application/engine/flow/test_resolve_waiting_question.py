@@ -4,8 +4,8 @@ from application.engine.flow.helpers import resolve_waiting_question as pause_ga
 from application.engine.flow.helpers.resolve_waiting_question import resolve_waiting_question
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.profile.value_objects.profile_name import ProfileName
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
 from domain.base_objects.session.entities.pause import Pause
 from domain.base_objects.session.session import Session
 from domain.base_objects.session.value_objects.pause_id import PauseId

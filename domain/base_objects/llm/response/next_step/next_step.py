@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, Mapping, Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.response.next_step.value_objects.blocking_reason import BlockingReason
 from domain.base_objects.llm.response.next_step.value_objects.next_step_status import NextStepStatus
 from domain.base_objects.llm.response.next_step.value_objects.ready_to_execute import ReadyToExecute

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `User`; the tests also use it.

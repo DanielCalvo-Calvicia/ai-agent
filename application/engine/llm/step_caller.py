@@ -7,12 +7,12 @@ from domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.schemas.answer_schema import AnswerSchema
 from application.ports.outbound.mcp_tools_port import McpToolsPort
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `AnswerChecker`, `FlowBuilder`, `ActionAsker`, `CodeStepContext`, `StepBuilder`; the tests also use it.

@@ -1,7 +1,7 @@
 from typing import Any, Dict, Sequence, Tuple
 
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.step.value_objects.step_read import StepRead
+from engine.domain.base_objects.step.value_objects.step_read import StepRead
 
 
 # Used by: `StepBuilder`; the tests also use it.

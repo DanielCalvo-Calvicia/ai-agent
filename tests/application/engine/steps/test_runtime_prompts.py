@@ -6,8 +6,8 @@ from application.engine.steps.runtime_prompts.answer_checker_prompt import Answe
 from domain.operations.prompting.clarification_prompt import ClarificationPrompt
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.operations.assembly.runtime_steps import RUNTIME_PROMPT_STEPS
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.operations.assembly.runtime_steps import RUNTIME_PROMPT_STEPS
 
 
 def test_the_two_prompts_are_the_ones_the_assembly_knows_by_name():

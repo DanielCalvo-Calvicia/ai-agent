@@ -1,4 +1,4 @@
-from domain.base_objects._shared.value_objects.flag import Flag
+from engine.domain.base_objects._shared.value_objects.flag import Flag
 
 
 # Used by: `MissingInformation`; the tests also use it.

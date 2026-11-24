@@ -27,6 +27,19 @@ DOCUMENTS = {
     "domain": os.path.join("docs", "architecture", "domain.md"),
     "application": os.path.join("docs", "architecture", "application.md"),
 }
+TOPS = {
+    "domain": (
+        "domain",
+        "engine/domain",
+        "session_runtime/domain",
+    ),
+    "application": (
+        "application",
+        "engine/application",
+        "session_runtime/application",
+        "client_connection/application",
+    ),
+}   # T-12: while the files move, a layer is drawn from every folder it has (the three modules replace this in T-12.22)
 INDENT = "    "
 NAME_WIDTH = 44
 SENTENCE_LIMIT = 150
@@ -97,7 +110,11 @@ class DescribeLayers:
         return lines
 
     def tree(self, layer: str) -> str:
-        return "\n".join([f"{layer}/"] + self.lines_of(layer, 1)) + "\n"
+        blocks: List[str] = []
+        for top in TOPS[layer]:
+            if os.path.isdir(os.path.join(self.root, top)):
+                blocks.append("\n".join([f"{top}/"] + self.lines_of(top, 1)) + "\n")
+        return "".join(blocks)
 
     # -- the documents -----------------------------------------------------------------------------------------------------------------
 

@@ -1,9 +1,9 @@
 """T-09.3: the errors of the domain (base_objects/_shared/errors)."""
 import pytest
 
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects._shared.errors.domain_error import DomainError
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.domain_error import DomainError
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 def test_every_error_of_the_domain_is_a_domain_error():

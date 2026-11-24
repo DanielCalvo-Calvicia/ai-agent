@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from domain.base_objects.movement.value_objects.arm import ARMS
 from domain.base_objects.movement.value_objects.direction import DIRECTIONS
 from tests.application.engine.assembly.helpers import ROOT
@@ -102,7 +102,7 @@ def test_every_model_says_if_it_answered_a_test_call_and_every_step_has_its_toke
 
 
 def test_the_price_files_keep_the_reserved_note_about_the_data_fields_and_a_price_ignores_them():
-    from domain.base_objects.model_set.entities.price_list import PriceList
+    from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
     for name in ("gemini_models.json", "other_models.json"):
         assert "RESERVED" in _json("config", name)["_data_allowed"]
     entry = {"id": "m", "input": 1.0, "output": 2.0}

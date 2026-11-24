@@ -89,8 +89,63 @@ class DomainTree:
         return self.files[rel]
 
 
+LOGICAL_RENAMES = (
+    ("base_objects/session_objects/flow_run/", "base_objects/flow/"),
+    ("base_objects/session_objects/", "base_objects/"),
+    ("base_objects/default_response/", "base_objects/llm/response/"),
+)   # the folders of the new layout (T-12) and the folders of the T-09 layout they came from
+
+
+FOLDERS_OF_THE_NEW_LAYOUT_ONLY = ("base_objects/settings/",)   # objects with no folder in the T-09 layout: their files map to their old folders, their `__init__.py` files have no counterpart
+
+
+def logical_path_of(new_path: str, new_to_old: Dict[str, str]) -> str:
+    """The path (relative to `domain/`) a file of `engine/domain` or `session_runtime/domain` has in the T-09 layout these guard tests describe.
+
+    A file that moved has its old path in `docs/tasks/T-12_three-module-layout/old-to-new.md`; a file the table does not know (an `__init__.py`, or an object that came
+    from `application/`) gets the path of its new folder with the renamed folders put back.
+    """
+    old_path = new_to_old.get(new_path)
+    if old_path is not None and old_path.startswith("domain/"):
+        return old_path[len("domain/"):]
+    inside = new_path.split("/domain/", 1)[1]
+    for prefix, replacement in LOGICAL_RENAMES:
+        if inside.startswith(prefix):
+            return replacement + inside[len(prefix):]
+    return inside
+
+
 def real_tree() -> DomainTree:
-    return DomainTree.load(DOMAIN)
+    """The domain as the T-09 layout names it, wherever its files are during the move of T-12.
+
+    The files still in `domain/` and the ones already in `engine/domain` and `session_runtime/domain` are read as one tree, so the layers, the shape, the purity and the
+    schema rules keep checking the same layout until T-12.21 replaces them with the rules of the new one. When the same `__init__.py` is made of two (a package that
+    split), their texts are joined.
+    """
+    from tests.architecture.layout_rules import table_pairs
+
+    files = dict(DomainTree.load(DOMAIN).files)
+    new_to_old = {new_path: old_path for old_path, new_path in table_pairs(PROJECT_ROOT)}
+    for module in ("engine", "session_runtime"):
+        module_root = PROJECT_ROOT / module / "domain"
+        if not module_root.is_dir():
+            continue
+        for path in sorted(module_root.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+                continue
+            relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            logical = logical_path_of(relative_path, new_to_old)
+            text = ""
+            if path.suffix == ".py":
+                text = path.read_text(encoding="utf-8")
+            if logical in files and files[logical].strip() and text.strip():
+                files[logical] = files[logical].rstrip("\n") + "\n" + text
+            elif text.strip() or logical not in files:
+                files[logical] = text
+    for folder in FOLDERS_OF_THE_NEW_LAYOUT_ONLY:
+        for path in [path for path in files if path.startswith(folder) and path.endswith("__init__.py")]:
+            del files[path]
+    return DomainTree(files)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

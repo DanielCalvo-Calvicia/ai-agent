@@ -2,10 +2,10 @@
 import pytest
 
 from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
-from domain.base_objects.flow.value_objects.step_ref import StepRef
+from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
+from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
 from tests.application.fakes import ScriptedLLM
 from tests.application.engine.steps.helpers import builder, response, servers, step
 
@@ -79,7 +79,7 @@ def test_a_step_run_once_per_action_cannot_be_a_position_of_a_flow(name):
 
 
 def test_a_function_the_declaration_names_that_does_not_exist_is_refused_when_the_step_is_built():
-    from domain.base_objects.step.step import Step
+    from engine.domain.base_objects.step.step import Step
     import json
     from tests.application.engine.steps.helpers import ROOT
     declaration = json.loads((ROOT / "step_defs" / "project_manager.json").read_text(encoding="utf-8"))

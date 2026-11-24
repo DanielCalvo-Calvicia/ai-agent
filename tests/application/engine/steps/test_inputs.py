@@ -10,7 +10,7 @@ from domain.operations.prompting.model_input_text import ModelInputText
 from application.dtos.outbound.tools import ToolDefinition
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message import Message
 from tests.application.fakes import FakeMcpTools
 from tests.application.engine.steps.helpers import full_state, servers
 

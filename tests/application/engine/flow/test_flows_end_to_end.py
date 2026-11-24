@@ -7,11 +7,11 @@ import pytest
 from application.engine.messages.messages import DECLINED_TEXT, STOPPED_TEXT
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.movement import Movement
 from domain.operations.failure.agent_failure import AgentFailure
-from domain.operations.failure.failure_kind import FailureKind
+from engine.domain.operations.failure.failure_kind import FailureKind
 from tests.application.fakes import FakeMcpTools
 from tests.application.engine.flow.helpers import (ASK, CONFIRM, CONTRACT, EDITED, SAFE, SERVER, TOOL_PLAN, TRIAGE, Run, goal, ok, orders_tools, profile, own_steps_profile,
                                                  text, verdict)
@@ -180,7 +180,7 @@ def test_the_number_of_tool_calls_the_profile_allows_is_the_cap_of_the_message()
 
 
 def test_the_prompt_the_profile_appends_reaches_the_step_it_names():
-    from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+    from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
     run = Run(
         profile("conversation"),
         ok(**goal("draft")),

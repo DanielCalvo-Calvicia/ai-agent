@@ -5,14 +5,14 @@ import math
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.mcp.entities.tool_failures import ToolFailures
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 from domain.base_objects.mcp.value_objects.direct_call import DirectCall
-from domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
-from domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
-from domain.base_objects.mcp.value_objects.tool_outcome import ToolOutcome
-from domain.base_objects.mcp.value_objects.tool_scope import ToolScope
-from domain.base_objects.mcp.value_objects.tool_wait_budget import ToolWaitBudget
+from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
+from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
+from engine.domain.base_objects.mcp.value_objects.tool_outcome import ToolOutcome
+from engine.domain.base_objects.mcp.value_objects.tool_scope import ToolScope
+from engine.domain.base_objects.mcp.value_objects.tool_wait_budget import ToolWaitBudget
 
 DYN, AWS = "dynamics_microservice", "aws_microservice"
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.response.action.value_objects.action_description import ActionDescription
 from domain.base_objects.llm.response.action.value_objects.action_error import ActionError
 from domain.base_objects.llm.response.action.value_objects.action_id import ActionId

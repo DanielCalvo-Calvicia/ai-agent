@@ -65,13 +65,19 @@ _NAMES: List[str] = []
 
 
 def _new_names() -> set:
-    """The file names anywhere under `application/` and `tests/application/` (the layers have subfolders, so a bare name is looked for in all of them)."""
+    """The file names anywhere under the folders of the code and of the tests, old layout and new (T-12: the files move, so a bare name is looked for in all of them)."""
     if not _NAMES:
         for top in (
             "application",
             "domain",
+            "engine",
+            "session_runtime",
+            "client_connection",
             os.path.join("tests", "application"),
             os.path.join("tests", "domain"),
+            os.path.join("tests", "engine"),
+            os.path.join("tests", "session_runtime"),
+            os.path.join("tests", "client_connection"),
         ):
             for _, _, names in os.walk(os.path.join(ROOT, top)):
                 _NAMES.extend(names)

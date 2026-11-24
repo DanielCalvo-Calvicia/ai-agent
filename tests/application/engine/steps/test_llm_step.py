@@ -8,8 +8,8 @@ from application.dtos.outbound.tools import ToolDefinition
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.flow.value_objects.step_ref import StepRef
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.movement import Movement
 from tests.application.fakes import FakeMcpTools, ScriptedLLM
 from tests.application.engine.llm.helpers import FAST

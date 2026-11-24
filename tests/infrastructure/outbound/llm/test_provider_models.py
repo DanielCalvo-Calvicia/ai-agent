@@ -1,7 +1,7 @@
 """Each provider gets its own key and base URL; the native clients are made with their own key (the cases of the old `test_units.py` about the routes; T-10.16). No network."""
 from application.dtos.outbound.llm import SelectedModel
-from domain.base_objects.llm._shared.value_objects import known_models
-from domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
+from engine.domain.base_objects.llm._shared.value_objects import known_models
+from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
 from infrastructure.outbound.llm.shared.providers.config import LLMConfig
 from infrastructure.outbound.llm.shared.providers.routes import openai_compatible_credentials
 from infrastructure.outbound.llm.vercel.models import resolve_provider_model

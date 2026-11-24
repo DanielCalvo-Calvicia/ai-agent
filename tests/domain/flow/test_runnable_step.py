@@ -1,7 +1,7 @@
 """T-10.6: a step ready to run and the rule that stops a flow after it."""
 from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
+from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
 from domain.base_objects.llm.response.next_step import NextStep
 
 

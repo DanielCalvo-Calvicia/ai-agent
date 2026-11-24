@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 from typing import List, Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm.request.message import Message
-from domain.base_objects.llm.request.message.value_objects.role import Role
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message.value_objects.role import Role
 from domain.base_objects.llm.response.response import Response
 
 

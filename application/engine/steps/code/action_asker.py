@@ -5,7 +5,7 @@ from application.engine.llm.step_caller import StepCaller
 from application.ports.outbound.mcp_tools_port import McpToolsPort
 from domain.operations.prompting.model_input_text import ModelInputText
 from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `ActionExecutor`, `OperatorAttempts`, `ToolResultCleaner`; the tests also use it.

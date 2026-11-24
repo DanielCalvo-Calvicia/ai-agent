@@ -3,18 +3,18 @@ operations/metrics). Ported from `TestResolver` of old/tests/test_model_config.p
 and the `total_by` / `duration_by` / `message_cost` cases of old/tests/test_metrics_and_hash.py; reading the files and the clock are the application's."""
 import pytest
 
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.value_objects.cost import CostUsd
-from domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
-from domain.base_objects.model_set import ModelSet
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
-from domain.base_objects.model_set.value_objects.model_price import ModelPrice
-from domain.base_objects.profile import Profile
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.operations.metrics.cost_of_call import billed_output_tokens, cost_of_call
-from domain.operations.metrics.message_cost import message_cost
-from domain.operations.metrics.total_by import RECORD_KEYS, duration_by, total_by
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
+from engine.domain.base_objects.model_set import ModelSet
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
+from engine.domain.base_objects.profile import Profile
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.operations.metrics.cost_of_call import billed_output_tokens, cost_of_call
+from engine.domain.operations.metrics.message_cost import message_cost
+from engine.domain.operations.metrics.total_by import RECORD_KEYS, duration_by, total_by
 from domain.operations.models.resolve_models import STEP_DEFAULT, resolve_models
 from domain.operations.prompting.build_system_prompt import build_system_prompt
 
@@ -211,8 +211,8 @@ class TestResolveModels:
         import glob
         import json
         import os
-        from domain.base_objects.flow import Flow
-        from domain.base_objects.step import Step
+        from engine.domain.base_objects.flow import Flow
+        from engine.domain.base_objects.step import Step
         from tests.domain.layout_rules import PROJECT_ROOT
 
         def load(kind, cls):

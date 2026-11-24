@@ -201,6 +201,18 @@ FORBIDDEN_IMPORT_ROOTS = {
     "ssl",
 }
 ALLOWED_THIRD_PARTY = {"domain", "application", "shared_logging"}
+NEW_DOMAIN_ROOTS = (
+    "engine",
+    "session_runtime",
+)     # T-12: the domain is `engine/domain` and `session_runtime/domain`; until T-12.7 these guards accept both names
+
+
+def is_domain_module(module: str) -> bool:
+    """Whether a dotted module name is a module of the domain (`domain.x`, `engine.domain.x` or `session_runtime.domain.x`)."""
+    parts = module.split(".")
+    if parts[0] == "domain":
+        return True
+    return parts[0] in NEW_DOMAIN_ROOTS and len(parts) > 1 and parts[1] == "domain"
 FORBIDDEN_CALLS = {"open", "print", "input", "exec", "eval"}
 # `sleep`, `read_text` and the like are NOT here: they are the names of the methods of the ports (`ClockPort.sleep`, `ResourcePort.read_text`); the modules that
 # own them (`time`, `pathlib`, `os`) cannot be imported at all.
@@ -340,7 +352,12 @@ def imported_modules(source: str, package: str) -> List[str]:
                 module = ".".join(base + (node.module.split(".") if node.module else []))
             else:
                 module = node.module or ""
-            if module in ("application", "domain") or (not node.module and node.level):
+            if module in (
+                "application",
+                "domain",
+                "engine.domain",
+                "session_runtime.domain",
+            ) or (not node.module and node.level):
                 found += [f"{module}.{alias.name}" for alias in node.names]
             else:
                 found.append(module)
@@ -557,7 +574,7 @@ def purity_violations(tree: DomainTree) -> List[str]:
             elif root == "pydantic":
                 if not rel.startswith(PYDANTIC_FOLDER + "/"):
                     out.append(f"{rel}: imports {module}; pydantic is for {PYDANTIC_FOLDER}/ only")
-            elif root not in ALLOWED_THIRD_PARTY and root not in STDLIB and root != "__future__":
+            elif not is_domain_module(module) and root not in ALLOWED_THIRD_PARTY and root not in STDLIB and root != "__future__":
                 out.append(f"{rel}: imports {module}, which is not the standard library, domain or shared_logging")
         for node in ast.walk(parsed):
             if isinstance(
@@ -637,7 +654,7 @@ def reexport_violations(tree: DomainTree) -> List[str]:
             if isinstance(
                 node,
                 ast.ImportFrom,
-            ) and node.level == 0 and (node.module or "").split(".")[0] == "domain":
+            ) and node.level == 0 and is_domain_module(node.module or ""):
                 continue
             if isinstance(
                 node,
@@ -683,7 +700,7 @@ def outer_violations(application: DomainTree, infrastructure: DomainTree, domain
             package,
         ):
             parts = module.split(".")
-            if parts[0] == "domain":
+            if is_domain_module(module):
                 out.append(f"infrastructure/{rel}: imports {module}; an adapter gets the domain classes from application.dtos")
             elif parts[0] in ("composition_root", "old"):
                 out.append(f"infrastructure/{rel}: imports {module}")

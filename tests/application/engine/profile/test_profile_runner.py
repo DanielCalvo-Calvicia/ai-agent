@@ -1,12 +1,12 @@
 """T-10.10: one profile for one message: the state it starts with, the waiting run it resumes, the errors (the cases of `old/tests/test_profile_api.py` about the runner)."""
 import pytest
 
-from domain.base_objects.agent_configuration.errors.unknown_profile import UnknownProfile
+from engine.domain.base_objects.agent_configuration.errors.unknown_profile import UnknownProfile
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.llm.request.message import Message
-from domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
 from tests.application.fakes import FakeSettings
 from tests.application.engine.flow.helpers import ASK, EDITED, SAFE, TRIAGE, goal, ok, text, verdict
 from tests.application.engine.profile.helpers import NO_ACTIONS, Harness, goal_and_category, motion

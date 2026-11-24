@@ -291,3 +291,79 @@ def test_the_dry_run_of_the_resource_step_moves_the_eight_folders_and_nothing_el
         assert new_path == "resources/" + old_path
         assert old_path.split("/")[0] in layout_steps.RESOURCE_FOLDERS
     assert not os.path.exists(PROJECT_ROOT / "resources" / "profiles" / "default.json")
+
+
+def test_a_package_name_does_not_eat_the_start_of_a_longer_module_name():
+    pattern = move_layout.name_pattern(
+        [],
+        ["domain.base_objects.llm"],
+    )
+    names = {"domain.base_objects.llm": "engine.domain.base_objects.llm"}
+    replacement = move_layout.replacement_for(names)
+    text = "import domain.base_objects.llm\nfrom domain.base_objects.llm.response.response import Response\nfrom domain.base_objects.llm import Request\n"
+    new_text = pattern.sub(replacement, text)
+    assert new_text == (
+        "import engine.domain.base_objects.llm\n"
+        "from domain.base_objects.llm.response.response import Response\n"
+        "from engine.domain.base_objects.llm import Request\n"
+    )
+
+
+def test_a_module_name_may_be_followed_by_an_attribute_in_a_string():
+    pattern = move_layout.name_pattern(["application.engine.session.session_service"])
+    names = {"application.engine.session.session_service": "x.session_service"}
+    new_text = pattern.sub(
+        move_layout.replacement_for(names),
+        "PATCH = 'application.engine.session.session_service.User'\n",
+    )
+    assert new_text == "PATCH = 'x.session_service.User'\n"
+
+
+def _flow_project(root):
+    for folder in (
+        "domain",
+        "domain/base_objects",
+        "domain/base_objects/flow",
+        "domain/base_objects/flow/entities",
+    ):
+        _write(root, folder + "/__init__.py")
+    _write(
+        root,
+        "domain/base_objects/flow/__init__.py",
+        'from .flow import Flow\n\n__all__ = ["Flow"]\n',
+    )
+    _write(root, "domain/base_objects/flow/flow.py", "class Flow:\n    pass\n")
+    _write(root, "domain/base_objects/flow/entities/flow_state.py", "class FlowState:\n    pass\n")
+
+
+def test_the_re_export_of_a_root_object_goes_with_it_to_the_new_package(tmp_path):
+    _flow_project(tmp_path)
+    report = move_layout.apply_step(
+        str(tmp_path),
+        "T-12.4",
+        apply=True,
+    )
+    assert report["applied"] is True
+    engine_init = _read(tmp_path, "engine/domain/base_objects/flow/__init__.py")
+    assert engine_init == 'from .flow import Flow\n\n__all__ = ["Flow"]\n'
+    assert _read(tmp_path, "domain/base_objects/flow/__init__.py") == ""
+    assert "domain/base_objects/flow/__init__.py" in report["split_inits"]
+
+
+def test_a_re_export_is_added_to_the_names_a_package_already_has(tmp_path):
+    existing = 'from .other import Other\n\n__all__ = ["Other"]\n'
+    taken_lines = ["from .flow import Flow"]
+    text = move_layout.with_reexports(existing, taken_lines, ["Flow"])
+    assert text == 'from .other import Other\nfrom .flow import Flow\n\n__all__ = ["Other", "Flow"]\n'
+
+
+def test_a_taken_name_leaves_the_all_list_of_the_package_it_leaves():
+    lines = [
+        'from .flow import Flow',
+        'from .other import Other',
+        '',
+        '__all__ = ["Flow", "Other"]',
+    ]
+    kept = move_layout.without_names_in_all(lines, ["Flow"])
+    assert kept[-1] == '__all__ = ["Other"]'
+    assert move_layout.without_names_in_all(['__all__ = ["Flow"]'], ["Flow"]) == []

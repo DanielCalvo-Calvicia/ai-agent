@@ -3,8 +3,8 @@ import json
 
 from application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
 from application.engine.metrics.helpers.reported_texts import MAX_REPORTED_CHARS, reported_input_text, reported_output_text
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
 
 
 def _request(system=True):

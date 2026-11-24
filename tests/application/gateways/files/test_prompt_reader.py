@@ -1,7 +1,7 @@
 """T-10.9: the prompt texts read at start (`step_prompts` and `_prompt_overrides` of the old assembly)."""
 from application.gateways.files.prompt_reader import PromptReader
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.step.step import Step
 from tests.application.engine.assembly.helpers import ROOT, real_items, real_prompts
 from tests.application.fakes import FakeConfigSource, RepositoryConfigSource
 

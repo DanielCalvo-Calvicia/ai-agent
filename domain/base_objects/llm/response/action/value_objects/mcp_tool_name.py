@@ -1,4 +1,4 @@
-from domain.base_objects._shared.value_objects.non_blank_text import NonBlankText
+from engine.domain.base_objects._shared.value_objects.non_blank_text import NonBlankText
 
 
 # Used by: `McpContext`; the tests also use it.

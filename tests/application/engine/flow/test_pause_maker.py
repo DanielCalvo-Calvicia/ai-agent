@@ -2,10 +2,10 @@
 import pytest
 
 from application.engine.flow.pause_maker import PauseMaker
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.flow import Flow
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from domain.base_objects.llm.response.action import Action
 from domain.base_objects.llm.response.next_step import NextStep
 from tests.application.engine.flow.helpers import CONFIG

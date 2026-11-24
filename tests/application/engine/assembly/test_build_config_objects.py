@@ -95,7 +95,7 @@ def test_a_file_the_domain_refuses_goes_to_the_report_under_its_name_and_the_oth
     def change_declaration(items):
         change(items[kind][name])
     objects, report = _build(change_declaration)
-    from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+    from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
     messages = report.problems_of(ProblemKey.of(f"{kind}/{name}"))
     assert len(messages) == 1 and messages[0].startswith(f"{kind}/{name}.json: ") and expected in messages[0], messages
     built = getattr(objects, "steps" if kind == "step_defs" else kind)

@@ -116,7 +116,7 @@ def test_the_session_forgets_the_oldest_requests_beyond_the_limit_of_the_variabl
 
 def test_a_number_a_profile_sets_for_itself_wins_over_the_variable():
     import dataclasses
-    from domain.base_objects.profile.profile import Profile
+    from engine.domain.base_objects.profile.profile import Profile
     from tests.application.engine.session.helpers import TOKEN_HASH
     profile = Profile.from_dict(
         {
@@ -387,7 +387,7 @@ def test_a_failed_message_is_not_remembered():
 
 
 def test_an_answer_the_domain_refuses_fails_as_a_bad_answer_after_the_retries_with_no_second_model():
-    from domain.base_objects._shared.errors.invalid_value import InvalidValue
+    from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
     stack = _stack(*[InvalidValue("the primary intent is not one of the six")] * 3)
     answer = stack.send("hello", profile="identification")
     assert (

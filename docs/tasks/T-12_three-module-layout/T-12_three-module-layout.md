@@ -34,7 +34,7 @@ Sizes: S = under half a day, M = about a day, L = more than a day. Every task ke
 | 1 | [T-12.1](T-12.1_decisions.md) | Decisions | decision | done (2026-11-24) | — | S |
 | 2 | [T-12.2](T-12.2_guard-tests.md) | The guard tests of the plan | test | todo | T-12.1 | M |
 | 3 | [T-12.3](T-12.3_layout-tools.md) | The tools: `check_layout.py` and `move_layout.py` | code | todo | T-12.2 | M |
-| 4 | [T-12.4](T-12.4_engine-domain.md) | Move: `engine/domain` | code | todo | T-12.3 | L |
+| 4 | [T-12.4](T-12.4_engine-domain.md) | Move: `engine/domain` | code | done | T-12.3 | L |
 | 5 | [T-12.5](T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | todo | T-12.4 | L |
 | 6 | [T-12.6](T-12.6_engine-application.md) | Move: `engine/application` | code | todo | T-12.5 | M |
 | 7 | [T-12.7](T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | todo | T-12.6 | L |

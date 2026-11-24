@@ -3,9 +3,9 @@ from typing import List, Optional, Sequence
 from application.dtos.outbound.tools import ToolScope
 from application.ports.outbound.mcp_tools_port import McpToolsPort
 from application.gateways.tools.scoped_tools import ScopedTools
-from domain.base_objects.flow.flow import Flow
-from domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
-from domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
+from engine.domain.base_objects.profile.profile import Profile
 
 
 # Used by: `FlowBuilder`, `ProfileTables`; the tests also use it.

@@ -9,7 +9,7 @@ from application.gateways.model.retrying_caller import RetryingCaller
 from application.ports.outbound.clock_port import ClockPort
 from application.ports.outbound.mcp_tools_port import McpToolsPort
 from domain.operations.failure.agent_failure import AgentFailure
-from domain.operations.failure.classify_failure import classify_failure
+from engine.domain.operations.failure.classify_failure import classify_failure
 
 logger = get_logger(__name__)
 

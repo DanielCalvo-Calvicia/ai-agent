@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 from typing import List
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
-from domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
+from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
 
 
 # Used by: `MessageMetrics`; the tests also use it.

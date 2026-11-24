@@ -2,7 +2,7 @@
 from domain.operations.flow.plain_apply import PlainApply
 from domain.operations.flow.plain_input import PlainInput
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.step.value_objects.step_read import StepRead
+from engine.domain.base_objects.step.value_objects.step_read import StepRead
 from tests.application.engine.steps.helpers import full_state, response, step
 
 

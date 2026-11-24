@@ -54,5 +54,5 @@ def broken(change, errors=None):
 
 
 def problems_of(assembly_result, key):
-    from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+    from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
     return assembly_result.configuration.report.problems_of(ProblemKey.of(key))

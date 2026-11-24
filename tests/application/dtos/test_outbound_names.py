@@ -34,4 +34,11 @@ def test_each_file_exports_exactly_its_names_and_they_are_the_domains_own_classe
     mod = importlib.import_module(f"application.dtos.outbound.{module}")
     assert set(mod.__all__) == names
     for name in names:
-        assert getattr(mod, name).__module__.startswith("domain."), name
+        assert getattr(
+            mod,
+            name,
+        ).__module__.startswith((
+            "domain.",
+            "engine.domain.",
+            "session_runtime.domain.",
+        )), name

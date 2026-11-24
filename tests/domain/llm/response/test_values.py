@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects._shared.value_objects.value_enum import ValueEnum
-from domain.base_objects.llm._shared.intent.value_objects.primary_intent import PrimaryIntent
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnum
+from engine.domain.base_objects.llm._shared.intent.value_objects.primary_intent import PrimaryIntent
 from domain.base_objects.llm.response.action.value_objects.action_description import ActionDescription
 from domain.base_objects.llm.response.action.value_objects.action_error import ActionError
 from domain.base_objects.llm.response.action.value_objects.action_id import ActionId

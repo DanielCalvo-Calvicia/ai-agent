@@ -3,7 +3,7 @@ import dataclasses
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.user import User
 from domain.base_objects.user.value_objects.email import Email
 from domain.base_objects.user.value_objects.username import Username

@@ -1,8 +1,8 @@
 from typing import Sequence
 
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
-from domain.base_objects.model_set.value_objects.fallback_list import FallbackList
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
 
 
 # Used by: `Clarifier`; the tests also use it.

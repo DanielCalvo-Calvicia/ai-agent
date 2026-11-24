@@ -2,8 +2,8 @@
 old/tests/test_units.py and from old/tests/test_strip_markup.py. Where a case changed, the line says why."""
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.entities.tokens_usage import TokensUsage
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.value_objects.tokens_usage import TokensUsage
 from domain.base_objects.llm.response import Response
 from domain.base_objects.llm.response.helpers.strip_markup import strip_markup
 

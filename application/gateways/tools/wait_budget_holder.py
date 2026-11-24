@@ -1,6 +1,6 @@
 import threading
 
-from domain.base_objects.mcp.value_objects.tool_wait_budget import ToolWaitBudget
+from engine.domain.base_objects.mcp.value_objects.tool_wait_budget import ToolWaitBudget
 
 
 # Used by: `ContextToolActivity`.

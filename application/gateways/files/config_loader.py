@@ -1,10 +1,10 @@
 from typing import Dict, List, Tuple
 
-from domain.operations.assembly.schema_version_check import SchemaVersionCheck
+from engine.domain.operations.assembly.schema_version_check import SchemaVersionCheck
 from application.dtos.outbound.config import ConfigSnapshot
 from application.dtos.outbound.tools import McpServer
 from application.ports.outbound.config_source_port import ConfigSourcePort
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 KINDS = ("profiles", "flows", "step_defs", "model_sets")
 

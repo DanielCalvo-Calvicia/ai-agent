@@ -6,7 +6,7 @@ import pytest
 
 from application.dtos.outbound.tools import ToolCallRecord
 from application.dtos.outbound.usage import CallDetails, RequestRecord
-from domain.base_objects.llm._shared.value_objects.cost import CostUsd
+from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 from infrastructure.outbound.usage import langfuse
 from infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
 from tests.application.fakes import FakeSettings

@@ -5,12 +5,12 @@ from application.dtos.outbound.llm import SelectedModel
 from application.gateways.clock.current_date_text import CurrentDateText
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.system_prompt_builder import CAPABILITIES_FILE, GENERIC_PROMPT_FILE, SystemPromptBuilder
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
-from domain.base_objects.llm.request.request import STEP_MAX_TOKENS, STEP_TEMPERATURE
-from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
-from domain.base_objects.llm.request.tool.tool import ToolDefinition
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+from engine.domain.base_objects.llm.request.request import STEP_MAX_TOKENS, STEP_TEMPERATURE
+from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from tests.application.fakes import FakeClock, FakeResources
 
 INTENT = Intent.of("decision_support", ["information_request"], 0.9)
@@ -51,7 +51,7 @@ def test_a_step_request_with_no_format_and_no_tools_asks_for_plain_text():
 
 
 def test_the_step_text_and_the_override_reach_the_system_prompt():
-    from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+    from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
     request = _builder().for_step(
         INTENT,
         MODEL,

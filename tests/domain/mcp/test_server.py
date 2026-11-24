@@ -8,12 +8,12 @@ import os
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.mcp import McpServer
-from domain.base_objects.mcp.mcp import KNOWN_KEYS
-from domain.base_objects.mcp.value_objects.job_settings import NO_JOBS, JobSettings
-from domain.base_objects.mcp.value_objects.server_name import ServerName
-from domain.base_objects.mcp.value_objects.transport import Transport
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.mcp import McpServer
+from engine.domain.base_objects.mcp.mcp import KNOWN_KEYS
+from engine.domain.base_objects.mcp.value_objects.job_settings import NO_JOBS, JobSettings
+from engine.domain.base_objects.mcp.value_objects.server_name import ServerName
+from engine.domain.base_objects.mcp.value_objects.transport import Transport
 from tests.domain.layout_rules import PROJECT_ROOT
 
 HTTP = {"type": "streamable_http", "url": "http://x.invalid/mcp"}

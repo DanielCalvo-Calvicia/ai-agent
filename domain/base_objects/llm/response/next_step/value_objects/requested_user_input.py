@@ -1,4 +1,4 @@
-from domain.base_objects._shared.value_objects.text_list import TextList
+from engine.domain.base_objects._shared.value_objects.text_list import TextList
 
 
 # Used by: `NextStep`; the tests also use it.

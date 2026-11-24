@@ -1,5 +1,5 @@
 from application.engine.assembly.agent_assembler import AgentAssembler
-from application.engine.assembly.assembly_result import AssemblyResult
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from application.gateways.files.config_loader import ConfigLoader
 from application.gateways.files.file_existence_check import FileExistenceCheck
 from application.gateways.files.prompt_reader import PromptReader

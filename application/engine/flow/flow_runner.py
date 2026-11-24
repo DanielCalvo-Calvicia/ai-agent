@@ -7,7 +7,7 @@ from application.engine.flow.step_attempts import StepAttempts
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.llm.request.message.message import Message
+from engine.domain.base_objects.llm.request.message.message import Message
 
 
 # Used by: `FlowBuilder`; the tests also use it.

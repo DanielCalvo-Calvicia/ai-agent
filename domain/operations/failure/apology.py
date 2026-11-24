@@ -1,6 +1,6 @@
 from typing import Optional, Union
 
-from domain.operations.failure.failure_kind import FailureKind
+from engine.domain.operations.failure.failure_kind import FailureKind
 
 # The sentence that says what a step was doing, by step name (the old table was by phase number). A step with none is left out of the apology.
 STEP_ACTIVITIES = {

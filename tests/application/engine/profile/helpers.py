@@ -10,7 +10,7 @@ from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.profile.state_inputs import StateInputs
 from application.gateways.settings.agent_settings import AgentSettings
 from application.gateways.tools.context_tool_activity import ContextToolActivity
-from domain.base_objects.model_set.entities.price_list import PriceList
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from tests.application.engine.assembly.helpers import assembler
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 from tests.application.engine.flow.helpers import EDITED, SAFE, TOOL_PLAN, TRIAGE, goal, ok, orders_tools

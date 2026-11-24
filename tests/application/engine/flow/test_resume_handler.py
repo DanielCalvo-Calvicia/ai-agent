@@ -3,15 +3,15 @@ import pytest
 
 from application.engine.flow.resume_handler import ResumeHandler
 from application.engine.messages.messages import DECLINED_TEXT, STOPPED_TEXT
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.flow.flow import Flow
 from domain.base_objects.flow.value_objects.answer_check import Check
 from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.llm.response.next_step import NextStep
 from domain.base_objects.llm.response.safety_and_validation import SafetyAndValidation
 from tests.application.engine.flow.helpers import CONFIG

@@ -1,9 +1,9 @@
 from typing import Any, Dict, Mapping, Optional
 
 from domain.base_objects.llm.response.response import Response
-from domain.base_objects.profile.errors.inputs_error import INVALID_INPUT, InputsError
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.profile.value_objects.input_needs import InputNeeds
+from engine.domain.base_objects.profile.errors.inputs_error import INVALID_INPUT, InputsError
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.profile.value_objects.input_needs import InputNeeds
 
 
 # Used by: `MessageService`, `ApplicationServices`, `ProfileRuns`; the tests also use it.

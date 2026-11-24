@@ -1,8 +1,8 @@
 from typing import Optional
 
-from domain.base_objects.llm.request.message import Message
-from domain.base_objects.llm.request.message.value_objects.role import Role
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message.value_objects.role import Role
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 
 
 def build_system_prompt(generic_rules: str, capabilities: str, now: str, step_text: Optional[str], override: Optional[PromptOverride] = None) -> Message:

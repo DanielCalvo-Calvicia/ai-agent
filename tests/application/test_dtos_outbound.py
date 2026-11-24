@@ -2,7 +2,7 @@
 from tests.application.layout_rules import reexport_violations, real_tree
 from tests.domain.tree_builder import build_tree
 
-GOOD = '"""The classes of the LLM call."""\nfrom domain.base_objects.llm.request.request import Request\n\n__all__ = ["Request"]\n'
+GOOD = '"""The classes of the LLM call."""\nfrom engine.domain.base_objects.llm.request.request import Request\n\n__all__ = ["Request"]\n'
 
 
 def _found(source, path="dtos/outbound/llm.py"):
@@ -28,7 +28,7 @@ def test_an_import_that_is_not_the_domain_is_found():
 
 
 def test_a_missing_all_is_found():
-    assert any("no __all__" in line for line in _found("from domain.base_objects.llm.request.request import Request\n"))
+    assert any("no __all__" in line for line in _found("from engine.domain.base_objects.llm.request.request import Request\n"))
 
 
 def test_other_folders_are_not_checked_here():

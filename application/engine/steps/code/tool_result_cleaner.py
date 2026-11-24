@@ -1,8 +1,8 @@
 from application.engine.steps.code.action_asker import ActionAsker
 from domain.base_objects.flow.entities.action_results import ActionResults
 from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
+from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `ActionExecutor`, `McpAction`; the tests also use it.

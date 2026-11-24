@@ -8,20 +8,20 @@ import os
 
 import pytest
 
-from domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.agent_configuration.entities.assembly_report import AssemblyReport
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.flow import Flow
-from domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
-from domain.base_objects.model_set import ModelSet
-from domain.base_objects.profile import Profile
-from domain.base_objects.step import Step
-from domain.operations.assembly.check_data_flow import check_data_flow
-from domain.operations.assembly.check_profile_references import check_profile_references
-from domain.operations.assembly.check_step_names import check_step_names
-from domain.operations.assembly.check_tool_names import check_tool_names
-from domain.operations.assembly.raise_on_errors import raise_on_errors
-from domain.operations.assembly.runtime_steps import RUNTIME_PROMPT_STEPS
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.flow import Flow
+from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
+from engine.domain.base_objects.model_set import ModelSet
+from engine.domain.base_objects.profile import Profile
+from engine.domain.base_objects.step import Step
+from engine.domain.operations.assembly.check_data_flow import check_data_flow
+from engine.domain.operations.assembly.check_profile_references import check_profile_references
+from engine.domain.operations.assembly.check_step_names import check_step_names
+from engine.domain.operations.assembly.check_tool_names import check_tool_names
+from engine.domain.operations.assembly.raise_on_errors import raise_on_errors
+from engine.domain.operations.assembly.runtime_steps import RUNTIME_PROMPT_STEPS
 from tests.domain.layout_rules import PROJECT_ROOT
 
 LITE = "gemini-3.1-flash-lite"

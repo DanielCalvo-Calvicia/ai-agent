@@ -56,7 +56,7 @@ What the user hears for a tool that failed is one honest sentence per kind, writ
 - A step whose answer says `retry` or `error` runs again up to the same limit.
 - When it still fails, `/session/message` answers `success = false` with a speakable apology in `response` and the technical reason in `message`.
 
-Categories (`domain/operations/failure/failure_kind.py`): connection, timeout, rate limit, auth, not found, bad request, bad answer, reported error, unknown. The `error_code` of the answer is the kind in upper case (`AUTH`, `RATE_LIMIT`...); a request the domain refuses is `INVALID_REQUEST` and calls no model. A model answer the domain refuses is retried on the same model and then fails as `BAD_ANSWER` (it never goes to the fallback models).
+Categories (`engine/domain/operations/failure/failure_kind.py`): connection, timeout, rate limit, auth, not found, bad request, bad answer, reported error, unknown. The `error_code` of the answer is the kind in upper case (`AUTH`, `RATE_LIMIT`...); a request the domain refuses is `INVALID_REQUEST` and calls no model. A model answer the domain refuses is retried on the same model and then fails as `BAD_ANSWER` (it never goes to the fallback models).
 
 ## Debugging
 

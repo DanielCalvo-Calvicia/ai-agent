@@ -4,7 +4,7 @@ from application.gateways.settings.agent_settings import AgentSettings
 from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.operations.failure.agent_failure import AgentFailure
-from domain.operations.failure.failure_kind import FailureKind
+from engine.domain.operations.failure.failure_kind import FailureKind
 
 logger = get_logger(__name__)
 

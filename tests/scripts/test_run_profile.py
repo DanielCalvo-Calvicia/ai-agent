@@ -81,9 +81,9 @@ def test_the_scripted_model_answers_every_format_the_steps_declare_except_the_on
 
 def test_the_scripted_model_never_makes_up_an_answer_for_a_format_it_does_not_know():
     from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
-    from domain.base_objects.llm._shared.intent.intent import Intent
-    from domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
-    from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+    from engine.domain.base_objects.llm._shared.intent.intent import Intent
+    from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
+    from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
     request = Request(
         intent=Intent.of("information_request"),
         model=SelectedModel(GoogleModels.GEMINI_3_1_FLASH_LITE),

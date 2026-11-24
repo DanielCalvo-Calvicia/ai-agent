@@ -1,4 +1,4 @@
-from domain.base_objects._shared.value_objects.value_enum import ValueEnum
+from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnum
 
 
 # Used by: `Constraints`; the tests also use it.

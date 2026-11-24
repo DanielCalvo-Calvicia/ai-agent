@@ -12,13 +12,13 @@ from application.engine.metrics.message_metrics import MessageMetrics
 from application.gateways.usage.usage_report import UsageReport
 from application.gateways.settings.agent_settings import AgentSettings
 from application.gateways.tools.context_tool_activity import ContextToolActivity
-from domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
-from domain.base_objects.flow.flow import Flow
-from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.model_set.model_set import ModelSet
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.prompt.prompt import Prompt
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
+from engine.domain.base_objects.flow.flow import Flow
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.model_set.model_set import ModelSet
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.prompt.prompt import Prompt
+from engine.domain.base_objects.step.step import Step
 from tests.application.fakes import FakeClock, FakeIds, FakeMcpTools, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]

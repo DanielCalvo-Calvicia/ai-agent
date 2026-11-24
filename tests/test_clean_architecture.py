@@ -5,7 +5,7 @@ adapter or the composition root; `domain/` never imports the application. The fo
 T-10.12; the real-folder test passes on an empty one and becomes meaningful as the adapters appear.
 """
 from tests.application.layout_rules import APPLICATION, PROJECT_ROOT, outer_violations
-from tests.domain.layout_rules import DOMAIN, DomainTree
+from tests.domain.layout_rules import DomainTree, real_tree
 from tests.domain.tree_builder import build_tree
 
 
@@ -13,7 +13,7 @@ def test_the_real_layers_go_one_way():
     found = outer_violations(
         DomainTree.load(APPLICATION),
         DomainTree.load(PROJECT_ROOT / "infrastructure"),
-        DomainTree.load(DOMAIN),
+        real_tree(),
     )
     assert found == []
 

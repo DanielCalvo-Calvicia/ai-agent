@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from typing import List
 
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 
 
 # Used by: `AnswerChecker`, `FlowRunner`, `PauseMaker`, `ResumeHandler`, `ProfileRunner`, `AnswerCheckerPrompt`, `FlowResult`, `Pause`, `Session`,

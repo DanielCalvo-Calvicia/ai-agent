@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.movement import Movement
 from domain.base_objects.movement.entities.gesture import Gesture
 from domain.base_objects.movement.value_objects.arm import ARMS, Arm
@@ -16,7 +16,7 @@ from domain.base_objects.movement.value_objects.direction import DIRECTIONS, Dir
 from domain.base_objects.movement.value_objects.emotion import DEFAULT_EMOTION, Emotion
 from domain.base_objects.movement.value_objects.intensity import DEFAULT_INTENSITY, Intensity
 from domain.base_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
-from domain.base_objects.movement.value_objects.speech_rate import DEFAULT_CHARS_PER_SECOND, DEFAULT_SPEECH_RATE, SpeechRate
+from engine.domain.base_objects.settings.value_objects.speech_rate import DEFAULT_CHARS_PER_SECOND, DEFAULT_SPEECH_RATE, SpeechRate
 
 
 class TestArmsAndDirections:

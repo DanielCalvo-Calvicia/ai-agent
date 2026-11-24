@@ -3,7 +3,7 @@ import pytest
 
 from application.gateways.clock.current_date_text import CurrentDateText
 from application.engine.llm.system_prompt_builder import CAPABILITIES_FILE, GENERIC_PROMPT_FILE, SystemPromptBuilder
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from tests.application.fakes import FakeClock, FakeResources
 
 FILES = {

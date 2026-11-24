@@ -3,7 +3,7 @@ from typing import Optional
 from shared_logging import get_logger
 
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
-from domain.base_objects.profile.value_objects.profile_name import ProfileName
+from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
 from domain.base_objects.session.session import Session
 from domain.base_objects.session.value_objects.pause_id import PauseId
 from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal

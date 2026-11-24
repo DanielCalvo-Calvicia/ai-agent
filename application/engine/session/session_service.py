@@ -12,9 +12,9 @@ from application.ports.outbound.ids_port import IdsPort
 from application.ports.outbound.llm_port import LLMOutboundPort
 from application.engine.session.message_service import MessageService
 from application.engine.session.session_registry import SessionRegistry
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.session.session import Session
-from domain.operations.failure.classify_failure import classify_failure
+from engine.domain.operations.failure.classify_failure import classify_failure
 
 
 # Used by: `ApplicationServices`; the tests also use it.

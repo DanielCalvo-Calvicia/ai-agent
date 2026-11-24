@@ -2,9 +2,9 @@
 against the right file and disables only what uses it."""
 import pytest
 
-from application.engine.assembly.assembly_result import AssemblyResult
-from domain.operations.assembly.raise_on_errors import raise_on_errors
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
+from engine.domain.operations.assembly.raise_on_errors import raise_on_errors
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from tests.application.engine.assembly.helpers import assembler, broken, problems_of, real_items
 
 

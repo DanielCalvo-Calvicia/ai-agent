@@ -3,18 +3,18 @@ import dataclasses
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.step.value_objects.answer_piece import AnswerPiece
-from domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
-from domain.base_objects.step.value_objects.format_name import FormatName
-from domain.base_objects.step.value_objects.function_name import FunctionName
-from domain.base_objects.step.value_objects.state_field import StateField
-from domain.base_objects.step.value_objects.step_functions import SLOTS, StepFunctions
-from domain.base_objects.step.value_objects.step_group import StepGroup
-from domain.base_objects.step.value_objects.step_id import StepId
-from domain.base_objects.step.value_objects.step_kind import StepKind
-from domain.base_objects.step.value_objects.step_name import StepName
-from domain.base_objects.step.value_objects.step_read import StepRead
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.step.value_objects.answer_piece import AnswerPiece
+from engine.domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
+from engine.domain.base_objects.step.value_objects.format_name import FormatName
+from engine.domain.base_objects.step.value_objects.function_name import FunctionName
+from engine.domain.base_objects.step.value_objects.state_field import StateField
+from engine.domain.base_objects.step.value_objects.step_functions import SLOTS, StepFunctions
+from engine.domain.base_objects.step.value_objects.step_group import StepGroup
+from engine.domain.base_objects.step.value_objects.step_id import StepId
+from engine.domain.base_objects.step.value_objects.step_kind import StepKind
+from engine.domain.base_objects.step.value_objects.step_name import StepName
+from engine.domain.base_objects.step.value_objects.step_read import StepRead
 
 
 class TestNamesAndIds:

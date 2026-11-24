@@ -5,9 +5,9 @@ from application.engine.steps.code.code_step_context import CodeStepContext
 from application.engine.steps.code.gesture_builder import GestureBuilder
 from application.engine.steps.code.motion_validator import MotionValidator
 from application.engine.steps.code.tool_caller import ToolCaller
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.step.step import Step
 
 
 # The steps that are plain code, by the `function` their declaration names (`step_defs/*.json` with `kind: code`). A developer writes a class with `run(state)` and adds it

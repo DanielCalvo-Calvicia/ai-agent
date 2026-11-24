@@ -3,8 +3,8 @@ from typing import Optional
 from shared_logging import get_logger
 
 from application.ports.outbound.settings_port import SettingsPort
-from domain.base_objects.movement.value_objects.speech_rate import DEFAULT_CHARS_PER_SECOND, SpeechRate
-from domain.base_objects.session.value_objects.history_limit import DEFAULT_HISTORY_TURNS, HistoryLimit
+from engine.domain.base_objects.settings.value_objects.speech_rate import DEFAULT_CHARS_PER_SECOND, SpeechRate
+from engine.domain.base_objects.settings.value_objects.history_limit import DEFAULT_HISTORY_TURNS, HistoryLimit
 
 logger = get_logger(__name__)
 

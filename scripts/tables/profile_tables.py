@@ -12,10 +12,10 @@ has no token model for (the movement and gesture steps) shows no cost and the to
 import os
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from application.engine.assembly.assembly_result import AssemblyResult
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from application.gateways.tools.tool_scopes import ToolScopes
 from domain.operations.models.model_chooser import ModelChooser
-from domain.base_objects.step.value_objects.step_kind import StepKind
+from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 from scripts.tables.budget_table import combined
 from scripts.tables.cost_estimate import price, usage as plan_usage
 

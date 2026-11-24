@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 
 FALLBACK_MESSAGE = "I did not understand your reply. Could you answer my question, or tell me to stop?"
 

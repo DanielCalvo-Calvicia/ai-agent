@@ -1,4 +1,4 @@
-from domain.base_objects._shared.value_objects.non_blank_text import NonBlankText
+from engine.domain.base_objects._shared.value_objects.non_blank_text import NonBlankText
 
 
 # Used by: `resolve_waiting_question()`, `MessageService`, `Pause`, `Session`; the tests also use it.

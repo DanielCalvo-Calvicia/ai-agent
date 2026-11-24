@@ -4,7 +4,7 @@ from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
 from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.movement import Movement
 from tests.application.engine.flow.helpers import CONFIG, goal, ok
 

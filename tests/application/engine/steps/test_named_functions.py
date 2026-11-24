@@ -5,7 +5,7 @@ import pathlib
 import pytest
 
 from application.engine.steps.helpers.named_functions import FUNCTION_TABLES, named_function, named_function_names
-from domain.base_objects._shared.errors.config_error import ConfigError
+from engine.domain.base_objects._shared.errors.config_error import ConfigError
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 DECLARATIONS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((ROOT / "step_defs").glob("*.json"))}

@@ -4,7 +4,7 @@ import dataclasses
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm.response.constraints import Constraints
 from domain.base_objects.llm.response.mcp_routing import MCPRouting
 from domain.base_objects.llm.response.missing_information import MissingInformation

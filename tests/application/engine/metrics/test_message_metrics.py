@@ -6,8 +6,8 @@ import pytest
 from application.dtos.outbound.tools import ToolCallRecord
 from application.engine.metrics.message_metrics import MessageMetrics
 from application.gateways.usage.usage_report import UsageReport
-from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.model_set.value_objects.model_price import ModelPrice
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from tests.application.fakes import FakeIds, RecordingUsageReporter
 
 PRICES = PriceList({"priced": ModelPrice(1.0, 2.0), "cheap": ModelPrice(0.5, 1.0)})

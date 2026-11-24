@@ -6,7 +6,7 @@ from typing import Any, Dict, List
 import pytest
 
 from application.dtos.outbound.tools import McpServer, ToolAnswer
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from infrastructure.outbound.mcp.jobs import registry as job_registry
 from infrastructure.outbound.mcp.jobs.protocol import DONE, NO_JOBS, JobProtocol, JobRef, NoJobs
 from infrastructure.outbound.mcp.jobs.registry import get_protocol, known_protocols

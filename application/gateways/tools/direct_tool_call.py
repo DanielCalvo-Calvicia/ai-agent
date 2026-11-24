@@ -2,7 +2,7 @@ from typing import Optional, Sequence, Tuple
 
 from application.ports.outbound.mcp_tools_port import McpToolsPort
 from application.gateways.tools.tool_servers import ToolServers
-from domain.base_objects.mcp.helpers.read_only_check import read_only_refusal
+from engine.domain.base_objects.mcp.helpers.read_only_check import read_only_refusal
 from domain.base_objects.mcp.value_objects.direct_call import DirectCall
 
 

@@ -43,6 +43,24 @@ CODE_FOLDERS = (
     "tests",
     "scripts",
 )
+KEPT_AS_THEY_ARE = (
+    "tests/architecture/",
+    "scripts/check_layout.py",
+    "scripts/layout_steps.py",
+    "scripts/move_layout.py",
+    "tests/scripts/test_check_layout.py",
+    "tests/scripts/test_move_layout.py",
+    "tests/domain/layout_rules.py",
+    "tests/domain/tree_builder.py",
+    "tests/domain/test_layers.py",
+    "tests/domain/test_shape.py",
+    "tests/domain/test_purity.py",
+    "tests/domain/test_schema.py",
+    "tests/application/layout_rules.py",
+    "tests/application/test_layers.py",
+    "tests/application/test_shape.py",
+    "tests/application/test_purity.py",
+)   # the plan itself and the guard tests that build invented trees with the OLD names: rewriting their strings would break them
 HISTORY_FOLDERS = (
     "docs/tasks",
     "docs/decisions",
@@ -79,17 +97,29 @@ def module_pairs_of(moves: List[Tuple[str, str]]) -> Tuple[Dict[str, str], Dict[
     return modules, packages
 
 
-def name_pattern(old_names: List[str]) -> Optional["re.Pattern[str]"]:
-    """One regular expression for every old dotted name (the longest first), not part of a longer name."""
-    if not old_names:
-        return None
+def alternatives_of(names) -> str:
     longest_first = sorted(
-        old_names,
+        names,
         key=len,
         reverse=True,
     )
-    alternatives = "|".join(re.escape(name) for name in longest_first)
-    return re.compile(r"(?<![\w.])(?:" + alternatives + r")(?![\w])")
+    return "|".join(re.escape(name) for name in longest_first)
+
+
+def name_pattern(module_names, package_names=()) -> Optional["re.Pattern[str]"]:
+    """One regular expression for every old dotted name, not part of a longer name.
+
+    A module name may be followed by an attribute (`a.b.c.Thing` in a string). A package name may not be followed by `.name` of a lower-case word: that is a
+    module of the package, which moves (or not) on its own, so `a.b` must not eat the start of `a.b.c`.
+    """
+    pieces: List[str] = []
+    if module_names:
+        pieces.append("(?:" + alternatives_of(module_names) + r")(?![\w])")
+    if package_names:
+        pieces.append("(?:" + alternatives_of(package_names) + r")(?!\w|\.[a-z_])")
+    if not pieces:
+        return None
+    return re.compile(r"(?<![\w.])(?:" + "|".join(pieces) + ")")
 
 
 def split_alias(piece: str) -> Tuple[str, str]:
@@ -178,6 +208,139 @@ def replacement_for(names: Dict[str, str]):
         return names[match.group(0)]
 
     return replacement
+
+
+RELATIVE_REEXPORT = re.compile(r"^from \.(\w+) import ([\w, ]+?)\s*$")
+ALL_LINE = re.compile(r"^__all__ = \[(.*)\]\s*$")
+QUOTED_NAME = re.compile(r"[\"'](\w+)[\"']")
+
+
+def names_of_all(line: str) -> List[str]:
+    return QUOTED_NAME.findall(line)
+
+
+def all_line_of(names: List[str]) -> str:
+    quoted = ", ".join('"' + name + '"' for name in names)
+    return "__all__ = [" + quoted + "]"
+
+
+def without_names_in_all(lines: List[str], taken: List[str]) -> List[str]:
+    """The lines of an `__init__.py` with the taken names removed from its `__all__` (the line goes when nothing is left)."""
+    kept: List[str] = []
+    for line in lines:
+        match = ALL_LINE.match(line)
+        if match is None:
+            kept.append(line)
+            continue
+        remaining = [name for name in names_of_all(line) if name not in taken]
+        if remaining:
+            kept.append(all_line_of(remaining))
+    return kept
+
+
+def init_text_of(lines: List[str]) -> str:
+    """The text of an `__init__.py` from its lines: no blank lines at the end, nothing at all when nothing is left."""
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    if not lines:
+        return ""
+    return "\n".join(lines) + "\n"
+
+
+def with_reexports(existing: str, taken_lines: List[str], taken_names: List[str]) -> str:
+    lines = existing.split("\n") if existing else []
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    all_index = -1
+    for index, line in enumerate(lines):
+        if ALL_LINE.match(line):
+            all_index = index
+    if all_index >= 0:
+        names = names_of_all(lines[all_index]) + taken_names
+        insert_at = all_index
+        while insert_at > 0 and not lines[insert_at - 1].strip():
+            insert_at -= 1
+        lines = lines[:insert_at] + taken_lines + [""] + [all_line_of(names)] + lines[all_index + 1:]
+    else:
+        if lines:
+            lines.append("")
+        lines = lines + taken_lines + ["", all_line_of(taken_names)]
+    return init_text_of(lines)
+
+
+def reexported_names(root: str, moves: List[Tuple[str, str]]) -> Dict[str, str]:
+    """{`old.package.Name`: `new.package.Name`} for every name a package re-exports whose module goes to another package. Read before the files move.
+
+    `from domain.base_objects.flow import Flow` keeps working after `flow.py` leaves: the import is rewritten to the package that now re-exports `Flow`.
+    """
+    move_map = dict(moves)
+    pairs: Dict[str, str] = {}
+    for old_path, new_path in moves:
+        if old_path.endswith("__init__.py") or not old_path.endswith(".py"):
+            continue
+        old_init = os.path.dirname(old_path) + "/__init__.py"
+        target_init = os.path.dirname(new_path) + "/__init__.py"
+        init_now = move_map.get(old_init, old_init)
+        init_full = os.path.join(root, old_init)
+        if init_now == target_init or not os.path.isfile(init_full):
+            continue
+        module = os.path.basename(old_path)[: -len(".py")]
+        old_package = os.path.dirname(old_path).replace("/", ".")
+        new_package = os.path.dirname(new_path).replace("/", ".")
+        for line in open(init_full, encoding="utf-8").read().split("\n"):
+            match = RELATIVE_REEXPORT.match(line)
+            if match is not None and match.group(1) == module:
+                for piece in match.group(2).split(","):
+                    name = piece.strip()
+                    pairs[old_package + "." + name] = new_package + "." + name
+    return pairs
+
+
+def split_reexports(root: str, moves: List[Tuple[str, str]]) -> List[str]:
+    """A package whose root object goes to another package takes its re-export with it.
+
+    `domain/base_objects/flow/__init__.py` says `from .flow import Flow`; when `flow.py` goes to `engine/` and the `__init__.py` stays behind, the line moves to the
+    `__init__.py` of the new package and leaves the old one. Returns the `__init__.py` files that changed.
+    """
+    move_map = dict(moves)
+    changed: List[str] = []
+    for old_path, new_path in moves:
+        if old_path.endswith("__init__.py") or not old_path.endswith(".py"):
+            continue
+        old_init = os.path.dirname(old_path) + "/__init__.py"
+        init_now = move_map.get(old_init, old_init)
+        target_init = os.path.dirname(new_path) + "/__init__.py"
+        init_full = os.path.join(root, init_now)
+        if init_now == target_init or not os.path.isfile(init_full):
+            continue
+        module = os.path.basename(old_path)[: -len(".py")]
+        taken_lines: List[str] = []
+        taken_names: List[str] = []
+        kept_lines: List[str] = []
+        for line in open(init_full, encoding="utf-8").read().split("\n"):
+            match = RELATIVE_REEXPORT.match(line)
+            if match is not None and match.group(1) == module:
+                taken_lines.append(line)
+                for piece in match.group(2).split(","):
+                    taken_names.append(piece.strip())
+            else:
+                kept_lines.append(line)
+        if not taken_lines:
+            continue
+        with open(init_full, "w", encoding="utf-8", newline="\n") as init_file:
+            init_file.write(init_text_of(without_names_in_all(kept_lines, taken_names)))
+        target_full = os.path.join(root, target_init)
+        existing = ""
+        if os.path.isfile(target_full):
+            existing = open(target_full, encoding="utf-8").read()
+        os.makedirs(
+            os.path.dirname(target_full),
+            exist_ok=True,
+        )
+        with open(target_full, "w", encoding="utf-8", newline="\n") as target_file:
+            target_file.write(with_reexports(existing, taken_lines, taken_names))
+        changed.extend([init_now, target_init])
+    return sorted(set(changed))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -304,20 +467,17 @@ def python_files_to_rewrite(root: str) -> List[str]:
                 continue
             for name in names:
                 if name.endswith(".py"):
-                    found.append(os.path.relpath(
-                        os.path.join(current, name),
-                        root,
-                    ).replace(
-                        os.sep,
-                        "/",
-                    ))
+                    full = os.path.join(current, name)
+                    relative = os.path.relpath(full, root).replace(os.sep, "/")
+                    if not relative.startswith(KEPT_AS_THEY_ARE):
+                        found.append(relative)
     return sorted(found)
 
 
 def document_files_to_rewrite(root: str) -> List[str]:
     """README.md, CLAUDE.md and the documents of `docs/` that describe the present (not the history folders)."""
     found: List[str] = []
-    for name in ("README.md", "CLAUDE.md"):
+    for name in ("README.md", "CLAUDE.md", "docs/tasks/T-10_application-layer/old-to-new.md"):
         if os.path.isfile(os.path.join(root, name)):
             found.append(name)
     docs = os.path.join(root, "docs")
@@ -436,6 +596,10 @@ def apply_step(root: str, step: str, apply: bool) -> Dict[str, object]:
     plan = plan_step(root, step)
     pairs = list(plan["moves"]) + list(plan["test_moves"])
     problems = refusals(root, pairs)
+    extra_modules = reexported_names(
+        root,
+        list(plan["moves"]),
+    )
     report: Dict[str, object] = {
         "step": step,
         "moves": plan["moves"],
@@ -446,18 +610,23 @@ def apply_step(root: str, step: str, apply: bool) -> Dict[str, object]:
         "rewritten": [],
         "unresolved": [],
         "created_inits": [],
+        "split_inits": [],
         "removed_folders": [],
         "syntax_errors": [],
     }
     if problems or not apply:
-        report["rewritten"] = files_that_would_change(root, pairs)
+        report["rewritten"] = files_that_would_change(root, pairs, extra_modules)
         return report
     use_git = is_git_repository(root)
     for old_path, new_path in pairs:
         move_file(root, old_path, new_path, use_git)
     new_paths = [new_path for _, new_path in pairs]
+    report["split_inits"] = split_reexports(
+        root,
+        list(plan["moves"]),
+    )
     report["created_inits"] = ensure_packages(root, new_paths)
-    rewritten, unresolved = rewrite_project(root, pairs)
+    rewritten, unresolved = rewrite_project(root, pairs, extra_modules)
     report["rewritten"] = rewritten
     report["unresolved"] = unresolved
     report["removed_folders"] = prune_empty_folders(root, [old_path for old_path, _ in pairs])
@@ -466,8 +635,9 @@ def apply_step(root: str, step: str, apply: bool) -> Dict[str, object]:
     return report
 
 
-def rewrite_tools(pairs: List[Tuple[str, str]]):
+def rewrite_tools(pairs: List[Tuple[str, str]], extra_modules: Dict[str, str]):
     modules, packages = module_pairs_of(pairs)
+    modules.update(extra_modules)
     names: Dict[str, str] = {}
     names.update(packages)
     names.update(modules)
@@ -475,13 +645,16 @@ def rewrite_tools(pairs: List[Tuple[str, str]]):
     for old_path, new_path in pairs:
         if old_path.endswith(".py"):
             path_pairs[old_path] = new_path
-    pattern = name_pattern(list(names))
+    pattern = name_pattern(
+        list(modules),
+        list(packages),
+    )
     return pattern, names, modules, path_pairs
 
 
-def files_that_would_change(root: str, pairs: List[Tuple[str, str]]) -> List[str]:
+def files_that_would_change(root: str, pairs: List[Tuple[str, str]], extra_modules: Dict[str, str]) -> List[str]:
     """The files (by their path today) whose text a step would change. A moved file is counted under its OLD path."""
-    pattern, names, modules, path_pairs = rewrite_tools(pairs)
+    pattern, names, modules, path_pairs = rewrite_tools(pairs, extra_modules)
     moved = {old_path: new_path for old_path, new_path in pairs}
     changing: List[str] = []
     for relative in python_files_to_rewrite(root) + document_files_to_rewrite(root):
@@ -500,9 +673,9 @@ def files_that_would_change(root: str, pairs: List[Tuple[str, str]]) -> List[str
     return sorted(changing)
 
 
-def rewrite_project(root: str, pairs: List[Tuple[str, str]]) -> Tuple[List[str], List[str]]:
+def rewrite_project(root: str, pairs: List[Tuple[str, str]], extra_modules: Dict[str, str]) -> Tuple[List[str], List[str]]:
     """Rewrites the project after the files moved. Returns (the files rewritten, the lines that need a hand)."""
-    pattern, names, modules, path_pairs = rewrite_tools(pairs)
+    pattern, names, modules, path_pairs = rewrite_tools(pairs, extra_modules)
     rewritten: List[str] = []
     unresolved: List[str] = []
     for relative in python_files_to_rewrite(root) + document_files_to_rewrite(root):
@@ -550,7 +723,10 @@ def report_lines(report: Dict[str, object]) -> List[str]:
     for error in report["syntax_errors"]:
         lines.append(f"  SYNTAX: {error}")
     if report["applied"]:
-        lines.append(f"  __init__.py created: {len(report['created_inits'])}; old folders removed: {len(report['removed_folders'])}")
+        lines.append(
+            f"  __init__.py created: {len(report['created_inits'])}; re-exports split between packages: {len(report['split_inits'])}; "
+            f"old folders removed: {len(report['removed_folders'])}"
+        )
         lines.append("  next: python -m pytest tests, python scripts/check_docs.py, python scripts/check_layout.py")
     return lines
 

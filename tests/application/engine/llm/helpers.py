@@ -11,9 +11,9 @@ from application.engine.metrics.message_metrics import MessageMetrics
 from application.engine.metrics.helpers.reported_texts import reported_input_text, reported_output_text
 from application.gateways.usage.usage_report import UsageReport
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
-from domain.base_objects.model_set.entities.price_list import PriceList
-from domain.base_objects.model_set.value_objects.model_price import ModelPrice
+from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from tests.application.fakes import FakeClock, FakeIds, FakeSettings, RecordingUsageReporter
 
 FAST = GoogleModels.GEMINI_3_1_FLASH_LITE.value

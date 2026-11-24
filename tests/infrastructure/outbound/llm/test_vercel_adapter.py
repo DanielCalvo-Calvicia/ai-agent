@@ -5,10 +5,10 @@ import pytest
 
 from application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
 from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
-from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
+from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
 from infrastructure.outbound.llm.shared.providers.config import LLMConfig
 from infrastructure.outbound.llm.shared.providers.routes import ErrProviderNotSupported
 from infrastructure.outbound.llm.vercel import adapter as adapter_module

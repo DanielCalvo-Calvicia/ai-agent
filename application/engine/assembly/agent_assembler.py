@@ -1,20 +1,20 @@
 from typing import Dict, List, Mapping, Optional, TypeVar
 
-from application.engine.assembly.assembly_result import AssemblyResult
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from application.engine.assembly.helpers.build_config_objects import build_config_objects
 from application.engine.assembly.helpers.check_known_names import check_known_names
 from application.gateways.files.config_loader import ConfigLoader
 from application.gateways.files.file_existence_check import FileExistenceCheck
 from application.gateways.files.prompt_reader import PromptReader
-from domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
-from domain.base_objects.agent_configuration.entities.assembly_report import AssemblyReport
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
-from domain.base_objects.mcp.mcp import McpServer
-from domain.operations.assembly.check_profile_references import check_profile_references
-from domain.operations.assembly.check_step_names import check_step_names
-from domain.operations.assembly.dependent_problems import DependentProblems
-from domain.operations.assembly.profile_hash_book import ProfileHashBook
+from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
+from engine.domain.base_objects.mcp.mcp import McpServer
+from engine.domain.operations.assembly.check_profile_references import check_profile_references
+from engine.domain.operations.assembly.check_step_names import check_step_names
+from engine.domain.operations.assembly.dependent_problems import DependentProblems
+from engine.domain.operations.assembly.profile_hash_book import ProfileHashBook
 
 UsableObject = TypeVar("UsableObject")
 

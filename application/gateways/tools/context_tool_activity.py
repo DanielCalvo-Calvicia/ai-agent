@@ -5,7 +5,7 @@ from typing import Iterator, Optional
 from application.dtos.outbound.tools import ToolCallRecord
 from application.ports.inbound.tool_activity_port import ToolActivityPort
 from application.gateways.tools.wait_budget_holder import WaitBudgetHolder
-from domain.base_objects.mcp.entities.tool_failures import ToolFailures
+from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 
 
 # Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`, `ApplicationServices`, `create_app()`,

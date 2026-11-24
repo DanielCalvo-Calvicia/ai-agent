@@ -36,11 +36,11 @@ from application.engine.steps.step_builder import StepBuilder
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.tool_scopes import ToolScopes
 from application.gateways.tools.tool_servers import ToolServers
-from domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
+from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from domain.base_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
-from domain.base_objects.profile.profile import Profile
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.base_objects.step.value_objects.step_kind import StepKind
+from engine.domain.base_objects.profile.profile import Profile
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 
 
 # Used by: `ProfileRunner`, `ApplicationServices`; the tests also use it.

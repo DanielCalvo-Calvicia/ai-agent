@@ -4,13 +4,13 @@ from typing import get_args
 
 import pytest
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm._shared.value_objects import known_models
-from domain.base_objects.llm._shared.value_objects.known_models import (
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm._shared.value_objects import known_models
+from engine.domain.base_objects.llm._shared.value_objects.known_models import (
     AnthropicModels, CohereModels, GoogleModels, GroqModels, MistralModels, OllamaModels, OpenAIModels)
-from domain.base_objects.llm._shared.value_objects.provider import Provider
-from domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel, get_selected_model
-from domain.base_objects.llm._shared.value_objects.supported_model import ModelIdList, SupportedModel
+from engine.domain.base_objects.llm._shared.value_objects.provider import Provider
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel, get_selected_model
+from engine.domain.base_objects.llm._shared.value_objects.supported_model import ModelIdList, SupportedModel
 
 ENUMS = (
     OpenAIModels,

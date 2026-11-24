@@ -11,7 +11,7 @@ from domain.base_objects.flow.entities.flow_result import FlowResult
 from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.pause_kind import PauseKind
+from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from domain.base_objects.movement import Movement
 from domain.base_objects.movement.value_objects.emotion import Emotion
 from domain.base_objects.movement.value_objects.intensity import Intensity

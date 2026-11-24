@@ -2,11 +2,11 @@ from typing import Optional, Sequence
 
 from application.dtos.outbound.llm import Message, Request, Role, SelectedModel, ToolDefinition
 from application.engine.llm.system_prompt_builder import SystemPromptBuilder
-from domain.base_objects.llm._shared.intent.intent import Intent
-from domain.base_objects.llm.request.max_tokens.max_tokens import MaxTokens
-from domain.base_objects.llm.request.response_format.response_format import ResponseFormat
-from domain.base_objects.llm.request.temperature.temperature import Temperature
-from domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
+from engine.domain.base_objects.llm._shared.intent.intent import Intent
+from engine.domain.base_objects.llm.request.max_tokens.max_tokens import MaxTokens
+from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
+from engine.domain.base_objects.llm.request.temperature.temperature import Temperature
+from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 
 
 # Used by: `Clarifier`, `FlowBuilder`, `StepCaller`; the tests also use it.

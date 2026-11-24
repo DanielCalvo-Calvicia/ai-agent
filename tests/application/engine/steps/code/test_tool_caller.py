@@ -5,7 +5,7 @@ from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.engine.messages.messages import INCOMPLETE_CALL, TOOL_NO_RESULT, NO_TOOLS, ONE_CALL_ONLY
 from application.engine.steps.code.tool_caller import ToolCaller
 from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
+from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
 from tests.application.fakes import FakeMcpTools
 from tests.application.engine.steps.code.helpers import SERVER, Parts, action, tool_action
 

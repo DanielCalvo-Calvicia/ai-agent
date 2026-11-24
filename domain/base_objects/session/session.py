@@ -1,14 +1,14 @@
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.llm.request.message import Message
+from engine.domain.base_objects.llm.request.message import Message
 from domain.base_objects.llm.response.response import Response
 from domain.base_objects.session.entities.history import History
 from domain.base_objects.session.entities.pause import Pause
-from domain.base_objects.session.value_objects.history_limit import HistoryLimit
-from domain.base_objects.profile.value_objects.profile_name import ProfileName
+from engine.domain.base_objects.settings.value_objects.history_limit import HistoryLimit
+from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
 from domain.base_objects.session.value_objects.pause_id import PauseId
 from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal
 from domain.base_objects.session.value_objects.pause_resolution import PauseResolution

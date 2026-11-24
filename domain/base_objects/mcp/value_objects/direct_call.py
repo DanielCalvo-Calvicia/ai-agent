@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import Any, Dict, Mapping, Optional
 
-from domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm.request.tool.value_objects.tool_name import ToolName
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.llm.request.tool.value_objects.tool_name import ToolName
 from domain.base_objects.llm.response.action.action import Action
 from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE
 

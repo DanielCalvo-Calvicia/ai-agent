@@ -243,7 +243,7 @@ Verified on 2026-10-27 against both projects.
 | [T-12.1](T-12_three-module-layout/T-12.1_decisions.md) | Decisions | decision | done (2026-11-24, Q14) |
 | [T-12.2](T-12_three-module-layout/T-12.2_guard-tests.md) | The guard tests of the plan | test | done (2026-11-24) |
 | [T-12.3](T-12_three-module-layout/T-12.3_layout-tools.md) | The tools: `check_layout.py` and `move_layout.py` | code | done (2026-11-24) |
-| [T-12.4](T-12_three-module-layout/T-12.4_engine-domain.md) | Move: `engine/domain` | code | todo |
+| [T-12.4](T-12_three-module-layout/T-12.4_engine-domain.md) | Move: `engine/domain` | code | done (2026-11-24, not committed) |
 | [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | todo |
 | [T-12.6](T-12_three-module-layout/T-12.6_engine-application.md) | Move: `engine/application` | code | todo |
 | [T-12.7](T-12_three-module-layout/T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | todo |

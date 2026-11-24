@@ -1,10 +1,10 @@
 from typing import Mapping
 
 from application.ports.outbound.resource_port import ResourcePort
-from domain.base_objects.agent_configuration.entities.assembly_report import AssemblyReport
-from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
-from domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
-from domain.base_objects.step.step import Step
+from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
+from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
+from engine.domain.base_objects.step.step import Step
 
 SCHEMAS_ROOT = "schema/response"
 
