@@ -20,8 +20,8 @@ BLOCKED_BY_CONFIRMATION = "Execution blocked: requires user confirmation before 
 
 # Used by: `ActionAsker`, `ActionExecutor`, `inputs_needed_by()`, `is_action_ready()`, `settle_ready_actions()`, `McpAction`, `OperatorAttempts`, `ToolCaller`,
 # `ToolResultCleaner`, `ActionResults` and 3 more; the tests also use it.
-# Path: application/engine/steps/code/action_asker.py, application/engine/steps/code/action_executor.py, application/engine/steps/code/mcp_action.py,
-# application/engine/steps/code/operator_attempts.py, application/engine/steps/code/tool_caller.py, application/engine/steps/code/tool_result_cleaner.py,
+# Path: session_runtime/application/runtime/steps/code/action_asker.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/mcp_action.py,
+# session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py, session_runtime/application/runtime/steps/code/tool_result_cleaner.py,
 # session_runtime/domain/base_objects/session_objects/flow_run/entities/action_results.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py and 2 more files
 # Used for: the `action` definition of the answer schema the models write.
 @dataclass(eq=False)

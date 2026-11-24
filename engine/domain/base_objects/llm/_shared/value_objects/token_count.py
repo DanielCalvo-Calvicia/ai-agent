@@ -3,7 +3,7 @@ from typing import Dict
 
 
 # Used by: `MessageMetrics`, `total_by()`; the tests also use it.
-# Path: application/engine/metrics/message_metrics.py, engine/domain/operations/metrics/total_by.py
+# Path: session_runtime/application/runtime/metrics/message_metrics.py, engine/domain/operations/metrics/total_by.py
 # Used for: Accumulated token counts plus a request counter.
 @dataclass
 class TokenCount:

@@ -12,7 +12,7 @@ def _zero_confidence() -> Confidence:
 
 
 # Used by: `RequestBuilder`, `StepCaller`, `AnswerCheckerPrompt`, `FlowState`, `Request`, `Response`, `Step`, `ClarificationPrompt`; the tests also use it.
-# Path: application/engine/llm/request_builder.py, application/engine/llm/step_caller.py, application/engine/steps/runtime_prompts/answer_checker_prompt.py,
+# Path: session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py,
 # session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py, engine/domain/base_objects/llm/request/request.py, session_runtime/domain/base_objects/default_response/response.py,
 # engine/domain/base_objects/step/step.py, session_runtime/domain/operations/prompting/clarification_prompt.py
 # Used for: the field `intent` of the answer schema the models write.

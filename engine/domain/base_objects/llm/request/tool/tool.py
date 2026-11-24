@@ -13,8 +13,8 @@ def _not_read_only() -> ReadOnly:
 
 # Used by: `RequestBuilder`, `StepCaller`, `ActionAsker`, `OperatorAttempts`, `ScopedTools`, `ToolServers`, `McpToolsPort`, `Request`, `read_only_refusal()`,
 # `resolve_tool_specs()` and 3 more; the tests also use it.
-# Path: application/engine/llm/request_builder.py, application/engine/llm/step_caller.py, application/engine/steps/code/action_asker.py,
-# application/engine/steps/code/operator_attempts.py, engine/application/services/tools/scoped_tools.py, engine/application/services/tools/tool_servers.py,
+# Path: session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/code/action_asker.py,
+# session_runtime/application/runtime/steps/code/operator_attempts.py, engine/application/services/tools/scoped_tools.py, engine/application/services/tools/tool_servers.py,
 # engine/application/ports/outbound/mcp_tools_port.py, engine/domain/base_objects/llm/request/request.py and 5 more files
 # Used for: What the model is told about a tool: its name, what it does, the JSON schema of its arguments, and whether the server says it changes nothing.
 @dataclass(frozen=True)

@@ -4,8 +4,8 @@ from datetime import datetime
 
 # Used by: `FlowBuilder`, `CurrentDateText`, `ModelCaller`, `RetryWait`, `McpAdapters`, `OutboundAdapters`, `SystemClock`, `MCPToolExecutor`; the tests also use
 # it.
-# Path: application/engine/flow/flow_builder.py, engine/application/services/clock/current_date_text.py, application/gateways/model/model_caller.py,
-# application/gateways/model/retry_wait.py, composition_root/mcp_adapters.py, composition_root/outbound_adapters.py,
+# Path: session_runtime/application/selector/flow_builder.py, engine/application/services/clock/current_date_text.py, session_runtime/application/runtime/model/model_caller.py,
+# session_runtime/application/runtime/model/retry_wait.py, composition_root/mcp_adapters.py, composition_root/outbound_adapters.py,
 # infrastructure/outbound/clock/system_clock.py, infrastructure/outbound/mcp/execution/tool_executor.py
 # Used for: Time, and the wait.
 class ClockPort(ABC):

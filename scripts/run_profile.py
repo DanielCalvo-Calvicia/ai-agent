@@ -35,8 +35,8 @@ from scripts.script_paths import ScriptPaths  # noqa: E402
 PROJECT_ROOT = ScriptPaths.install()
 
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult  # noqa: E402
-from application.engine.metrics.helpers.log_llm_call import log_llm_call  # noqa: E402
-from application.engine.metrics.message_metrics import MessageMetrics  # noqa: E402
+from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call  # noqa: E402
+from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics  # noqa: E402
 from engine.application.services.files.price_list_loader import PriceListLoader  # noqa: E402
 from engine.application.services.usage.usage_report import UsageReport  # noqa: E402
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader  # noqa: E402
@@ -48,7 +48,7 @@ from scripts.check_agent import CheckAgent  # noqa: E402
 from scripts.mock_llm import MockLLM  # noqa: E402
 from scripts.tables.profile_tables import ProfileTables  # noqa: E402
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList  # noqa: E402
-from application.engine.profile.profile_runner import ProfileRunner  # noqa: E402
+from session_runtime.application.runtime.profile.profile_runner import ProfileRunner  # noqa: E402
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration  # noqa: E402
 
 DEFAULT_MESSAGES = os.path.join(PROJECT_ROOT, "tests", "manual", "profile_messages.json")

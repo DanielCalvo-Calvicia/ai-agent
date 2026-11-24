@@ -45,8 +45,8 @@ FOR_EACH_ACTIONS = "actions"      # the only thing a step can be run once for ea
 # Used by: `build_config_objects()`, `check_known_names()`, `StepCaller`, `ActionAsker`, `ActionExecutor`, `CodeStepContext`, `build_code_step()`,
 # `OperatorAttempts`, `ToolResultCleaner`, `StepBuilder` and 7 more; the tests also use it.
 # Path: engine/application/assembly/helpers/build_config_objects.py, engine/application/assembly/helpers/check_known_names.py,
-# application/engine/llm/step_caller.py, application/engine/steps/code/action_asker.py, application/engine/steps/code/action_executor.py,
-# application/engine/steps/code/code_step_context.py, application/engine/steps/code/helpers/code_steps.py, application/engine/steps/code/operator_attempts.py
+# session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/code/action_asker.py, session_runtime/application/runtime/steps/code/action_executor.py,
+# session_runtime/application/runtime/steps/code/code_step_context.py, session_runtime/application/runtime/steps/code/helpers/code_steps.py, session_runtime/application/runtime/steps/code/operator_attempts.py
 # and 9 more files
 # Used for: The DECLARATION of a step (a `step_defs/<name>.json`): what it is called, what runs it, what it reads from the state and writes back, and, for the
 # steps that call a model, its prompt, its default models, the intent it sends and ...

@@ -3,7 +3,7 @@ from typing import Callable, Optional
 from fastapi import FastAPI
 from shared_logging import TracingMiddleware
 
-from application.ports.inbound.session_port import SessionInboundPort
+from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from infrastructure.inbound.http.health_routes import HealthRoutes
 from infrastructure.inbound.http.session_routes import SessionRoutes
 

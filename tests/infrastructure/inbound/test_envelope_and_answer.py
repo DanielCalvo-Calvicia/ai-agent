@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 from shared_logging import continue_trace
 
-from application.dtos.inbound.end_session_request_dto import EndSessionRequestDTO
-from application.dtos.inbound.message_received_response_dto import MessageReceivedResponseDTO
+from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
+from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
 from infrastructure.inbound.http.correlation_id import CorrelationId
 from infrastructure.inbound.http.envelope import Envelope
 from infrastructure.inbound.http.message_answer import MessageAnswer

@@ -1,8 +1,8 @@
 """Cases of the old `test_agent_behavior.py`, `test_resume.py` and `test_profile_api.py` that no new test covered (T-10.16): the memory of a session, a stop, and what an answer to a question may carry."""
-from application.engine.messages.messages import STOPPED_TEXT
+from session_runtime.application.runtime.messages.messages import STOPPED_TEXT
 from tests.application.engine.flow.helpers import TRIAGE, ok, verdict
 from tests.application.engine.session.helpers import TOKEN, Stack
-from tests.application.engine.session.test_message_service import ASKING, PLAIN
+from tests.session_runtime.application.runtime.session.test_message_service import ASKING, PLAIN
 
 
 def _stack(*script, **stack_options):

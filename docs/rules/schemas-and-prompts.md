@@ -27,7 +27,7 @@ file, never a table somewhere else.
 | `30_emotion_reader.txt` | the emotion reader (the feeling of an exchange, for the arm gesture) |
 
 The system message of a phase is `0_generic_prompt` + `capabilities` + the current date and time + the phase prompt
-(`application/engine/llm/system_prompt_builder.py`). Phase 99 (the question for the user) has its prompt inside `session_runtime/domain/operations/prompting/clarification_prompt.py`, and the answer checker inside `answer_checker_prompt.py`; the prompt of every declared step is the `prompt.file` of its declaration.
+(`session_runtime/application/runtime/llm/system_prompt_builder.py`). Phase 99 (the question for the user) has its prompt inside `session_runtime/domain/operations/prompting/clarification_prompt.py`, and the answer checker inside `answer_checker_prompt.py`; the prompt of every declared step is the `prompt.file` of its declaration.
 
 **Input format:** phase 1 receives the user text (with "Conversation so far:" and "Information the user gave when asked:"
 sections when there are earlier turns or answers). Every other phase receives `str()` of a Python dict whose values are

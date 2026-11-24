@@ -9,8 +9,8 @@ from engine.domain.base_objects.llm._shared.value_objects.supported_model import
 
 # Used by: `CallRecorder`, `RecordingModelCaller`, `RequestBuilder`, `FallbackCaller`, `ModelAnswer`, `ModelCaller`, `get_selected_model()`, `Request`,
 # `FallbackList`, `_is_cohere()` and 7 more; the tests also use it.
-# Path: application/engine/llm/call_recorder.py, application/engine/llm/recording_model_caller.py, application/engine/llm/request_builder.py,
-# application/gateways/model/fallback_caller.py, application/gateways/model/model_answer.py, application/gateways/model/model_caller.py,
+# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/request_builder.py,
+# session_runtime/application/runtime/model/fallback_caller.py, session_runtime/application/runtime/model/model_answer.py, session_runtime/application/runtime/model/model_caller.py,
 # engine/domain/base_objects/llm/_shared/value_objects/selected_model.py, engine/domain/base_objects/llm/request/request.py and 3 more files
 # Used for: One selected LLM model: immutable, comparable by value, hashable and aware of its provider.
 @dataclass(frozen=True)

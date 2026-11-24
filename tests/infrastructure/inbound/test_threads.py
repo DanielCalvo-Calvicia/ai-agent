@@ -4,9 +4,9 @@ import asyncio
 
 from fastapi.testclient import TestClient
 
-from application.dtos.inbound.message_received_response_dto import MessageReceivedResponseDTO
-from application.dtos.inbound.start_session_response_dto import StartSessionResponseDTO
-from application.ports.inbound.session_port import SessionInboundPort
+from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
+from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
+from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from composition_root.inbound_adapters import InboundAdapters
 
 

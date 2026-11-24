@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from application.engine.messages.messages import DECLINED_TEXT, STOPPED_TEXT
+from session_runtime.application.runtime.messages.messages import DECLINED_TEXT, STOPPED_TEXT
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind

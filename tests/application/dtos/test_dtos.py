@@ -2,11 +2,11 @@
 import pytest
 from pydantic import ValidationError
 
-from application.dtos.inbound.end_session_request_dto import EndSessionRequestDTO
-from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
-from application.dtos.inbound.message_received_response_dto import MessageReceivedResponseDTO
-from application.dtos.inbound.start_session_request_dto import StartSessionRequestDTO
-from application.dtos.inbound.start_session_response_dto import StartSessionResponseDTO
+from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
+from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
+from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
+from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
+from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
 
 
 def test_a_request_with_none_of_the_new_fields_is_valid_and_has_no_id_or_timestamp_of_its_own():

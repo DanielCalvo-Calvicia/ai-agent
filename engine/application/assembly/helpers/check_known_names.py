@@ -1,7 +1,7 @@
 from typing import Mapping
 
-from application.engine.steps.code.helpers.code_steps import code_step_names
-from application.engine.steps.helpers.named_functions import named_function_names
+from session_runtime.application.runtime.steps.code.helpers.code_steps import code_step_names
+from session_runtime.application.runtime.steps.helpers.named_functions import named_function_names
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
 from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
 from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind

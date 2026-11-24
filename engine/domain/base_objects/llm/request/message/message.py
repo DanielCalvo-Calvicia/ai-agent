@@ -7,8 +7,8 @@ from engine.domain.base_objects.llm.request.message.value_objects.role import Ro
 
 # Used by: `BuiltFlow`, `FlowRunner`, `ResumeHandler`, `RequestBuilder`, `SystemPromptBuilder`, `ProfileRunner`, `FlowState`, `new_state()`, `Request`,
 # `History` and 3 more; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, application/engine/flow/flow_runner.py, application/engine/flow/resume_handler.py,
-# application/engine/llm/request_builder.py, application/engine/llm/system_prompt_builder.py, application/engine/profile/profile_runner.py,
+# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, session_runtime/application/runtime/flow/flow_runner.py, session_runtime/application/runtime/flow/resume_handler.py,
+# session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/system_prompt_builder.py, session_runtime/application/runtime/profile/profile_runner.py,
 # session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py, session_runtime/domain/base_objects/session_objects/flow_run/helpers/new_state.py and 5 more files
 # Used for: One chat message: who says it and what.
 @dataclass(frozen=True)

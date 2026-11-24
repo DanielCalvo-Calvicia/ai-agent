@@ -7,7 +7,7 @@ from session_runtime.domain.base_objects.session_objects.session.value_objects.p
 
 
 # Used by: `resolve_waiting_question()`, `Session`; the tests also use it.
-# Path: application/engine/flow/helpers/resolve_waiting_question.py, session_runtime/domain/base_objects/session_objects/session/session.py
+# Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/domain/base_objects/session_objects/session/session.py
 # Used for: What a message does to the question that is waiting: it answers it (`run` is the run to resume), it throws it away (`discarded`), it is refused
 # (`refusal`), or nothing was waiting and nothing happens (all empty).
 @dataclass(frozen=True)

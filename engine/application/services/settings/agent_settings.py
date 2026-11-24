@@ -30,9 +30,9 @@ PARALLEL_VARIABLE = "AI_AGENT_PARALLEL_ACTIONS"
 
 # Used by: `FlowBuilder`, `StepAttempts`, `StateInputs`, `MessageService`, `ActionExecutor`, `CodeStepContext`, `GestureBuilder`, `McpAction`,
 # `OperatorAttempts`, `RetryWait` and 2 more; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/flow/step_attempts.py, application/engine/profile/state_inputs.py,
-# application/engine/session/message_service.py, application/engine/steps/code/action_executor.py, application/engine/steps/code/code_step_context.py,
-# application/engine/steps/code/gesture_builder.py, application/engine/steps/code/mcp_action.py and 4 more files
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/step_attempts.py, session_runtime/application/selector/state_inputs.py,
+# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
+# session_runtime/application/runtime/steps/code/gesture_builder.py, session_runtime/application/runtime/steps/code/mcp_action.py and 4 more files
 # Used for: Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),
 # the tries and the wait between them (`max_attempts`, `retry_wait_seconds`), the ...
 class AgentSettings:

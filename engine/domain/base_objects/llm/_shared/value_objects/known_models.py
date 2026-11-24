@@ -39,7 +39,7 @@ class OpenAIModels(str, Enum):
     # Shut down: o1, o4-mini, gpt-4-turbo (2026-10-23), o1-mini, gpt-4.5-preview (earlier); gpt-5-turbo was never listed
 
 # Used by: `AnswerCheckerPrompt`, `ModelIdList`, `ClarificationPrompt`; the tests also use it.
-# Path: application/engine/steps/runtime_prompts/answer_checker_prompt.py, engine/domain/base_objects/llm/_shared/value_objects/supported_model.py,
+# Path: session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py, engine/domain/base_objects/llm/_shared/value_objects/supported_model.py,
 # session_runtime/domain/operations/prompting/clarification_prompt.py
 # Used for: the ids of the Google models the agent knows.
 class GoogleModels(str, Enum):

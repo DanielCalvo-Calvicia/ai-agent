@@ -4,7 +4,7 @@ from typing import Optional
 
 
 # Used by: `FlowBuilder`, `CodeStepContext`, `GestureBuilder`, `OutboundAdapters`, `SystemRandom`; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/steps/code/code_step_context.py, application/engine/steps/code/gesture_builder.py,
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/steps/code/code_step_context.py, session_runtime/application/runtime/steps/code/gesture_builder.py,
 # composition_root/outbound_adapters.py, infrastructure/outbound/random/system_random.py
 # Used for: Where randomness comes from (the arm gestures).
 class RandomPort(ABC):

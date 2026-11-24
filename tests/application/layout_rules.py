@@ -22,8 +22,18 @@ APPLICATION = PROJECT_ROOT / "application"
 LOGICAL_APPLICATION_RENAMES = (
     ("services/", "gateways/"),
     ("assembly/", "engine/assembly/"),
-)   # engine/application/<new> and the folder of the T-11 layout it came from (engine side)
-FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION: Tuple[str, ...] = ()   # grows with T-12.7 (selector, the folders of dtos/inbound, runtime/model)
+    ("runtime/model/", "gateways/model/"),
+    ("runtime/tools/", "gateways/tools/"),
+    ("runtime/", "engine/"),
+    ("mappers/inbound/message/", "mappers/inbound/helpers/"),
+)   # <module>/application/<new> and the folder of the T-11 layout it came from (the longest first)
+FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION: Tuple[str, ...] = (
+    "selector/",
+    "dtos/inbound/base/",
+    "dtos/inbound/end_session/",
+    "dtos/inbound/message/",
+    "dtos/inbound/start_session/",
+)   # folders with no counterpart in the T-11 layout: their files map to their old folders through the table, their `__init__.py` files do not
 APPLICATION_MODULES = (
     "engine/application",
     "session_runtime/application",

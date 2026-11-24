@@ -7,7 +7,7 @@ from session_runtime.domain.base_objects.session_objects.session.value_objects.p
 
 
 # Used by: `MessageService`, `Session`; the tests also use it.
-# Path: application/engine/session/message_service.py, session_runtime/domain/base_objects/session_objects/session/session.py
+# Path: session_runtime/application/runtime/session/message_service.py, session_runtime/domain/base_objects/session_objects/session/session.py
 # Used for: A question a session is waiting an answer to: the run that stopped, the id of the question and the profile that asked it.
 @dataclass(frozen=True)
 class Pause:

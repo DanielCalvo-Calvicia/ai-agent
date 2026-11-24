@@ -40,7 +40,7 @@ Use dated notes in history (ADRs, proposals); correct the text in documents that
   (the `special` flow with no tools; what a request with no profile gets), `movement` (motion planner, motion validator) and `gesture` (emotion
   reader, gesture builder). **The service no longer routes**: the client (Brain) asks `identification`, reads the domain and asks the profile
   that answers, then `gesture` for the reply; asking `identification` and then `special` runs the triage twice and the service says nothing
-  (PR-005 section 3.3). `application/engine/profile/profile_runner.py` (`ProfileRunner`) runs one profile; `tests/application/golden/scenarios.py` runs the client's chain in the tests.
+  (PR-005 section 3.3). `session_runtime/application/runtime/profile/profile_runner.py` (`ProfileRunner`) runs one profile; `tests/application/golden/scenarios.py` runs the client's chain in the tests.
   A request with no `profile` runs `default`, so **the robot has no movement and no gesture** until Brain chains the profiles
   (accepted, Q07-14); a request that names a profile (with its token) runs that one. A run that asked the user a question is resumed by the next message of the same profile (`PausedRun.flow`).
 - **Gestures**: the `gesture` profile (`emotion_reader`, one cheap model call, then `gesture_builder`, plain code) turns the emotion of an exchange into random

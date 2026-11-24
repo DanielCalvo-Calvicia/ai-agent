@@ -6,7 +6,7 @@ from engine.domain.base_objects.llm.request.response_format.value_objects.schema
 
 
 # Used by: `RequestBuilder`, `StepCaller`, `AnswerCheckerPrompt`, `Request`; the tests also use it.
-# Path: application/engine/llm/request_builder.py, application/engine/llm/step_caller.py, application/engine/steps/runtime_prompts/answer_checker_prompt.py,
+# Path: session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py,
 # engine/domain/base_objects/llm/request/request.py
 # Used for: A structured answer: the model must answer with a JSON object that follows this schema.
 @dataclass(frozen=True)

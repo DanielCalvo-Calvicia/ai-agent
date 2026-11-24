@@ -5,7 +5,7 @@ from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 # Used by: `ToolScopes`; the tests also use it.
-# Path: application/gateways/tools/tool_scopes.py
+# Path: session_runtime/application/selector/tool_scopes.py
 # Used for: The tools port a step sees: only the tools its scope allows.
 class ScopedTools(McpToolsPort):
     """The tools port a step sees: only the tools its scope allows. A call goes through the scope of the step, so a tool it does not allow is refused by the

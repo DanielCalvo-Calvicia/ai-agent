@@ -2,7 +2,7 @@ from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnu
 
 
 # Used by: `ProfileGate`, `decide_access()`, `AccessDecision`; the tests also use it.
-# Path: application/engine/profile/profile_gate.py, session_runtime/domain/base_objects/session_objects/profile_access/helpers/decide_access.py,
+# Path: session_runtime/application/selector/profile_gate.py, session_runtime/domain/base_objects/session_objects/profile_access/helpers/decide_access.py,
 # session_runtime/domain/base_objects/session_objects/profile_access/value_objects/access_decision.py
 # Used for: Why a request was refused a profile.
 class AccessReason(ValueEnum):

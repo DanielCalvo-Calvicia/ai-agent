@@ -2,19 +2,19 @@
 import dataclasses
 import hashlib
 
-from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
-from application.dtos.inbound.start_session_request_dto import StartSessionRequestDTO
-from application.engine.flow.flow_builder import FlowBuilder
-from application.engine.metrics.helpers.log_llm_call import log_llm_call
+from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
+from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
+from session_runtime.application.selector.flow_builder import FlowBuilder
+from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from engine.application.services.usage.usage_report import UsageReport
-from application.engine.profile.profile_runner import ProfileRunner
-from application.engine.profile.state_inputs import StateInputs
+from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
+from session_runtime.application.selector.state_inputs import StateInputs
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
-from application.engine.session.message_service import MessageService
-from application.engine.flow.helpers.resolve_waiting_question import resolve_waiting_question
-from application.engine.profile.profile_gate import ProfileGate
-from application.engine.session.session_registry import SessionRegistry
-from application.engine.session.session_service import SessionService
+from session_runtime.application.runtime.session.message_service import MessageService
+from session_runtime.application.runtime.flow.helpers.resolve_waiting_question import resolve_waiting_question
+from session_runtime.application.selector.profile_gate import ProfileGate
+from session_runtime.application.runtime.session.session_registry import SessionRegistry
+from session_runtime.application.runtime.session.session_service import SessionService
 from engine.application.services.settings.agent_settings import AgentSettings
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList

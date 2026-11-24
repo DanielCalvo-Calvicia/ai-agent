@@ -5,7 +5,7 @@ from session_runtime.domain.base_objects.default_response.action.value_objects.a
 
 
 # Used by: `ActionExecutor`, `is_action_ready()`, `ToolCaller`, `ToolResultCleaner`; the tests also use it.
-# Path: application/engine/steps/code/action_executor.py, application/engine/steps/code/tool_caller.py, application/engine/steps/code/tool_result_cleaner.py
+# Path: session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/tool_caller.py, session_runtime/application/runtime/steps/code/tool_result_cleaner.py
 # Used for: What the actions of one run have settled so far: the output of each that worked and why each that did not work failed, by action id.
 class ActionResults:
     """What the actions of one run have settled so far: the output of each that worked and why each that did not work failed, by action id. The ready actions that

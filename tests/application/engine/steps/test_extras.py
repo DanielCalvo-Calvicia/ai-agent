@@ -1,8 +1,8 @@
 """T-10.6: what a step run once per action is told besides its action (the worker and the operator)."""
 import json
 
-from application.engine.steps.helpers.named_functions import operator_extra
-from application.engine.steps.helpers.named_functions import worker_extra
+from session_runtime.application.runtime.steps.helpers.named_functions import operator_extra
+from session_runtime.application.runtime.steps.helpers.named_functions import worker_extra
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from tests.application.engine.steps.helpers import full_state, servers
 

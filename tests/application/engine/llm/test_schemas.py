@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from application.engine.llm.schemas.answer_schema import ACTIONS_SCHEMA_FILE
-from application.engine.llm.schemas.answer_schema import AnswerSchema
+from session_runtime.application.runtime.llm.schemas.answer_schema import ACTIONS_SCHEMA_FILE
+from session_runtime.application.runtime.llm.schemas.answer_schema import AnswerSchema
 from engine.application.services.files.schema_loader import SchemaLoader
 from engine.domain.base_objects.step.step import Step
 from tests.application.fakes import FakeResources, RepositoryResources

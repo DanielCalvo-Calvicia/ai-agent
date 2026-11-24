@@ -18,8 +18,8 @@ from session_runtime.domain.base_objects.session_objects.user.user import User
 
 
 # Used by: `resolve_waiting_question()`, `SessionRegistry`, `SessionService`; the tests also use it.
-# Path: application/engine/flow/helpers/resolve_waiting_question.py, application/engine/session/session_registry.py,
-# application/engine/session/session_service.py
+# Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/runtime/session/session_registry.py,
+# session_runtime/application/runtime/session/session_service.py
 # Used for: One started session: who it belongs to, the last requests it remembers and, when a run stopped to ask the user something, the question it waits for.
 @dataclass
 class Session:

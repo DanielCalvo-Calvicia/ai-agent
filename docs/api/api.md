@@ -29,7 +29,7 @@ action / status / status_code / message / data / timestamp
 
 ## `POST /session/message`
 
-Request: `session_id`, `message`, `speak_movements` (Brain's setting, default `true`) and, since T-05.9, these **optional** fields (the vendored `contracts` wheel does not have them yet: ai-agent reads them from its own request model, `application/dtos/inbound/message_received_request_dto.py`, until the maintainer changes the `contracts` repository):
+Request: `session_id`, `message`, `speak_movements` (Brain's setting, default `true`) and, since T-05.9, these **optional** fields (the vendored `contracts` wheel does not have them yet: ai-agent reads them from its own request model, `session_runtime/application/dtos/inbound/message/message_received_request_dto.py`, until the maintainer changes the `contracts` repository):
 
 | Field | Meaning |
 |---|---|

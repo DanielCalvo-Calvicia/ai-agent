@@ -12,7 +12,7 @@ def _default_intensity() -> Intensity:
 
 
 # Used by: `StateInputs`, `GestureBuilder`, `exchange_text()`, `new_state`, `gesture_of_the_state()`, `emotion_result()`; the tests also use it.
-# Path: application/engine/profile/state_inputs.py, application/engine/steps/code/gesture_builder.py, application/engine/steps/helpers/named_functions.py,
+# Path: session_runtime/application/selector/state_inputs.py, session_runtime/application/runtime/steps/code/gesture_builder.py, session_runtime/application/runtime/steps/helpers/named_functions.py,
 # session_runtime/domain/base_objects/session_objects/flow_run/helpers/new_state.py, session_runtime/domain/base_objects/session_objects/flow_run/helpers/result_builders.py, session_runtime/domain/operations/flow/emotion_result.py
 # Used for: The state of the expression flow: the exchange (`message` is what the user said, `reply` what the robot answers), the emotion found in it and the
 # movements built from it.

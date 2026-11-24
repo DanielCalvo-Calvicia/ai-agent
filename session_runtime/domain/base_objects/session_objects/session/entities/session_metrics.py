@@ -7,7 +7,7 @@ from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCa
 
 
 # Used by: `MessageMetrics`; the tests also use it.
-# Path: application/engine/metrics/message_metrics.py
+# Path: session_runtime/application/runtime/metrics/message_metrics.py
 # Used for: The records of the calls made while a session runs, in order: one RequestRecord per LLM call and one ToolCallRecord per MCP tool call.
 @dataclass
 class SessionMetrics:

@@ -10,7 +10,7 @@ STEP_REF_KEYS = ("step", "pause_if", "retry_on_status", "tools")
 
 
 # Used by: `StepBuilder`, `Flow`, `Profile`; the tests also use it.
-# Path: application/engine/steps/step_builder.py, engine/domain/base_objects/flow/flow.py, engine/domain/base_objects/profile/profile.py
+# Path: session_runtime/application/selector/step_builder.py, engine/domain/base_objects/flow/flow.py, engine/domain/base_objects/profile/profile.py
 # Used for: One entry of the `steps` of a flow file: which step runs at this place, and the rules of the place.
 @dataclass(frozen=True)
 class StepRef:

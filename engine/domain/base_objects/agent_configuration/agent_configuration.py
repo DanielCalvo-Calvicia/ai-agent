@@ -13,8 +13,8 @@ from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `AgentAssembler`, `AssemblyResult`, `FlowBuilder`, `ProfileGate`, `ProfileRunner`, `MessageService`, `ProfileRuns`; the tests also use it.
-# Path: engine/application/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, application/engine/flow/flow_builder.py,
-# application/engine/profile/profile_gate.py, application/engine/profile/profile_runner.py, application/engine/session/message_service.py,
+# Path: engine/application/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, session_runtime/application/selector/flow_builder.py,
+# session_runtime/application/selector/profile_gate.py, session_runtime/application/runtime/profile/profile_runner.py, session_runtime/application/runtime/session/message_service.py,
 # scripts/run_profile.py
 # Used for: Everything the configured service is made of, assembled once at start and then only read: the profiles that are fine, the flow files, the step
 # declarations, the model sets, the text of each step's prompt, and the report of what ...

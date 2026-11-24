@@ -29,9 +29,9 @@ def _default_max_tokens() -> MaxTokens:
 
 # Used by: `CallRecorder`, `RecordingModelCaller`, `RequestBuilder`, `reported_input_text()`, `FallbackCaller`, `ModelCaller`, `RetryingCaller`,
 # `LLMOutboundPort`, `VercelAIAdapter`, `build_messages()` and 3 more; the tests also use it.
-# Path: application/engine/llm/call_recorder.py, application/engine/llm/recording_model_caller.py, application/engine/llm/request_builder.py,
-# application/engine/metrics/helpers/reported_texts.py, application/gateways/model/fallback_caller.py, application/gateways/model/model_caller.py,
-# application/gateways/model/retrying_caller.py, engine/application/ports/outbound/llm_port.py and 5 more files
+# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/request_builder.py,
+# session_runtime/application/runtime/metrics/helpers/reported_texts.py, session_runtime/application/runtime/model/fallback_caller.py, session_runtime/application/runtime/model/model_caller.py,
+# session_runtime/application/runtime/model/retrying_caller.py, engine/application/ports/outbound/llm_port.py and 5 more files
 # Used for: What is sent to a model in one LLM call (it was `Payload`): the model, the messages, the sampling, the format of the answer, the tools.
 @dataclass(frozen=True)
 class Request:

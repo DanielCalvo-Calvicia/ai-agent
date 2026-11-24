@@ -28,7 +28,7 @@ POST /session/message
 ```
 
 - The flows never call each other and the service does not choose between them: a request runs the flow of ONE profile
-  (`application/engine/profile/profile_runner.py`); the client asks `identification` and then the profile that answers (T-05.7).
+  (`session_runtime/application/runtime/profile/profile_runner.py`); the client asks `identification` and then the profile that answers (T-05.7).
 - A flow that asks the user a question is **resumed by the next message** (the answer), without identifying it again.
 - A greeting costs 3 LLM calls, a movement 2, a task 5 or more (one per action, plus one per tool result).
 - Only the movement flow returns movements. Whether a movement that goes ahead is announced out loud is Brain's setting,

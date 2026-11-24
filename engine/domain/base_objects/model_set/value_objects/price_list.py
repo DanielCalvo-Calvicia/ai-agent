@@ -6,7 +6,7 @@ from engine.domain.base_objects.model_set.value_objects.model_price import Model
 
 
 # Used by: `MessageMetrics`, `MessageService`, `PriceListLoader`, `ProfileRuns`; the tests also use it.
-# Path: application/engine/metrics/message_metrics.py, application/engine/session/message_service.py, engine/application/services/files/price_list_loader.py,
+# Path: session_runtime/application/runtime/metrics/message_metrics.py, session_runtime/application/runtime/session/message_service.py, engine/application/services/files/price_list_loader.py,
 # scripts/run_profile.py
 # Used for: The price of every model the service knows, by model id.
 @dataclass(frozen=True)

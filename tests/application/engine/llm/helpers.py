@@ -1,14 +1,14 @@
 """What the tests of `llm_call` build over and over: errors with a status code, responses with tokens, and the whole chain of callers on fakes."""
 from engine.application.dtos.outbound.llm import Response, TokensUsage
-from application.engine.llm.call_recorder import CallRecorder
-from application.gateways.model.fallback_caller import FallbackCaller
-from application.gateways.model.model_caller import ModelCaller
-from application.engine.llm.recording_model_caller import RecordingModelCaller
-from application.gateways.model.retry_wait import RetryWait
-from application.gateways.model.retrying_caller import RetryingCaller
-from application.engine.metrics.helpers.log_llm_call import log_llm_call
-from application.engine.metrics.message_metrics import MessageMetrics
-from application.engine.metrics.helpers.reported_texts import reported_input_text, reported_output_text
+from session_runtime.application.runtime.llm.call_recorder import CallRecorder
+from session_runtime.application.runtime.model.fallback_caller import FallbackCaller
+from session_runtime.application.runtime.model.model_caller import ModelCaller
+from session_runtime.application.runtime.llm.recording_model_caller import RecordingModelCaller
+from session_runtime.application.runtime.model.retry_wait import RetryWait
+from session_runtime.application.runtime.model.retrying_caller import RetryingCaller
+from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
+from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
+from session_runtime.application.runtime.metrics.helpers.reported_texts import reported_input_text, reported_output_text
 from engine.application.services.usage.usage_report import UsageReport
 from engine.application.services.settings.agent_settings import AgentSettings
 from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels

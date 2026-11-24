@@ -4,7 +4,7 @@ import anyio.to_thread
 from fastapi import FastAPI
 from shared_logging import get_logger
 
-from application.ports.inbound.session_port import SessionInboundPort
+from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from contracts.api.microservices.common.availability import AvailabilityResponse
 from contracts.api.microservices.common.health_check import HealthCheckResponse
 from infrastructure.inbound.http.envelope import Envelope

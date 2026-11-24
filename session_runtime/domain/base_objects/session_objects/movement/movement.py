@@ -7,7 +7,7 @@ from session_runtime.domain.base_objects.session_objects.movement.value_objects.
 
 # Used by: `MessageReceivedResponseDTO`, `ExpressionFlowState`, `FlowResult`, `MotionFlowState`, `Gesture`, `emotion_result()`, `motion_plan_result()`,
 # `_clean()`, `_returns()`, `build_gesture()` and 2 more; the tests also use it.
-# Path: application/dtos/inbound/message_received_response_dto.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/expression_flow_state.py,
+# Path: session_runtime/application/dtos/inbound/message/message_received_response_dto.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/expression_flow_state.py,
 # session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_result.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/motion_flow_state.py, session_runtime/domain/base_objects/session_objects/movement/value_objects/gesture.py,
 # session_runtime/domain/operations/flow/emotion_result.py, session_runtime/domain/operations/flow/motion_plan_result.py, session_runtime/domain/operations/gesture/build_gesture.py and 2 more files
 # Used for: One arm movement of a sequence: which arm, how many degrees, and in which direction.

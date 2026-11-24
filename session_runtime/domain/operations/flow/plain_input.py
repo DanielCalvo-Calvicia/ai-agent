@@ -5,7 +5,7 @@ from engine.domain.base_objects.step.value_objects.step_read import StepRead
 
 
 # Used by: `StepBuilder`; the tests also use it.
-# Path: application/engine/steps/step_builder.py
+# Path: session_runtime/application/selector/step_builder.py
 # Used for: What a step is told when its declaration lists the fields it reads and names no `input` function: each field of the state, under the key the
 # declaration gives it (`"field"`, `"field?"` or `{"key": "field"}`).
 class PlainInput:

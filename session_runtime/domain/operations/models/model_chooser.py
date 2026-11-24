@@ -8,7 +8,7 @@ from session_runtime.domain.operations.models.resolve_models import resolve_mode
 
 
 # Used by: `Clarifier`, `FlowBuilder`, `StepCaller`, `ProfileTables`; the tests also use it.
-# Path: application/engine/flow/clarifier.py, application/engine/flow/flow_builder.py, application/engine/llm/step_caller.py, scripts/tables/profile_tables.py
+# Path: session_runtime/application/runtime/flow/clarifier.py, session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/step_caller.py, scripts/tables/profile_tables.py
 # Used for: Which models answer a step of a flow for one profile, as an ordered list: the first answers, the next ones are tried when it is out of capacity
 # (ADR-014).
 class ModelChooser:

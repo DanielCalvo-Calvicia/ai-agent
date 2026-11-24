@@ -6,9 +6,9 @@ from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, T
 
 # Used by: `FlowBuilder`, `RecordingModelCaller`, `StepCaller`, `ActionAsker`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`,
 # `FallbackCaller`, `ModelCaller` and 13 more; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/llm/recording_model_caller.py, application/engine/llm/step_caller.py,
-# application/engine/steps/code/action_asker.py, application/engine/steps/code/code_step_context.py, application/engine/steps/code/mcp_action.py,
-# application/engine/steps/code/operator_attempts.py, application/engine/steps/code/tool_caller.py and 15 more files
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/step_caller.py,
+# session_runtime/application/runtime/steps/code/action_asker.py, session_runtime/application/runtime/steps/code/code_step_context.py, session_runtime/application/runtime/steps/code/mcp_action.py,
+# session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py and 15 more files
 # Used for: What the agent needs from the MCP servers: which tools each one offers and a way to call one.
 class McpToolsPort(ABC):
     """What the agent needs from the MCP servers: which tools each one offers and a way to call one."""

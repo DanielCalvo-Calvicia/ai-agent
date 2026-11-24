@@ -5,7 +5,7 @@ import inspect
 import pytest
 
 PORTS = {
-    "application.ports.inbound.session_port": (
+    "session_runtime.application.ports.inbound.session_port": (
         "SessionInboundPort",
         {"start_session", "end_session", "message_received", "is_available"},
     ),

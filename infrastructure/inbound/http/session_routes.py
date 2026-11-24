@@ -4,10 +4,10 @@ import anyio.to_thread
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from application.dtos.inbound.end_session_request_dto import EndSessionRequestDTO
-from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
-from application.dtos.inbound.start_session_request_dto import StartSessionRequestDTO
-from application.ports.inbound.session_port import SessionInboundPort
+from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
+from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
+from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
+from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from contracts.api.microservices.ai_agent.session import AIAgentEndSessionResponse, AIAgentStartSessionResponse
 from infrastructure.inbound.http.correlation_id import CorrelationId
 from infrastructure.inbound.http.envelope import Envelope

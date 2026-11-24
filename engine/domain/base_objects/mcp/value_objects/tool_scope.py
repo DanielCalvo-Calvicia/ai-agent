@@ -6,7 +6,7 @@ from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 
 
 # Used by: `ScopedTools`, `ToolScopes`, `McpToolsPort`, `MCPToolExecutor`, `_refusal()`; the tests also use it.
-# Path: engine/application/services/tools/scoped_tools.py, application/gateways/tools/tool_scopes.py, engine/application/ports/outbound/mcp_tools_port.py,
+# Path: engine/application/services/tools/scoped_tools.py, session_runtime/application/selector/tool_scopes.py, engine/application/ports/outbound/mcp_tools_port.py,
 # infrastructure/outbound/mcp/execution/tool_executor.py
 # Used for: The limits that apply to a step, one per level that is set.
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@ Writes, above every top-level class of `application/`, `domain/`, `infrastructur
 modules of `application/` (T-11.9), three comment lines that say where the class or function is used and what it is used for (T-11.5):
 
     # Used by: `FlowBuilder`, `StepBuilder` (and 3 more); also used by the tests.
-    # Path: application/engine/flow/flow_builder.py, application/engine/steps/step_builder.py and 3 more files.
+    # Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/selector/step_builder.py and 3 more files.
     # Used for: the first sentence of the docstring of the class.
     class ToolServers:
 

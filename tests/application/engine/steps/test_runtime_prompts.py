@@ -2,7 +2,7 @@
 import json
 
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from application.engine.steps.runtime_prompts.answer_checker_prompt import AnswerCheckerPrompt
+from session_runtime.application.runtime.steps.runtime_prompts.answer_checker_prompt import AnswerCheckerPrompt
 from session_runtime.domain.operations.prompting.clarification_prompt import ClarificationPrompt
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun

@@ -100,6 +100,8 @@ FILE_RULES: Dict[str, str] = {
     "application/dtos/inbound/start_session_request_dto.py": "session_runtime/application/dtos/inbound/start_session/start_session_request_dto.py",
     "application/dtos/inbound/start_session_response_dto.py": "session_runtime/application/dtos/inbound/start_session/start_session_response_dto.py",
     "application/mappers/inbound/helpers/message_response_mapper.py": "session_runtime/application/mappers/inbound/message/message_response_mapper.py",
+    # the package of the message mapper follows its only module
+    "application/mappers/inbound/helpers/__init__.py": "session_runtime/application/mappers/inbound/message/__init__.py",
     # the frozen classes that were filed as entities are value objects
     "domain/base_objects/agent_configuration/entities/assembly_report.py": "engine/domain/base_objects/agent_configuration/value_objects/assembly_report.py",
     "domain/base_objects/llm/_shared/entities/tokens_usage.py": "engine/domain/base_objects/llm/_shared/value_objects/tokens_usage.py",

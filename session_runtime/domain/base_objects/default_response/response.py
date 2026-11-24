@@ -15,9 +15,9 @@ from session_runtime.domain.base_objects.default_response.user_goal.user_goal im
 
 # Used by: `CallRecorder`, `RecordingModelCaller`, `StepCaller`, `reported_output_text()`, `StateInputs`, `FallbackCaller`, `ModelAnswer`, `RetryingCaller`,
 # `LLMOutboundPort`, `FlowResult` and 11 more; the tests also use it.
-# Path: application/engine/llm/call_recorder.py, application/engine/llm/recording_model_caller.py, application/engine/llm/step_caller.py,
-# application/engine/metrics/helpers/reported_texts.py, application/engine/profile/state_inputs.py, application/gateways/model/fallback_caller.py,
-# application/gateways/model/model_answer.py, application/gateways/model/retrying_caller.py and 13 more files
+# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/step_caller.py,
+# session_runtime/application/runtime/metrics/helpers/reported_texts.py, session_runtime/application/selector/state_inputs.py, session_runtime/application/runtime/model/fallback_caller.py,
+# session_runtime/application/runtime/model/model_answer.py, session_runtime/application/runtime/model/retrying_caller.py and 13 more files
 # Used for: What one LLM call answered, one field per property of the schema (`schema/response/general/full.schema.json`).
 @dataclass(frozen=True)
 class Response:

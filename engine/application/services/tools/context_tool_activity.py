@@ -10,8 +10,8 @@ from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 
 # Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`, `ApplicationServices`, `create_app()`,
 # `ProfileRuns`; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/steps/code/action_executor.py, application/engine/steps/code/code_step_context.py,
-# application/engine/steps/code/mcp_action.py, application/engine/steps/code/operator_attempts.py, application/engine/steps/code/tool_caller.py,
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
+# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py,
 # composition_root/application_services.py, composition_root/create_app.py and 1 more files
 # Used for: What the MCP adapter tells the step that is running, kept in two context variables (D8).
 class ContextToolActivity(ToolActivityPort):

@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import Any, Dict, Optional
 
-from application.engine.metrics.helpers.log_llm_call import log_llm_call
-from application.engine.metrics.message_metrics import MessageMetrics
+from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
+from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.services.usage.usage_report import UsageReport
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from engine.application.services.tools.context_tool_activity import ContextToolActivity

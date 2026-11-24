@@ -9,17 +9,17 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `assembly/assemble.py` | `engine/application/assembly/agent_assembler.py`, `build_config_objects.py`, `prompt_reader.py`, `file_existence_check.py`, `check_known_names.py`, `profile_hash_book.py`, `dependent_problems.py`; the checks over objects are `engine/domain/operations/assembly/` |
 | `assembly/config_snapshot.py` | `engine/application/services/files/config_loader.py`, `schema_version_check.py`; the data is `engine/domain/base_objects/_shared/value_objects/config_snapshot.py` |
 | `assembly/flow_file.py` | dropped: `Flow.from_dict` (`engine/domain/base_objects/flow/flow.py`) |
-| `dtos/inbound/base_request.py` | `application/dtos/inbound/base_request_dto.py`, `base_response_dto.py` |
-| `dtos/inbound/message.py` | dropped (D6): `TextRequestDTO` copied fields; the message DTOs are `application/dtos/inbound/message_received_request_dto.py` and `message_received_response_dto.py` |
-| `dtos/inbound/session.py` | `application/dtos/inbound/start_session_request_dto.py`, `start_session_response_dto.py`, `end_session_request_dto.py`, `end_session_response_dto.py` |
+| `dtos/inbound/base_request.py` | `session_runtime/application/dtos/inbound/base/base_request_dto.py`, `base_response_dto.py` |
+| `dtos/inbound/message.py` | dropped (D6): `TextRequestDTO` copied fields; the message DTOs are `session_runtime/application/dtos/inbound/message/message_received_request_dto.py` and `message_received_response_dto.py` |
+| `dtos/inbound/session.py` | `session_runtime/application/dtos/inbound/start_session/start_session_request_dto.py`, `start_session_response_dto.py`, `end_session_request_dto.py`, `end_session_response_dto.py` |
 | `dtos/outbound/config.py` | `engine/application/dtos/outbound/config.py` |
 | `dtos/outbound/llm.py` | `engine/application/dtos/outbound/llm.py` |
 | `dtos/outbound/tools.py` | `engine/application/dtos/outbound/tools.py` |
 | `dtos/outbound/usage.py` | `engine/application/dtos/outbound/usage.py` |
-| `mappers/inbound/message_mapper.py` | `application/mappers/inbound/helpers/message_response_mapper.py` |
+| `mappers/inbound/message_mapper.py` | `session_runtime/application/mappers/inbound/message/message_response_mapper.py` |
 | `mappers/outbound/response_mapper.py` | `Response.from_model_json` and `from_sections` in `session_runtime/domain/base_objects/default_response/response.py` |
-| `ports/inbound/message_flow_ports.py` | dropped: `MessageFlowService` is `application/engine/session/message_service.py`, called only by `SessionService` |
-| `ports/inbound/session.py` | `application/ports/inbound/session_port.py` |
+| `ports/inbound/message_flow_ports.py` | dropped: `MessageFlowService` is `session_runtime/application/runtime/session/message_service.py`, called only by `SessionService` |
+| `ports/inbound/session.py` | `session_runtime/application/ports/inbound/session_port.py` |
 | `ports/outbound/config_ports.py` | `engine/application/ports/outbound/config_source_port.py` |
 | `ports/outbound/environment_ports.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py` |
 | `ports/outbound/llm_ports.py` | `engine/application/ports/outbound/llm_port.py` |
@@ -27,49 +27,49 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `ports/outbound/tool_failures.py` | `engine/application/ports/inbound/tool_activity_port.py` and `engine/application/services/tools/context_tool_activity.py`; the data is `engine/domain/base_objects/mcp/entities/tool_failures.py` |
 | `ports/outbound/tool_wait_budget.py` | `engine/application/ports/inbound/tool_activity_port.py`, `engine/application/services/tools/wait_budget_holder.py`, `tool_wait_limit.py`; `engine/domain/base_objects/mcp/value_objects/tool_wait_budget.py` |
 | `ports/outbound/usage_ports.py` | `engine/application/ports/outbound/usage_reporter_port.py` |
-| `runtime/flow/conditions.py` | `engine/domain/base_objects/flow/value_objects/pause_condition_name.py`; `application/engine/flow/pause_maker.py` |
+| `runtime/flow/conditions.py` | `engine/domain/base_objects/flow/value_objects/pause_condition_name.py`; `session_runtime/application/runtime/flow/pause_maker.py` |
 | `runtime/flow/flow.py` | `engine/domain/base_objects/flow/flow.py`; `session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py` |
-| `runtime/flow/hooks.py` | `engine/domain/base_objects/flow/value_objects/hook_name.py`; `session_runtime/domain/operations/flow/`, `application/engine/flow/flow_runner.py` (result and new state) |
-| `runtime/flow/pause/answer_check.py` | `application/engine/flow/answer_checker.py`, `resume_handler.py`; `session_runtime/domain/base_objects/session_objects/flow_run/value_objects/answer_check.py` |
-| `runtime/flow/pause/clarification.py` | `application/engine/flow/clarifier.py`, `pause_maker.py`; the prompt is `session_runtime/domain/operations/prompting/clarification_prompt.py` |
-| `runtime/flow/pipeline.py` | `application/engine/flow/flow_runner.py`, `flow_builder.py`, `step_attempts.py` |
-| `runtime/profile/access.py` | `application/engine/profile/profile_gate.py`; `engine/domain/base_objects/profile/value_objects/token_hash.py` |
+| `runtime/flow/hooks.py` | `engine/domain/base_objects/flow/value_objects/hook_name.py`; `session_runtime/domain/operations/flow/`, `session_runtime/application/runtime/flow/flow_runner.py` (result and new state) |
+| `runtime/flow/pause/answer_check.py` | `session_runtime/application/runtime/flow/answer_checker.py`, `resume_handler.py`; `session_runtime/domain/base_objects/session_objects/flow_run/value_objects/answer_check.py` |
+| `runtime/flow/pause/clarification.py` | `session_runtime/application/runtime/flow/clarifier.py`, `pause_maker.py`; the prompt is `session_runtime/domain/operations/prompting/clarification_prompt.py` |
+| `runtime/flow/pipeline.py` | `session_runtime/application/runtime/flow/flow_runner.py`, `flow_builder.py`, `step_attempts.py` |
+| `runtime/profile/access.py` | `session_runtime/application/selector/profile_gate.py`; `engine/domain/base_objects/profile/value_objects/token_hash.py` |
 | `runtime/profile/assembled.py` | `engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py`; `engine/domain/base_objects/agent_configuration/agent_configuration.py` |
-| `runtime/profile/inputs.py` | `session_runtime/domain/operations/inputs/inputs_reader.py`, `application/engine/profile/state_inputs.py`; `engine/domain/base_objects/profile/value_objects/input_needs.py` |
-| `runtime/profile/runner.py` | `application/engine/profile/profile_runner.py` |
+| `runtime/profile/inputs.py` | `session_runtime/domain/operations/inputs/inputs_reader.py`, `session_runtime/application/selector/state_inputs.py`; `engine/domain/base_objects/profile/value_objects/input_needs.py` |
+| `runtime/profile/runner.py` | `session_runtime/application/runtime/profile/profile_runner.py` |
 | `runtime/state/expression_state.py` | `session_runtime/domain/base_objects/session_objects/flow_run/entities/expression_flow_state.py` |
 | `runtime/state/flow_state.py` | `session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py` |
 | `runtime/state/history.py` | `session_runtime/domain/base_objects/session_objects/session/entities/history.py` |
 | `runtime/state/motion_state.py` | `session_runtime/domain/base_objects/session_objects/flow_run/entities/motion_flow_state.py` |
 | `runtime/state/paused_run.py` | `session_runtime/domain/base_objects/session_objects/flow_run/entities/paused_run.py`, `flow_result.py` |
 | `runtime/state/response_json.py` | `Response.to_dict` in `session_runtime/domain/base_objects/default_response/response.py` |
-| `runtime/step/build.py` | `application/engine/steps/step_builder.py`, `named_functions.py`, `code/helpers/code_steps.py` |
+| `runtime/step/build.py` | `session_runtime/application/selector/step_builder.py`, `named_functions.py`, `session_runtime/application/runtime/steps/code/helpers/code_steps.py` |
 | `runtime/step/catalog.py` | dropped (D2: no registry): `engine/domain/base_objects/agent_configuration/agent_configuration.py` holds the steps |
-| `runtime/step/declared.py` | `application/engine/steps/step_builder.py` (it holds the LLM step since T-11.3), `plain_input.py`, `plain_apply.py` |
-| `runtime/step/functions.py` | `application/engine/steps/helpers/named_functions.py` (the input and extra functions are in the same file since T-11.3) and `session_runtime/domain/operations/flow/` (the apply functions, T-11.2) |
-| `runtime/step/library/common/answer_checker.py` | `application/engine/steps/runtime_prompts/answer_checker_prompt.py` |
+| `runtime/step/declared.py` | `session_runtime/application/selector/step_builder.py` (it holds the LLM step since T-11.3), `plain_input.py`, `plain_apply.py` |
+| `runtime/step/functions.py` | `session_runtime/application/runtime/steps/helpers/named_functions.py` (the input and extra functions are in the same file since T-11.3) and `session_runtime/domain/operations/flow/` (the apply functions, T-11.2) |
+| `runtime/step/library/common/answer_checker.py` | `session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py` |
 | `runtime/step/library/common/user_clarification.py` | `session_runtime/domain/operations/prompting/clarification_prompt.py` |
-| `runtime/step/library/expression/gesture_builder.py` | `application/engine/steps/code/gesture_builder.py`; `session_runtime/domain/operations/gesture/build_gesture.py` |
-| `runtime/step/library/fast/tool_caller.py` | `application/engine/steps/code/tool_caller.py`; `application/gateways/tools/direct_tool_call.py` |
-| `runtime/step/library/movement/motion_validator.py` | `application/engine/steps/code/motion_validator.py`; `session_runtime/domain/operations/movement/` |
-| `runtime/step/library/special/action_executor.py` | `application/engine/steps/code/action_executor.py` (with the readiness rule, the scheduling and the worker action, T-11.3), `action_results.py`, `action_asker.py`, `mcp_action.py`, `operator_attempts.py`, `tool_result_cleaner.py` |
-| `runtime/step/metrics.py` | `application/engine/metrics/message_metrics.py`, `log_llm_call.py`, `usage_report.py`, `reported_texts.py`; `session_runtime/domain/base_objects/session_objects/session/entities/session_metrics.py`, `engine/domain/operations/metrics/` |
+| `runtime/step/library/expression/gesture_builder.py` | `session_runtime/application/runtime/steps/code/gesture_builder.py`; `session_runtime/domain/operations/gesture/build_gesture.py` |
+| `runtime/step/library/fast/tool_caller.py` | `session_runtime/application/runtime/steps/code/tool_caller.py`; `session_runtime/application/runtime/tools/direct_tool_call.py` |
+| `runtime/step/library/movement/motion_validator.py` | `session_runtime/application/runtime/steps/code/motion_validator.py`; `session_runtime/domain/operations/movement/` |
+| `runtime/step/library/special/action_executor.py` | `session_runtime/application/runtime/steps/code/action_executor.py` (with the readiness rule, the scheduling and the worker action, T-11.3), `action_results.py`, `action_asker.py`, `mcp_action.py`, `operator_attempts.py`, `tool_result_cleaner.py` |
+| `runtime/step/metrics.py` | `session_runtime/application/runtime/metrics/message_metrics.py`, `log_llm_call.py`, `usage_report.py`, `reported_texts.py`; `session_runtime/domain/base_objects/session_objects/session/entities/session_metrics.py`, `engine/domain/operations/metrics/` |
 | `runtime/step/model_selection.py` | `session_runtime/domain/operations/models/model_chooser.py`; `domain/operations/models/` |
-| `runtime/step/registry.py` | dropped (D2): `application/engine/steps/code/helpers/code_steps.py` and `named_functions.py` are tables of names |
-| `runtime/step/runner.py` | `application/engine/llm/step_caller.py`, `model_caller.py`, `request_builder.py`, `retrying_caller.py`, `fallback_caller.py`, `call_recorder.py`, `retry_wait.py` |
+| `runtime/step/registry.py` | dropped (D2): `session_runtime/application/runtime/steps/code/helpers/code_steps.py` and `named_functions.py` are tables of names |
+| `runtime/step/runner.py` | `session_runtime/application/runtime/llm/step_caller.py`, `model_caller.py`, `request_builder.py`, `retrying_caller.py`, `fallback_caller.py`, `call_recorder.py`, `retry_wait.py` |
 | `runtime/step/spec.py` | `engine/domain/base_objects/step/step.py`; `session_runtime/domain/base_objects/session_objects/flow_run/value_objects/runnable_step.py` |
-| `runtime/step/system_prompt.py` | `application/engine/llm/system_prompt_builder.py`, `current_date_text.py`; `session_runtime/domain/operations/prompting/build_system_prompt.py` |
-| `service/message_flow_service.py` | `application/engine/session/message_service.py`, `resolve_waiting_question.py`, `failure_answers.py` |
-| `service/session_service.py` | `application/engine/session/session_service.py`, `session_registry.py` |
+| `runtime/step/system_prompt.py` | `session_runtime/application/runtime/llm/system_prompt_builder.py`, `current_date_text.py`; `session_runtime/domain/operations/prompting/build_system_prompt.py` |
+| `service/message_flow_service.py` | `session_runtime/application/runtime/session/message_service.py`, `resolve_waiting_question.py`, `failure_answers.py` |
+| `service/session_service.py` | `session_runtime/application/runtime/session/session_service.py`, `session_registry.py` |
 | `service/user_session.py` | `session_runtime/domain/base_objects/session_objects/session/session.py`, `session_runtime/domain/base_objects/session_objects/user/user.py` |
 | `support/clock.py` | `engine/application/ports/outbound/clock_port.py`, `engine/application/services/clock/current_date_text.py`; `infrastructure/outbound/clock/system_clock.py` |
 | `support/environment.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py`; `infrastructure/outbound/config/file_resources.py`, `environment_settings.py` |
 | `support/expression_settings.py` | `engine/application/services/settings/agent_settings.py` |
-| `support/llm/failure.py` | `session_runtime/domain/operations/failure/`; `application/engine/messages/helpers/failure_answers.py` |
+| `support/llm/failure.py` | `session_runtime/domain/operations/failure/`; `session_runtime/application/runtime/messages/helpers/failure_answers.py` |
 | `support/llm/prompt_overrides.py` | `engine/domain/base_objects/prompt/value_objects/prompt_override.py`; `engine/application/services/files/prompt_reader.py` |
 | `support/llm/schemas.py` | `engine/application/services/files/schema_loader.py`, `answer_schema.py` |
-| `support/tools/action_tree.py` | `application/engine/steps/code/action_executor.py`; `session_runtime/domain/base_objects/default_response/action/` |
-| `support/tools/direct_call.py` | `application/gateways/tools/direct_tool_call.py`; `session_runtime/domain/base_objects/session_objects/tool_call/value_objects/direct_call.py` |
+| `support/tools/action_tree.py` | `session_runtime/application/runtime/steps/code/action_executor.py`; `session_runtime/domain/base_objects/default_response/action/` |
+| `support/tools/direct_call.py` | `session_runtime/application/runtime/tools/direct_tool_call.py`; `session_runtime/domain/base_objects/session_objects/tool_call/value_objects/direct_call.py` |
 | `support/tools/mcp_servers.py` | `engine/application/services/tools/tool_servers.py`, `tool_scopes.py`; `scripts/tables/profile_tables.py` |
 | `support/tools/scoped_tools.py` | `engine/application/services/tools/scoped_tools.py` |
 
@@ -84,10 +84,10 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_clean_architecture.py` | `tests/test_clean_architecture.py`, `tests/application/test_layers.py` |
 | `test_config_source.py` | `tests/infrastructure/outbound/config/test_file_config_source.py`, `tests/application/engine/assembly/` |
 | `test_cost_estimate.py` | `tests/scripts/test_cost_estimate.py` |
-| `test_direct_call.py` | `tests/application/gateways/tools/`, `tests/domain/mcp/` |
-| `test_duration_ms.py` | `tests/application/engine/metrics/`, `tests/scripts/test_model_table_helpers.py` |
+| `test_direct_call.py` | `tests/engine/application/services/tools/`, `tests/domain/mcp/` |
+| `test_duration_ms.py` | `tests/session_runtime/application/runtime/metrics/`, `tests/scripts/test_model_table_helpers.py` |
 | `test_expression.py` | `tests/application/engine/steps/`, `tests/application/engine/profile/test_every_profile.py`, `tests/application/engine/steps/test_prompt_rules.py` |
-| `test_failures.py` | `tests/application/engine/llm/`, `tests/application/engine/session/test_message_service.py`, `tests/domain/operations/` |
+| `test_failures.py` | `tests/application/engine/llm/`, `tests/session_runtime/application/runtime/session/test_message_service.py`, `tests/domain/operations/` |
 | `test_fallback.py` | `tests/application/engine/llm/`, `tests/application/test_data_contracts.py` |
 | `test_fast_flow.py` | `tests/application/engine/profile/test_every_profile.py`, `test_fast_pause.py`, `tests/application/engine/steps/code/` |
 | `test_fast_module_is_generic.py` | `tests/application/engine/steps/code/` |
@@ -108,18 +108,18 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_mcp_masking.py` | `tests/infrastructure/outbound/mcp/test_support.py` |
 | `test_mcp_server_and_results.py` | `tests/infrastructure/outbound/mcp/test_support.py` |
 | `test_mcp_sse_integration.py` | `tests/infrastructure/outbound/mcp/test_manager_and_servers.py` |
-| `test_mcp_step_retry.py` | `tests/application/engine/steps/code/`, `tests/application/gateways/tools/` |
+| `test_mcp_step_retry.py` | `tests/application/engine/steps/code/`, `tests/engine/application/services/tools/` |
 | `test_mcp_streamable_http_integration.py` | `tests/infrastructure/outbound/mcp/test_manager_and_servers.py`, `test_executor.py` |
-| `test_metrics_and_hash.py` | `tests/application/engine/metrics/`, `tests/application/engine/assembly/`, `tests/infrastructure/outbound/usage/` |
+| `test_metrics_and_hash.py` | `tests/session_runtime/application/runtime/metrics/`, `tests/application/engine/assembly/`, `tests/infrastructure/outbound/usage/` |
 | `test_model_config.py` | `tests/application/test_data_contracts.py`, `tests/application/engine/llm/`, `tests/scripts/test_model_table_helpers.py` |
-| `test_motion_flow.py` | `tests/application/engine/steps/code/test_motion_validator.py`, `tests/application/engine/profile/test_every_profile.py` |
+| `test_motion_flow.py` | `tests/session_runtime/application/runtime/steps/code/test_motion_validator.py`, `tests/application/engine/profile/test_every_profile.py` |
 | `test_orchestration_layout.py` | `tests/application/test_layers.py`, `test_shape.py`, `test_purity.py` |
 | `test_parallel_actions.py` | `tests/application/engine/steps/code/`, `tests/infrastructure/outbound/usage/test_langfuse_metadata.py` |
 | `test_phase_structure.py` | `tests/domain/step/`, `tests/application/engine/steps/code/` |
 | `test_plug_and_play.py` | `tests/application/engine/profile/test_plug_and_play.py` |
 | `test_profile_api.py` | `tests/application/engine/session/`, `tests/infrastructure/inbound/test_routes.py` |
 | `test_profile_own_steps.py` | `tests/application/engine/profile/test_every_profile.py`, `test_fast_pause.py` |
-| `test_profile_tools.py` | `tests/scripts/test_profile_tables.py`, `tests/application/gateways/tools/` |
+| `test_profile_tools.py` | `tests/scripts/test_profile_tables.py`, `tests/engine/application/services/tools/` |
 | `test_profiles.py` | `tests/application/engine/profile/test_every_profile.py`, `tests/domain/profile/` |
 | `test_profiles_mock.py` | `tests/application/engine/profile/test_every_profile.py` |
 | `test_prompt_overrides.py` | `tests/application/engine/steps/test_prompt_rules.py`, `tests/application/engine/llm/` |
@@ -131,10 +131,10 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_step_declarations.py` | `tests/domain/step/`, `tests/application/engine/profile/test_plug_and_play.py` |
 | `test_strip_markup.py` | `tests/domain/llm/response/` |
 | `test_tool_parameters_as_text.py` | `tests/infrastructure/outbound/llm/test_anthropic_schema.py`, `tests/domain/llm/response/` |
-| `test_tool_scoping.py` | `tests/application/gateways/tools/`, `tests/infrastructure/outbound/mcp/test_executor.py` |
+| `test_tool_scoping.py` | `tests/engine/application/services/tools/`, `tests/infrastructure/outbound/mcp/test_executor.py` |
 | `test_tracing.py` | `tests/composition_root/test_tracing.py` |
 | `test_units.py` | `tests/infrastructure/outbound/llm/test_provider_models.py`, `tests/application/test_data_contracts.py`, `tests/domain/` |
-| `test_usage_report.py` | `tests/infrastructure/outbound/usage/test_langfuse.py`, `tests/application/engine/metrics/` |
+| `test_usage_report.py` | `tests/infrastructure/outbound/usage/test_langfuse.py`, `tests/session_runtime/application/runtime/metrics/` |
 | `brain_chain.py` | `tests/application/golden/scenarios.py` and `golden_run.py` (the client's chain) |
 | `budget_table.py` | `scripts/tables/budget_table.py` |
 | `conftest.py` | `tests/conftest.py` |
@@ -143,4 +143,4 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `flow_trace.py` | not ported: the debug tool is replaced by `docs/operations/debugging-the-flow.md` |
 | `model_table.py` | `scripts/tables/model_table.py` |
 | `profile_tables.py` | `scripts/tables/profile_tables.py` |
-| `step_specs.py` | replaced by `application/engine/steps/step_builder.py` |
+| `step_specs.py` | replaced by `session_runtime/application/selector/step_builder.py` |

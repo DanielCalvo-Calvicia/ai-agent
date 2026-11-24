@@ -2,7 +2,7 @@ from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnu
 
 
 # Used by: `RequestBuilder`, `Message`, `HistoryEntry`, `build_system_prompt()`; the tests also use it.
-# Path: application/engine/llm/request_builder.py, engine/domain/base_objects/llm/request/message/message.py,
+# Path: session_runtime/application/runtime/llm/request_builder.py, engine/domain/base_objects/llm/request/message/message.py,
 # session_runtime/domain/base_objects/session_objects/session/value_objects/history_entry.py, session_runtime/domain/operations/prompting/build_system_prompt.py
 # Used for: Who says a message: the system (the rules), the user, the assistant (the model) or a tool (an answer of a tool).
 class Role(ValueEnum):

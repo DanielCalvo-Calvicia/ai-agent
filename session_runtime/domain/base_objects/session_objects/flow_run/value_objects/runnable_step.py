@@ -6,7 +6,7 @@ from engine.domain.base_objects.flow.value_objects.pause_condition_name import P
 
 
 # Used by: `BuiltFlow`, `StepAttempts`, `StepBuilder`; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, application/engine/flow/step_attempts.py, application/engine/steps/step_builder.py
+# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, session_runtime/application/runtime/flow/step_attempts.py, session_runtime/application/selector/step_builder.py
 # Used for: One position of a flow, ready to run: what it is called, the function that does its work on the shared state, the condition after which the flow
 # stops to ask the user (`pause_if`) and whether a step whose answer says `retry` or ...
 @dataclass(frozen=True)

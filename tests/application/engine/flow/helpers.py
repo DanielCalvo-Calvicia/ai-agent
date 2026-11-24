@@ -5,10 +5,10 @@ from typing import Optional
 
 from engine.application.dtos.outbound.llm import Response, TokensUsage
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
-from application.engine.flow.flow_builder import FlowBuilder
-from application.engine.flow.flow_runner import FlowRunner
-from application.engine.metrics.helpers.log_llm_call import log_llm_call
-from application.engine.metrics.message_metrics import MessageMetrics
+from session_runtime.application.selector.flow_builder import FlowBuilder
+from session_runtime.application.runtime.flow.flow_runner import FlowRunner
+from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
+from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.services.usage.usage_report import UsageReport
 from engine.application.services.settings.agent_settings import AgentSettings
 from engine.application.services.tools.context_tool_activity import ContextToolActivity

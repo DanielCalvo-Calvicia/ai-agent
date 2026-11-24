@@ -36,17 +36,17 @@ Run any of those tests under the debugger of the IDE, or `python -m pytest <test
 
 | Where | File and function |
 |---|---|
-| a message arrives | `application/engine/session/message_service.py`, `MessageService.handle` |
-| a profile starts its flow | `application/engine/profile/profile_runner.py`, `ProfileRunner.run` |
-| a step is about to run | `application/engine/flow/flow_runner.py`, `FlowRunner` (the line that runs the step) |
-| the request of a step is built | `application/engine/llm/request_builder.py`, `RequestBuilder` |
-| the answer just became a `Response` (every step) | `application/gateways/model/model_caller.py`, right after the call of the LLM port |
+| a message arrives | `session_runtime/application/runtime/session/message_service.py`, `MessageService.handle` |
+| a profile starts its flow | `session_runtime/application/runtime/profile/profile_runner.py`, `ProfileRunner.run` |
+| a step is about to run | `session_runtime/application/runtime/flow/flow_runner.py`, `FlowRunner` (the line that runs the step) |
+| the request of a step is built | `session_runtime/application/runtime/llm/request_builder.py`, `RequestBuilder` |
+| the answer just became a `Response` (every step) | `session_runtime/application/runtime/model/model_caller.py`, right after the call of the LLM port |
 | the `Response` is built from the JSON | `session_runtime/domain/base_objects/default_response/response.py`, `Response.from_model_json` |
 | the answer was loaded into the state | the `apply` of the step (`session_runtime/domain/operations/flow/plain_apply.py`, or the function its declaration names in `steps/applies/`) |
 | an action got its result | `session_runtime/domain/base_objects/session_objects/flow_run/entities/action_results.py` and `action_executor.py` |
 | a tool is called | `engine/application/services/tools/scoped_tools.py` (the scope check) and `infrastructure/outbound/mcp/execution/tool_executor.py` |
-| a run pauses or resumes after a question | `application/engine/flow/pause_maker.py` and `resume_handler.py` |
-| a call fails and is retried or replaced | `application/gateways/model/retrying_caller.py` and `fallback_caller.py` |
+| a run pauses or resumes after a question | `session_runtime/application/runtime/flow/pause_maker.py` and `resume_handler.py` |
+| a call fails and is retried or replaced | `session_runtime/application/runtime/model/retrying_caller.py` and `fallback_caller.py` |
 
 The best place for "where the full response is allocated" is `ModelCaller` (the `Response` exists, the state does not have it yet) and the `apply` of each step (the state is completed).
 

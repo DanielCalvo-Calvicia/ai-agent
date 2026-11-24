@@ -19,9 +19,9 @@ from session_runtime.domain.base_objects.default_response.user_goal.user_goal im
 
 # Used by: `BuiltFlow`, `Clarifier`, `FlowRunner`, `PauseMaker`, `ResumeHandler`, `StepAttempts`, `StateInputs`, `ActionExecutor`, `GestureBuilder`,
 # `build_code_step()` and 30 more; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, application/engine/flow/clarifier.py, application/engine/flow/flow_runner.py,
-# application/engine/flow/pause_maker.py, application/engine/flow/resume_handler.py, application/engine/flow/step_attempts.py,
-# application/engine/profile/state_inputs.py, application/engine/steps/code/action_executor.py and 19 more files
+# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, session_runtime/application/runtime/flow/clarifier.py, session_runtime/application/runtime/flow/flow_runner.py,
+# session_runtime/application/runtime/flow/pause_maker.py, session_runtime/application/runtime/flow/resume_handler.py, session_runtime/application/runtime/flow/step_attempts.py,
+# session_runtime/application/selector/state_inputs.py, session_runtime/application/runtime/steps/code/action_executor.py and 19 more files
 # Used for: What the steps of a flow read and write while ONE message travels through it, with the rules that belong to it alone: take the parts of a response,
 # give them back as one, confirm, ask whether the flow must pause, build the text ...
 @dataclass

@@ -11,7 +11,7 @@ from engine.domain.base_objects.llm.request.message.message import Message
 
 
 # Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/flow/flow_runner.py
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/flow_runner.py
 # Used for: A flow declaration with the steps it runs, ready: the `RunnableStep` of each place, in order.
 @dataclass(frozen=True)
 class BuiltFlow:

@@ -5,7 +5,7 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 
 
 # Used by: `StepBuilder`; the tests also use it.
-# Path: application/engine/steps/step_builder.py
+# Path: session_runtime/application/selector/step_builder.py
 # Used for: What a step does with its answer when its declaration lists the fields it writes and names no `apply` function: each field is copied from the answer
 # to the state when it has a value, or always when the declaration says ...
 class PlainApply:

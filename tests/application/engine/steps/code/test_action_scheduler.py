@@ -5,7 +5,7 @@ import threading
 import pytest
 
 from engine.application.services.settings.agent_settings import AgentSettings
-from application.engine.steps.code.action_executor import settle_ready_actions
+from session_runtime.application.runtime.steps.code.action_executor import settle_ready_actions
 from tests.application.fakes import FakeSettings
 from tests.application.engine.steps.code.helpers import action, tool_action
 

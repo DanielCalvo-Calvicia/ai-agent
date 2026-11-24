@@ -1,0 +1,177 @@
+from typing import Callable
+
+from shared_logging import get_logger
+
+from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
+from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
+from session_runtime.application.mappers.inbound.message.message_response_mapper import message_response_of
+from session_runtime.application.runtime.messages.messages import INVALID_PROFILE, INVALID_REQUEST
+from engine.application.dtos.outbound.usage import RequestRecord
+from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
+from engine.application.services.usage.usage_report import UsageReport
+from engine.application.ports.outbound.ids_port import IdsPort
+from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
+from session_runtime.application.runtime.messages.helpers.failure_answers import failed_answer, refused_answer
+from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
+from session_runtime.application.runtime.flow.helpers.resolve_waiting_question import resolve_waiting_question
+from session_runtime.application.selector.profile_gate import ProfileGate
+from session_runtime.application.runtime.session.session_registry import SessionRegistry
+from engine.application.services.settings.agent_settings import AgentSettings
+from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from engine.domain.base_objects.profile.errors.inputs_error import InputsError
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause import Pause
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_id import PauseId
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_refusal import PauseRefusal
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure, apology_for_unexpected
+from session_runtime.domain.operations.failure.apology import UNKNOWN_SESSION_APOLOGY
+from engine.domain.operations.failure.classify_failure import classify_failure
+
+logger = get_logger(__name__)
+
+_REFUSAL_CODES = {
+    PauseRefusal.PAUSE_NOT_FOUND: "PAUSE_NOT_FOUND",
+    PauseRefusal.PROFILE_MISMATCH: "PROFILE_MISMATCH",
+}
+
+
+# Used by: `SessionService`, `ApplicationServices`; the tests also use it.
+# Path: session_runtime/application/runtime/session/session_service.py, composition_root/application_services.py
+# Used for: One message of a session, from the request to the answer: the request must be valid, the session must exist, the profile must be allowed, the
+# waiting question (if any) is resolved, the `inputs` are read, the profile runs, the ...
+class MessageService:
+    """One message of a session, from the request to the answer: the request must be valid, the session must exist, the profile must be allowed, the waiting question (if any) is
+    resolved, the `inputs` are read, the profile runs, the exchange is remembered, and the question the run left (if any) is kept with a new id. It is made ONCE (D5): what belongs to
+    one message (its metrics, the run) is made inside `handle`. It was `SessionService.message_received` and `MessageFlowService`. **No model is called for a request the domain
+    refuses** (a blank message or session id, Q13-3 A): `INVALID_REQUEST`."""
+
+    _config: AgentConfiguration
+    _registry: SessionRegistry
+    _profiles: ProfileGate
+    _inputs: InputsReader
+    _runner: ProfileRunner
+    _history: AgentSettings
+    _ids: IdsPort
+    _prices: PriceList
+    _call_log: Callable[[RequestRecord], None]
+    _usage_report: UsageReport
+    _hash_of: Callable[[str], str]
+
+    def __init__(self, config: AgentConfiguration, registry: SessionRegistry, profile_gate: ProfileGate, inputs: InputsReader,
+                 runner: ProfileRunner, history: AgentSettings, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None],
+                 usage_report: UsageReport, hash_of: Callable[[str], str]) -> None:
+        self._config = config
+        self._registry = registry
+        self._profiles = profile_gate
+        self._inputs = inputs
+        self._runner = runner
+        self._history = history
+        self._ids = ids
+        self._prices = prices
+        self._call_log = call_log
+        self._usage_report = usage_report
+        self._hash_of = hash_of                  # the hash of a profile, from the assembly (`ProfileHashBook.hash_of`)
+
+    def handle(self, request: MessageReceivedRequestDTO) -> MessageReceivedResponseDTO:
+        if not request.message.strip() or not request.session_id.strip():
+            return refused_answer(INVALID_REQUEST)
+        session = self._registry.get(request.session_id)
+        if session is None:
+            return failed_answer(
+                "Session ID not found.",
+                UNKNOWN_SESSION_APOLOGY,
+                "SESSION_NOT_FOUND",
+            )
+
+        try:
+            profile = self._profiles.profile_for(request)
+            if profile is None:
+                return refused_answer(INVALID_PROFILE)
+
+            resolution = resolve_waiting_question(session, request, profile.name)
+            if resolution.refusal is not None:
+                return refused_answer(_REFUSAL_CODES[resolution.refusal])
+
+            values = {}
+            if resolution.run is None:
+                try:
+                    values = self._inputs.read(profile, request.inputs)
+                except InputsError as error:
+                    return failed_answer(
+                        str(error),
+                        str(error),
+                        error.code,
+                    )
+
+            metrics = self._metrics_for(
+                request,
+                session.name.value if session.name else request.session_id,
+                profile.name.value,
+            )
+            flow_result = self._runner.run(
+                profile.name.value,
+                request.message,
+                session.messages(),
+                resolution.run,
+                metrics,
+                request.speak_movements,
+                values,
+            )
+
+            response = flow_result.as_response()
+            if response is not None:                     # a run with no user_goal (the gesture, a movement nobody classified) adds no entry
+                session.remember(
+                    request.message,
+                    flow_result.reply,
+                    self._history.history_limit(profile.settings.history_turns),
+                    response,
+                )
+            if flow_result.paused is not None:
+                session.wait_for(Pause(
+                    flow_result.paused,
+                    PauseId(self._ids.new_pause_id()),
+                    profile.name,
+                ))
+            else:
+                session.stop_waiting()
+
+            legacy = request.profile is None and request.pause_id is None            # a request with none of the new fields: today's answer
+            pause_id = None
+            if not legacy and session.pause is not None:
+                pause_id = session.pause.pause_id.value
+            mode = request.return_ or profile.default_return.value
+            output = None
+            if mode == "full" and response is not None:
+                output = response.to_dict()
+            return message_response_of(flow_result, request, pause_id, output, resolution.discarded)
+        except Exception as error:
+            logger.exception("Failed to process message", session_id=request.session_id)
+            return failed_answer(
+                f"Failed to process message: {error}",
+                apology_for_unexpected(error),
+                self._code_of(error),
+            )
+
+    @staticmethod
+    def _code_of(error: Exception) -> str:
+        """The error code of a failure: the kind of an `AgentFailure` (`AUTH`, `RATE_LIMIT`, `TIMEOUT`...), else what the error is. The old service classified the `AgentFailure` itself, which was
+        always `UNKNOWN`, so the codes of `api.md` never appeared."""
+        if isinstance(error, AgentFailure):
+            failure_kind = error.kind
+        else:
+            failure_kind = classify_failure(error)
+        return failure_kind.value.upper()
+
+    def _metrics_for(self, request: MessageReceivedRequestDTO, session_name: str, profile_name: str) -> MessageMetrics:
+        profile = self._config.profiles[profile_name]
+        metrics = MessageMetrics(self._ids, self._prices, self._call_log, self._usage_report)
+        metrics.begin_message(
+            str(request.request_id) if request.request_id else None,
+            session_name,
+            request.message,
+            profile=profile_name,
+            flow=self._config.flow_of(profile).name.value,
+            client=request.client or "",
+            profile_hash=self._hash_of(profile_name),
+        )
+        return metrics

@@ -8,7 +8,7 @@ FALLBACK_MESSAGE = "I did not understand your reply. Could you answer my questio
 
 
 # Used by: `AnswerChecker`; the tests also use it.
-# Path: application/engine/flow/answer_checker.py
+# Path: session_runtime/application/runtime/flow/answer_checker.py
 # Used for: The verdict on a reply to a question the assistant asked: what it is, the answer it holds (for `answered`) and what to say when it is not one.
 @dataclass(frozen=True)
 class Check:

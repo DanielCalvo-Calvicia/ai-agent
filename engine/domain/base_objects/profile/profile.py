@@ -58,8 +58,8 @@ NOT_HASHED = (
 
 # Used by: `build_config_objects()`, `FlowBuilder`, `ProfileGate`, `StateInputs`, `PromptReader`, `ToolScopes`, `AgentConfiguration`, `ConfigObjects`,
 # `decide_access()`, `check_profile_references()` and 6 more; the tests also use it.
-# Path: engine/application/assembly/helpers/build_config_objects.py, application/engine/flow/flow_builder.py, application/engine/profile/profile_gate.py,
-# application/engine/profile/state_inputs.py, engine/application/services/files/prompt_reader.py, application/gateways/tools/tool_scopes.py,
+# Path: engine/application/assembly/helpers/build_config_objects.py, session_runtime/application/selector/flow_builder.py, session_runtime/application/selector/profile_gate.py,
+# session_runtime/application/selector/state_inputs.py, engine/application/services/files/prompt_reader.py, session_runtime/application/selector/tool_scopes.py,
 # engine/domain/base_objects/agent_configuration/agent_configuration.py, engine/domain/base_objects/agent_configuration/value_objects/config_objects.py and 7 more files
 # Used for: The DECLARATION of a profile (a `profiles/<name>.json`): what a client asks for.
 @dataclass(frozen=True)

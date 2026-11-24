@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 
 # Used by: `MessageMetrics`, `MessageService`, `SessionService`, `OutboundAdapters`, `UuidIds`; the tests also use it.
-# Path: application/engine/metrics/message_metrics.py, application/engine/session/message_service.py, application/engine/session/session_service.py,
+# Path: session_runtime/application/runtime/metrics/message_metrics.py, session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/session/session_service.py,
 # composition_root/outbound_adapters.py, infrastructure/outbound/ids/uuid_ids.py
 # Used for: Makes the ids the service hands out, so a test can know them.
 class IdsPort(ABC):

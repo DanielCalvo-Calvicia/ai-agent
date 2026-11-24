@@ -7,7 +7,7 @@ from engine.domain.base_objects.profile.value_objects.input_needs import InputNe
 
 
 # Used by: `MessageService`, `ApplicationServices`, `ProfileRuns`; the tests also use it.
-# Path: application/engine/session/message_service.py, composition_root/application_services.py, scripts/run_profile.py
+# Path: session_runtime/application/runtime/session/message_service.py, composition_root/application_services.py, scripts/run_profile.py
 # Used for: What a client sends in `inputs`: fields of the state (the `Response` of an earlier profile, or a field such as the `reply` a gesture is made for).
 class InputsReader:
     """What a client sends in `inputs`: fields of the state (the `Response` of an earlier profile, or a field such as the `reply` a gesture is made for). They are DATA, never

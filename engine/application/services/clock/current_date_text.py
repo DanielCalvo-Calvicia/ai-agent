@@ -2,7 +2,7 @@ from engine.application.ports.outbound.clock_port import ClockPort
 
 
 # Used by: `FlowBuilder`, `SystemPromptBuilder`; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/llm/system_prompt_builder.py
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/system_prompt_builder.py
 # Used for: The current date and time as the system prompt says it, for example `Monday, 2026-09-21, 14:03 (UTC+02:00)` (it was `now_text` of
 # `support/clock.py`).
 class CurrentDateText:

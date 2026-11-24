@@ -1,11 +1,11 @@
 """T-10.6: what each model is told (the text of the five input functions, pinned: the golden diff of T-10.16 is explained by these)."""
 import json
 
-from application.engine.steps.helpers.named_functions import exchange_text
-from application.engine.steps.helpers.named_functions import message_with_history
-from application.engine.steps.helpers.named_functions import planner_input
-from application.engine.steps.helpers.named_functions import safety_input
-from application.engine.steps.helpers.named_functions import selector_input
+from session_runtime.application.runtime.steps.helpers.named_functions import exchange_text
+from session_runtime.application.runtime.steps.helpers.named_functions import message_with_history
+from session_runtime.application.runtime.steps.helpers.named_functions import planner_input
+from session_runtime.application.runtime.steps.helpers.named_functions import safety_input
+from session_runtime.application.runtime.steps.helpers.named_functions import selector_input
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from engine.application.dtos.outbound.tools import ToolDefinition
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState

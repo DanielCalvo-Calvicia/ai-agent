@@ -3,11 +3,11 @@ import inspect
 import os
 
 import engine.application.ports.outbound as outbound_ports
-import application.ports.inbound as inbound_ports
+import session_runtime.application.ports.inbound as inbound_ports
 import engine.application.ports.inbound as engine_inbound_ports
-from application.ports.inbound.session_port import SessionInboundPort
+from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
-from application.engine.session.session_service import SessionService
+from session_runtime.application.runtime.session.session_service import SessionService
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from composition_root.application_services import ApplicationServices
 from composition_root.create_app import create_app

@@ -2,12 +2,12 @@
 import pytest
 
 from engine.application.dtos.outbound.llm import Response
-from application.engine.flow.flow_builder import FlowBuilder
-from application.engine.metrics.helpers.log_llm_call import log_llm_call
-from application.engine.metrics.message_metrics import MessageMetrics
+from session_runtime.application.selector.flow_builder import FlowBuilder
+from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
+from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.services.usage.usage_report import UsageReport
-from application.engine.profile.profile_runner import ProfileRunner
-from application.engine.profile.state_inputs import StateInputs
+from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
+from session_runtime.application.selector.state_inputs import StateInputs
 from engine.application.services.settings.agent_settings import AgentSettings
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList

@@ -6,7 +6,7 @@ from engine.domain.base_objects.model_set.value_objects.fallback_list import Fal
 
 
 # Used by: `Clarifier`; the tests also use it.
-# Path: application/engine/flow/clarifier.py
+# Path: session_runtime/application/runtime/flow/clarifier.py
 # Used for: The prompt the runtime runs itself when a flow must pause: it turns the missing inputs into a short message for the user.
 class ClarificationPrompt:
     """The prompt the runtime runs itself when a flow must pause: it turns the missing inputs into a short message for the user. It has no prompt file and no

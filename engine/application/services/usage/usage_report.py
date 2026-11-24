@@ -5,7 +5,7 @@ from engine.application.ports.outbound.usage_reporter_port import UsageReporterP
 
 
 # Used by: `MessageMetrics`, `MessageService`, `ApplicationServices`, `ProfileRuns`; the tests also use it.
-# Path: application/engine/metrics/message_metrics.py, application/engine/session/message_service.py, composition_root/application_services.py,
+# Path: session_runtime/application/runtime/metrics/message_metrics.py, session_runtime/application/runtime/session/message_service.py, composition_root/application_services.py,
 # scripts/run_profile.py
 # Used for: Hands every call to the usage reporter, when there is one.
 class UsageReport:

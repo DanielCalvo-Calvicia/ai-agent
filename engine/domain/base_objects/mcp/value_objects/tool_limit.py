@@ -5,7 +5,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `ToolScopes`, `Flow`, `StepRef`, `ToolScope`, `Profile`, `FlowOverride`, `StepOverride`, `Step`, `check_tool_names()`; the tests also use it.
-# Path: application/gateways/tools/tool_scopes.py, engine/domain/base_objects/flow/flow.py, engine/domain/base_objects/flow/value_objects/step_ref.py,
+# Path: session_runtime/application/selector/tool_scopes.py, engine/domain/base_objects/flow/flow.py, engine/domain/base_objects/flow/value_objects/step_ref.py,
 # engine/domain/base_objects/mcp/value_objects/tool_scope.py, engine/domain/base_objects/profile/profile.py, engine/domain/base_objects/profile/value_objects/flow_override.py,
 # engine/domain/base_objects/profile/value_objects/step_override.py, engine/domain/base_objects/step/step.py and 1 more files
 # Used for: Which tools ONE level allows (a profile, a flow, a step: PR-005 section 5, T-05.13): whole servers and/or single tools.

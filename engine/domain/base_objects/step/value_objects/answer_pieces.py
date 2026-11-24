@@ -8,7 +8,7 @@ ANSWER_KEYS = ("pieces", "required", "schema_file")
 
 
 # Used by: `AnswerSchema`, `Step`; the tests also use it.
-# Path: application/engine/llm/schemas/answer_schema.py, engine/domain/base_objects/step/step.py
+# Path: session_runtime/application/runtime/llm/schemas/answer_schema.py, engine/domain/base_objects/step/step.py
 # Used for: What a step's answer is made of (`answer` of its declaration): pieces of `schema/response/` (and which of them are `required`), or one whole
 # `schema_file` (the actions schema of the steps run once per action).
 @dataclass(frozen=True)

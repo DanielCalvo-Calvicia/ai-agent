@@ -6,9 +6,9 @@ from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 # Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `ToolCaller`, `exchange_text()`, `message_with_history()`, `operator_extra()`,
 # `planner_input()`, `safety_input()` and 4 more; the tests also use it.
-# Path: application/engine/flow/flow_builder.py, application/engine/steps/code/action_executor.py, application/engine/steps/code/code_step_context.py,
-# application/engine/steps/code/mcp_action.py, application/engine/steps/code/tool_caller.py, application/engine/steps/helpers/named_functions.py,
-# application/engine/steps/step_builder.py, application/gateways/tools/direct_tool_call.py
+# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
+# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/tool_caller.py, session_runtime/application/runtime/steps/helpers/named_functions.py,
+# session_runtime/application/selector/step_builder.py, session_runtime/application/runtime/tools/direct_tool_call.py
 # Used for: The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
 class ToolServers:
     """The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`). `server_names` are the servers the step's scope allows;
