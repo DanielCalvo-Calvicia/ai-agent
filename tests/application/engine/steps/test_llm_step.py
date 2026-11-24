@@ -5,12 +5,12 @@ import json
 import pytest
 
 from application.dtos.outbound.tools import ToolDefinition
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
 from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
 from engine.domain.base_objects.llm.request.message import Message
-from domain.base_objects.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement import Movement
 from tests.application.fakes import FakeMcpTools, ScriptedLLM
 from tests.application.engine.llm.helpers import FAST
 from tests.application.engine.steps.helpers import ANSWER, USAGE, builder, full_state, response, sent, servers, step
@@ -195,7 +195,7 @@ def test_the_emotion_reader_is_told_the_exchange_and_writes_the_emotion():
 
 
 def test_a_failed_call_stops_the_step_and_writes_nothing():
-    from domain.operations.failure.agent_failure import AgentFailure
+    from session_runtime.domain.operations.failure.agent_failure import AgentFailure
     from tests.application.engine.llm.helpers import HttpError
     state = full_state()
     with pytest.raises(AgentFailure):

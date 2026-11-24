@@ -41,9 +41,9 @@ Run any of those tests under the debugger of the IDE, or `python -m pytest <test
 | a step is about to run | `application/engine/flow/flow_runner.py`, `FlowRunner` (the line that runs the step) |
 | the request of a step is built | `application/engine/llm/request_builder.py`, `RequestBuilder` |
 | the answer just became a `Response` (every step) | `application/gateways/model/model_caller.py`, right after the call of the LLM port |
-| the `Response` is built from the JSON | `domain/base_objects/llm/response/response.py`, `Response.from_model_json` |
-| the answer was loaded into the state | the `apply` of the step (`domain/operations/flow/plain_apply.py`, or the function its declaration names in `steps/applies/`) |
-| an action got its result | `domain/base_objects/flow/entities/action_results.py` and `action_executor.py` |
+| the `Response` is built from the JSON | `session_runtime/domain/base_objects/default_response/response.py`, `Response.from_model_json` |
+| the answer was loaded into the state | the `apply` of the step (`session_runtime/domain/operations/flow/plain_apply.py`, or the function its declaration names in `steps/applies/`) |
+| an action got its result | `session_runtime/domain/base_objects/session_objects/flow_run/entities/action_results.py` and `action_executor.py` |
 | a tool is called | `application/gateways/tools/scoped_tools.py` (the scope check) and `infrastructure/outbound/mcp/execution/tool_executor.py` |
 | a run pauses or resumes after a question | `application/engine/flow/pause_maker.py` and `resume_handler.py` |
 | a call fails and is retried or replaced | `application/gateways/model/retrying_caller.py` and `fallback_caller.py` |

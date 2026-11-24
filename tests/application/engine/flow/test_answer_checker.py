@@ -4,9 +4,9 @@ import json
 import pytest
 
 from application.dtos.outbound.llm import Response
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.check_verdict import CheckVerdict
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from tests.application.engine.flow.helpers import ROOT, Run, profile, text, verdict
 from tests.application.engine.llm.helpers import FAST

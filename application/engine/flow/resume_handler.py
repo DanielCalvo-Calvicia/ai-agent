@@ -3,11 +3,11 @@ from typing import Callable, List
 from application.engine.flow.answer_checker import AnswerChecker
 from application.engine.messages.messages import DECLINED_TEXT, STOPPED_TEXT
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.flow_result import FlowResult
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.flow.flow import Flow
-from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.check_verdict import CheckVerdict
 from engine.domain.base_objects.flow.value_objects.hook_name import HookName
 from engine.domain.base_objects.llm.request.message.message import Message
 

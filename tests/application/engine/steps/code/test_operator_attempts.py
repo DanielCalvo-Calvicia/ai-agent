@@ -2,7 +2,7 @@
 from application.dtos.outbound.tools import ToolCallRecord
 from application.engine.steps.code.action_asker import ActionAsker
 from application.engine.steps.code.operator_attempts import OperatorAttempts
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from tests.application.fakes import FakeSettings, ScriptedLLM
 from tests.application.engine.steps.code.helpers import STEPS, Parts, answer_for, tool_action
 

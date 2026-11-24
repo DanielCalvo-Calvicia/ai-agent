@@ -3,10 +3,10 @@ from typing import Any, Dict, Mapping
 from application.gateways.settings.agent_settings import AgentSettings
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.llm.response.response import Response
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.default_response.response import Response
 from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.profile.value_objects.input_needs import InputNeeds
 

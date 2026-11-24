@@ -1,6 +1,6 @@
 from application.engine.steps.code.action_asker import ActionAsker
-from domain.base_objects.flow.entities.action_results import ActionResults
-from domain.base_objects.llm.response.action.action import Action
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
+from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
 from engine.domain.base_objects.step.step import Step
 

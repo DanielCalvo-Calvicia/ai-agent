@@ -1,6 +1,6 @@
 """T-10.7: an action is ready when everything it needs is settled (`_inputs_of` and `_is_ready` of the old executor)."""
 from application.engine.steps.code.action_executor import inputs_needed_by, is_action_ready
-from domain.base_objects.flow.entities.action_results import ActionResults
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
 from tests.application.engine.steps.code.helpers import action
 
 

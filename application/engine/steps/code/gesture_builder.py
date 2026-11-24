@@ -2,11 +2,11 @@ from shared_logging import get_logger
 
 from application.engine.steps.code.code_step_context import CodeStepContext
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.operations.gesture.build_gesture import build_gesture
-from domain.operations.movement.refuse_movements import refusal_for
-from domain.base_objects.movement.value_objects.movement_limits import MovementLimits
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.operations.gesture.build_gesture import build_gesture
+from session_runtime.domain.operations.movement.refuse_movements import refusal_for
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
 from application.gateways.settings.agent_settings import AgentSettings
 from application.ports.outbound.random_port import RandomPort
 

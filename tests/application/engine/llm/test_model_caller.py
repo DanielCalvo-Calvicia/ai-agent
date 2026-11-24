@@ -6,7 +6,7 @@ from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
-from domain.operations.failure.agent_failure import AgentFailure
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.failure_kind import FailureKind
 from tests.application.fakes import FakeSettings, ScriptedLLM
 from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, Chain, HttpError, Timeout, answer

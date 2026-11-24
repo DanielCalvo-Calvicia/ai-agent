@@ -5,12 +5,12 @@ import pytest
 
 from application.engine.steps.code.gesture_builder import GestureBuilder
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.movement import Movement
-from domain.base_objects.movement.value_objects.emotion import Emotion
-from domain.base_objects.movement.value_objects.intensity import Intensity
-from domain.base_objects.movement.value_objects.movement_limits import MovementLimits
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import Intensity
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
 from tests.application.fakes import FakeSettings
 from tests.application.engine.steps.code.helpers import Parts
 

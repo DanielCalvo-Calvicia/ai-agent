@@ -3,7 +3,7 @@ pins the hash of every system prompt, but it does not say what each rule is, so 
 import json
 import re
 
-from domain.base_objects.movement.value_objects.emotion import Emotion
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
 from tests.application.engine.assembly.helpers import ROOT
 
 

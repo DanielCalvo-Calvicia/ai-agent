@@ -11,7 +11,7 @@ from scripts import layout_steps
 from scripts import move_layout
 from tests.architecture.layout_rules import LEGACY_FOLDERS, PROJECT_ROOT, load_python_files, plan_of
 
-THE_OLD_FOLDERS_EXIST = all((PROJECT_ROOT / folder).is_dir() for folder in LEGACY_FOLDERS)
+THE_OLD_FOLDERS_EXIST = any((PROJECT_ROOT / folder).is_dir() for folder in LEGACY_FOLDERS)
 
 
 def _write(root, relative, text=""):

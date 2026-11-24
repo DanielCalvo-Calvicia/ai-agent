@@ -6,7 +6,7 @@ from application.engine.steps.code.gesture_builder import GestureBuilder
 from application.engine.steps.code.motion_validator import MotionValidator
 from application.engine.steps.code.tool_caller import ToolCaller
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.step.step import Step
 
 

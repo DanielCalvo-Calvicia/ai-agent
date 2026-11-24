@@ -2,7 +2,7 @@ from dataclasses import replace
 from typing import Mapping, Optional, Sequence
 
 from application.engine.flow.answer_checker import AnswerChecker
-from application.engine.flow.built_flow import BuiltFlow
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.built_flow import BuiltFlow
 from application.engine.flow.clarifier import Clarifier
 from application.engine.flow.flow_runner import FlowRunner
 from application.engine.flow.pause_maker import PauseMaker
@@ -13,7 +13,7 @@ from application.gateways.clock.current_date_text import CurrentDateText
 from application.gateways.model.fallback_caller import FallbackCaller
 from application.gateways.model.model_caller import ModelCaller
 from application.engine.llm.recording_model_caller import RecordingModelCaller
-from domain.operations.models.model_chooser import ModelChooser
+from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.gateways.model.retry_wait import RetryWait
 from application.gateways.model.retrying_caller import RetryingCaller
@@ -30,14 +30,14 @@ from application.ports.outbound.resource_port import ResourcePort
 from application.gateways.settings.agent_settings import AgentSettings
 from application.engine.steps.code.code_step_context import CodeStepContext
 from application.engine.steps.code.helpers.code_steps import build_code_step
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from application.engine.steps.runtime_prompts.answer_checker_prompt import AnswerCheckerPrompt
 from application.engine.steps.step_builder import StepBuilder
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.tool_scopes import ToolScopes
 from application.gateways.tools.tool_servers import ToolServers
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
-from domain.base_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
 from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind

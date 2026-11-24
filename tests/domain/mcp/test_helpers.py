@@ -3,12 +3,12 @@ old/tests/test_units.py, the first part of old/tests/test_direct_call.py and the
 import pytest
 
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
-from domain.base_objects.llm.response.action import Action
+from session_runtime.domain.base_objects.default_response.action import Action
 from engine.domain.base_objects.mcp.helpers.action_outputs import with_outputs
-from domain.base_objects.llm.response.action.action import BLOCKED_BY_CONFIRMATION
+from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION
 from engine.domain.base_objects.mcp.helpers.contract_shape import has_contract_shape
 from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY, read_only_refusal
-from domain.base_objects.mcp.value_objects.direct_call import DirectCall
+from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 
 
 def _action(action_id, action_type="analysis"):

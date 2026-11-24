@@ -14,7 +14,7 @@ from tests.architecture.layout_rules import (
     plan_findings,
 )
 
-THE_OLD_FOLDERS_EXIST = all((PROJECT_ROOT / folder).is_dir() for folder in LEGACY_FOLDERS)
+THE_OLD_FOLDERS_EXIST = any((PROJECT_ROOT / folder).is_dir() for folder in LEGACY_FOLDERS)
 THE_OLD_FOLDERS_ARE_THERE = pytest.mark.skipif(
     not THE_OLD_FOLDERS_EXIST,
     reason="the old folders are gone: the command reads the real tree now",

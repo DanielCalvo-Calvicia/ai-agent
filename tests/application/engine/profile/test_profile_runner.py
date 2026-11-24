@@ -2,8 +2,8 @@
 import pytest
 
 from engine.domain.base_objects.agent_configuration.errors.unknown_profile import UnknownProfile
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from engine.domain.base_objects.llm.request.message import Message
 from engine.domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch

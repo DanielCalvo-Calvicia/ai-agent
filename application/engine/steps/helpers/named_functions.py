@@ -2,12 +2,12 @@ from typing import Any, Callable, Dict, Tuple
 
 from application.gateways.tools.tool_servers import ToolServers
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.mcp.helpers.action_outputs import with_outputs
-from domain.operations.flow.emotion_result import emotion_result
-from domain.operations.flow.load_from_response import load_from_response
-from domain.operations.flow.motion_plan_result import motion_plan_result
+from session_runtime.domain.operations.flow.emotion_result import emotion_result
+from session_runtime.domain.operations.flow.load_from_response import load_from_response
+from session_runtime.domain.operations.flow.motion_plan_result import motion_plan_result
 
 # What a step is told (`input`) and what a step run once per action is told besides its action (`extra`). They were one file each in `inputs/` and `extras/` until
 # T-11.3; a step declaration names them and `NamedFunctions` below is the table of names. The `apply` functions are in `domain/operations/flow`.

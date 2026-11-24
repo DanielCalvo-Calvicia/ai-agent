@@ -4,10 +4,10 @@ from shared_logging import get_logger
 
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
 from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
-from domain.base_objects.session.session import Session
-from domain.base_objects.session.value_objects.pause_id import PauseId
-from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal
-from domain.base_objects.session.value_objects.pause_resolution import PauseResolution
+from session_runtime.domain.base_objects.session_objects.session.session import Session
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_id import PauseId
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_refusal import PauseRefusal
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_resolution import PauseResolution
 
 logger = get_logger(__name__)
 

@@ -3,20 +3,20 @@ the ones that need other objects are the functions of `flow/helpers/` (`new_stat
 `test_strip_markup.py` that are about the final text of a flow are ported; the rest checks what the old class did, method by method."""
 import pytest
 
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_result import FlowResult
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.flow.helpers.new_state import STATE_OF_STEP, new_state, state_class_for
-from domain.base_objects.flow.helpers.result_builders import (RESULT_BUILDERS, gesture_of_the_state, movements_of_the_state, nothing_to_say,
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.helpers.new_state import STATE_OF_STEP, new_state, state_class_for
+from session_runtime.domain.base_objects.session_objects.flow_run.helpers.result_builders import (RESULT_BUILDERS, gesture_of_the_state, movements_of_the_state, nothing_to_say,
                                                               reply_of_the_state, result_builder)
 from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
 from engine.domain.base_objects.llm.request.message import Message
-from domain.base_objects.llm.response import Response
-from domain.base_objects.llm.response.next_step import NextStep
-from domain.base_objects.llm.response.safety_and_validation import SafetyAndValidation
-from domain.base_objects.llm.response.user_goal import UserGoal
-from domain.base_objects.movement import Movement
+from session_runtime.domain.base_objects.default_response import Response
+from session_runtime.domain.base_objects.default_response.next_step import NextStep
+from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
+from session_runtime.domain.base_objects.default_response.user_goal import UserGoal
+from session_runtime.domain.base_objects.session_objects.movement import Movement
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
 ANSWER = {

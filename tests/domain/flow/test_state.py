@@ -6,15 +6,15 @@ import os
 
 import pytest
 
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_result import FlowResult
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.movement import Movement
-from domain.base_objects.movement.value_objects.emotion import Emotion
-from domain.base_objects.movement.value_objects.intensity import Intensity
+from session_runtime.domain.base_objects.session_objects.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import Intensity
 from tests.domain.layout_rules import PROJECT_ROOT
 
 CLASSES = {

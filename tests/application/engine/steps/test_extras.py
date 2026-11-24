@@ -3,7 +3,7 @@ import json
 
 from application.engine.steps.helpers.named_functions import operator_extra
 from application.engine.steps.helpers.named_functions import worker_extra
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from tests.application.engine.steps.helpers import full_state, servers
 
 

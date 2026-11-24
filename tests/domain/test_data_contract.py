@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from domain.base_objects.llm.response.response import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from engine.domain.base_objects.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.flow import Flow
 from engine.domain.base_objects.mcp.mcp import McpServer
@@ -272,8 +272,8 @@ class TestAResponseFromTheSchemas:
                 )
 
     def test_the_schemas_of_the_movement_and_the_expression_flow_have_the_values_the_domain_knows(self):
-        from domain.base_objects.movement.value_objects.emotion import Emotion
-        from domain.base_objects.movement.value_objects.intensity import MAX_INTENSITY, MIN_INTENSITY
+        from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
+        from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import MAX_INTENSITY, MIN_INTENSITY
         emotion = read("schema", "response", "expression", "emotion.schema.json")
         intensity = read("schema", "response", "expression", "intensity.schema.json")
         found = json.dumps(emotion)

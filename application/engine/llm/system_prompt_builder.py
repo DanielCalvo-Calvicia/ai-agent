@@ -4,7 +4,7 @@ from application.dtos.outbound.llm import Message
 from application.gateways.clock.current_date_text import CurrentDateText
 from application.ports.outbound.resource_port import ResourcePort
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from domain.operations.prompting.build_system_prompt import build_system_prompt
+from session_runtime.domain.operations.prompting.build_system_prompt import build_system_prompt
 
 GENERIC_PROMPT_FILE = "prompts/0_generic_prompt.txt"      # the rules that apply to every step (it was "phase 0")
 CAPABILITIES_FILE = "prompts/capabilities.txt"           # what the robot can and cannot do

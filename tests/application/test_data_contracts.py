@@ -5,8 +5,8 @@ import json
 import pytest
 
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
-from domain.base_objects.movement.value_objects.arm import ARMS
-from domain.base_objects.movement.value_objects.direction import DIRECTIONS
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.arm import ARMS
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.direction import DIRECTIONS
 from tests.application.engine.assembly.helpers import ROOT
 from tests.application.engine.profile.helpers import ASSEMBLED
 

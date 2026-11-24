@@ -6,7 +6,7 @@ import pytest
 
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
 from application.engine.messages.messages import STOPPED_TEXT
-from domain.operations.failure.apology import UNKNOWN_SESSION_APOLOGY
+from session_runtime.domain.operations.failure.apology import UNKNOWN_SESSION_APOLOGY
 from tests.application.fakes import FakeSettings
 from tests.application.engine.flow.helpers import ASK, EDITED, SAFE, TRIAGE, goal, ok, text, verdict
 from tests.application.engine.llm.helpers import HttpError

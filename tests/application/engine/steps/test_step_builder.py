@@ -1,9 +1,9 @@
 """T-10.6: a domain Step turned into what a flow runs (the cases of `old/tests/test_step_declarations.py` about building a step)."""
 import pytest
 
-from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
 from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
 from tests.application.fakes import ScriptedLLM

@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from application.gateways.tools.tool_scopes import ToolScopes
-from domain.operations.models.model_chooser import ModelChooser
+from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 from scripts.tables.budget_table import combined
 from scripts.tables.cost_estimate import price, usage as plan_usage

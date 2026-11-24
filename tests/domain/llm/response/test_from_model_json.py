@@ -4,8 +4,8 @@ import pytest
 
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.value_objects.tokens_usage import TokensUsage
-from domain.base_objects.llm.response import Response
-from domain.base_objects.llm.response.helpers.strip_markup import strip_markup
+from session_runtime.domain.base_objects.default_response import Response
+from session_runtime.domain.base_objects.default_response.helpers.strip_markup import strip_markup
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
 

@@ -15,8 +15,8 @@ from engine.domain.base_objects.prompt.value_objects.prompt_override import Prom
 from engine.domain.operations.metrics.cost_of_call import billed_output_tokens, cost_of_call
 from engine.domain.operations.metrics.message_cost import message_cost
 from engine.domain.operations.metrics.total_by import RECORD_KEYS, duration_by, total_by
-from domain.operations.models.resolve_models import STEP_DEFAULT, resolve_models
-from domain.operations.prompting.build_system_prompt import build_system_prompt
+from session_runtime.domain.operations.models.resolve_models import STEP_DEFAULT, resolve_models
+from session_runtime.domain.operations.prompting.build_system_prompt import build_system_prompt
 
 LITE, FLASH, PRO, FAST = "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"
 TOKEN = "ab" * 32

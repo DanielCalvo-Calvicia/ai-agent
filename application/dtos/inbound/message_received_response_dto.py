@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Optional
 from pydantic import Field
 
 from application.dtos.inbound.base_response_dto import BaseResponseDTO
-from domain.base_objects.movement.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
 
 
 # Used by: `failed_answer()`, `refused_answer()`, `MessageService`, `SessionService`, `message_response_of()`, `SessionInboundPort`; the tests also use it.

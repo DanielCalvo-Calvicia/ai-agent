@@ -27,7 +27,7 @@ file, never a table somewhere else.
 | `30_emotion_reader.txt` | the emotion reader (the feeling of an exchange, for the arm gesture) |
 
 The system message of a phase is `0_generic_prompt` + `capabilities` + the current date and time + the phase prompt
-(`application/engine/llm/system_prompt_builder.py`). Phase 99 (the question for the user) has its prompt inside `domain/operations/prompting/clarification_prompt.py`, and the answer checker inside `answer_checker_prompt.py`; the prompt of every declared step is the `prompt.file` of its declaration.
+(`application/engine/llm/system_prompt_builder.py`). Phase 99 (the question for the user) has its prompt inside `session_runtime/domain/operations/prompting/clarification_prompt.py`, and the answer checker inside `answer_checker_prompt.py`; the prompt of every declared step is the `prompt.file` of its declaration.
 
 **Input format:** phase 1 receives the user text (with "Conversation so far:" and "Information the user gave when asked:"
 sections when there are earlier turns or answers). Every other phase receives `str()` of a Python dict whose values are
@@ -98,9 +98,9 @@ Claude models get a copy of the schema, not the files of `schema/response/`: `in
 
 1. Edit `schema/response/<tree>/full.schema.json`, then run `scripts/split_schemas.py --write`.
 2. Edit the prompt that tells the model about the field.
-3. Edit the domain object: `domain/base_objects/llm/response/<object>/` has **one value object per property** of the schema (`value_objects/<property>.py`), and
+3. Edit the domain object: `session_runtime/domain/base_objects/default_response/<object>/` has **one value object per property** of the schema (`value_objects/<property>.py`), and
    `tests/domain/test_schema.py` fails when the folders and `full.schema.json` differ, so the schema and the objects cannot drift. Then the mapper
-   (`domain/base_objects/llm/response/`: `Response.from_model_json` reads every section) so the value is read.
+   (`session_runtime/domain/base_objects/default_response/`: `Response.from_model_json` reads every section) so the value is read.
 4. If a phase must use the new piece, add it to that phase's `SCHEMAS` (and `REQUIRED`) and to its `apply`.
 5. Run the tests. The golden test will fail because the schema or prompt changed: read the diff, and regenerate it on
    purpose with `UPDATE_GOLDEN=1 python -m pytest tests/application/golden` (read its diff against the old one with `python tests/application/golden/compare_with_old.py` while `old/` exists).

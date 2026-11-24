@@ -13,7 +13,7 @@ from application.ports.outbound.llm_port import LLMOutboundPort
 from application.engine.session.message_service import MessageService
 from application.engine.session.session_registry import SessionRegistry
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.session.session import Session
+from session_runtime.domain.base_objects.session_objects.session.session import Session
 from engine.domain.operations.failure.classify_failure import classify_failure
 
 

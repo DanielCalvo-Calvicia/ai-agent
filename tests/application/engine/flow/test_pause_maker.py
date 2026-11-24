@@ -3,11 +3,11 @@ import pytest
 
 from application.engine.flow.pause_maker import PauseMaker
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.flow.flow import Flow
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.llm.response.action import Action
-from domain.base_objects.llm.response.next_step import NextStep
+from session_runtime.domain.base_objects.default_response.action import Action
+from session_runtime.domain.base_objects.default_response.next_step import NextStep
 from tests.application.engine.flow.helpers import CONFIG
 
 

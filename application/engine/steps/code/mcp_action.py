@@ -11,9 +11,9 @@ from application.engine.steps.code.tool_result_cleaner import ToolResultCleaner
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.direct_tool_call import DirectToolCall
 from application.gateways.tools.tool_servers import ToolServers
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.action.action import BLOCKED_BY_CONFIRMATION, Action
-from domain.base_objects.mcp.value_objects.direct_call import DirectCall
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION, Action
+from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 
 logger = get_logger(__name__)
 

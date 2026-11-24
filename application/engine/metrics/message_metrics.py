@@ -7,7 +7,7 @@ from application.ports.outbound.ids_port import IdsPort
 from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 from engine.domain.base_objects.llm._shared.value_objects.token_count import TokenCount
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
-from domain.base_objects.session.entities.session_metrics import SessionMetrics
+from session_runtime.domain.base_objects.session_objects.session.entities.session_metrics import SessionMetrics
 from engine.domain.operations.metrics.cost_of_call import cost_of_call
 from engine.domain.operations.metrics.message_cost import message_cost
 from engine.domain.operations.metrics.total_by import total_by

@@ -5,9 +5,9 @@ from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.engine.messages.messages import FAILED_DEPENDENCIES, NO_RESULT, UNKNOWN_DEPENDENCIES, UNRESOLVABLE
 from application.engine.steps.code.action_executor import ActionExecutor
 from application.gateways.tools.tool_wait_limit import TOOL_WAIT_SECONDS
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.action.action import BLOCKED_BY_CONFIRMATION
-from domain.base_objects.llm.response.safety_and_validation import SafetyAndValidation
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION
+from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
 from tests.application.fakes import FakeMcpTools, FakeSettings, ScriptedLLM
 from tests.application.engine.llm.helpers import HttpError
 from tests.application.engine.steps.code.helpers import SERVER, Parts, action, answer_for, nothing_answer, tool_action

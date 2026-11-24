@@ -8,7 +8,7 @@ from typing import Any, Dict, Optional
 from application.engine.metrics.helpers.log_llm_call import log_llm_call
 from application.engine.metrics.message_metrics import MessageMetrics
 from application.gateways.usage.usage_report import UsageReport
-from domain.operations.inputs.inputs_reader import InputsReader
+from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from composition_root.application_services import ApplicationServices
 from composition_root.outbound_adapters import OutboundAdapters

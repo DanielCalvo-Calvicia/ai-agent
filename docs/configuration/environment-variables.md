@@ -51,7 +51,7 @@ the old `step_models.json` with them). A model change is a file change and a new
 
 A step has an **ordered list** of model ids: the first one answers and the next ones are tried, once each, when it is out of capacity (ADR-014). The list comes
 from a **model set** (`model_sets/<name>.json`, a table with `default` and one entry per step) or from a profile, and the most specific value wins and replaces the broader
-one as a whole (PR-005 section 5). For a step of a flow, in the profile that is asked, first match wins (`domain/operations/models/model_chooser.py`, `ModelChooser`):
+one as a whole (PR-005 section 5). For a step of a flow, in the profile that is asked, first match wins (`session_runtime/domain/operations/models/model_chooser.py`, `ModelChooser`):
 
 1. `flows.<flow>.steps.<step>.models`: that step, in that flow;
 2. `overrides.<step>.models`: that step, in every flow;

@@ -7,7 +7,7 @@ from application.gateways.model.retry_wait import RetryWait
 from application.ports.outbound.llm_port import LLMOutboundPort
 from application.ports.outbound.mcp_tools_port import McpToolsPort
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
+from session_runtime.domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
 
 logger = get_logger(__name__)
 

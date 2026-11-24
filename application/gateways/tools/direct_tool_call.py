@@ -3,7 +3,7 @@ from typing import Optional, Sequence, Tuple
 from application.ports.outbound.mcp_tools_port import McpToolsPort
 from application.gateways.tools.tool_servers import ToolServers
 from engine.domain.base_objects.mcp.helpers.read_only_check import read_only_refusal
-from domain.base_objects.mcp.value_objects.direct_call import DirectCall
+from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 
 
 # Used by: `McpAction`, `ToolCaller`; the tests also use it.

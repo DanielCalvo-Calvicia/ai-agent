@@ -1,9 +1,9 @@
 from application.engine.llm.recording_model_caller import RecordingModelCaller
-from domain.operations.models.model_chooser import ModelChooser
+from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.messages.messages import DEFAULT_CLARIFICATION
-from domain.operations.prompting.clarification_prompt import ClarificationPrompt
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.operations.prompting.clarification_prompt import ClarificationPrompt
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 
 
 # Used by: `FlowBuilder`, `PauseMaker`.

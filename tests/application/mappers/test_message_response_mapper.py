@@ -1,11 +1,11 @@
 """T-10.3: the answer of /session/message from the flow_result of a run (the cases of `message_response_of` of the old code, now from a domain FlowResult)."""
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
 from application.mappers.inbound.helpers.message_response_mapper import message_response_of
-from domain.base_objects.flow.entities.flow_result import FlowResult
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from domain.base_objects.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement import Movement
 
 
 def _request(**changes):

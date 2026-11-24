@@ -1,14 +1,14 @@
 from typing import Optional, Tuple
 
 from application.engine.messages.messages import INCOMPLETE_CALL, TOOL_NO_RESULT, NO_TOOLS, ONE_CALL_ONLY
-from domain.base_objects.flow.entities.action_results import ActionResults
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
 from application.engine.steps.code.code_step_context import CodeStepContext
 from application.gateways.tools.direct_tool_call import DirectToolCall
 from application.gateways.tools.tool_wait_limit import TOOL_WAIT_SECONDS
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE
-from domain.base_objects.mcp.value_objects.direct_call import DirectCall
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.action.action import Action
+from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import MCP_ACTION_TYPE
+from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 from application.engine.metrics.message_metrics import MessageMetrics
 from application.gateways.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.tool_servers import ToolServers

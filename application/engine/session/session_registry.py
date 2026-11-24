@@ -1,7 +1,7 @@
 import threading
 from typing import Dict, Optional
 
-from domain.base_objects.session.session import Session
+from session_runtime.domain.base_objects.session_objects.session.session import Session
 
 
 # Used by: `MessageService`, `SessionService`, `ApplicationServices`; the tests also use it.

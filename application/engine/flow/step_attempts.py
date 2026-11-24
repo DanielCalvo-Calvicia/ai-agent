@@ -1,9 +1,9 @@
 from shared_logging import get_logger
 
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.operations.failure.agent_failure import AgentFailure
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.failure_kind import FailureKind
 
 logger = get_logger(__name__)

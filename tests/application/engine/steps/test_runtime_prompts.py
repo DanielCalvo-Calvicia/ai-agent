@@ -1,11 +1,11 @@
 """T-10.6: the two prompts the runtime runs itself (the constants of `answer_checker.py` and `user_clarification.py`, and what the answer check is told)."""
 import json
 
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from application.engine.steps.runtime_prompts.answer_checker_prompt import AnswerCheckerPrompt
-from domain.operations.prompting.clarification_prompt import ClarificationPrompt
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
+from session_runtime.domain.operations.prompting.clarification_prompt import ClarificationPrompt
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from engine.domain.operations.assembly.runtime_steps import RUNTIME_PROMPT_STEPS
 

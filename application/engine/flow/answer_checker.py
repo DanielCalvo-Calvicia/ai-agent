@@ -1,7 +1,7 @@
 from application.engine.llm.step_caller import StepCaller
 from application.engine.steps.runtime_prompts.answer_checker_prompt import AnswerCheckerPrompt
-from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.answer_check import Check
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.answer_check import Check
 
 
 # Used by: `FlowBuilder`, `ResumeHandler`.

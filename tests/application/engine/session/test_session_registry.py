@@ -2,7 +2,7 @@
 import threading
 
 from application.engine.session.session_registry import SessionRegistry
-from domain.base_objects.session.session import Session
+from session_runtime.domain.base_objects.session_objects.session.session import Session
 
 
 def test_a_session_is_added_found_and_removed():

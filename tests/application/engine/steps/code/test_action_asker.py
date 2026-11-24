@@ -2,7 +2,7 @@
 import json
 
 from application.engine.steps.code.action_asker import ActionAsker
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from tests.application.fakes import ScriptedLLM
 from tests.application.engine.steps.code.helpers import STEPS, Parts, action, answer_for, nothing_answer, tool_action
 

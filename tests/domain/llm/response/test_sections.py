@@ -5,15 +5,15 @@ import dataclasses
 import pytest
 
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
-from domain.base_objects.llm.response.constraints import Constraints
-from domain.base_objects.llm.response.mcp_routing import MCPRouting
-from domain.base_objects.llm.response.missing_information import MissingInformation
-from domain.base_objects.llm.response.next_step import NextStep
-from domain.base_objects.llm.response.next_step.value_objects.next_step_status import NextStepStatus
-from domain.base_objects.llm.response.safety_and_validation import SafetyAndValidation
-from domain.base_objects.llm.response.task_category import TaskCategory
-from domain.base_objects.llm.response.task_category.value_objects.task_domain import TaskDomain
-from domain.base_objects.llm.response.user_goal import UserGoal
+from session_runtime.domain.base_objects.default_response.constraints import Constraints
+from session_runtime.domain.base_objects.default_response.mcp_routing import MCPRouting
+from session_runtime.domain.base_objects.default_response.missing_information import MissingInformation
+from session_runtime.domain.base_objects.default_response.next_step import NextStep
+from session_runtime.domain.base_objects.default_response.next_step.value_objects.next_step_status import NextStepStatus
+from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
+from session_runtime.domain.base_objects.default_response.task_category import TaskCategory
+from session_runtime.domain.base_objects.default_response.task_category.value_objects.task_domain import TaskDomain
+from session_runtime.domain.base_objects.default_response.user_goal import UserGoal
 
 
 class TestUserGoal:

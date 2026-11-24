@@ -69,7 +69,7 @@ Status as of 2026-11-19 (updated after epic T-10, the new `application/`, `infra
 15. A model out of capacity (429, 5xx, timeout, no connection) is waited for and then replaced by the next model of the ordered list of its step (the sets `proven` and `google_free`: `gemini-3.5-flash-lite`, `gemini-3-flash-preview`; ADR-014, T-05.5). Tested with scripted errors only; no real 503 was provoked. The Claude model sets have no fallback on purpose. Not done: a circuit breaker, `Retry-After`, and a fallback for the MCP tools.
 
 16. Found by the real runs of T-06 (2026-11-09; `docs/tasks/T-06_redesign/T-06.4_refine-prompts.md` and `T-06.6_real-run-and-comparison.md`), not fixed:
-    - **The question the service asks the user** (the clarification step, phase 99, `domain/operations/prompting/clarification_prompt.py`) can start with a markdown heading and be in English for a message in Spanish ("# Order Information Request").
+    - **The question the service asks the user** (the clarification step, phase 99, `session_runtime/domain/operations/prompting/clarification_prompt.py`) can start with a markdown heading and be in English for a message in Spanish ("# Order Information Request").
     - **`document`** ("create a document with a plan") is classified `writing` and the triage sometimes asks the user for details; the robot cannot make files and no profile says so.
     - **`default`, after the user answers a question** (the family table): about 1 run in 5 invents the values or asks again, before and after the T-06 changes (model `proven`).
     - The triage varies between runs (a message can be `movement` once and `communication` the next); a change to its prompt is judged with several runs of the same message.

@@ -7,7 +7,7 @@ import pytest
 
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
-from domain.base_objects.mcp.value_objects.direct_call import DirectCall
+from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
 from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 from engine.domain.base_objects.mcp.value_objects.tool_outcome import ToolOutcome

@@ -9,7 +9,7 @@ from application.gateways.files.price_list_loader import PriceListLoader
 from application.gateways.usage.usage_report import UsageReport
 from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.profile.state_inputs import StateInputs
-from domain.operations.inputs.inputs_reader import InputsReader
+from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from application.engine.session.message_service import MessageService
 from application.engine.profile.profile_gate import ProfileGate
 from application.engine.session.session_registry import SessionRegistry

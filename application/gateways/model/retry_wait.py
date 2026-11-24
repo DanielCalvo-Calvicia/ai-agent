@@ -1,6 +1,6 @@
 from application.ports.outbound.clock_port import ClockPort
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.operations.failure.retry_rules import seconds_to_wait
+from session_runtime.domain.operations.failure.retry_rules import seconds_to_wait
 
 
 # Used by: `FlowBuilder`, `RetryingCaller`; the tests also use it.

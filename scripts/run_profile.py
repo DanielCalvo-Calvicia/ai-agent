@@ -39,7 +39,7 @@ from application.engine.metrics.helpers.log_llm_call import log_llm_call  # noqa
 from application.engine.metrics.message_metrics import MessageMetrics  # noqa: E402
 from application.gateways.files.price_list_loader import PriceListLoader  # noqa: E402
 from application.gateways.usage.usage_report import UsageReport  # noqa: E402
-from domain.operations.inputs.inputs_reader import InputsReader  # noqa: E402
+from session_runtime.domain.operations.inputs.inputs_reader import InputsReader  # noqa: E402
 from application.gateways.tools.context_tool_activity import ContextToolActivity  # noqa: E402
 from composition_root.application_services import ApplicationServices  # noqa: E402
 from composition_root.mcp_adapters import McpAdapters  # noqa: E402

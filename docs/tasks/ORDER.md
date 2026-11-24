@@ -220,7 +220,7 @@ Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree 
 | 135 | [T-12.2](T-12_three-module-layout/T-12.2_guard-tests.md) | The guard tests of the plan | test | Done | 42 tests (+2 skipped on purpose), suite 3,598 passed | T-12.1 | 2026-11-24 |
 | 136 | [T-12.3](T-12_three-module-layout/T-12.3_layout-tools.md) | The tools: `check_layout.py` and `move_layout.py` | code | Done | 29 new tests, suite 3,627 passed; dry runs only | T-12.2 | 2026-11-24 |
 | 137 | [T-12.4](T-12_three-module-layout/T-12.4_engine-domain.md) | Move: `engine/domain` | code | Done | 117 files moved, suite 3,631 passed, golden identical; not committed | T-12.3 | 2026-11-24 |
-| 138 | [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | Todo | planned | T-12.4 | 2026-11-24 |
+| 138 | [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | Done | 97 files moved, golden identical | T-12.4 | 2026-11-24 |
 | 139 | [T-12.6](T-12_three-module-layout/T-12.6_engine-application.md) | Move: `engine/application` | code | Todo | planned | T-12.5 | 2026-11-24 |
 | 140 | [T-12.7](T-12_three-module-layout/T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | Todo | planned | T-12.6 | 2026-11-24 |
 | 141 | [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | Todo | planned | T-12.7 | 2026-11-24 |

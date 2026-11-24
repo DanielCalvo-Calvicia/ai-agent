@@ -6,7 +6,7 @@ import json
 import jsonschema
 import pytest
 
-from domain.base_objects.llm.response.response import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from tests.domain.layout_rules import SCHEMA_FILE
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}

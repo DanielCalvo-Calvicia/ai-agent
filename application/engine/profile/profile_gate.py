@@ -6,9 +6,9 @@ from shared_logging import get_logger
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
-from domain.base_objects.profile.helpers.decide_access import decide_access
+from session_runtime.domain.base_objects.session_objects.profile_access.helpers.decide_access import decide_access
 from engine.domain.base_objects.profile.profile import Profile
-from domain.base_objects.profile.value_objects.access_reason import AccessReason
+from session_runtime.domain.base_objects.session_objects.profile_access.value_objects.access_reason import AccessReason
 from engine.domain.base_objects.profile.value_objects.profile_name import DEFAULT_PROFILE, ProfileName
 
 logger = get_logger(__name__)

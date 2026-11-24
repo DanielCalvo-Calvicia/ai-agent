@@ -22,23 +22,23 @@ from engine.domain.base_objects.llm.request.tool.value_objects.read_only import 
 from engine.domain.base_objects.llm.request.tool.value_objects.tool_name import ToolName
 from engine.domain.base_objects.llm.request.tool.value_objects.tool_parameters import ToolParameters
 from engine.domain.base_objects.llm.request.top_p.top_p import TopP
-from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.llm.response.action.value_objects.action_type import ActionType
-from domain.base_objects.llm.response.action.value_objects.dependencies import Dependencies
-from domain.base_objects.llm.response.constraints.constraints import Constraints
-from domain.base_objects.llm.response.mcp_routing.value_objects.required_servers import RequiredServers
-from domain.base_objects.llm.response.missing_information.value_objects.blocking import Blocking
-from domain.base_objects.llm.response.next_step.value_objects.requested_user_input import RequestedUserInput
-from domain.base_objects.llm.response.user_goal.value_objects.summary import Summary
+from session_runtime.domain.base_objects.default_response.action.action import Action
+from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import ActionType
+from session_runtime.domain.base_objects.default_response.action.value_objects.dependencies import Dependencies
+from session_runtime.domain.base_objects.default_response.constraints.constraints import Constraints
+from session_runtime.domain.base_objects.default_response.mcp_routing.value_objects.required_servers import RequiredServers
+from session_runtime.domain.base_objects.default_response.missing_information.value_objects.blocking import Blocking
+from session_runtime.domain.base_objects.default_response.next_step.value_objects.requested_user_input import RequestedUserInput
+from session_runtime.domain.base_objects.default_response.user_goal.value_objects.summary import Summary
 from engine.domain.base_objects.mcp.mcp import McpServer
 from engine.domain.base_objects.mcp.value_objects.job_settings import JobSettings
 from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 from engine.domain.base_objects.mcp.value_objects.tool_scope import ToolScope
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
-from domain.base_objects.movement.entities.gesture import Gesture
-from domain.base_objects.movement.movement import Movement
-from domain.base_objects.movement.value_objects.movement_limits import MovementLimits
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.gesture import Gesture
+from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
 from engine.domain.base_objects.settings.value_objects.speech_rate import SpeechRate
 from engine.domain.base_objects.profile import Profile
 from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
@@ -48,16 +48,16 @@ from engine.domain.base_objects.prompt.prompt import Prompt
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from engine.domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
 from engine.domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
-from domain.base_objects.session.value_objects.history_entry import HistoryEntry
+from session_runtime.domain.base_objects.session_objects.session.value_objects.history_entry import HistoryEntry
 from engine.domain.base_objects.settings.value_objects.history_limit import HistoryLimit
-from domain.base_objects.session.value_objects.session_id import SessionId
+from session_runtime.domain.base_objects.session_objects.session.value_objects.session_id import SessionId
 from engine.domain.base_objects.step import Step
-from domain.base_objects.user.value_objects.email import Email
-from domain.base_objects.user.value_objects.username import Username
+from session_runtime.domain.base_objects.session_objects.user.value_objects.email import Email
+from session_runtime.domain.base_objects.session_objects.user.value_objects.username import Username
 from engine.domain.operations.assembly.check_step_names import check_step_names
 from engine.domain.operations.metrics.total_by import total_by
 from engine.domain.base_objects.model_set import ModelSet
-from domain.operations.models.resolve_models import resolve_models
+from session_runtime.domain.operations.models.resolve_models import resolve_models
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 
 LITE = "gemini-3.1-flash-lite"
@@ -395,7 +395,7 @@ class TestT0908:
         refused(SessionId, " ")
 
     def test_04_a_session_name_is_trimmed_and_a_blank_one_is_no_name(self):
-        from domain.base_objects.session.value_objects.session_name import SessionName
+        from session_runtime.domain.base_objects.session_objects.session.value_objects.session_name import SessionName
         assert SessionName.of("  Chat 1 ").value == "Chat 1" and SessionName.of("   ") is None
 
 

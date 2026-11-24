@@ -1,9 +1,9 @@
 from typing import Dict
 
 from application.engine.llm.schemas.answer_schema import AnswerSchema
-from domain.operations.prompting.model_input_text import ModelInputText
-from domain.base_objects.flow.entities.paused_run import PausedRun
-from domain.base_objects.flow.value_objects.check_verdict import CheckVerdict
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.check_verdict import CheckVerdict
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat

@@ -5,7 +5,7 @@ import pathlib
 import pytest
 
 from application.gateways.clock.current_date_text import CurrentDateText
-from domain.operations.models.model_chooser import ModelChooser
+from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.schemas.answer_schema import AnswerSchema
 from application.gateways.files.schema_loader import SchemaLoader

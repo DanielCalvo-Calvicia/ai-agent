@@ -6,7 +6,7 @@ from engine.domain.base_objects.step.value_objects.state_field import StateField
 
 
 # Used by: `Step`, `PlainInput`; the tests also use it.
-# Path: engine/domain/base_objects/step/step.py, domain/operations/flow/plain_input.py
+# Path: engine/domain/base_objects/step/step.py, session_runtime/domain/operations/flow/plain_input.py
 # Used for: One field a step reads: the state field, the key the model is told it under, and whether it may be missing (no step before has to write it).
 @dataclass(frozen=True)
 class StepRead:

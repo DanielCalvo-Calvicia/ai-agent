@@ -40,7 +40,7 @@ class OpenAIModels(str, Enum):
 
 # Used by: `AnswerCheckerPrompt`, `ModelIdList`, `ClarificationPrompt`; the tests also use it.
 # Path: application/engine/steps/runtime_prompts/answer_checker_prompt.py, engine/domain/base_objects/llm/_shared/value_objects/supported_model.py,
-# domain/operations/prompting/clarification_prompt.py
+# session_runtime/domain/operations/prompting/clarification_prompt.py
 # Used for: the ids of the Google models the agent knows.
 class GoogleModels(str, Enum):
     # Gemini ids of Google's models and pricing pages, 2026-10-27; prices in config/gemini_models.json

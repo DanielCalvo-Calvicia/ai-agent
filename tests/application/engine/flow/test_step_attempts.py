@@ -3,10 +3,10 @@ import pytest
 
 from application.engine.flow.step_attempts import StepAttempts
 from application.gateways.settings.agent_settings import AgentSettings
-from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.next_step import NextStep
-from domain.operations.failure.agent_failure import AgentFailure
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.next_step import NextStep
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.failure_kind import FailureKind
 from tests.application.fakes import FakeSettings
 

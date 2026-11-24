@@ -1,8 +1,8 @@
 from application.engine.steps.code.code_step_context import CodeStepContext
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.operations.movement.refuse_movements import refusal_for
-from domain.base_objects.movement.value_objects.movement_limits import MovementLimits
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.operations.movement.refuse_movements import refusal_for
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
 
 
 # Used by: `code_steps`; the tests also use it.

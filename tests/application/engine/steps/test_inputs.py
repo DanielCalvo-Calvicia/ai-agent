@@ -6,10 +6,10 @@ from application.engine.steps.helpers.named_functions import message_with_histor
 from application.engine.steps.helpers.named_functions import planner_input
 from application.engine.steps.helpers.named_functions import safety_input
 from application.engine.steps.helpers.named_functions import selector_input
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from application.dtos.outbound.tools import ToolDefinition
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.llm.request.message import Message
 from tests.application.fakes import FakeMcpTools
 from tests.application.engine.steps.helpers import full_state, servers

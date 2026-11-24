@@ -1,14 +1,14 @@
 from typing import Any, Callable, Optional
 
 from application.engine.llm.step_caller import StepCaller
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from application.engine.steps.helpers.named_functions import named_function
-from domain.operations.flow.plain_apply import PlainApply
-from domain.operations.flow.plain_input import PlainInput
-from domain.base_objects.flow.value_objects.runnable_step import RunnableStep
+from session_runtime.domain.operations.flow.plain_apply import PlainApply
+from session_runtime.domain.operations.flow.plain_input import PlainInput
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
 from application.gateways.tools.tool_servers import ToolServers
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
 from engine.domain.base_objects.step.step import Step
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind

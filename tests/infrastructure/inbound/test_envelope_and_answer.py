@@ -9,7 +9,7 @@ from application.dtos.inbound.message_received_response_dto import MessageReceiv
 from infrastructure.inbound.http.correlation_id import CorrelationId
 from infrastructure.inbound.http.envelope import Envelope
 from infrastructure.inbound.http.message_answer import MessageAnswer
-from domain.base_objects.movement.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
 
 TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
 TRACEPARENT = f"00-{TRACE_ID}-b7ad6b7169203331-01"

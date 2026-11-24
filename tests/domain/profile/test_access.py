@@ -8,9 +8,9 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.profile import Profile
 from engine.domain.base_objects.profile.errors.inputs_error import INVALID_INPUT, MISSING_INPUT, InputsError
 from engine.domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
-from domain.base_objects.profile.helpers.decide_access import decide_access
-from domain.base_objects.profile.value_objects.access_decision import AccessDecision
-from domain.base_objects.profile.value_objects.access_reason import AccessReason
+from session_runtime.domain.base_objects.session_objects.profile_access.helpers.decide_access import decide_access
+from session_runtime.domain.base_objects.session_objects.profile_access.value_objects.access_decision import AccessDecision
+from session_runtime.domain.base_objects.session_objects.profile_access.value_objects.access_reason import AccessReason
 from engine.domain.base_objects.profile.value_objects.input_needs import INTERNAL_INPUTS, PLAIN_INPUTS, RESPONSE_INPUTS, InputNeeds
 from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
 from engine.domain.base_objects.profile.value_objects.token_hash import NO_HASH, TokenHash

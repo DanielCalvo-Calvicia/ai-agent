@@ -1,12 +1,12 @@
 from typing import List, Optional
 
-from application.engine.flow.built_flow import BuiltFlow
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.built_flow import BuiltFlow
 from application.engine.flow.pause_maker import PauseMaker
 from application.engine.flow.resume_handler import ResumeHandler
 from application.engine.flow.step_attempts import StepAttempts
-from domain.base_objects.flow.entities.flow_result import FlowResult
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.llm.request.message.message import Message
 
 

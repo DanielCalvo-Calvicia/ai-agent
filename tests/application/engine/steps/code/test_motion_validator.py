@@ -5,11 +5,11 @@ import math
 import pytest
 
 from application.engine.steps.code.motion_validator import MotionValidator
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.movement import Movement
-from domain.base_objects.movement.value_objects.movement_limits import MovementLimits
-from domain.operations.movement import refusal_texts
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.session_objects.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
+from session_runtime.domain.operations.movement import refusal_texts
 from tests.application.engine.steps.code.helpers import Parts
 
 

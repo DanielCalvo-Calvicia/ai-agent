@@ -10,12 +10,12 @@ from application.engine.steps.helpers.named_functions import named_function
 from application.engine.steps.code.operator_attempts import OperatorAttempts
 from application.engine.steps.code.tool_result_cleaner import ToolResultCleaner
 from application.gateways.tools.tool_wait_limit import TOOL_WAIT_SECONDS
-from domain.base_objects.flow.entities.action_results import ActionResults
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.action.action import Action
-from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.action.action import Action
+from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import MCP_ACTION_TYPE
 from engine.domain.base_objects.step.step import Step
-from domain.operations.failure.agent_failure import AgentFailure
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from application.gateways.tools.tool_servers import ToolServers
 from application.gateways.settings.agent_settings import AgentSettings
 from application.gateways.tools.context_tool_activity import ContextToolActivity

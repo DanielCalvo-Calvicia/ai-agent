@@ -9,7 +9,7 @@ from application.engine.metrics.helpers.log_llm_call import log_llm_call
 from application.gateways.usage.usage_report import UsageReport
 from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.profile.state_inputs import StateInputs
-from domain.operations.inputs.inputs_reader import InputsReader
+from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from application.engine.session.message_service import MessageService
 from application.engine.flow.helpers.resolve_waiting_question import resolve_waiting_question
 from application.engine.profile.profile_gate import ProfileGate

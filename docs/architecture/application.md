@@ -12,7 +12,7 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 
 ## Rules
 
-1. **Dependencies go one way**, from `engine/session` (the front door) down to the DTOs (the layers below); `gateways/*` never imports `engine/*`; the engine may name a port only as an abstract type handed to it (a constructor argument), and `composition_root -> infrastructure -> application -> domain` outside. `application/` imports `domain/` (`domain.base_objects.*`, `domain.operations.*`), the standard library, `shared_logging` and, in `dtos/inbound` only, `pydantic`. It never imports `infrastructure/`, `composition_root/` or `old/`; **`infrastructure/` never imports `domain/`**: an adapter gets the domain classes it needs from `application/dtos/outbound/*.py` (the domain's own classes re-exported, not copies) and the ports.
+1. **Dependencies go one way**, from `engine/session` (the front door) down to the DTOs (the layers below); `gateways/*` never imports `engine/*`; the engine may name a port only as an abstract type handed to it (a constructor argument), and `composition_root -> infrastructure -> application -> domain` outside. `application/` imports `domain/` (`domain.base_objects.*`, `session_runtime.domain.operations.*`), the standard library, `shared_logging` and, in `dtos/inbound` only, `pydantic`. It never imports `infrastructure/`, `composition_root/` or `old/`; **`infrastructure/` never imports `domain/`**: an adapter gets the domain classes it needs from `application/dtos/outbound/*.py` (the domain's own classes re-exported, not copies) and the ports.
 2. **Everything outside the process is a port** (`ports/outbound/`): files (`ResourcePort`), variables (`SettingsPort`), the clock and the wait (`ClockPort`), ids (`IdsPort`), randomness (`RandomPort`), the configuration files (`ConfigSourcePort`), the model (`LLMOutboundPort`), the MCP tools (`McpToolsPort`) and the usage report (`UsageReporterPort`). `application/` imports no `os`, `time`, `uuid`, `random`, `datetime` (but the DTO of the request) or `pathlib`, opens no file, reads no variable and does not sleep: `tests/application/test_purity.py` keeps it so.
 3. **No module singletons and no import-time side effects**; nothing registers itself when imported. A step is built from the domain `Step` declaration and two tables of names written in Python (`engine/steps/helpers/named_functions.py`, `engine/steps/code/helpers/code_steps.py`).
 4. **The tools of a call are passed to the model port explicitly**: `LLMOutboundPort.ask(request, tools)`, where `tools` is the `ScopedTools` of the step (`McpToolsPort`): a tool outside the scope of the step is refused and no server is called. The signals of a tool call (a failure that asking again cannot fix, the time the message may still wait) go through `ToolActivityPort`, implemented by `gateways/tools/context_tool_activity.py` (two context variables).
@@ -48,7 +48,7 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 - `INVALID_REQUEST`: a request field the domain refuses (a blank message, username or session id, a bad email) is refused with no model call.
 - A model answer the domain refuses is retried on the same model and then fails as `BAD_ANSWER`; it never goes to the fallback models (Q13-1).
 - The `settings` of a profile (`history_turns`, `max_mcp_calls_per_message`) and its `initial_state` are **applied** (the old code checked them and never used them); the number of a profile wins over the variable.
-- The text the models are told is JSON written from `to_dict()` (`domain/operations/prompting/model_input_text.py`), not the Python `repr` of the objects (Q13-4 A).
+- The text the models are told is JSON written from `to_dict()` (`session_runtime/domain/operations/prompting/model_input_text.py`), not the Python `repr` of the objects (Q13-4 A).
 - A tool the domain refuses (a blank name, parameters that are not an object) is skipped and counted, never shown; a blank action output is no result.
 - The service does not start when `default` cannot run; any other profile with a problem is disabled and logged by file and count (`composition_root/startup_report.py`).
 
@@ -82,7 +82,6 @@ application/
                 check_known_names.py
         flow/
             answer_checker.py                The user replied to a question of the assistant.
-            built_flow.py                    A flow declaration with the steps it runs, ready: the `RunnableStep` of each place, in order.
             clarifier.py                     When a flow must pause, turns what the user must give (`FlowState.items_to_ask`) into one short, clear message for them.
             flow_builder.py                  Builds, for ONE message, the runner of the flow a profile runs: the models of the profile for each step, the tools each step may use (every level t...
             flow_runner.py                   Runs one flow: the steps in order, stopping to ask the user when a step leaves the flow waiting, and resuming from the step that waited when the ne...

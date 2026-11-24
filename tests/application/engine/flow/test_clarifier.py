@@ -2,10 +2,10 @@
 import json
 
 from application.engine.flow.clarifier import Clarifier
-from domain.operations.models.model_chooser import ModelChooser
+from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.messages.messages import DEFAULT_CLARIFICATION
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.next_step import NextStep
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.next_step import NextStep
 from tests.application.engine.flow.helpers import CONFIG, Run, profile, text
 from tests.application.engine.llm.helpers import FAST, HttpError, THIRD
 

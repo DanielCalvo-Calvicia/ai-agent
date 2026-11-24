@@ -6,9 +6,9 @@ import pytest
 from application.engine.profile.state_inputs import StateInputs
 from application.gateways.settings.agent_settings import AgentSettings
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
 from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeSettings
 from tests.application.engine.flow.helpers import TRIAGE, ok

@@ -3,17 +3,17 @@ import math
 
 import pytest
 
-from domain.base_objects.llm.response.response import Response
-from domain.operations.flow.emotion_result import MAX_IMPROVISED, emotion_result
-from domain.operations.flow.load_from_response import load_from_response
-from domain.operations.flow.motion_plan_result import motion_plan_result
-from domain.base_objects.flow.entities.expression_flow_state import ExpressionFlowState
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.motion_flow_state import MotionFlowState
-from domain.base_objects.llm.response.next_step import NextStep
-from domain.base_objects.movement import Movement
-from domain.base_objects.movement.value_objects.emotion import DEFAULT_EMOTION, Emotion
-from domain.base_objects.movement.value_objects.intensity import DEFAULT_INTENSITY, Intensity
+from session_runtime.domain.base_objects.default_response.response import Response
+from session_runtime.domain.operations.flow.emotion_result import MAX_IMPROVISED, emotion_result
+from session_runtime.domain.operations.flow.load_from_response import load_from_response
+from session_runtime.domain.operations.flow.motion_plan_result import motion_plan_result
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
+from session_runtime.domain.base_objects.default_response.next_step import NextStep
+from session_runtime.domain.base_objects.session_objects.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import DEFAULT_EMOTION, Emotion
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import DEFAULT_INTENSITY, Intensity
 from tests.application.engine.steps.helpers import ANSWER, USAGE, response
 
 

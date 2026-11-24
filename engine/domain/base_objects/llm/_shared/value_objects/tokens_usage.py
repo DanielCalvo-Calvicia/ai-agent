@@ -5,7 +5,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `Response`, `MockLLM`; the tests also use it.
-# Path: domain/base_objects/llm/response/response.py, scripts/mock_llm.py
+# Path: session_runtime/domain/base_objects/default_response/response.py, scripts/mock_llm.py
 # Used for: The tokens a provider says a response used: what was sent, what came back and the total.
 @dataclass(frozen=True)
 class TokensUsage:

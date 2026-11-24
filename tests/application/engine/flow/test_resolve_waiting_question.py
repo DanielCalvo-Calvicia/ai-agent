@@ -2,14 +2,14 @@
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
 from application.engine.flow.helpers import resolve_waiting_question as pause_gate_module
 from application.engine.flow.helpers.resolve_waiting_question import resolve_waiting_question
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.flow.entities.paused_run import PausedRun
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
-from domain.base_objects.session.entities.pause import Pause
-from domain.base_objects.session.session import Session
-from domain.base_objects.session.value_objects.pause_id import PauseId
-from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause import Pause
+from session_runtime.domain.base_objects.session_objects.session.session import Session
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_id import PauseId
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_refusal import PauseRefusal
 
 SPECIAL = ProfileName("special")
 RUN = PausedRun(

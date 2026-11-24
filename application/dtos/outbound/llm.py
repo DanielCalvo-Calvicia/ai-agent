@@ -3,7 +3,7 @@ from engine.domain.base_objects.llm.request.request import Request
 from engine.domain.base_objects.llm.request.message.message import Message
 from engine.domain.base_objects.llm.request.message.value_objects.role import Role
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
-from domain.base_objects.llm.response.response import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
 from engine.domain.base_objects.llm._shared.value_objects.tokens_usage import TokensUsage
 

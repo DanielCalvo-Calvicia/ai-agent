@@ -6,16 +6,16 @@ import statistics
 
 import pytest
 
-from domain.base_objects.movement.entities.gesture import Gesture
-from domain.base_objects.movement.movement import Movement
-from domain.base_objects.movement.value_objects.arm import ARMS
-from domain.base_objects.movement.value_objects.emotion import Emotion
-from domain.base_objects.movement.value_objects.intensity import Intensity
-from domain.base_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
-from domain.operations.gesture.build_gesture import MIN_DEGREES, MIN_TARGET_SECONDS, SHAPES, build_gesture
-from domain.operations.gesture.gesture_seconds import gesture_seconds, movement_seconds
-from domain.operations.movement import refusal_texts
-from domain.operations.movement.refuse_movements import refusal_for
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.gesture import Gesture
+from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.arm import ARMS
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import Intensity
+from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
+from session_runtime.domain.operations.gesture.build_gesture import MIN_DEGREES, MIN_TARGET_SECONDS, SHAPES, build_gesture
+from session_runtime.domain.operations.gesture.gesture_seconds import gesture_seconds, movement_seconds
+from session_runtime.domain.operations.movement import refusal_texts
+from session_runtime.domain.operations.movement.refuse_movements import refusal_for
 
 M = Movement
 

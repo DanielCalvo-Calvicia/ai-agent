@@ -8,7 +8,7 @@ NO_HASH = "0" * 64        # the placeholder a profile holds before its token is 
 
 
 # Used by: `decide_access()`, `Profile`; the tests also use it.
-# Path: domain/base_objects/profile/helpers/decide_access.py, engine/domain/base_objects/profile/profile.py
+# Path: session_runtime/domain/base_objects/session_objects/profile_access/helpers/decide_access.py, engine/domain/base_objects/profile/profile.py
 # Used for: The SHA-256 of the token a client must send to use a profile (`token_sha256` of the file).
 class TokenHash(Sha256Hex):
     """The SHA-256 of the token a client must send to use a profile (`token_sha256` of the file). The token itself is never stored.

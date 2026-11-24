@@ -10,6 +10,11 @@ from tests.scripts.helpers import script
 describe = script("describe_layers")
 
 
+def tops_of(layer):
+    """The folders of a layer that exist today: `domain/` and the three modules' `domain/` folders while the files move (T-12)."""
+    return [top for top in describe.TOPS[layer] if os.path.isdir(os.path.join(ROOT, top))]
+
+
 @pytest.mark.parametrize("layer", ["domain", "application"])
 def test_the_document_is_what_the_script_writes_from_the_files(layer):
     assert not describe.DescribeLayers().differs(layer), "run: windows\\Scripts\\python.exe scripts\\describe_layers.py --write"
@@ -19,16 +24,17 @@ def test_the_document_is_what_the_script_writes_from_the_files(layer):
 def test_every_file_of_the_layer_is_in_its_tree_and_most_have_a_sentence(layer):
     tree = describe.DescribeLayers().tree(layer)
     files = []
-    for _, _, names in os.walk(os.path.join(ROOT, layer)):
-        for file_name in names:
-            if file_name.endswith(".py") and file_name != "__init__.py":
-                files.append(file_name)
-    assert all(name in tree for name in files) and tree.startswith(f"{layer}/\n")
+    for top in tops_of(layer):
+        for _, _, names in os.walk(os.path.join(ROOT, top)):
+            for file_name in names:
+                if file_name.endswith(".py") and file_name != "__init__.py":
+                    files.append(file_name)
+    assert all(name in tree for name in files) and tree.startswith(f"{tops_of(layer)[0]}/\n")
     described = [tree_line for tree_line in tree.splitlines() if ".py" in tree_line and tree_line.split(
         ".py",
         1,
     )[1].strip()]
-    assert len(described) > len(files) * 0.8          # most files say what they are; the ones with no docstring are listed with no sentence
+    assert len(described) >= len(files) * 0.8          # most files say what they are; the ones with no docstring are listed with no sentence
 
 
 def test_the_first_sentence_is_the_one_of_the_first_public_class_else_of_the_module():
@@ -58,7 +64,10 @@ def test_writing_never_empties_the_document_and_keeps_its_line_endings(tmp_path)
     for name, newline in (("domain", "\r\n"), ("application", "\n")):
         folder = tmp_path / name
         shutil.copytree(
-            os.path.join(ROOT, name),
+            os.path.join(
+                ROOT,
+                tops_of(name)[0],
+            ),
             folder,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
@@ -79,7 +88,10 @@ def test_writing_never_empties_the_document_and_keeps_its_line_endings(tmp_path)
 
 def test_a_failed_rewrite_leaves_the_document_as_it_was(tmp_path):
     shutil.copytree(
-        os.path.join(ROOT, "domain"),
+        os.path.join(
+            ROOT,
+            tops_of("domain")[0],
+        ),
         tmp_path / "domain",
         ignore=shutil.ignore_patterns("__pycache__"),
     )

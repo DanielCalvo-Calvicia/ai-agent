@@ -2,7 +2,7 @@ from typing import Any, Dict, Optional
 
 from application.dtos.inbound.message_received_request_dto import MessageReceivedRequestDTO
 from application.dtos.inbound.message_received_response_dto import MessageReceivedResponseDTO
-from domain.base_objects.flow.entities.flow_result import FlowResult
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
 
 
 # Used by: `MessageService`; the tests also use it.

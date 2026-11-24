@@ -1,7 +1,7 @@
 """T-10.6: what a step reads and writes when its declaration lists fields (`_plain_input` and `_plain_apply` of the old `declared.py`)."""
-from domain.operations.flow.plain_apply import PlainApply
-from domain.operations.flow.plain_input import PlainInput
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.operations.flow.plain_apply import PlainApply
+from session_runtime.domain.operations.flow.plain_input import PlainInput
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.step.value_objects.step_read import StepRead
 from tests.application.engine.steps.helpers import full_state, response, step
 

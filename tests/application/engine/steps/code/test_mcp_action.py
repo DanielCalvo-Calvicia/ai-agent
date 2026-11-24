@@ -8,10 +8,10 @@ from application.engine.steps.code.action_asker import ActionAsker
 from application.engine.steps.code.mcp_action import McpAction
 from application.engine.steps.code.operator_attempts import OperatorAttempts
 from application.engine.steps.code.tool_result_cleaner import ToolResultCleaner
-from domain.operations.prompting.model_input_text import ModelInputText
-from domain.base_objects.flow.entities.flow_state import FlowState
-from domain.base_objects.llm.response.action.action import BLOCKED_BY_CONFIRMATION
-from domain.base_objects.llm.response.safety_and_validation import SafetyAndValidation
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION
+from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
 from tests.application.fakes import FakeMcpTools, FakeSettings, ScriptedLLM
 from tests.application.engine.steps.code.helpers import SERVER, STEPS, Parts, action, answer_for, tool_action
 

@@ -96,7 +96,12 @@ LOGICAL_RENAMES = (
 )   # the folders of the new layout (T-12) and the folders of the T-09 layout they came from
 
 
-FOLDERS_OF_THE_NEW_LAYOUT_ONLY = ("base_objects/settings/",)   # objects with no folder in the T-09 layout: their files map to their old folders, their `__init__.py` files have no counterpart
+FOLDERS_OF_THE_NEW_LAYOUT_ONLY = (
+    "base_objects/settings/",
+    "base_objects/profile_access/",
+    "base_objects/tool_call/",
+    "base_objects/selection/",
+)   # objects with no folder in the T-09 layout: their files map to their old folders, their `__init__.py` files have no counterpart
 
 
 def logical_path_of(new_path: str, new_to_old: Dict[str, str]) -> str:

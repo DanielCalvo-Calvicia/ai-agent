@@ -1,9 +1,9 @@
 from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnum
-from domain.base_objects.flow.entities.flow_state import FlowState
+from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 
 
 # Used by: `RunnableStep`, `StepRef`; the tests also use it.
-# Path: domain/base_objects/flow/value_objects/runnable_step.py, engine/domain/base_objects/flow/value_objects/step_ref.py
+# Path: session_runtime/domain/base_objects/session_objects/flow_run/value_objects/runnable_step.py, engine/domain/base_objects/flow/value_objects/step_ref.py
 # Used for: The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `holds`; a flow cannot invent one.
 class PauseConditionName(ValueEnum):
     """The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `holds`; a flow cannot invent one.

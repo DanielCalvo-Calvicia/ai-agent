@@ -12,7 +12,7 @@ from application.gateways.usage.usage_report import UsageReport
 from application.ports.outbound.ids_port import IdsPort
 from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.messages.helpers.failure_answers import failed_answer, refused_answer
-from domain.operations.inputs.inputs_reader import InputsReader
+from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from application.engine.flow.helpers.resolve_waiting_question import resolve_waiting_question
 from application.engine.profile.profile_gate import ProfileGate
 from application.engine.session.session_registry import SessionRegistry
@@ -20,11 +20,11 @@ from application.gateways.settings.agent_settings import AgentSettings
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.errors.inputs_error import InputsError
-from domain.base_objects.session.entities.pause import Pause
-from domain.base_objects.session.value_objects.pause_id import PauseId
-from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal
-from domain.operations.failure.agent_failure import AgentFailure, apology_for_unexpected
-from domain.operations.failure.apology import UNKNOWN_SESSION_APOLOGY
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause import Pause
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_id import PauseId
+from session_runtime.domain.base_objects.session_objects.session.value_objects.pause_refusal import PauseRefusal
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure, apology_for_unexpected
+from session_runtime.domain.operations.failure.apology import UNKNOWN_SESSION_APOLOGY
 from engine.domain.operations.failure.classify_failure import classify_failure
 
 logger = get_logger(__name__)

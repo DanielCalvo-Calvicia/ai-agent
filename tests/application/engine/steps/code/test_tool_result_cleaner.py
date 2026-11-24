@@ -3,7 +3,7 @@ import json
 
 from application.engine.steps.code.action_asker import ActionAsker
 from application.engine.steps.code.tool_result_cleaner import ToolResultCleaner
-from domain.operations.prompting.model_input_text import ModelInputText
+from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from tests.application.fakes import ScriptedLLM
 from tests.application.engine.steps.code.helpers import STEPS, Parts, answer_for, nothing_answer, tool_action
 
