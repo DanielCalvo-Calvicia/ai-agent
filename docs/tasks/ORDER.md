@@ -173,3 +173,70 @@ Plan and reasons: [ADR-020](../decisions/ADR-020-domain-base-objects.md) (accept
 | 100 | [T-09.11](T-09_domain-base-objects/T-09.11_documentation.md) | Documentation and ADR | docs | Done | `docs/architecture/domain.md` made from the real files; ADR-020 says what was built; the old paths carry `old/` | T-09.9 | 2026-11-17 |
 | 101 | [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | Done | the 67 old test files inventoried; data contract over the real files and the schema; 41 tests for the rules stricter than the old code; 1972 tests pass | T-09.9, T-09.11 | 2026-11-17 |
 | 102 | [T-09.10](T-09_domain-base-objects/T-09.10_remove-shims.md) | Remove the shims | code | Cancelled | no shims exist (the code is in `old/`); the ID is not reused | — | 2026-11-16 |
+
+## J. T-10 The application layer, infrastructure and composition root (added 2026-11-18)
+
+Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree is [application-layout.md](T-10_application-layer/application-layout.md). Same branch, no pull and no push. No real run until the maintainer asks.
+
+| # | Task | Name | Kind | State | Detail | Depends on | Last updated |
+|---|---|---|---|---|---|---|---|
+| 103 | [T-10](T-10_application-layer/T-10_application-layer.md) | The application layer (epic) | epic | Planned | 20 tasks written | T-09 | 2026-11-18 |
+| 104 | [T-10.1](T-10_application-layer/T-10.1_decisions.md) | Decisions | decision | Done | size S | T-09 | 2026-11-18 |
+| 105 | [T-10.20](T-10_application-layer/T-10.20_domain-additions.md) | Domain additions (requests R1 to R6) | code | Done | 24 new tests, 1992 in tests/domain | T-10.1 | 2026-11-18 |
+| 106 | [T-10.2](T-10_application-layer/T-10.2_guard-tests.md) | The guard tests and the empty skeleton | test | Done | 158 new tests, 27 empty packages | T-10.1 | 2026-11-18 |
+| 107 | [T-10.3](T-10_application-layer/T-10.3_dtos-ports-settings.md) | L0 to L2: `dtos`, `ports`, `settings`, `messages`, `mappers` | code | Done | 105 new tests, 10 fakes | T-10.2, T-10.20 | 2026-11-18 |
+| 108 | [T-10.4](T-10_application-layer/T-10.4_tools-and-metrics.md) | L3: `tools` and `metrics` | code | Done | 79 new tests, 12 files | T-10.3 | 2026-11-18 |
+| 109 | [T-10.5](T-10_application-layer/T-10.5_llm-call.md) | L4: `llm_call` | code | Done | 103 new tests, 13 files | T-10.4 | 2026-11-18 |
+| 110 | [T-10.6](T-10_application-layer/T-10.6_llm-steps.md) | L5 part 1: `steps` that call a model | code | Done | 88 new tests, 19 files | T-10.5 | 2026-11-18 |
+| 111 | [T-10.7](T-10_application-layer/T-10.7_code-steps.md) | L5 part 2: `steps/code` | code | Done | 103 new tests, 14 files | T-10.6 | 2026-11-18 |
+| 112 | [T-10.8](T-10_application-layer/T-10.8_flow-run.md) | L6: `flow_run` | code | Done | 74 new tests, 8 files | T-10.7 | 2026-11-18 |
+| 113 | [T-10.9](T-10_application-layer/T-10.9_assembly.md) | L6: `assembly` | code | Done | 89 new tests, 11 files | T-10.6 | 2026-11-18 |
+| 114 | [T-10.10](T-10_application-layer/T-10.10_profile-run.md) | L7: `profile_run` | code | Done | 34 new tests, 2 files | T-10.8 | 2026-11-18 |
+| 115 | [T-10.11](T-10_application-layer/T-10.11_service.md) | L8: `service` and `inspection` | code | Done | 85 new tests, 9 files | T-10.10, T-10.9 | 2026-11-18 |
+| 116 | [T-10.12](T-10_application-layer/T-10.12_infra-outbound-core.md) | `infrastructure/outbound`: config, clock, ids, random, LLM, usage | code | Done | 97 new tests, 32 files | T-10.3 | 2026-11-18 |
+| 117 | [T-10.13](T-10_application-layer/T-10.13_infra-mcp.md) | `infrastructure/outbound/mcp` | code | Done | 215 new tests, 15 files | T-10.4, T-10.12 | 2026-11-18 |
+| 118 | [T-10.14](T-10_application-layer/T-10.14_infra-inbound-and-composition.md) | `infrastructure/inbound` and `composition_root` | code | Done | 79 new tests, 16 files | T-10.11, T-10.12, T-10.13 | 2026-11-18 |
+| 119 | [T-10.15](T-10_application-layer/T-10.15_scripts.md) | Scripts | code | Done | 103 new tests, 14 files | T-10.14 | 2026-11-18 |
+| 120 | [T-10.16](T-10_application-layer/T-10.16_golden-and-behaviour.md) | The golden file and the behaviour check | test | Done | the golden file + about 117 new tests | T-10.14, T-10.15 | 2026-11-19 |
+| 121 | [T-10.17](T-10_application-layer/T-10.17_documentation.md) | Documentation | docs | Done | check_docs.py, 14 documents | T-10.14 | 2026-11-19 |
+| 122 | [T-10.18](T-10_application-layer/T-10.18_first-real-run.md) | The first real run | test | Done | 9 profiles, 75 messages, about $1.28 | T-10.15, T-10.16 | 2026-11-20 |
+| 123 | [T-10.19](T-10_application-layer/T-10.19_verification.md) | Verification and the end of `old/` | test | Checks done; `old/` waits for the maintainer | old-to-new.md, 3,519 tests | T-10.16, T-10.17, T-10.18 | 2026-11-20 |
+| 124 | [T-11.1](T-11_application-regroup/T-11.1_engine-and-gateways.md) | `application/` regrouped in `engine/`, `gateways/` and `service/` | code | Done | 168 files moved, golden unchanged | T-10.19 | 2026-11-23 |
+| 125 | [T-11.2](T-11_application-regroup/T-11.2_pure-objects-to-domain.md) | What is pure in `application/` goes to `domain/` | code | Done | 15 files moved, 9 test files moved, golden unchanged | T-11.1 | 2026-11-23 |
+| 126 | [T-11.3](T-11_application-regroup/T-11.3_fewer-objects.md) | Fewer objects in `application/` (low-risk merges) | code | Done | 106 to 87 files, golden unchanged | T-11.2 | 2026-11-23 |
+| 127 | [T-11.4](T-11_application-regroup/T-11.4_readable-code.md) | Readable explicit code enforced on `application/` and `domain/` | code | Done | 247 problems in 113 files fixed, one guard test | T-11.3 | 2026-11-23 |
+| 128 | [T-11.5](T-11_application-regroup/T-11.5_class-usage-comments.md) | Where each class is used, written above it | code | Done | 317 classes, generated and checked by a test | T-11.4 | 2026-11-23 |
+| 129 | [T-11.6](T-11_application-regroup/T-11.6_no-service-folder.md) | No `service/` folder: each file in the folder that fits | code | Done | 6 files and their tests moved, golden unchanged | T-11.5 | 2026-11-23 |
+| 130 | [T-11.7](T-11_application-regroup/T-11.7_functions-not-objects.md) | An object only where something is stored: functions in `application/` | code | Done | 9 stateless classes became functions | T-11.6 | 2026-11-23 |
+| 131 | [T-11.8](T-11_application-regroup/T-11.8_helpers-folders.md) | The modules of functions are in `helpers/` folders | code | Done | 9 modules moved, one guard rule | T-11.7 | 2026-11-23 |
+| 132 | [T-11.9](T-11_application-regroup/T-11.9_helper-function-comments.md) | The usage comment above each helper function | code | Done | 22 functions, generated and checked by a test | T-11.8 | 2026-11-24 |
+
+## K. T-12 Three modules: engine, session_runtime and client_connection (added 2026-11-24)
+
+| # | Task | Name | Kind | State | Detail | Depends on | Last updated |
+|---|---|---|---|---|---|---|---|
+| 133 | [T-12](T-12_three-module-layout/T-12_three-module-layout.md) | Three modules (epic) | epic | In progress | plan in PR-006; 339 files move, 117 new | T-11 | 2026-11-24 |
+| 134 | [T-12.1](T-12_three-module-layout/T-12.1_decisions.md) | Decisions | decision | Done | Q14 answered 2026-11-24; plan aligned | — | 2026-11-24 |
+| 135 | [T-12.2](T-12_three-module-layout/T-12.2_guard-tests.md) | The guard tests of the plan | test | Done | 42 tests (+2 skipped on purpose), suite 3,598 passed | T-12.1 | 2026-11-24 |
+| 136 | [T-12.3](T-12_three-module-layout/T-12.3_layout-tools.md) | The tools: `check_layout.py` and `move_layout.py` | code | Done | 29 new tests, suite 3,627 passed; dry runs only | T-12.2 | 2026-11-24 |
+| 137 | [T-12.4](T-12_three-module-layout/T-12.4_engine-domain.md) | Move: `engine/domain` | code | Todo | planned | T-12.3 | 2026-11-24 |
+| 138 | [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | Todo | planned | T-12.4 | 2026-11-24 |
+| 139 | [T-12.6](T-12_three-module-layout/T-12.6_engine-application.md) | Move: `engine/application` | code | Todo | planned | T-12.5 | 2026-11-24 |
+| 140 | [T-12.7](T-12_three-module-layout/T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | Todo | planned | T-12.6 | 2026-11-24 |
+| 141 | [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | Todo | planned | T-12.7 | 2026-11-24 |
+| 142 | [T-12.9](T-12_three-module-layout/T-12.9_resources-to-root.md) | `resources/` at the root | code | Todo | planned | T-12.8 | 2026-11-24 |
+| 143 | [T-12.10](T-12_three-module-layout/T-12.10_composition-root.md) | `composition_root` in the layout of the Go project | code | Todo | planned | T-12.9 | 2026-11-24 |
+| 144 | [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | Todo | planned | T-12.10 | 2026-11-24 |
+| 145 | [T-12.12](T-12_three-module-layout/T-12.12_generic-response.md) | `GenericResponse` and the default response | code | Todo | planned | T-12.11 | 2026-11-24 |
+| 146 | [T-12.13](T-12_three-module-layout/T-12.13_engine-catalog-and-reload.md) | Engine: the catalog and the reload | code | Todo | planned | T-12.12 | 2026-11-24 |
+| 147 | [T-12.14](T-12_three-module-layout/T-12.14_engine-inbound-doors.md) | Engine: the inbound doors | code | Todo | planned | T-12.13 | 2026-11-24 |
+| 148 | [T-12.15](T-12_three-module-layout/T-12.15_runtime-outbound-platform.md) | Runtime: the platform ports | code | Todo | planned | T-12.14 | 2026-11-24 |
+| 149 | [T-12.16](T-12_three-module-layout/T-12.16_runtime-outbound-model.md) | Runtime: the model port | code | Todo | planned | T-12.15 | 2026-11-24 |
+| 150 | [T-12.17](T-12_three-module-layout/T-12.17_runtime-outbound-tools-and-usage.md) | Runtime: the tools and usage ports | code | Todo | planned | T-12.16 | 2026-11-24 |
+| 151 | [T-12.18](T-12_three-module-layout/T-12.18_selector-and-snapshot.md) | The selector reads the current snapshot | code | Todo | planned | T-12.17 | 2026-11-24 |
+| 152 | [T-12.19](T-12_three-module-layout/T-12.19_client-link.md) | The link client to runtime | code | Todo | planned | T-12.18 | 2026-11-24 |
+| 153 | [T-12.20](T-12_three-module-layout/T-12.20_definitions-and-admin.md) | Definitions that change while running, and the admin door | code | Todo | planned | T-12.19 | 2026-11-24 |
+| 154 | [T-12.21](T-12_three-module-layout/T-12.21_tests-and-golden.md) | Tests tree and golden file | test | Todo | planned | T-12.20 | 2026-11-24 |
+| 155 | [T-12.22](T-12_three-module-layout/T-12.22_scripts-and-usage-comments.md) | Scripts and the usage comments | code | Todo | planned | T-12.21 | 2026-11-24 |
+| 156 | [T-12.23](T-12_three-module-layout/T-12.23_documentation.md) | Documentation and ADR | docs | Todo | planned | T-12.22 | 2026-11-24 |
+| 157 | [T-12.24](T-12_three-module-layout/T-12.24_verification.md) | Verification | test | Todo | planned | T-12.23 | 2026-11-24 |

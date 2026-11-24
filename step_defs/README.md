@@ -1,10 +1,10 @@
 # step_defs/
 
-One JSON **declaration** per step: what a step is, which prompt it uses, what it reads from and writes to the state, and the shape of the answer the model must give (PR-005 section 3.2; ADR-015). Named `step_defs` so it does not share a name with `application/runtime/step/library/`, which holds the Python of the **code** steps. A flow ([flows/README.md](../flows/README.md)) lists steps by the name of the file here.
+One JSON **declaration** per step: what a step is, which prompt it uses, what it reads from and writes to the state, and the shape of the answer the model must give (PR-005 section 3.2; ADR-015). Named `step_defs` so it does not share a name with `application/engine/steps/code/`, which holds the Python of the **code** steps. A flow ([flows/README.md](../flows/README.md)) lists steps by the name of the file here.
 
 **Adding an LLM step = one JSON file here + one prompt file in `prompts/`** (no Python), as long as its input and result fit what is described below. A step that needs real code (a new calculation, a new way to build the input) needs a Python function; see section 7.
 
-Read at start by `application/runtime/step/declared.py` and checked by `application/assembly/assemble.py`; `python scripts/check_agent.py` checks every file (it reads files only: no model is called).
+Read at start into a domain `Step` (`domain/base_objects/step/step.py`), built into what a flow runs by `application/engine/steps/step_builder.py` and checked by `application/engine/assembly/agent_assembler.py`; `python scripts/check_agent.py` checks every file (it reads files only: no model is called).
 
 ## 1. File rules
 
@@ -42,8 +42,8 @@ Today the `llm_per_action` steps are exactly `cognitive_worker` (an action that 
 | `writes` | all | recommended | list of state fields | Where the answer goes. The check for a step with no `reads`/`writes` lists is skipped, so always write both. |
 | `write_always` | llm | no | `true` / `false` | `false` (default): a field is written only if the answer's value is not empty. `true`: it is written even when empty (used by the planner and the gate, so an empty plan replaces an old one). |
 | `for_each` | `llm_per_action` | yes | `"actions"` | Run once per action. |
-| `function` | `code` | yes | name of a Python code step | Which code runs (`action_executor`, `motion_validator`, `gesture_builder`, `tool_caller`). Must exist in `application/runtime/step/library/` as a code step. |
-| `functions` | llm kinds | no | `{"input": name, "apply": name, "extra": name}` | Named Python functions of `application/runtime/step/functions.py`, for when plain `reads`/`writes` are not enough (section 7). Unknown slot or name is an error. |
+| `function` | `code` | yes | name of a Python code step | Which code runs (`action_executor`, `motion_validator`, `gesture_builder`, `tool_caller`). Must exist in `application/engine/steps/code/helpers/code_steps.py` as a code step. |
+| `functions` | llm kinds | no | `{"input": name, "apply": name, "extra": name}` | Named Python functions of `application/engine/steps/helpers/named_functions.py` (the `input` and `extra` functions are in that file; the `apply` functions are in `domain/operations/flow/`), for when plain `reads`/`writes` are not enough (section 7). Unknown slot or name is an error. |
 | `tools` | all | no | `{"servers": [...], "tools": [...]}` | **Checked against `mcps/` but not applied**: the scope of a step is built from the profile, the flow file and `overrides.<step>.tools`, not from this key. Put limits there instead. |
 | `data` | all | no | `{"reads": [text]}` | **Reserved** for a future data policy (Q07-16). Only its shape is checked; nothing reads it. Do not rely on it. |
 
@@ -101,7 +101,7 @@ With plain `writes`, each field is read from the parsed answer under the **same 
 
 ## 7. `functions`: when a list is not enough
 
-A declaration cannot contain code. When what the model is told, or how its answer is stored, is more than a list of fields, it **points to a function that a developer wrote** in `application/runtime/step/functions.py`. The names today:
+A declaration cannot contain code. When what the model is told, or how its answer is stored, is more than a list of fields, it **points to a function that a developer wrote** in `application/engine/steps/` (`named_functions.py` lists them). The names today:
 
 | Slot | Names | Used by |
 |---|---|---|
@@ -118,7 +118,7 @@ Any other name is refused. A **new** function is a code change (and a test) in `
 3. Choose the answer pieces (section 4) and `reads` / `writes` (section 6). Add `write_always` only if an empty value must replace an old one.
 4. Add the step to a flow (a `step` entry), put it where its `reads` are available, and consider `pause_if` / `retry_on_status` there.
 5. Optional: give it a model in a model set (the name becomes a valid key by itself) or a profile `overrides`.
-6. `python scripts/check_agent.py`, then `python -m pytest tests` (`tests/test_step_declarations.py`, `tests/test_phase_structure.py`, golden file), then `python scripts/run_profile.py <profile> --mock`.
+6. `python scripts/check_agent.py`, then `python -m pytest tests` (`tests/domain/step/`, `tests/application/engine/profile/test_plug_and_play.py`, the golden file), then `python scripts/run_profile.py <profile> --mock`.
 7. Update `docs/architecture/architecture.md`, `docs/rules/schemas-and-prompts.md`, `README.md` (layout), and `docs/models/*` (`python scripts/model_tables.py --write`; generated, do not edit).
 
 A `code` step additionally needs `application/runtime/step/library/<group>/<name>.py` with the constants at its top (`PHASE_ID`, `STEP_NAME`, `LLM = False`) and `register_step(__name__, "code")`, plus its declaration here.
@@ -149,4 +149,4 @@ A `code` step additionally needs `application/runtime/step/library/<group>/<name
 | `gesture_builder` | code | expression | 31 | none | `emotion`, `intensity`, `improvised`, `speech_seconds?` | `movements` |
 | `action_executor` | code | special | 40 | none | `actions`, `user_goal`, `safety_and_validation`, `answers` | `actions` |
 
-The two prompts the runtime runs itself (`answer_checker`, phase 9, and `user_clarification`, phase 99) are **not** declared here: they are Python (`application/runtime/step/library/common/`), run through the flow's `on_pause` / `on_resume` hooks, and they can be given a model in a model set or profile but their prompt cannot be overridden by a profile.
+The two prompts the runtime runs itself (`answer_checker`, phase 9, and `user_clarification`, phase 99) are **not** declared here: they are Python (`application/engine/steps/runtime_prompts/`), run through the flow's `on_pause` / `on_resume` hooks, and they can be given a model in a model set or profile but their prompt cannot be overridden by a profile.

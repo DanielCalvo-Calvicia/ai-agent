@@ -10,7 +10,7 @@ copy .env.example .env          # fill in at least one provider key and its URL;
 & windows\Scripts\python.exe composition_root\main.py
 ```
 
-- Entry point: `composition_root/main.py` (it changes to the project root, so it works from any folder).
+- Entry point: `composition_root/main.py` (`composition_root.main:app`; it puts the project on the path and reads `.env`, and the files are opened from the project root by `FileResources`, so it works from any folder; nothing changes the working directory). **It does not start when the `default` profile is unusable** (`StartupError` with the advice to run `scripts/check_agent.py`); a server whose URL is unset is left out and logged, not an error.
 - Bind: `HTTP_ADDR` (`host:port` or `:port`, default `:7998`: the name and the format `dynamics_microservice` reads; it replaced `AI_AGENT_HOST` and `AI_AGENT_PORT`, so an old `.env` that sets those is ignored).
 - `AI_AGENT_RELOAD` defaults to `1` (uvicorn auto-reload, for development). Use `0` for a stable run; the image and the deploy set `0`.
 - Check it with `GET /health`; open `/docs` for Swagger.

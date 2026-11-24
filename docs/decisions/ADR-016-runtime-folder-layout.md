@@ -4,7 +4,7 @@
 
 ## Context
 
-`application/engine/` held four different things (what runs a message, how a run pauses, what builds the agent at start, what checks the request) and `application/steps/` held both the machinery that builds a step and the steps that are code. `state/` and `support/` lived inside `engine/`. It was hard to tell what a folder was for, and a step's shape (`PhaseSpec`) was in a different folder from the runner that uses it.
+`application/engine/` held four different things (what runs a message, how a run pauses, what builds the agent at start, what checks the request) and `application/engine/steps/` held both the machinery that builds a step and the steps that are code. `state/` and `support/` lived inside `engine/`. It was hard to tell what a folder was for, and a step's shape (`PhaseSpec`) was in a different folder from the runner that uses it.
 
 ## Decision
 

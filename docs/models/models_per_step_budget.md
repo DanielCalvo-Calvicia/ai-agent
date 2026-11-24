@@ -438,5 +438,5 @@ Big plan: 0 call(s), 0 tokens sent and 0 answered (measured per call with gemini
 1. One model set for every step: name it in the profile (`"models": "budget50"`).
 2. One step: write the line of the table in the entry of that step of a model set (`model_sets/<name>.json`). Only models the agent's provider table knows can be chosen (`domain/value_objects/llm_request/model_catalog.py`).
 3. See what is in use with its price: `windows\Scripts\python.exe scripts\model_tables.py`.
-4. Before you trust a model on a step: `tests/manual/debug_flow.py --real`, then `--only=<step> --state=<file> --repeat=5`. The problems it finds and `compare.md` show if the model is steady.
+4. Before you trust a model on a step: run a profile that uses it with `scripts/run_profile.py <profile> --label before`, change the model, run it again with `--label after` and compare the two reports.
 5. To change the budget, the rate or the size of the plans: `config/budget.json`, then `model_tables.py --budget`.

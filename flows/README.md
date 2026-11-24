@@ -2,7 +2,7 @@
 
 One JSON file per **flow**: an ordered list of steps with named pause and retry rules (PR-005 section 3.3; ADR-015). A profile names one flow (`"flow": "special"`). A flow says **what runs and in what order**; it does not say which models (profile), which tools at the profile level (profile), or what a step does (`step_defs/`). **No branches and no sub-flows**: the steps run top to bottom.
 
-Read at start by `infrastructure/outbound/config/file_source.py`, checked by `application/assembly/assemble.py` and built into a `Flow` by `application/assembly/flow_file.py`. `python scripts/check_agent.py` checks every file.
+Read at start by `infrastructure/outbound/config/file_config_source.py`, built into a `Flow` (`domain/base_objects/flow/flow.py`) and checked by `application/engine/assembly/agent_assembler.py`. `python scripts/check_agent.py` checks every file.
 
 ## 1. File rules
 
@@ -44,16 +44,16 @@ A flow cannot invent a step, a condition or a hook; it can only **combine** the 
 
 | What | Allowed values today | Where they live |
 |---|---|---|
-| step | the names in section 6 | `step_defs/*.json` (LLM steps) and `application/runtime/step/library/**` (code steps) |
-| `pause_if` | `needs_user_input` | `application/runtime/flow/conditions.py` |
-| `on_pause` | `user_clarification` | `application/runtime/flow/hooks.py` |
-| `on_resume` | `answer_checker` | `application/runtime/flow/hooks.py` |
+| step | the names in section 6 | `step_defs/*.json` (LLM steps) and `application/engine/steps/code/` (code steps) |
+| `pause_if` | `needs_user_input` | `domain/base_objects/flow/value_objects/pause_condition_name.py` |
+| `on_pause` | `user_clarification` | `domain/base_objects/flow/value_objects/hook_name.py` |
+| `on_resume` | `answer_checker` | `domain/base_objects/flow/value_objects/hook_name.py` |
 
 A wrong name is reported with the list of valid ones (`unknown condition 'x'. Conditions: needs_user_input`).
 
 ## 5. What `result_from` decides
 
-The step named in `result_from` also picks how the answer is built (`application/runtime/flow/hooks.py`, `RESULT_BUILDERS`):
+The step named in `result_from` also picks how the answer is built (`application/engine/flow/`, built from the domain `Flow`: `domain/base_objects/flow/flow.py`):
 
 | `result_from` | The flow returns |
 |---|---|

@@ -187,7 +187,7 @@ Same format as Q01 to Q06: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
 
 20. **The folder layout and the hexagonal layering (Q06-28 A).** Today `application/orchestration/` is one layer of the application (the tests in `test_orchestration_layout.py` keep the folders' dependencies one way). The proposal moves `steps/`, `flows/`, `profiles/` and `engine/` to the repository root.
     - [ ] A: root folders as in Q06-28; `application/` keeps the ports, the use cases (`SessionService`) and the domain; the new folders are **plain-data folders** (JSON, prompts) and the engine/steps code, which then import `application` and `domain`, never the reverse
-    - [ ] B: the code goes under `application/` (`application/engine/`, `application/steps/`) and the JSON/prompt folders go at the root
+    - [ ] B: the code goes under `application/` (`application/engine/`, `application/engine/steps/`) and the JSON/prompt folders go at the root
     *Why it matters: A puts code at the root outside the `application` layer you have today, and the test of the folder layout must be rewritten; B keeps one place for code. The data folders (JSON, prompts) can be at the root either way.*
     *Default: B.*
     A:Default

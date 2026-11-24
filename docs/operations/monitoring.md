@@ -13,8 +13,8 @@
 - The trace headers are forwarded to the MCP servers (`infrastructure/outbound/mcp/connection/client_manager.py`).
 - Never log a provider key, a token or the content of `.env`.
 - At each request: `Profile refused` (WARNING: the profile name only if it looks like a name, and the reason `unknown_or_disabled_profile`, `no_token` or `wrong_token`; never the token) and `A waiting question was discarded` (the session id). No token and no `inputs` content in any log, metric or span (T-05.9).
-- At start: `Configuration loaded` (counts of profiles, flows, step declarations and model sets, and `profiles_ready`), `Configuration problem` (the file and the problem of each wrong file) and `Profile disabled` (the name), the last two at ERROR. A problem message names a file and a key and never a token value. A wrong profile is disabled and the service starts; `scripts/check_agent.py` is the strict check (T-05.6).
-- The libraries under the MCP client are kept at WARNING whatever `LOG_LEVEL` says (`quiet_client_libraries()` in `infrastructure/outbound/mcp/connection/client_manager.py`, applied at import and again after `init_logging`): `httpx` logs the full URL of every request at INFO, `httpcore` the address it connects to and `mcp.client` the whole message it sends (the tool arguments) at DEBUG. A test fails if any of them reaches a log again.
+- At start (`composition_root/startup_report.py`): `Configuration loaded` (counts of profiles, flows, step declarations and model sets, `profiles_ready` and `problems`), `Configuration problem, run scripts/check_agent.py for the details` (the file and a COUNT of problems, never the text), `Profile disabled` (the name) and `MCP server file has a problem` (the file), the last three at ERROR, and `MCP server left out` (WARNING: the server name and the reason, never a URL). **The service does not start when the `default` profile is unusable** (`StartupError`, with the same advice). A problem message names a file and a key and never a token value. A wrong profile is disabled and the service starts; `scripts/check_agent.py` is the strict check (T-05.6).
+- The libraries under the MCP client are kept at WARNING whatever `LOG_LEVEL` says (`quiet_client_libraries()` in `infrastructure/outbound/mcp/quiet_libraries.py`, applied when the client manager is imported and again when the MCP adapter is built after `init_logging`): `httpx` logs the full URL of every request at INFO, `httpcore` the address it connects to and `mcp.client` the whole message it sends (the tool arguments) at DEBUG. A test fails if any of them reaches a log again.
 - A failed MCP listing is logged once per minute at most, with the server name and the **class** of the error (`error_type`), never its text, traceback or URL. The optional check (`AI_AGENT_CHECK_MCP_<NAME>=1`) logs `MCP server is not reachable or offers no tools` with the server name, at start-up and on `/available`; for a server that is up its one INFO line `MCP server checked, it is reachable` also carries `not_read_only`, the names of the tools their server does not mark as read-only (`readOnlyHint`), which the fast path never runs (T-08.4).
 
 ## Metrics
@@ -25,7 +25,7 @@
 
 Active when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set (`LANGFUSE_HOST` empty means the EU cloud).
 
-- Each message is a trace and each LLM call a `generation` named after its step: model, tokens (thinking tokens included) and cost (`infrastructure/outbound/usage/prices.py`).
+- Each message is a trace and each LLM call a `generation` named after its step: model, tokens (thinking tokens included) and cost (`application/gateways/files/price_list_loader.py`).
 - **Tags and metadata (T-05.15):** the trace is tagged `profile:<name>`, `flow:<name>`, `client:<name>` and `hash:<first 12 characters of the profile hash>` (only the ones that are set); every generation and tool span carries `profile`, `flow`, `client` and `profile_hash` as metadata, and every generation also the `step`. The token of a client and the `inputs` are never sent as tags or metadata.
 - **The generations also carry the payload sent and the answer received, so the user's text and the prompts reach Langfuse.** Use a project you trust with them, or leave the keys empty.
 - Each MCP tool call is a `span` named after the tool, child of the message's root span, with the outcome, the duration (ms) and the tries as metadata, **no input and no output**, and level `ERROR` when the outcome is not `ok`.
@@ -56,7 +56,7 @@ What the user hears for a tool that failed is one honest sentence per kind, writ
 - A step whose answer says `retry` or `error` runs again up to the same limit.
 - When it still fails, `/session/message` answers `success = false` with a speakable apology in `response` and the technical reason in `message`.
 
-Categories (`application/support/llm/failure.py`): connection, timeout, rate limit, auth, not found, bad request, bad answer, unknown.
+Categories (`domain/operations/failure/failure_kind.py`): connection, timeout, rate limit, auth, not found, bad request, bad answer, reported error, unknown. The `error_code` of the answer is the kind in upper case (`AUTH`, `RATE_LIMIT`...); a request the domain refuses is `INVALID_REQUEST` and calls no model. A model answer the domain refuses is retried on the same model and then fails as `BAD_ANSWER` (it never goes to the fallback models).
 
 ## Debugging
 
@@ -68,5 +68,5 @@ See [debugging-the-flow.md](debugging-the-flow.md): follow one message step by s
 - The Dynamics tools were run only with scripted LLMs and a local fake of the service: nothing says yet how long a real message takes, what it costs or whether a job is followed to its result against the real service (the follow-up is code now and was tested with scripted servers only: T-07.9).
 
 - Sessions are lost on restart (see [api](../api/api.md)).
-- One real run since the four-flow redesign (2026-10-28, T-02.10): three messages on `gemini-3-flash-preview` through `tests/manual/chat_session.py`, 10 calls, 18,203 tokens, correct answers; the active profile could not finish that day (Google 503 "high demand" on `gemini-3.1-flash-lite`: a failing call is retried 3 times with no wait, and one failing message took minutes). The configured profile was never run on a whole message.
+- One real run since the four-flow redesign (2026-10-28, T-02.10): three messages on `gemini-3-flash-preview` through the manual chat script of the old layout (not ported), 10 calls, 18,203 tokens, correct answers; the active profile could not finish that day (Google 503 "high demand" on `gemini-3.1-flash-lite`: a failing call is retried 3 times with no wait, and one failing message took minutes). The configured profile was never run on a whole message.
 - stdio MCP servers (`fetch`, `filesystem`) are skipped with a warning, but the project manager is still told they exist, so it may plan an action that cannot run.

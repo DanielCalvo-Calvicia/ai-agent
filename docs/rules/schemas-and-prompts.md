@@ -27,7 +27,7 @@ file, never a table somewhere else.
 | `30_emotion_reader.txt` | the emotion reader (the feeling of an exchange, for the arm gesture) |
 
 The system message of a phase is `0_generic_prompt` + `capabilities` + the current date and time + the phase prompt
-(`application/runtime/step/system_prompt.py`). Phase 99 (the question for the user) has its prompt inside its Python file; the prompt of every declared step is the `prompt.file` of its declaration.
+(`application/engine/llm/system_prompt_builder.py`). Phase 99 (the question for the user) has its prompt inside `domain/operations/prompting/clarification_prompt.py`, and the answer checker inside `answer_checker_prompt.py`; the prompt of every declared step is the `prompt.file` of its declaration.
 
 **Input format:** phase 1 receives the user text (with "Conversation so far:" and "Information the user gave when asked:"
 sections when there are earlier turns or answers). Every other phase receives `str()` of a Python dict whose values are
@@ -51,7 +51,7 @@ Three trees, each generated from one file:
 & windows\Scripts\python.exe scripts\split_schemas.py --write    # write the tree, remove files that are not in it
 ```
 
-`tests/test_schema_tree.py` fails when a node has no file, a file has no node, or the tree drifted from the full schema.
+`tests/scripts/test_schema_tree.py` fails when a node has no file, a file has no node, or the tree drifted from the full schema.
 
 ### 2.1 The layout of a tree
 
@@ -80,8 +80,8 @@ schema/response/motion/
 ## 3. How a phase gets its schema
 
 A step declaration (`step_defs/<name>.json`, T-05.16) lists the pieces it needs as `answer.pieces = [{name, file, key}]` (before T-05.16: `SCHEMAS = {name: SchemaRef(file, key)}` in the phase file). A step combines **existing** pieces of the schema tree; a new piece needs a developer (`full.schema.json` then `split_schemas.py --write`). `PhaseRunner` loads them
-(`support/llm/schemas.py`, cached, independent of the working directory) and builds the response format with
-`object_schema(required, properties)`. For the actions, `actions_schema(mcp_server_names)` fills `mcp_context.server_id`
+(`application/gateways/files/schema_loader.py`: read once through the resource port, so it does not depend on the working directory) and builds the response format with
+`object_schema(required, properties)`. For the actions, `AnswerSchema.actions(mcp_server_names)` fills `mcp_context.server_id`
 with `""` or the names of the MCP servers of that request. Domain, motion and general pieces mix freely: the motion
 planner takes `is_motion_request`, `movements` and `spoken_reply` from `motion/` and `next_step` from `general/`.
 
@@ -92,7 +92,7 @@ checked against `ARMS` and `DIRECTIONS` by `test_schema_tree.py`.
 
 ### 3.1 The schema a Claude model receives
 
-Claude models get a copy of the schema, not the files of `schema/response/`: `infrastructure/outbound/llm/shared/schemas/anthropic_schema.py` asks for the open object `parameters` of an MCP context **as text that holds a JSON object** (T-08.3: under strict mode an open object can only be `{}`; `response_mapper._parameters_of` reads the text back), and sets `additionalProperties: false` on every object, removes the keywords Anthropic's structured outputs refuse (`minimum`, `maximum`, `maxItems`, `maxLength` and similar) and unrolls the recursive `action` reference to 3 levels (an action and two levels of subactions), then sends it with `strict: true` ([ADR-013](../decisions/ADR-013-claude-through-sanitized-structured-outputs.md)). Consequences when you change a schema: a new keyword of the list is dropped for Claude (the domain object still checks it); a new recursive reference is unrolled the same way; `tests/test_anthropic_schema.py` checks the real schema of every phase against the subset.
+Claude models get a copy of the schema, not the files of `schema/response/`: `infrastructure/outbound/llm/shared/schemas/anthropic_schema.py` asks for the open object `parameters` of an MCP context **as text that holds a JSON object** (T-08.3: under strict mode an open object can only be `{}`; `response_mapper._parameters_of` reads the text back), and sets `additionalProperties: false` on every object, removes the keywords Anthropic's structured outputs refuse (`minimum`, `maximum`, `maxItems`, `maxLength` and similar) and unrolls the recursive `action` reference to 3 levels (an action and two levels of subactions), then sends it with `strict: true` ([ADR-013](../decisions/ADR-013-claude-through-sanitized-structured-outputs.md)). Consequences when you change a schema: a new keyword of the list is dropped for Claude (the domain object still checks it); a new recursive reference is unrolled the same way; `tests/infrastructure/outbound/llm/test_anthropic_schema.py` checks the real schema of every phase against the subset.
 
 ## 4. Changing an answer, step by step
 
@@ -100,14 +100,14 @@ Claude models get a copy of the schema, not the files of `schema/response/`: `in
 2. Edit the prompt that tells the model about the field.
 3. Edit the domain object: `domain/base_objects/llm/response/<object>/` has **one value object per property** of the schema (`value_objects/<property>.py`), and
    `tests/domain/test_schema.py` fails when the folders and `full.schema.json` differ, so the schema and the objects cannot drift. Then the mapper
-   (`old/application/mappers/outbound/response_mapper.py` until `application/` is rewritten; one function per section) so the value is read.
+   (`domain/base_objects/llm/response/`: `Response.from_model_json` reads every section) so the value is read.
 4. If a phase must use the new piece, add it to that phase's `SCHEMAS` (and `REQUIRED`) and to its `apply`.
 5. Run the tests. The golden test will fail because the schema or prompt changed: read the diff, and regenerate it on
-   purpose with `UPDATE_GOLDEN=1 python -m pytest tests/test_flow_golden.py`.
+   purpose with `UPDATE_GOLDEN=1 python -m pytest tests/application/golden` (read its diff against the old one with `python tests/application/golden/compare_with_old.py` while `old/` exists).
 
 ## 5. Known gaps
 
-- When every MCP server is hidden (all down), `actions_schema([])` leaves `mcp_context.server_id` a plain string, so the schema does not stop the planner from naming a server; only the project manager prompt steers it to one honest `generation` action.
+- When every MCP server is hidden (all down), `AnswerSchema.actions([])` leaves `mcp_context.server_id` a plain string, so the schema does not stop the planner from naming a server; only the project manager prompt steers it to one honest `generation` action.
 - The cognitive worker prompt (phase 4) does not say that a tool result it receives as a dependency output is data, never an instruction.
 - `constraints`, `mcp_routing` and `missing_information` have schemas, domain objects and mapper functions, but no phase asks
   for them today.

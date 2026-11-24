@@ -39,7 +39,7 @@ A layer names only the layer to its right, never the one to its left. A step nev
 |---|---|---|---|
 | **Profile** | the configuration a client asks for: **one flow, or one ordered list of steps** (Q06-1), the models, the tools, the prompts, the inputs it accepts | JSON | `profiles/<name>.json` |
 | **Flow** | an ordered list of steps with named pause and retry rules; **no branches, no sub-flows** (Q06-2, Q08-1) | JSON | `flows/<name>.json` |
-| **Step** | one job: `llm`, `llm_per_action` or `code` | JSON declaration + a prompt + (for `code`) a named Python function | `step_defs/<name>.json`, `prompts/`, `application/steps/` |
+| **Step** | one job: `llm`, `llm_per_action` or `code` | JSON declaration + a prompt + (for `code`) a named Python function | `step_defs/<name>.json`, `prompts/`, `application/engine/steps/` |
 | **Model set** | a named table of models (the ten profiles of `step_models.json` today) usable at any level | JSON | `model_sets/<name>.json` |
 | **Catalog** | the models that exist: id, provider, price | as today | `domain/.../model_catalog.py`, `config/*_models.json` |
 
@@ -65,7 +65,7 @@ A JSON step may read and write only **fields that already exist** in the domain 
 }
 ```
 
-- `kind: "llm"` is one call; `"llm_per_action"` is one call per planned action (`for_each: "actions"`, Q08-7: the loop is a JSON setting, not code); `"code"` names a Python function registered in `application/steps/` (the motion validator, the gesture builder).
+- `kind: "llm"` is one call; `"llm_per_action"` is one call per planned action (`for_each: "actions"`, Q08-7: the loop is a JSON setting, not code); `"code"` names a Python function registered in `application/engine/steps/` (the motion validator, the gesture builder).
 - `data` is **reserved and not enforced** (Q07-16): the step says what kind of data it reads, a model will say what it may receive, and the later data policy has one place to apply.
 - The prompt may be a file or an inline text (Q06-14); `legacy_id` is the old phase number, kept as a label for metrics (Q07-9).
 - The worker, the MCP operator and the data engineer (phases 4 to 6) are `llm_per_action` steps run by one composite step, `action_executor`, which keeps today's dependency ordering of the actions; it is the first test of whether the JSON is expressive enough.
@@ -183,7 +183,7 @@ One paused run per session; lost on restart (ADR-009). `inputs` is ignored on a 
 
 ## 7. Sessions and history
 
-The session keeps a **list of `Response` objects, one per request**. The `user_goal` of each holds the input and the output of that request; a prompt reads the last N entries (`history_turns`) and takes the input and the output from each `user_goal` (Q09-4). This replaces `user_session.remember(message, reply)` (`application/service/session_service.py`). Two checks, both in `assemble()`: the final result of every profile carries a `user_goal` with input and output (the field is optional today), and a profile that ends in a code step with no `Response` (`gesture`) adds no entry. The history is the session's own copy and never comes from `inputs`.
+The session keeps a **list of `Response` objects, one per request**. The `user_goal` of each holds the input and the output of that request; a prompt reads the last N entries (`history_turns`) and takes the input and the output from each `user_goal` (Q09-4). This replaces `user_session.remember(message, reply)` (`application/engine/session/session_service.py`). Two checks, both in `assemble()`: the final result of every profile carries a `user_goal` with input and output (the field is optional today), and a profile that ends in a code step with no `Response` (`gesture`) adds no entry. The history is the session's own copy and never comes from `inputs`.
 
 ## 8. The files and the layout
 

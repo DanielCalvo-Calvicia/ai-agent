@@ -55,3 +55,5 @@ Dropped from the first plan: `StepDefinition`, `StepInfo`, `retry_rule`, `result
 ## Open points
 
 The `old/` reference may be refined later (Q12-10). The redesign of `application/` and `infrastructure/` is a later epic.
+
+*Note 2026-11-18 (T-10.20):* the domain has 197 modules and 1992 tests: the application asked for `ToolAnswer`, `FlowState.items_to_ask` and `take_inputs`, `Movement.from_model_item` and `Request.for_step` (requests R1 to R5 of the layout of T-10); `Response.to_dict` was proved to be the sections only (R6).

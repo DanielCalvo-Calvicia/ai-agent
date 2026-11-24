@@ -1,6 +1,6 @@
 # mcps/
 
-One JSON file per group of MCP (Model Context Protocol) servers the agent may call as tools. Read at start by `infrastructure/outbound/mcp/config/loader.py`. A **profile** decides which of these servers a step may use (`tools` in [profiles/README.md](../profiles/README.md)); this folder only says **what exists and how to reach it**.
+One JSON file per group of MCP (Model Context Protocol) servers the agent may call as tools. Read at start by `infrastructure/outbound/config/file_config_source.py` (all of them, `${NAME}` expanded) and made into domain servers; `infrastructure/outbound/mcp/reachable_servers.py` leaves out, with a log line, the ones this client cannot use (a type it does not speak, a URL whose variable is not set, a job protocol that does not exist). A **profile** decides which of these servers a step may use (`tools` in [profiles/README.md](../profiles/README.md)); this folder only says **what exists and how to reach it**.
 
 This folder is not read through the configuration source of the other four (no `schema_version`, no `name` check), and **a file whose name starts with `_` is still loaded** here (it is not skipped as in `profiles/` or `flows/`). To disable a server, move the file out of the folder or remove its `url` variable.
 
