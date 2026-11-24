@@ -1,0 +1,51 @@
+from dataclasses import dataclass
+from typing import Optional
+
+from application.ports.outbound.clock_port import ClockPort
+from application.ports.outbound.config_source_port import ConfigSourcePort
+from application.ports.outbound.ids_port import IdsPort
+from application.ports.outbound.llm_port import LLMOutboundPort
+from application.ports.outbound.random_port import RandomPort
+from application.ports.outbound.resource_port import ResourcePort
+from application.ports.outbound.settings_port import SettingsPort
+from application.ports.outbound.usage_reporter_port import UsageReporterPort
+from infrastructure.outbound.clock.system_clock import SystemClock
+from infrastructure.outbound.config.environment_settings import EnvironmentSettings
+from infrastructure.outbound.config.file_config_source import FileConfigSource
+from infrastructure.outbound.config.file_resources import FileResources
+from infrastructure.outbound.ids.uuid_ids import UuidIds
+from infrastructure.outbound.llm.shared.providers.config import LLMConfig
+from infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
+from infrastructure.outbound.random.system_random import SystemRandom
+from infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
+
+
+# Used by: `ApplicationServices`, `create_app()`, `CheckAgent`, `load_tables()`, `ProfileRuns`, `main()`; the tests also use it.
+# Path: composition_root/application_services.py, composition_root/create_app.py, scripts/check_agent.py, scripts/model_tables.py, scripts/run_profile.py
+# Used for: One adapter for every outbound port that does not depend on what was assembled (the MCP tools do: `McpAdapters`).
+@dataclass(frozen=True)
+class OutboundAdapters:
+    """One adapter for every outbound port that does not depend on what was assembled (the MCP tools do: `McpAdapters`). `real` builds the ones the service runs with;
+    a test builds this with a fake for each."""
+    settings: SettingsPort
+    resources: ResourcePort
+    config_source: ConfigSourcePort
+    clock: ClockPort
+    ids: IdsPort
+    random: RandomPort
+    llm: LLMOutboundPort
+    usage_reporter: Optional[UsageReporterPort] = None       # None unless the LANGFUSE_* keys are set
+
+    @classmethod
+    def real(cls, root: str) -> "OutboundAdapters":
+        settings = EnvironmentSettings()
+        return cls(
+            settings=settings,
+            resources=FileResources(root),
+            config_source=FileConfigSource(root, settings),
+            clock=SystemClock(),
+            ids=UuidIds(),
+            random=SystemRandom(),
+            llm=VercelAIAdapter(LLMConfig.from_settings(settings)),
+            usage_reporter=LangfuseUsageReporter.from_settings(settings),
+        )

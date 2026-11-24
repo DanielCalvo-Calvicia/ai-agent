@@ -1,0 +1,3704 @@
+{
+  "action_with_subactions": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "plan my day"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\", \"subactions\": [{\"id\": \"1.1\", \"description\": \"step 1.1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"1.2\", \"description\": \"step 1.2\", \"action_type\": \"analysis\", \"dependencies\": [\"1.1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}]}, {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1.1\", \"description\": \"step 1.1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1.2\", \"description\": \"step 1.2\", \"action_type\": \"analysis\", \"dependencies\": [\"1.1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {\"1.1\": \"out-p4-1.1\"}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\", \"subactions\": [{\"id\": \"1.1\", \"description\": \"step 1.1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-1.1\", \"error\": \"\"}, {\"id\": \"1.2\", \"description\": \"step 1.2\", \"action_type\": \"analysis\", \"dependencies\": [\"1.1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-1.2\", \"error\": \"\"}]}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {}, \"subaction_outputs\": {\"1.1\": \"out-p4-1.1\", \"1.2\": \"out-p4-1.2\"}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {\"1\": \"out-p4-1\"}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"plan my day\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-1\", \"error\": \"\", \"subactions\": [{\"id\": \"1.1\", \"description\": \"step 1.1\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-1.1\", \"error\": \"\"}, {\"id\": \"1.2\", \"description\": \"step 1.2\", \"action_type\": \"analysis\", \"dependencies\": [\"1.1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-1.2\", \"error\": \"\"}]}, {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-2\", \"error\": \"\"}], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"plan my day\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 40,
+          "prompt": 80,
+          "requests": 8,
+          "total": 120
+        }
+      },
+      "by_phase": {
+        "cognitive_worker": {
+          "gemini-3.6-flash": {
+            "completion": 20,
+            "prompt": 40,
+            "requests": 4,
+            "total": 60
+          }
+        },
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1.1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1.2",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "2",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 45,
+      "total_prompt_tokens": 90,
+      "total_requests": 9,
+      "total_tokens": 135
+    },
+    "reply": "final answer"
+  },
+  "communication_goes_to_the_conversation_flow": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "hello there"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 4096,
+        "system_prompt_sha": "99aabdca21701d0c13e6f83bf179b43129a25b97a77fbbc8a23d4b07f5f3d081",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"communication\", \"type\": \"generation\", \"complexity\": \"low\"}, \"actions\": null, \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        }
+      },
+      "by_phase": {
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 15,
+      "total_prompt_tokens": 30,
+      "total_requests": 3,
+      "total_tokens": 45
+    },
+    "reply": "final answer"
+  },
+  "full_path_with_mcp": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "what is the weather"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"go\"}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "phase5_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 4722,
+        "system_prompt_sha": "f110dbbc88593cee5f2fd0aba7e96dd346ce0823bc5c76747c10d0155a515616",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}], \"safety_and_validation\": {\"sensitive\": false, \"requires_confirmation\": false}, \"dependency_outputs\": {\"a1\": \"out-p4-a1\"}}"
+      },
+      {
+        "format": "phase6_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3990,
+        "system_prompt_sha": "67ad43e96981cc93a50addecaf43f18cdf313017ceff6d68b46da29620ebb3dc",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"out-p5-a2\", \"error\": \"\"}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"what is the weather\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-a1\", \"error\": \"\"}, {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"out-p6-a2\", \"error\": \"\"}], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"what is the weather\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        },
+        "gemini-3.6-flash": {
+          "completion": 30,
+          "prompt": 60,
+          "requests": 6,
+          "total": 90
+        }
+      },
+      "by_phase": {
+        "cognitive_worker": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "data_engineer": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "mcp_operator": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "a1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "a2",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 5,
+          "phase_name": "mcp_operator",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "a2",
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 6,
+          "phase_name": "data_engineer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 40,
+      "total_prompt_tokens": 80,
+      "total_requests": 8,
+      "total_tokens": 120
+    },
+    "reply": "final answer"
+  },
+  "mcp_blocked_by_confirmation": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "read my files"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"go\"}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"read my files\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-a1\", \"error\": \"\"}, {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"Execution blocked: requires user confirmation before running MCP tools.\"}], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"read my files\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 25,
+          "prompt": 50,
+          "requests": 5,
+          "total": 75
+        }
+      },
+      "by_phase": {
+        "cognitive_worker": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "a1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 30,
+      "total_prompt_tokens": 60,
+      "total_requests": 6,
+      "total_tokens": 90
+    },
+    "reply": "final answer"
+  },
+  "mcp_result_feeds_a_cognitive_action": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "tell me if I need an umbrella"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      },
+      {
+        "format": "phase5_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 4722,
+        "system_prompt_sha": "f110dbbc88593cee5f2fd0aba7e96dd346ce0823bc5c76747c10d0155a515616",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}], \"safety_and_validation\": {\"sensitive\": false, \"requires_confirmation\": false}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "phase6_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3990,
+        "system_prompt_sha": "67ad43e96981cc93a50addecaf43f18cdf313017ceff6d68b46da29620ebb3dc",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"out-p5-1\", \"error\": \"\"}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {\"1\": \"out-p6-1\"}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"tell me if I need an umbrella\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-2\", \"error\": \"\"}, {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"out-p6-1\", \"error\": \"\"}], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"tell me if I need an umbrella\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        },
+        "gemini-3.6-flash": {
+          "completion": 30,
+          "prompt": 60,
+          "requests": 6,
+          "total": 90
+        }
+      },
+      "by_phase": {
+        "cognitive_worker": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "data_engineer": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "mcp_operator": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 5,
+          "phase_name": "mcp_operator",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1",
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 6,
+          "phase_name": "data_engineer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "2",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 40,
+      "total_prompt_tokens": 80,
+      "total_requests": 8,
+      "total_tokens": 120
+    },
+    "reply": "final answer"
+  },
+  "mcp_tool_fails_then_dependents_are_skipped": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "tell me if I need an umbrella"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"3\", \"description\": \"step 3\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      },
+      {
+        "format": "phase5_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 4722,
+        "system_prompt_sha": "f110dbbc88593cee5f2fd0aba7e96dd346ce0823bc5c76747c10d0155a515616",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}], \"safety_and_validation\": {\"sensitive\": false, \"requires_confirmation\": false}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "phase5_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 4722,
+        "system_prompt_sha": "f110dbbc88593cee5f2fd0aba7e96dd346ce0823bc5c76747c10d0155a515616",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}], \"safety_and_validation\": {\"sensitive\": false, \"requires_confirmation\": false}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "phase5_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 4722,
+        "system_prompt_sha": "f110dbbc88593cee5f2fd0aba7e96dd346ce0823bc5c76747c10d0155a515616",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}], \"safety_and_validation\": {\"sensitive\": false, \"requires_confirmation\": false}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"3\", \"description\": \"step 3\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"tell me if I need an umbrella\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"tool unavailable\"}, {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"1\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"The step was skipped because a step it needs failed: 1.\"}, {\"id\": \"3\", \"description\": \"step 3\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-3\", \"error\": \"\"}], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"tell me if I need an umbrella\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 40,
+          "prompt": 80,
+          "requests": 8,
+          "total": 120
+        }
+      },
+      "by_phase": {
+        "cognitive_worker": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "mcp_operator": {
+          "gemini-3.6-flash": {
+            "completion": 15,
+            "prompt": 30,
+            "requests": 3,
+            "total": 45
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 5,
+          "phase_name": "mcp_operator",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 5,
+          "phase_name": "mcp_operator",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "1",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 5,
+          "phase_name": "mcp_operator",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "3",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 45,
+      "total_prompt_tokens": 90,
+      "total_requests": 9,
+      "total_tokens": 135
+    },
+    "reply": "final answer"
+  },
+  "movement_goes_to_the_movement_flow_and_is_announced": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "raise your left arm a quarter turn"
+      },
+      {
+        "format": "motion_planner_phase20_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "44d4859dcb6742b134af4eabe11eee8ad41252ba90aaf877c9cc15873556b34b",
+        "seed": null,
+        "system_prompt_len": 5687,
+        "system_prompt_sha": "3d4d3c3f638407eadd0993163bdf3aa0dcedad1e3f568065b64b4800607fb086",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "raise your left arm a quarter turn"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "motion_planner": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 20,
+          "phase_name": "motion_planner",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 10,
+      "total_prompt_tokens": 20,
+      "total_requests": 2,
+      "total_tokens": 30
+    },
+    "reply": "Turning my left arm 90 degrees."
+  },
+  "movement_that_brain_does_not_want_spoken": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "raise your left arm a quarter turn"
+      },
+      {
+        "format": "motion_planner_phase20_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "44d4859dcb6742b134af4eabe11eee8ad41252ba90aaf877c9cc15873556b34b",
+        "seed": null,
+        "system_prompt_len": 5687,
+        "system_prompt_sha": "3d4d3c3f638407eadd0993163bdf3aa0dcedad1e3f568065b64b4800607fb086",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "raise your left arm a quarter turn"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "motion_planner": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 20,
+          "phase_name": "motion_planner",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 10,
+      "total_prompt_tokens": 20,
+      "total_requests": 2,
+      "total_tokens": 30
+    },
+    "reply": ""
+  },
+  "no_actions": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "hello"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 20,
+          "prompt": 40,
+          "requests": 4,
+          "total": 60
+        }
+      },
+      "by_phase": {
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 25,
+      "total_prompt_tokens": 50,
+      "total_requests": 5,
+      "total_tokens": 75
+    },
+    "reply": "final answer"
+  },
+  "pause_after_gatekeeper": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "delete everything"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"a1\", \"description\": \"think\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"a2\", \"description\": \"call tool\", \"action_type\": \"mcp_tool_call\", \"dependencies\": [\"a1\"], \"mcp_context\": {\"server_id\": \"aws_microservice\", \"tool_name\": \"get_weather\", \"parameters\": {\"city\": \"Madrid\"}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"go\"}}"
+      },
+      {
+        "format": "<text>",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": []
+        },
+        "max_tokens": 2000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "seed": null,
+        "system_prompt_len": 172,
+        "system_prompt_sha": "4500b960fd9681097d6d1adca2e5d17d7fe28725d8020d6cf19f4cc3cb85f89c",
+        "temperature": 0.7,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "The following information is required from the user:\n- destructive"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        },
+        "gemini-3.6-flash": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        }
+      },
+      "by_phase": {
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "user_clarification": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 99,
+          "phase_name": "user_clarification",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 20,
+      "total_prompt_tokens": 40,
+      "total_requests": 4,
+      "total_tokens": 60
+    },
+    "reply": "Please tell me the missing details."
+  },
+  "pause_after_project_manager": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "send it"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "<text>",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": []
+        },
+        "max_tokens": 2000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "seed": null,
+        "system_prompt_len": 172,
+        "system_prompt_sha": "4500b960fd9681097d6d1adca2e5d17d7fe28725d8020d6cf19f4cc3cb85f89c",
+        "temperature": 0.7,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "The following information is required from the user:\n- who is the recipient?\n- recipient"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        },
+        "gemini-3.6-flash": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "user_clarification": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 99,
+          "phase_name": "user_clarification",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 15,
+      "total_prompt_tokens": 30,
+      "total_requests": 3,
+      "total_tokens": 45
+    },
+    "reply": "Please tell me the missing details."
+  },
+  "pause_after_triage": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "do the thing"
+      },
+      {
+        "format": "<text>",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": []
+        },
+        "max_tokens": 2000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "seed": null,
+        "system_prompt_len": 172,
+        "system_prompt_sha": "4500b960fd9681097d6d1adca2e5d17d7fe28725d8020d6cf19f4cc3cb85f89c",
+        "temperature": 0.7,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "The following information is required from the user:\n- What do you want me to do?"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        }
+      },
+      "by_phase": {
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "user_clarification": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 99,
+          "phase_name": "user_clarification",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 10,
+      "total_prompt_tokens": 20,
+      "total_requests": 2,
+      "total_tokens": 30
+    },
+    "reply": "Please tell me the missing details."
+  },
+  "pause_without_details": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "do the thing"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 10,
+      "total_prompt_tokens": 20,
+      "total_requests": 2,
+      "total_tokens": 30
+    },
+    "reply": "Additional information is required to proceed. Please provide more details."
+  },
+  "profile_chat": {
+    "calls": [
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 4096,
+        "system_prompt_sha": "99aabdca21701d0c13e6f83bf179b43129a25b97a77fbbc8a23d4b07f5f3d081",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"communication\", \"type\": \"generation\", \"complexity\": \"low\"}, \"actions\": null, \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "claude-haiku-4-5": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        }
+      },
+      "by_phase": {
+        "draft_writer": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 10,
+      "total_prompt_tokens": 20,
+      "total_requests": 2,
+      "total_tokens": 30
+    },
+    "reply": "final answer"
+  },
+  "profile_dynamics_fast": {
+    "calls": [
+      {
+        "format": "tool_selector_phase50_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "7fb56b1ea3a57e7980911f29757b5486f1e22fdea7148a445691a3244d5a3111",
+        "seed": null,
+        "system_prompt_len": 6977,
+        "system_prompt_sha": "01a539eca2eb614c1e44bb0cea57aabdc8a59e06791ecabc1cf5e52ff8b8153e",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"communication\", \"type\": \"generation\", \"complexity\": \"low\"}, \"available_mcp_servers\": []}"
+      },
+      {
+        "format": "answer_writer_phase51_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6444,
+        "system_prompt_sha": "b79f8450b64542fd55e8e92c2e48813e208f9aaebe9f7e92bd4a01b24b60a246",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"communication\", \"type\": \"generation\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"1\", \"description\": \"Greet the user back, briefly.\", \"action_type\": \"generation\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"constraints\": null}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "claude-haiku-4-5": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        }
+      },
+      "by_phase": {
+        "answer_writer": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "tool_selector": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 50,
+          "phase_name": "tool_selector",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 51,
+          "phase_name": "answer_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 10,
+      "total_prompt_tokens": 20,
+      "total_requests": 2,
+      "total_tokens": 30
+    },
+    "reply": "Hello! How can I help?"
+  },
+  "profile_dynamics_fast_triage": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "hello there"
+      },
+      {
+        "format": "tool_selector_phase50_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "7fb56b1ea3a57e7980911f29757b5486f1e22fdea7148a445691a3244d5a3111",
+        "seed": null,
+        "system_prompt_len": 6977,
+        "system_prompt_sha": "01a539eca2eb614c1e44bb0cea57aabdc8a59e06791ecabc1cf5e52ff8b8153e",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"communication\", \"type\": \"generation\", \"complexity\": \"low\"}, \"available_mcp_servers\": []}"
+      },
+      {
+        "format": "answer_writer_phase51_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6444,
+        "system_prompt_sha": "b79f8450b64542fd55e8e92c2e48813e208f9aaebe9f7e92bd4a01b24b60a246",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello there\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"communication\", \"type\": \"generation\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"1\", \"description\": \"Greet the user back, briefly.\", \"action_type\": \"generation\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"constraints\": null}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "claude-haiku-4-5": {
+          "completion": 15,
+          "prompt": 30,
+          "requests": 3,
+          "total": 45
+        }
+      },
+      "by_phase": {
+        "answer_writer": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "tool_selector": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 50,
+          "phase_name": "tool_selector",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 51,
+          "phase_name": "answer_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 15,
+      "total_prompt_tokens": 30,
+      "total_requests": 3,
+      "total_tokens": 45
+    },
+    "reply": "Hello! How can I help?"
+  },
+  "profile_gesture": {
+    "calls": [
+      {
+        "format": "emotion_reader_phase30_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "f000c4ee1017b3fdcd7651f498d6bd500d6abc45e3d0e88470fb01e9b5d73043",
+        "seed": null,
+        "system_prompt_len": 4243,
+        "system_prompt_sha": "7394141c62f23b8b44eea2bff9af59b852619a0b85a12796112efa1c853c2e31",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "What the user said:\nhello there\n\nWhat the robot answers:\nHello! How can I help you today?"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "emotion_reader": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 30,
+          "phase_name": "emotion_reader",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 5,
+      "total_prompt_tokens": 10,
+      "total_requests": 1,
+      "total_tokens": 15
+    },
+    "reply": ""
+  },
+  "profile_identification": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "hello there"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 5,
+      "total_prompt_tokens": 10,
+      "total_requests": 1,
+      "total_tokens": 15
+    },
+    "reply": ""
+  },
+  "profile_movement": {
+    "calls": [
+      {
+        "format": "motion_planner_phase20_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "44d4859dcb6742b134af4eabe11eee8ad41252ba90aaf877c9cc15873556b34b",
+        "seed": null,
+        "system_prompt_len": 5687,
+        "system_prompt_sha": "3d4d3c3f638407eadd0993163bdf3aa0dcedad1e3f568065b64b4800607fb086",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "raise your left arm a quarter turn"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        }
+      },
+      "by_phase": {
+        "motion_planner": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 20,
+          "phase_name": "motion_planner",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 5,
+      "total_prompt_tokens": 10,
+      "total_requests": 1,
+      "total_tokens": 15
+    },
+    "reply": "Turning my left arm 90 degrees."
+  },
+  "profile_special": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "hello"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-sonnet-5-5",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-haiku-4-5",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-sonnet-5-5",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "claude-sonnet-5-5",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"hello\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "claude-haiku-4-5": {
+          "completion": 10,
+          "prompt": 20,
+          "requests": 2,
+          "total": 30
+        },
+        "claude-sonnet-5-5": {
+          "completion": 15,
+          "prompt": 30,
+          "requests": 3,
+          "total": 45
+        }
+      },
+      "by_phase": {
+        "draft_writer": {
+          "claude-sonnet-5-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "claude-sonnet-5-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "claude-sonnet-5-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "claude-haiku-4-5": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-sonnet-5-5",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-haiku-4-5",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-sonnet-5-5",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "claude-sonnet-5-5",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 25,
+      "total_prompt_tokens": 50,
+      "total_requests": 5,
+      "total_tokens": 75
+    },
+    "reply": "final answer"
+  },
+  "unknown_and_circular_dependencies": {
+    "calls": [
+      {
+        "format": "triage_specialist_phase1_response_format",
+        "intent": {
+          "confidence": 1.0,
+          "primary": "clarification_request",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.1-flash-lite",
+        "reasoning": "None",
+        "schema_sha": "d6b3ecff99bbab3abfc35d5a58ccef96e90a296bab320f00520283454bafb161",
+        "seed": null,
+        "system_prompt_len": 6555,
+        "system_prompt_sha": "7295a77d1726b0abc6d45aa4859dc4a3ffdaaacd2d462e389683897945ae8a10",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "do it"
+      },
+      {
+        "format": "project_manager_phase2_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "481c93c6013cdc3882a717292063a81f361bb46c5cd04833a8d1638b9cf407c3",
+        "seed": null,
+        "system_prompt_len": 7959,
+        "system_prompt_sha": "0f1f6c6a2c2ea8f082d8c550296597d358af05517f37e08193d55c41b74d0abe",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"available_mcp_servers\": [{\"name\": \"aws_microservice\", \"tools\": []}]}"
+      },
+      {
+        "format": "safety_quality_gatekeeper_phase3_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "60be9fff021c79ce230339ae0da57527504778cf03aa4285241483b61f01070e",
+        "seed": null,
+        "system_prompt_len": 4589,
+        "system_prompt_sha": "e52184fcc71efd36d8d79dd685322e2c52411680f69186cf30f63fc5ad84c4b3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"actions\": [{\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"analysis\", \"dependencies\": [\"9\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"3\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"3\", \"description\": \"step 3\", \"action_type\": \"analysis\", \"dependencies\": [\"2\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, {\"id\": \"4\", \"description\": \"step 4\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}], \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true}}"
+      },
+      {
+        "format": "phase4_single_action_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": []
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "18fe8573d8a9f260a671fa2eab4371f1b17ff98341a9883e54c560f3932cf271",
+        "seed": null,
+        "system_prompt_len": 3928,
+        "system_prompt_sha": "54c96f022e3e276b1a6f3a989ce58eb7d4d6e54f51121a7dc52618b9f698927f",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"action\": {\"id\": \"4\", \"description\": \"step 4\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"\"}, \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"dependency_outputs\": {}}"
+      },
+      {
+        "format": "draft_writer_phase7_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "bbe08f1c92d789b4ce521e7fc8786fd56a525623386354344d4ebdfc612eebc9",
+        "seed": null,
+        "system_prompt_len": 6119,
+        "system_prompt_sha": "a1137c2aaee1030654a0b94a4eeee30d265cd10f89bd7e5669be8701c8db37ab",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"do it\", \"user_goal\": {\"summary\": \"goal summary\", \"expected_outcome\": \"initial outcome\"}, \"task_category\": {\"domain\": \"system\", \"type\": \"analysis\", \"complexity\": \"low\"}, \"actions\": [{\"id\": \"1\", \"description\": \"step 1\", \"action_type\": \"analysis\", \"dependencies\": [\"9\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"The step depends on unknown steps: 9.\"}, {\"id\": \"2\", \"description\": \"step 2\", \"action_type\": \"analysis\", \"dependencies\": [\"3\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"The step could not run: circular or unknown dependencies.\"}, {\"id\": \"3\", \"description\": \"step 3\", \"action_type\": \"analysis\", \"dependencies\": [\"2\"], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"\", \"error\": \"The step could not run: circular or unknown dependencies.\"}, {\"id\": \"4\", \"description\": \"step 4\", \"action_type\": \"analysis\", \"dependencies\": [], \"mcp_context\": {\"server_id\": \"\", \"tool_name\": \"\", \"parameters\": {}}, \"required_inputs\": [], \"output\": \"out-p4-4\", \"error\": \"\"}], \"constraints\": null}"
+      },
+      {
+        "format": "editor_in_chief_phase8_response_format",
+        "intent": {
+          "confidence": 0.9,
+          "primary": "decision_support",
+          "secondary": [
+            "information_request"
+          ]
+        },
+        "max_tokens": 10000,
+        "model": "gemini-3.6-flash",
+        "reasoning": "None",
+        "schema_sha": "5cb5aad982bc0d9e94c099fa2ec75d6b1d4340a7fa8c7881ad499298b95daccb",
+        "seed": null,
+        "system_prompt_len": 4498,
+        "system_prompt_sha": "80ca47f50d6d467fb50e326a77d43c613f8b51fd944a5a909a5dbc637e1285c3",
+        "temperature": 1.0,
+        "tools": "[]",
+        "top_p": null,
+        "user_message": "{\"user_message\": \"do it\", \"user_goal\": {\"summary\": \"s\", \"expected_outcome\": \"draft answer\"}, \"constraints\": null, \"next_step\": {\"status\": \"proceed\", \"ready_to_execute\": true, \"recommended_action\": \"run\"}}"
+      }
+    ],
+    "metrics": {
+      "by_model": {
+        "gemini-3.1-flash-lite": {
+          "completion": 5,
+          "prompt": 10,
+          "requests": 1,
+          "total": 15
+        },
+        "gemini-3.6-flash": {
+          "completion": 25,
+          "prompt": 50,
+          "requests": 5,
+          "total": 75
+        }
+      },
+      "by_phase": {
+        "cognitive_worker": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "draft_writer": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "editor_in_chief": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "project_manager": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "safety_quality_gatekeeper": {
+          "gemini-3.6-flash": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        },
+        "triage_specialist": {
+          "gemini-3.1-flash-lite": {
+            "completion": 5,
+            "prompt": 10,
+            "requests": 1,
+            "total": 15
+          }
+        }
+      },
+      "request_log": [
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.1-flash-lite",
+          "phase_id": 1,
+          "phase_name": "triage_specialist",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 2,
+          "phase_name": "project_manager",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 3,
+          "phase_name": "safety_quality_gatekeeper",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": "4",
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 4,
+          "phase_name": "cognitive_worker",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 7,
+          "phase_name": "draft_writer",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        },
+        {
+          "action_id": null,
+          "completion_tokens": 5,
+          "model": "gemini-3.6-flash",
+          "phase_id": 8,
+          "phase_name": "editor_in_chief",
+          "prompt_tokens": 10,
+          "total_tokens": 15
+        }
+      ],
+      "tool_calls": [],
+      "total_completion_tokens": 30,
+      "total_prompt_tokens": 60,
+      "total_requests": 6,
+      "total_tokens": 90
+    },
+    "reply": "final answer"
+  }
+}

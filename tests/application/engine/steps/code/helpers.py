@@ -1,0 +1,119 @@
+"""What the tests of the code steps build: the context of a code step over fakes, plans of actions, and answers of a model for one action."""
+import json
+
+from application.dtos.outbound.llm import Response
+from application.gateways.clock.current_date_text import CurrentDateText
+from domain.operations.models.model_chooser import ModelChooser
+from application.engine.llm.request_builder import RequestBuilder
+from application.engine.llm.schemas.answer_schema import AnswerSchema
+from application.gateways.files.schema_loader import SchemaLoader
+from application.engine.llm.step_caller import StepCaller
+from application.engine.llm.system_prompt_builder import SystemPromptBuilder
+from application.gateways.settings.agent_settings import AgentSettings
+from application.engine.steps.code.code_step_context import CodeStepContext
+from domain.operations.prompting.model_input_text import ModelInputText
+from application.gateways.tools.context_tool_activity import ContextToolActivity
+from application.gateways.tools.tool_servers import ToolServers
+from domain.base_objects.llm.response.action.action import Action
+from domain.base_objects.model_set.model_set import ModelSet
+from domain.base_objects.profile.profile import Profile
+from tests.application.fakes import FakeRandom, FakeSettings, RepositoryResources, ScriptedLLM
+from tests.application.engine.llm.helpers import Chain
+from tests.application.engine.steps.helpers import ROOT, USAGE, step
+
+STEPS = {name: step(name) for name in ("cognitive_worker", "mcp_operator", "data_engineer")}
+SERVER = "dynamics_microservice"
+
+
+def action(id="a1", description="do it", action_type=None, tool=None, parameters=None, dependencies=None, subactions=None, server=SERVER):
+    """An action of a plan. A tool call has its tool and its arguments."""
+    built = Action.of(
+        id,
+        description,
+        action_type or ("mcp_tool_call" if tool else "analysis"),
+        server if tool else None,
+        tool,
+        parameters if tool else None,
+        dependencies,
+    )
+    if subactions:
+        built.subactions = {sub.id.value: sub for sub in subactions}
+    return built
+
+
+def tool_action(id="a1", tool="customer_orders", parameters=None, **action_options):
+    return action(id, tool=tool, parameters=parameters or {"customer": "C1"}, **action_options)
+
+
+def answer_for(output=None, error=None, id="a1"):
+    """What a model answers for one action: the actions schema with its output or its error."""
+    action_answer = {"id": id, "description": "x", "action_type": "analysis"}
+    if output is not None:
+        action_answer["output"] = output
+    if error is not None:
+        action_answer["error"] = error
+    return Response.from_model_json({"actions": [action_answer]}, USAGE)
+
+
+def nothing_answer():
+    return Response.from_model_json({"actions": []}, USAGE)
+
+
+class Parts:
+    """A context of a code step with every fake kept for the test to read."""
+
+    settings: FakeSettings
+    llm: ScriptedLLM
+    chain: Chain
+    caller: StepCaller
+    tools: object
+    activity: ContextToolActivity
+    servers: ToolServers
+    random: FakeRandom
+    context: CodeStepContext
+
+    def __init__(self, llm=None, tools=None, settings=None, steps=None, max_mcp_calls=None, server_names=(SERVER,), llm_with_activity=None):
+        self.settings = settings or FakeSettings({"AI_AGENT_RETRY_WAIT_SECONDS": "0"})
+        self.llm = llm if llm is not None else ScriptedLLM()
+        self.chain = Chain(self.llm, self.settings)
+        resources = RepositoryResources()
+        sets = {"proven": ModelSet.from_file(
+            "proven",
+            json.loads((ROOT / "model_sets" / "proven.json").read_text(encoding="utf-8")),
+        )}
+        chooser = ModelChooser(
+            Profile.from_dict({"flow": "special", "models": "proven"}, "default"),
+            sets,
+        )
+        loader = SchemaLoader(resources)
+        self.caller = StepCaller(
+            chooser,
+            RequestBuilder(SystemPromptBuilder(
+                resources,
+                CurrentDateText(self.chain.clock),
+            )),
+            self.chain.caller,
+            AnswerSchema(loader),
+            "special",
+            server_names=server_names,
+        )
+        self.tools = tools
+        self.activity = ContextToolActivity()
+        self.servers = ToolServers(server_names, tools)
+        self.random = FakeRandom(1)
+        self.context = CodeStepContext(
+            self.caller,
+            self.servers,
+            tools,
+            self.activity,
+            self.chain.metrics,
+            AgentSettings(self.settings),
+            ModelInputText(),
+            steps or STEPS,
+            max_mcp_calls,
+            self.random,
+        )
+
+    @property
+    def metrics(self):
+        return self.chain.metrics

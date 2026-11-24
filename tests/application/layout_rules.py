@@ -1,0 +1,708 @@
+"""The rules of the layout of `application/`, shared by the guard tests of T-10.2.
+
+The layout is `docs/tasks/T-10_application-layer/application-layout.md`; this file is its executable form: the table of layers, the shape of every
+folder, the ports, the purity and the log calls. It works as `tests/domain/layout_rules.py` does: every `*_violations` function takes a tree (the
+files as text, in memory) and returns the sentences of what is wrong; the real folder is read once, and the tests build small trees by hand to prove
+that each rule finds what it must. Nothing here imports or runs the code it checks: the files are read as text and parsed with `ast`.
+"""
+from __future__ import annotations
+
+import ast
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional, Set, Tuple
+
+from tests.domain.layout_rules import DomainTree, public_classes
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+APPLICATION = PROJECT_ROOT / "application"
+
+
+def real_tree() -> DomainTree:
+    """The files of `application/` as {path relative to application/: text}. (`DomainTree` is only a folder of files in memory.)"""
+    return DomainTree.load(APPLICATION)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The layers (section 2 of the layout). A package may import only the ones of ALLOWED_IMPORTS: always from a lower layer.
+# ---------------------------------------------------------------------------------------------------------------------
+GROUPS = (
+    "engine",
+    "gateways",
+)                # folders that hold units; every unit is `<group>/<name>`
+LAYER: Dict[str, int] = {
+    "dtos": 0,
+    "ports": 1,
+    "mappers": 2,
+    "gateways/clock": 2,
+    "gateways/files": 2,
+    "gateways/settings": 2,
+    "gateways/tools": 2,
+    "gateways/usage": 2,
+    "engine/messages": 2,
+    "gateways/model": 3,
+    "engine/metrics": 3,
+    "engine/llm": 4,
+    "engine/steps": 5,
+    "engine/flow": 6,
+    "engine/assembly": 6,
+    "engine/profile": 7,
+    "engine/session": 8,
+}
+# `gateways/*` never imports `engine/*` (the outside is called through the gateways and knows nothing of the agent).
+# `engine/*` may import `ports` as abstract types that are handed to it (a constructor argument); only `gateways/*` and `infrastructure/` use them to reach the outside.
+ALLOWED_IMPORTS: Dict[str, Set[str]] = {
+    "dtos": set(),
+    "ports": {"dtos"},
+    "mappers": {"dtos"},
+    "gateways/clock": {"ports"},
+    "gateways/files": {"ports", "dtos"},
+    "gateways/settings": {"ports"},
+    "gateways/tools": {"ports", "dtos"},
+    "gateways/usage": {"ports", "dtos"},
+    "engine/messages": {"dtos"},
+    "gateways/model": {"gateways/settings", "ports", "dtos"},
+    "engine/metrics": {"gateways/usage", "gateways/settings", "ports", "dtos"},
+    "engine/llm": {
+        "engine/metrics",
+        "gateways/model",
+        "gateways/clock",
+        "gateways/files",
+        "gateways/settings",
+        "ports",
+        "dtos",
+    },
+    "engine/steps": {
+        "engine/llm",
+        "engine/metrics",
+        "engine/messages",
+        "gateways/tools",
+        "gateways/settings",
+        "gateways/clock",
+        "mappers",
+        "ports",
+        "dtos",
+    },
+    "engine/flow": {
+        "engine/steps",
+        "engine/llm",
+        "engine/metrics",
+        "engine/messages",
+        "gateways/tools",
+        "gateways/model",
+        "gateways/files",
+        "gateways/settings",
+        "gateways/clock",
+        "ports",
+        "dtos",
+    },
+    "engine/assembly": {"engine/steps", "gateways/files", "ports", "dtos"},
+    "engine/profile": {
+        "engine/flow",
+        "engine/steps",
+        "engine/llm",
+        "engine/metrics",
+        "gateways/tools",
+        "gateways/settings",
+        "ports",
+        "dtos",
+    },
+    "engine/session": {
+        "engine/profile",
+        "engine/flow",
+        "engine/llm",
+        "engine/metrics",
+        "engine/messages",
+        "gateways/tools",
+        "gateways/settings",
+        "gateways/usage",
+        "mappers",
+        "ports",
+        "dtos",
+    },
+}
+PACKAGES = tuple(LAYER)
+TOP_LEVEL = ("dtos", "ports", "mappers", "engine", "gateways")
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The shape
+# ---------------------------------------------------------------------------------------------------------------------
+# package -> the sub-folders it may have (a package not here has none)
+SUBFOLDERS: Dict[str, Tuple[str, ...]] = {
+    "dtos": ("inbound", "outbound"),
+    "ports": ("inbound", "outbound"),
+    "mappers": ("inbound",),
+    "engine/assembly": ("helpers",),
+    "engine/flow": ("helpers",),
+    "engine/messages": ("helpers",),
+    "engine/metrics": ("helpers",),
+    "engine/llm": ("schemas",),
+    "engine/steps": ("runtime_prompts", "code", "helpers"),
+}
+HELPERS_FOLDER = "helpers"                      # the modules that hold only functions are in a folder with this name: a reader knows they are not objects
+# package/sub-folder -> the ending every file name must have
+NAME_ENDINGS: Dict[str, str] = {"ports": "_port.py", "dtos/inbound": "_dto.py"}
+NAME_RE = __import__("re").compile(r"^[a-z_][a-z0-9_]*$")
+FORBIDDEN_FILE_STEMS = {
+    "id",
+    "type",
+    "domain",
+    "error",
+    "field",
+    "status",
+    "output",
+    "description",
+    "utils",
+    "util",
+    "helpers",
+    "common",
+    "base",
+    "manager",
+    "misc",
+    "tools_utils",
+}
+# Files that may hold more than one public class or none (path relative to `application/`): the re-exports and the two tables of names.
+REEXPORT_FOLDER = "dtos/outbound"
+NAME_TABLES = {"engine/steps/named_functions.py", "engine/steps/code/code_steps.py"}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The purity
+# ---------------------------------------------------------------------------------------------------------------------
+FORBIDDEN_IMPORT_ROOTS = {
+    "infrastructure",
+    "composition_root",
+    "old",
+    "logging",
+    "os",
+    "sys",
+    "time",
+    "datetime",
+    "uuid",
+    "random",
+    "pathlib",
+    "shutil",
+    "subprocess",
+    "socket",
+    "http",
+    "urllib",
+    "requests",
+    "httpx",
+    "aiohttp",
+    "ai_sdk",
+    "mcp",
+    "langfuse",
+    "fastapi",
+    "uvicorn",
+    "dotenv",
+    "anyio",
+    "tempfile",
+    "glob",
+    "io",
+    "ssl",
+}
+ALLOWED_THIRD_PARTY = {"domain", "application", "shared_logging"}
+FORBIDDEN_CALLS = {"open", "print", "input", "exec", "eval"}
+# `sleep`, `read_text` and the like are NOT here: they are the names of the methods of the ports (`ClockPort.sleep`, `ResourcePort.read_text`); the modules that
+# own them (`time`, `pathlib`, `os`) cannot be imported at all.
+FORBIDDEN_ATTRIBUTES = {"environ", "getenv", "chdir"}
+# (file relative to `application/`, imported module): each exception is named on purpose.
+PURITY_EXCEPTIONS = {
+    (
+        "ports/outbound/random_port.py",
+        "random",
+    ),                       # to name the type `random.Random`
+    ("ports/outbound/clock_port.py", "datetime"),                      # to name the type `datetime`
+    (
+        "dtos/inbound/base_request_dto.py",
+        "datetime",
+    ),                  # field types of the request; the defaults call nothing
+    ("dtos/inbound/base_request_dto.py", "uuid"),
+}
+PYDANTIC_FOLDER = "dtos/inbound"                                       # the only place that may import pydantic
+STDLIB = set(sys.stdlib_module_names)
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The log calls (constraint 5: no log line holds a tool argument, a tool answer, a token, an `inputs` value or the user's words)
+# ---------------------------------------------------------------------------------------------------------------------
+LOG_LEVELS = {"debug", "info", "warning", "error", "exception", "critical"}
+LOGGER_NAMES = {"logger", "log", "_logger", "_log"}
+ALLOWED_LOG_KEYS = {
+    "profile",
+    "flow",
+    "step",
+    "step_name",
+    "model",
+    "client",
+    "profile_hash",
+    "prompt_tokens",
+    "completion_tokens",
+    "total_tokens",
+    "cost_usd",
+    "duration_ms",
+    "attempt",
+    "attempts",
+    "error_type",
+    "error_code",
+    "reason",
+    "tool_name",
+    "server",
+    "outcome",
+    "session_id",
+    "request_id",
+    "pause_id",
+    "action_id",
+    "phase_id",
+    "cap",
+    "count",
+    "calls",
+    "movements",
+    "fallback_model",
+    "chosen_model",
+    "kind",
+    "variable",
+    "default",
+    "limit",
+    "index",
+    "name",
+    "status",
+    "status_code",
+    "file",
+    "profiles",
+    "flows",
+    "step_defs",
+    "model_sets",
+    "profiles_ready",
+}
+FORBIDDEN_LOG_KEYS = {
+    "token",
+    "inputs",
+    "input",
+    "arguments",
+    "args",
+    "answer",
+    "content",
+    "message",
+    "reply",
+    "question",
+    "email",
+    "username",
+    "text",
+    "user_message",
+    "password",
+    "api_key",
+    "key",
+    "secret",
+    "body",
+    "prompt",
+    "response",
+    "output",
+    "result",
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Reading the files
+# ---------------------------------------------------------------------------------------------------------------------
+def _join(folder: str, name: str) -> str:
+    return f"{folder}/{name}" if folder else name
+
+
+def _parse(text: str, out: List[str], rel: str) -> Optional[ast.AST]:
+    try:
+        return ast.parse(text)
+    except SyntaxError as error:
+        out.append(f"{rel}: cannot be parsed ({error.msg}, line {error.lineno})")
+        return None
+
+
+def package_of(rel: str) -> str:
+    """The first folder of a file (path relative to `application/`): `engine`, `ports`..."""
+    return rel.split("/")[0]
+
+
+def unit_of(parts: List[str]) -> str:
+    """The unit of a path or dotted name split in parts (relative to `application/`): `engine/steps`, `gateways/model`, `ports`... A name directly inside a group is just the group."""
+    if parts[0] in GROUPS:
+        return "/".join(parts[:2]) if len(parts) > 1 else parts[0]
+    return parts[0]
+
+
+def imported_modules(source: str, package: str) -> List[str]:
+    """Every module a file imports, as an absolute dotted name (a relative import is resolved against the package of the file)."""
+    found: List[str] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            found += [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = package.split(".")
+                base = base[:len(base) - (node.level - 1)]
+                module = ".".join(base + (node.module.split(".") if node.module else []))
+            else:
+                module = node.module or ""
+            if module in ("application", "domain") or (not node.module and node.level):
+                found += [f"{module}.{alias.name}" for alias in node.names]
+            else:
+                found.append(module)
+    return found
+
+
+def _package_name(rel: str) -> str:
+    return ".".join(["application"] + rel.split("/")[:-1])
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Layers
+# ---------------------------------------------------------------------------------------------------------------------
+def layer_violations(tree: DomainTree) -> List[str]:
+    out: List[str] = []
+    for rel in tree.py_files():
+        parts = rel.split("/")
+        if len(parts) < 2 or (parts[0] in GROUPS and len(parts) < 3):
+            continue                                   # the __init__.py of `application/` itself
+        node = unit_of(parts[:-1])
+        if node not in ALLOWED_IMPORTS:
+            out.append(f"{rel}: {node} is not a unit of the layout")
+            continue
+        try:
+            modules = imported_modules(
+                tree.text(rel),
+                _package_name(rel),
+            )
+        except SyntaxError as error:
+            out.append(f"{rel}: cannot be parsed ({error.msg}, line {error.lineno})")
+            continue
+        for module in modules:
+            parts = module.split(".")
+            if parts[0] != "application":
+                continue
+            target = unit_of(parts[1:]) if len(parts) > 1 else ""
+            if target not in LAYER:
+                out.append(f"{rel}: imports {module}, which is not a unit of the layout")
+            elif target != node and target not in ALLOWED_IMPORTS[node]:
+                allowed = ", ".join(sorted(ALLOWED_IMPORTS[node])) or "nothing"
+                out.append(f"{rel}: {node} must not import {target} ({module}); it may import {allowed}")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Shape
+# ---------------------------------------------------------------------------------------------------------------------
+def _helpers_violations(rel: str, parsed: ast.AST) -> List[str]:
+    """A module that holds functions and no class is in a `helpers/` folder, and a `helpers/` folder holds no class: an object is a class, and the folder says which is which."""
+    has_class = any(isinstance(
+        node,
+        ast.ClassDef,
+    ) for node in parsed.body)  # type: ignore[attr-defined]
+    has_function = any(isinstance(
+        node,
+        (ast.FunctionDef, ast.AsyncFunctionDef),
+    ) for node in parsed.body)  # type: ignore[attr-defined]
+    in_helpers = f"/{HELPERS_FOLDER}/" in f"/{rel}"
+    if in_helpers and has_class:
+        return [f"{rel}: a class is an object and does not belong in {HELPERS_FOLDER}/"]
+    if has_function and not has_class and not in_helpers and not rel.startswith(REEXPORT_FOLDER + "/"):
+        return [f"{rel}: a module of functions only goes in a {HELPERS_FOLDER}/ folder"]
+    return []
+
+
+def shape_violations(tree: DomainTree) -> List[str]:
+    out: List[str] = []
+    if tree.is_empty():
+        return out
+    for folder in [""] + sorted(tree.dirs):
+        name = folder.rsplit("/", 1)[-1]
+        label = folder or "."
+        if folder and not NAME_RE.match(name):
+            out.append(f"{label}/: not a valid package name (lower-case letters, digits and underscores)")
+        if not tree.is_file(_join(folder, "__init__.py")):
+            out.append(f"{label}/: no __init__.py")
+    for name in tree.entries(""):
+        if name != "__init__.py" and name not in TOP_LEVEL:
+            out.append(f"{name}: not a folder of the layout ({', '.join(TOP_LEVEL)})")
+    for group in GROUPS:
+        if tree.is_dir(group):
+            for name in tree.entries(group):
+                if name != "__init__.py" and f"{group}/{name}" not in LAYER:
+                    out.append(f"{group}/{name}: not a unit of the layout")
+    for package in PACKAGES:
+        if not tree.is_dir(package):
+            out.append(f"{package}/: the package is missing")
+    for package in PACKAGES:
+        for sub in tree.subdirs(package):
+            if sub not in SUBFOLDERS.get(package, ()):
+                allowed = ", ".join(SUBFOLDERS.get(package, ())) or "no sub-folder"
+                out.append(f"{package}/{sub}/: not allowed here ({package} has {allowed})")
+    for rel in tree.py_files():
+        name = rel.rsplit("/", 1)[-1]
+        stem = name[:-3]
+        if name == "__init__.py":
+            continue
+        if not NAME_RE.match(stem):
+            out.append(f"{rel}: not a valid module name")
+        if stem in FORBIDDEN_FILE_STEMS:
+            out.append(f"{rel}: the name is too generic or shadows a Python name")
+        if "/" not in rel or (package_of(rel) in GROUPS and rel.count("/") < 2):
+            out.append(f"{rel}: a file must be inside a package")
+        for folder, ending in NAME_ENDINGS.items():
+            if rel.startswith(folder + "/") and not name.endswith(ending):
+                out.append(f"{rel}: a file of {folder}/ is named *{ending}")
+        if rel.startswith(REEXPORT_FOLDER + "/") or rel in NAME_TABLES:
+            continue
+        parsed = _parse(
+            tree.text(rel),
+            out,
+            rel,
+        )
+        if parsed is None:
+            continue
+        classes = public_classes(parsed)
+        if len(classes) > 1:
+            out.append(f"{rel}: more than one public class ({', '.join(classes)}); one class per file")
+        out.extend(_helpers_violations(rel, parsed))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Ports: abstract classes only
+# ---------------------------------------------------------------------------------------------------------------------
+def _simple_name_of(node: ast.AST) -> str:
+    """The last name of an expression: `a.b` is `b`, `b` is `b`, anything else is empty."""
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return getattr(node, "id", "")
+
+
+def _decorator_names(function: ast.AST) -> Set[str]:
+    names = set()
+    for decorator in getattr(function, "decorator_list", []):
+        node = decorator
+        if isinstance(decorator, ast.Call):
+            node = decorator.func
+        names.add(_simple_name_of(node))
+    return names
+
+
+def _base_names(cls: ast.ClassDef) -> Set[str]:
+    return {_simple_name_of(base) for base in cls.bases}
+
+
+def port_violations(tree: DomainTree) -> List[str]:
+    out: List[str] = []
+    for rel in tree.py_files():
+        if package_of(rel) != "ports" or rel.endswith("__init__.py") or "/" not in rel:
+            continue
+        parsed = _parse(
+            tree.text(rel),
+            out,
+            rel,
+        )
+        if parsed is None:
+            continue
+        for node in parsed.body:                       # type: ignore[attr-defined]
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                continue
+            if isinstance(
+                node,
+                ast.Expr,
+            ) and isinstance(
+                node.value,
+                ast.Constant,
+            ) and isinstance(
+                node.value.value,
+                str,
+            ):
+                continue                                # the docstring of the file
+            if isinstance(node, ast.ClassDef):
+                if "ABC" not in _base_names(node) and not any(base_name.endswith("Port") for base_name in _base_names(node)):
+                    out.append(f"{rel}: {node.name} is not an abstract class (it must derive from ABC or another port)")
+                for member in node.body:
+                    if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        if "abstractmethod" not in _decorator_names(member):
+                            out.append(f"{rel}: {node.name}.{member.name} is not abstract; a port holds no behaviour")
+                    elif isinstance(member, ast.Expr) and isinstance(member.value, ast.Constant):
+                        continue
+                    elif isinstance(member, ast.Pass):
+                        continue
+                    else:
+                        out.append(f"{rel}: {node.name} holds something that is not an abstract method (line {member.lineno})")
+                continue
+            out.append(f"{rel}: a port file holds only classes; line {node.lineno} is a {type(node).__name__} (no function, no module-level state)")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Purity
+# ---------------------------------------------------------------------------------------------------------------------
+def purity_violations(tree: DomainTree) -> List[str]:
+    out: List[str] = []
+    for rel in tree.py_files():
+        text = tree.text(rel)
+        parsed = _parse(text, out, rel)
+        if parsed is None:
+            continue
+        try:
+            modules = imported_modules(
+                text,
+                _package_name(rel),
+            )
+        except SyntaxError:
+            continue
+        for module in modules:
+            root = module.split(".")[0]
+            if (rel, root) in PURITY_EXCEPTIONS:
+                continue
+            if root in FORBIDDEN_IMPORT_ROOTS:
+                out.append(f"{rel}: imports {module}; the application reaches the outside only through a port")
+            elif root == "pydantic":
+                if not rel.startswith(PYDANTIC_FOLDER + "/"):
+                    out.append(f"{rel}: imports {module}; pydantic is for {PYDANTIC_FOLDER}/ only")
+            elif root not in ALLOWED_THIRD_PARTY and root not in STDLIB and root != "__future__":
+                out.append(f"{rel}: imports {module}, which is not the standard library, domain or shared_logging")
+        for node in ast.walk(parsed):
+            if isinstance(
+                node,
+                ast.Call,
+            ) and isinstance(
+                node.func,
+                ast.Name,
+            ) and node.func.id in FORBIDDEN_CALLS:
+                out.append(f"{rel}: calls {node.func.id}() (line {node.lineno})")
+            elif isinstance(node, ast.Attribute) and node.attr in FORBIDDEN_ATTRIBUTES:
+                out.append(f"{rel}: uses .{node.attr} (line {node.lineno}); files, variables and waits go through a port")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Log calls
+# ---------------------------------------------------------------------------------------------------------------------
+def _is_log_call(node: ast.Call) -> bool:
+    func = node.func
+    if not (isinstance(func, ast.Attribute) and func.attr in LOG_LEVELS):
+        return False
+    owner = func.value
+    name = ""
+    if isinstance(owner, ast.Name):
+        name = owner.id
+    elif isinstance(owner, ast.Attribute):
+        name = owner.attr
+    return name in LOGGER_NAMES
+
+
+def logging_violations(tree: DomainTree) -> List[str]:
+    out: List[str] = []
+    for rel in tree.py_files():
+        parsed = _parse(
+            tree.text(rel),
+            out,
+            rel,
+        )
+        if parsed is None:
+            continue
+        for node in ast.walk(parsed):
+            if not (isinstance(node, ast.Call) and _is_log_call(node)):
+                continue
+            first = node.args[0] if node.args else None
+            if not (isinstance(first, ast.Constant) and isinstance(first.value, str)):
+                out.append(f"{rel}: a log call (line {node.lineno}) must start with a constant text, not a computed one")
+            if len(node.args) > 1:
+                out.append(f"{rel}: a log call (line {node.lineno}) takes one text and keywords, not more arguments")
+            for keyword in node.keywords:
+                if keyword.arg is None:
+                    out.append(f"{rel}: a log call (line {node.lineno}) passes **values: name every keyword")
+                elif keyword.arg in FORBIDDEN_LOG_KEYS:
+                    out.append(f"{rel}: a log call (line {node.lineno}) passes {keyword.arg}=, which can hold a token, a tool value or the user's words")
+                elif keyword.arg not in ALLOWED_LOG_KEYS:
+                    out.append(f"{rel}: a log call (line {node.lineno}) passes {keyword.arg}=, which is not in the allow-list of log keys")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# dtos/outbound: re-exports only
+# ---------------------------------------------------------------------------------------------------------------------
+def reexport_violations(tree: DomainTree) -> List[str]:
+    out: List[str] = []
+    for rel in tree.py_files():
+        if not rel.startswith(REEXPORT_FOLDER + "/") or rel.endswith("__init__.py"):
+            continue
+        parsed = _parse(
+            tree.text(rel),
+            out,
+            rel,
+        )
+        if parsed is None:
+            continue
+        has_all = False
+        for node in parsed.body:                       # type: ignore[attr-defined]
+            if isinstance(
+                node,
+                ast.ImportFrom,
+            ) and node.level == 0 and (node.module or "").split(".")[0] == "domain":
+                continue
+            if isinstance(
+                node,
+                ast.Expr,
+            ) and isinstance(
+                node.value,
+                ast.Constant,
+            ) and isinstance(
+                node.value.value,
+                str,
+            ):
+                continue
+            if isinstance(
+                node,
+                ast.Assign,
+            ) and len(node.targets) == 1 and getattr(
+                node.targets[0],
+                "id",
+                "",
+            ) == "__all__":
+                has_all = True
+                continue
+            out.append(f"{rel}: holds more than `from domain... import` and `__all__` (line {node.lineno})")
+        if not has_all:
+            out.append(f"{rel}: has no __all__")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The outer layers (composition_root -> infrastructure -> application -> domain)
+# ---------------------------------------------------------------------------------------------------------------------
+INFRASTRUCTURE_MAY_IMPORT_FROM_APPLICATION = ("ports", "dtos")
+
+
+def outer_violations(application: DomainTree, infrastructure: DomainTree, domain: DomainTree) -> List[str]:
+    """`infrastructure` imports only `application.ports` and `application.dtos` and never `domain`; `application` never imports `infrastructure` or
+    `composition_root`; `domain` never imports `application`. (The trees are relative to their own folders.)"""
+    out: List[str] = []
+    for rel in infrastructure.py_files():
+        package = ".".join(["infrastructure"] + rel.split("/")[:-1])
+        for module in imported_modules(
+            infrastructure.text(rel),
+            package,
+        ):
+            parts = module.split(".")
+            if parts[0] == "domain":
+                out.append(f"infrastructure/{rel}: imports {module}; an adapter gets the domain classes from application.dtos")
+            elif parts[0] in ("composition_root", "old"):
+                out.append(f"infrastructure/{rel}: imports {module}")
+            elif parts[0] == "application" and (len(parts) < 2 or parts[1] not in INFRASTRUCTURE_MAY_IMPORT_FROM_APPLICATION):
+                out.append(f"infrastructure/{rel}: imports {module}; it may import only application.ports and application.dtos")
+    for rel in application.py_files():
+        package = _package_name(rel)
+        for module in imported_modules(
+            application.text(rel),
+            package,
+        ):
+            if module.split(".")[0] in ("infrastructure", "composition_root", "old"):
+                out.append(f"application/{rel}: imports {module}")
+    for rel in domain.py_files():
+        package = ".".join(["domain"] + rel.split("/")[:-1])
+        for module in imported_modules(
+            domain.text(rel),
+            package,
+        ):
+            if module.split(".")[0] in ("application", "infrastructure", "composition_root", "old"):
+                out.append(f"domain/{rel}: imports {module}")
+    return out

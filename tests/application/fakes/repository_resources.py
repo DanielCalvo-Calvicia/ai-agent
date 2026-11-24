@@ -1,0 +1,23 @@
+import json
+import pathlib
+from typing import Any
+
+from application.ports.outbound.resource_port import ResourcePort
+
+REPOSITORY = pathlib.Path(__file__).resolve().parents[3]
+
+
+class RepositoryResources(ResourcePort):
+    """The real files of the repository (prompts, schemas, config) through the resource port, for the tests that prove the application works with them. It only
+    reads; a test that needs a file of its own uses `FakeResources`."""
+
+    _root: pathlib.Path
+
+    def __init__(self, root: pathlib.Path = REPOSITORY) -> None:
+        self._root = root
+
+    def read_text(self, relative_path: str) -> str:
+        return (self._root / relative_path).read_text(encoding="utf-8")
+
+    def read_json(self, relative_path: str) -> Any:
+        return json.loads(self.read_text(relative_path))

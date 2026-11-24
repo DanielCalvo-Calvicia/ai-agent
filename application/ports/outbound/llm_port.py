@@ -1,0 +1,22 @@
+from abc import ABC, abstractmethod
+from typing import Optional
+
+from application.dtos.outbound.llm import Request, Response
+from application.ports.outbound.mcp_tools_port import McpToolsPort
+
+
+# Used by: `FlowBuilder`, `SessionService`, `FallbackCaller`, `RetryingCaller`, `OutboundAdapters`, `VercelAIAdapter`, `MockLLM`; the tests also use it.
+# Path: application/engine/flow/flow_builder.py, application/engine/session/session_service.py, application/gateways/model/fallback_caller.py,
+# application/gateways/model/retrying_caller.py, composition_root/outbound_adapters.py, infrastructure/outbound/llm/vercel/adapter.py, scripts/mock_llm.py
+# Used for: the port through which the application asks a language model for an answer and checks that a provider is configured.
+class LLMOutboundPort(ABC):
+    @abstractmethod
+    def ask(self, request: Request, tools: Optional[McpToolsPort] = None) -> Response:
+        """One stateless call. `request.tools` are the tools the model is told about; `tools` is what runs them when the model asks (the scoped tools of
+        the step), so no tool outside the scope can run."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def is_available(self) -> bool:
+        """True if a provider is configured well enough to attempt a call. No network call is made."""
+        raise NotImplementedError

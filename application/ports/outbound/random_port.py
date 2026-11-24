@@ -1,0 +1,16 @@
+import random
+from abc import ABC, abstractmethod
+from typing import Optional
+
+
+# Used by: `FlowBuilder`, `CodeStepContext`, `GestureBuilder`, `OutboundAdapters`, `SystemRandom`; the tests also use it.
+# Path: application/engine/flow/flow_builder.py, application/engine/steps/code/code_step_context.py, application/engine/steps/code/gesture_builder.py,
+# composition_root/outbound_adapters.py, infrastructure/outbound/random/system_random.py
+# Used for: Where randomness comes from (the arm gestures).
+class RandomPort(ABC):
+    """Where randomness comes from (the arm gestures). The domain takes the generator as an argument."""
+
+    @abstractmethod
+    def generator(self, seed: Optional[int] = None) -> random.Random:
+        """A generator: seeded when `seed` is given (the gestures repeat), free otherwise."""
+        raise NotImplementedError

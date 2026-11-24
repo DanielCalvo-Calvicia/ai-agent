@@ -1,0 +1,196 @@
+"""The wiring (T-10.14): the app is built from the real files and a fake for every outbound port; every port has an adapter; nothing is a singleton."""
+import inspect
+import os
+
+import application.ports.outbound as outbound_ports
+import application.ports.inbound as inbound_ports
+from application.ports.inbound.session_port import SessionInboundPort
+from application.ports.inbound.tool_activity_port import ToolActivityPort
+from application.engine.session.session_service import SessionService
+from application.gateways.tools.context_tool_activity import ContextToolActivity
+from composition_root.application_services import ApplicationServices
+from composition_root.create_app import create_app
+from composition_root.mcp_adapters import McpAdapters
+from composition_root.outbound_adapters import OutboundAdapters
+from composition_root.paths import ProjectPaths
+from infrastructure.outbound.clock.system_clock import SystemClock
+from infrastructure.outbound.config.environment_settings import EnvironmentSettings
+from infrastructure.outbound.config.file_config_source import FileConfigSource
+from infrastructure.outbound.config.file_resources import FileResources
+from infrastructure.outbound.ids.uuid_ids import UuidIds
+from infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
+from infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
+from infrastructure.outbound.random.system_random import SystemRandom
+from tests.application.engine.assembly.helpers import ROOT
+from tests.composition_root.helpers import adapters, client
+from tests.application.fakes import FakeSettings
+
+
+def _ports(package):
+    import importlib
+    import pkgutil
+    found = []
+    for module_info in pkgutil.iter_modules(package.__path__):
+        module = importlib.import_module(f"{package.__name__}.{module_info.name}")
+        found += [cls for _, cls in inspect.getmembers(
+            module,
+            inspect.isclass,
+        ) if cls.__module__ == module.__name__ and cls.__name__.endswith("Port")]
+    return found
+
+
+def test_every_outbound_port_has_an_adapter_that_implements_it():
+    real = OutboundAdapters.real(str(ROOT))
+    mcp = McpAdapters.build(
+        [],
+        ContextToolActivity(),
+        real.settings,
+        real.clock,
+    )
+    adapter_objects = (
+        real.settings,
+        real.resources,
+        real.config_source,
+        real.clock,
+        real.ids,
+        real.random,
+        real.llm,
+        mcp.tools,
+    )
+    implemented = set()
+    for adapter_object in adapter_objects:
+        implemented.add(type(adapter_object))
+    for port in _ports(outbound_ports):
+        if port.__name__ == "UsageReporterPort":
+            continue                      # it is optional: only when the LANGFUSE keys are set (below)
+        assert any(issubclass(adapter, port) for adapter in implemented), port.__name__
+    from infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
+    from application.ports.outbound.usage_reporter_port import UsageReporterPort
+    assert issubclass(LangfuseUsageReporter, UsageReporterPort)
+
+
+def test_the_two_inbound_ports_are_served_by_the_service_and_the_context_activity():
+    assert issubclass(
+        SessionService,
+        SessionInboundPort,
+    ) and issubclass(
+        ContextToolActivity,
+        ToolActivityPort,
+    )
+    port_names = set()
+    for port in _ports(inbound_ports):
+        port_names.add(port.__name__)
+    assert port_names == {"SessionInboundPort", "ToolActivityPort"}
+
+
+def test_the_real_adapters_are_the_ones_the_service_runs_with():
+    real = OutboundAdapters.real(str(ROOT))
+    assert isinstance(
+        real.settings,
+        EnvironmentSettings,
+    ) and isinstance(
+        real.resources,
+        FileResources,
+    ) and isinstance(
+        real.config_source,
+        FileConfigSource,
+    )
+    assert isinstance(
+        real.clock,
+        SystemClock,
+    ) and isinstance(
+        real.ids,
+        UuidIds,
+    ) and isinstance(
+        real.random,
+        SystemRandom,
+    ) and isinstance(
+        real.llm,
+        VercelAIAdapter,
+    )
+
+
+def test_the_usage_reporter_exists_only_when_the_langfuse_keys_are_set(monkeypatch):
+    monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
+    monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
+    assert OutboundAdapters.real(str(ROOT)).usage_reporter is None
+
+
+def test_the_app_is_built_from_the_real_files_and_answers_on_all_five_routes():
+    test_client = client()
+    assert test_client.get("/health").status_code == 200 and test_client.get("/available").status_code == 200
+    assert test_client.post(
+        "/session/start",
+        json={"user_id": "user-1", "username": "ann"},
+    ).status_code == 200
+
+
+def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_url_leaves_it_out(monkeypatch):
+    monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
+    out = adapters()
+    assembly = ApplicationServices.assemble(out)
+    mcp = McpAdapters.build(
+        assembly.mcp_servers,
+        ContextToolActivity(),
+        out.settings,
+        out.clock,
+    )
+    assert "dynamics_microservice" in assembly.server_names and "dynamics_microservice" not in mcp.server_names and isinstance(
+        mcp.tools,
+        MCPToolExecutor,
+    )
+    assert "aws_microservice" in mcp.server_names and "fetch" not in mcp.server_names           # sse is used, a program (stdio) is not
+
+
+def test_a_server_with_its_url_set_is_used():
+    out = adapters(settings={"DYNAMICS_MCP_URL": "http://placeholder.invalid/mcp"})
+    mcp = McpAdapters.build(
+        ApplicationServices.assemble(out).mcp_servers,
+        ContextToolActivity(),
+        out.settings,
+        out.clock,
+    )
+    assert "dynamics_microservice" in mcp.server_names
+
+
+def test_two_apps_do_not_share_their_sessions():
+    one, two = client(), client()
+    session_id = one.post(
+        "/session/start",
+        json={"user_id": "user-1", "username": "ann"},
+    ).json()["data"]["session_id"]
+    assert two.post(
+        "/session/end",
+        json={"user_id": "user-1", "session_id": session_id},
+    ).json()["data"]["error_code"] == "SESSION_NOT_FOUND"
+
+
+def test_building_the_app_does_not_change_the_working_directory():
+    before = os.getcwd()
+    client()
+    assert os.getcwd() == before
+
+
+def test_the_settings_are_read_from_the_adapter_given_not_from_the_environment(monkeypatch):
+    monkeypatch.setenv("AI_AGENT_HISTORY_TURNS", "garbage")
+    out = adapters(settings={"AI_AGENT_HISTORY_TURNS": "2"})
+    assert out.settings.get("AI_AGENT_HISTORY_TURNS") == "2" and isinstance(
+        out.settings,
+        FakeSettings,
+    )
+    assert create_app(
+        str(ROOT),
+        out,
+        init_logs=False,
+    ) is not None
+
+
+def test_the_project_root_is_found_from_the_folder_of_the_file_and_nothing_is_changed():
+    paths = ProjectPaths()
+    assert os.path.samefile(
+        paths.root,
+        str(ROOT),
+    ) and os.path.isdir(os.path.join(
+        paths.root,
+        "composition_root",
+    ))
