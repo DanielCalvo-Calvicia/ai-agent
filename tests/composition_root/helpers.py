@@ -35,9 +35,9 @@ def adapters(*script, settings: Optional[dict] = None, available: bool = True, c
     fake_settings = FakeSettings({"AI_AGENT_RETRY_WAIT_SECONDS": "0", **(settings or {})})
     return OutboundAdapters(
         settings=fake_settings,
-        resources=FileResources(str(ROOT)),
+        resources=FileResources(str(ROOT / "resources")),
         config_source=config_source or FileConfigSource(
-            str(ROOT),
+            str(ROOT / "resources"),
             fake_settings,
         ),
         clock=FakeClock(),

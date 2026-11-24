@@ -4,7 +4,7 @@ Splits the full response schema into one file per node, recursively.
     python scripts/split_schemas.py           # check: lists what differs from disk (exit 1 if anything)
     python scripts/split_schemas.py --write   # write the tree, remove files that are not in it
 
-`schema/response/<tree>/full.schema.json` (trees: `general`, `motion`) is the one place a field is edited.
+`resources/schema/response/<tree>/full.schema.json` (trees: `general`, `motion`) is the one place a field is edited.
 Everything else under that folder is generated from it, and `tests/test_schema_tree.py` fails when the two drift apart.
 
 Layout (a node is a property, at any depth):
@@ -25,6 +25,7 @@ from typing import Any, Dict, List
 RESPONSE_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "..",
+    "resources",
     "schema",
     "response",
 )

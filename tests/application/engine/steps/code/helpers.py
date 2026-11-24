@@ -79,7 +79,7 @@ class Parts:
         resources = RepositoryResources()
         sets = {"proven": ModelSet.from_file(
             "proven",
-            json.loads((ROOT / "model_sets" / "proven.json").read_text(encoding="utf-8")),
+            json.loads((ROOT / "resources" / "model_sets" / "proven.json").read_text(encoding="utf-8")),
         )}
         chooser = ModelChooser(
             Profile.from_dict({"flow": "special", "models": "proven"}, "default"),

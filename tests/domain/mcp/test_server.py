@@ -231,7 +231,7 @@ class TestTheServersOfTheRepository:
     @pytest.fixture(scope="class")
     def servers(self):
         found = {}
-        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "mcps", "*.json"))):
+        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "mcps", "*.json"))):
             with open(path, encoding="utf-8") as handle:
                 for server in McpServer.many_from_dict(json.load(handle)):
                     found[server.name.value] = server

@@ -363,7 +363,7 @@ def write_report(root: str, profile_name: str, date: str, results: List[Dict[str
 
 def write_note(root: str, profile_name: str, date: str) -> str:
     """`tested: <date>` in the profile file (its line endings are kept)."""
-    path = os.path.join(root, "profiles", f"{profile_name}.json")
+    path = os.path.join(root, "resources", "profiles", f"{profile_name}.json")
     with open(path, "rb") as profile_file:
         raw = profile_file.read().decode("utf-8")
     profile_document = json.loads(raw)

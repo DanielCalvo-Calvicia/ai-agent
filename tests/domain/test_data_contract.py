@@ -29,14 +29,14 @@ USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
 
 def read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, *parts),
+        os.path.join(PROJECT_ROOT, "resources", *parts),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
 
 
 def files(folder):
-    return sorted(glob.glob(os.path.join(PROJECT_ROOT, folder, "*.json")))
+    return sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", folder, "*.json")))
 
 
 def servers_of_mcps():

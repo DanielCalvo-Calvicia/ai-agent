@@ -158,7 +158,7 @@ class TestPausedRunAndFlowResult:
 
 def _catalog():
     with open(
-        os.path.join(PROJECT_ROOT, "config", "state_fields.json"),
+        os.path.join(PROJECT_ROOT, "resources", "config", "state_fields.json"),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)["fields"]

@@ -4,7 +4,7 @@ from typing import Dict
 
 from engine.application.dtos.outbound.config import ConfigError, Loaded
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
-from tests.application.fakes.repository_resources import REPOSITORY
+from tests.application.fakes.repository_resources import RESOURCES
 
 
 class RepositoryConfigSource(ConfigSourcePort):
@@ -13,7 +13,7 @@ class RepositoryConfigSource(ConfigSourcePort):
 
     _root: pathlib.Path
 
-    def __init__(self, root: pathlib.Path = REPOSITORY) -> None:
+    def __init__(self, root: pathlib.Path = RESOURCES) -> None:
         self._root = root
 
     def _load(self, folder: str) -> Loaded:

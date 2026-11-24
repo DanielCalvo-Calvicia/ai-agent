@@ -8,11 +8,11 @@ from tests.application.engine.assembly.helpers import ROOT
 
 
 def _read(*parts):
-    return (ROOT.joinpath(*parts)).read_text(encoding="utf-8")
+    return (ROOT.joinpath("resources", *parts)).read_text(encoding="utf-8")
 
 
 def _prompt(prefix):
-    return next(path for path in sorted((ROOT / "prompts").glob(f"{prefix}_*.txt"))).read_text(encoding="utf-8")
+    return next(path for path in sorted((ROOT / "resources" / "prompts").glob(f"{prefix}_*.txt"))).read_text(encoding="utf-8")
 
 
 def test_the_text_flows_have_no_movement_left_in_their_actions_or_prompts():

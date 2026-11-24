@@ -148,6 +148,7 @@ class TestTheHashOfTheRealProfiles:
         def read(kind):
             pattern = os.path.join(
                 PROJECT_ROOT,
+                "resources",
                 kind,
                 "*.json",
             )
@@ -170,7 +171,7 @@ class TestTheHashOfTheRealProfiles:
             if ref.text is not None:
                 return ref.text
             with open(
-                os.path.join(PROJECT_ROOT, ref.file),
+                os.path.join(PROJECT_ROOT, "resources", ref.file),
                 encoding="utf-8",
             ) as handle:
                 return handle.read()

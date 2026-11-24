@@ -8,7 +8,7 @@ from session_runtime.application.runtime.steps.helpers.named_functions import FU
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 
 ROOT = pathlib.Path(__file__).resolve().parents[6]
-DECLARATIONS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((ROOT / "step_defs").glob("*.json"))}
+DECLARATIONS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((ROOT / "resources" / "step_defs").glob("*.json"))}
 
 
 def test_the_names_of_each_slot():

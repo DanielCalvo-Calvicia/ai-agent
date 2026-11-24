@@ -61,11 +61,11 @@ def test_what_the_triage_decided_is_one_line_of_classification_fields_only():
 
 def test_the_scripted_model_answers_every_format_the_steps_declare_except_the_ones_that_need_a_tool():
     formats = set()
-    for file_name in os.listdir(os.path.join(ROOT, "step_defs")):
+    for file_name in os.listdir(os.path.join(ROOT, "resources", "step_defs")):
         if not file_name.endswith(".json"):
             continue
         with open(
-            os.path.join(ROOT, "step_defs", file_name),
+            os.path.join(ROOT, "resources", "step_defs", file_name),
             encoding="utf-8",
         ) as step_file:
             formats.add(json.load(step_file).get("format_name"))
@@ -101,7 +101,7 @@ def test_the_scripted_model_never_makes_up_an_answer_for_a_format_it_does_not_kn
 
 def test_a_mock_run_of_a_profile_answers_every_message_writes_the_report_and_leaves_the_profile_as_it_was(tmp_path, capsys):
     root = copy_of_repository(tmp_path)
-    before = (root / "profiles" / "movement.json").read_bytes()
+    before = (root / "resources" / "profiles" / "movement.json").read_bytes()
     code = run_profile.main([
         "movement",
         "--mock",
@@ -116,7 +116,7 @@ def test_a_mock_run_of_a_profile_answers_every_message_writes_the_report_and_lea
     report = (root / "tests" / "output" / "profile_run_movement_2099-01-01_t.md").read_text(encoding="utf-8")
     assert code == 0 and "answered" in out and "ERROR" not in out and "NOT marked as tested" in out
     assert report.startswith("# Profile `movement`: run of 2099-01-01 (a scripted model: not a real run)") and "- [ ]" in report and "## movement_ask" in report
-    assert (root / "profiles" / "movement.json").read_bytes() == before
+    assert (root / "resources" / "profiles" / "movement.json").read_bytes() == before
 
 
 def test_a_mock_run_of_a_profile_that_needs_the_triage_first_runs_identification_too(tmp_path, capsys):
@@ -177,8 +177,8 @@ def test_a_real_run_is_not_started_without_a_yes_when_there_is_no_terminal(tmp_p
 
 def test_the_tested_note_is_written_keeping_the_line_endings_of_the_file(tmp_path):
     for newline in ("\n", "\r\n"):
-        (tmp_path / "profiles").mkdir(exist_ok=True)
-        path = tmp_path / "profiles" / "p.json"
+        (tmp_path / "resources" / "profiles").mkdir(parents=True, exist_ok=True)
+        path = tmp_path / "resources" / "profiles" / "p.json"
         profile_text = json.dumps(
             {"flow": "special", "name": "p"},
             indent=2,

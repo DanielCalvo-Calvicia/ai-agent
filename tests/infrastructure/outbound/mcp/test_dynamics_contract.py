@@ -4,7 +4,7 @@ import json
 from tests.application.engine.assembly.helpers import ROOT
 
 SNAPSHOT = ROOT / "tests" / "fixtures" / "dynamics_tools_snapshot.json"
-SERVER_FILE = ROOT / "mcps" / "dynamics_microservice.json"
+SERVER_FILE = ROOT / "resources" / "mcps" / "dynamics_microservice.json"
 
 
 def _snapshot():
@@ -29,7 +29,7 @@ def test_the_snapshot_and_the_files_hold_no_host_tenant_or_company():
 
 def test_no_file_of_the_configuration_names_a_host():
     for folder in ("mcps", "profiles", "flows", "step_defs", "model_sets"):
-        for path in sorted((ROOT / folder).glob("*.json")):
+        for path in sorted((ROOT / "resources" / folder).glob("*.json")):
             if path.name in ("aws_microservice.json",):
                 continue                                   # a local example server (localhost), not the Dynamics service
             assert "://" not in path.read_text(encoding="utf-8").replace(

@@ -261,7 +261,7 @@ class TestWhatAnyDeclarationMustBe:
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, *parts),
+        os.path.join(PROJECT_ROOT, "resources", *parts),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
@@ -270,7 +270,7 @@ def _read(*parts):
 @pytest.fixture(scope="module")
 def declarations():
     found = {}
-    for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "step_defs", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "step_defs", "*.json"))):
         name = os.path.basename(path)[:-5]
         found[name] = (
             _read(
@@ -349,7 +349,11 @@ class TestTheStepsOfTheRepository:
     def test_every_prompt_is_a_file_that_exists(self, declarations):
         for name, (_, step) in declarations.items():
             if step.prompt is not None:
-                assert os.path.isfile(os.path.join(PROJECT_ROOT, step.prompt.file)), name
+                assert os.path.isfile(os.path.join(
+                    PROJECT_ROOT,
+                    "resources",
+                    step.prompt.file,
+                )), name
 
     def test_what_a_step_reads_and_writes_are_fields_of_the_closed_catalog(self, declarations):
         catalog = set(_read("config", "state_fields.json")["fields"])
@@ -381,6 +385,7 @@ class TestTheStepsOfTheRepository:
             for file in files:
                 schema_path = os.path.join(
                     PROJECT_ROOT,
+                    "resources",
                     "schema",
                     "response",
                     file,

@@ -217,7 +217,7 @@ class TestResolveModels:
 
         def load(kind, cls):
             out = {}
-            for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, kind, "*.json"))):
+            for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", kind, "*.json"))):
                 with open(path, encoding="utf-8") as handle:
                     raw = json.load(handle)
                 name = os.path.basename(path)[:-5]

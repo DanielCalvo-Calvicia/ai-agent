@@ -66,7 +66,7 @@ def test_the_real_price_files_of_the_repository_load():
     import json
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[5]
-    files = {f"config/{name}": json.loads((root / "config" / name).read_text(encoding="utf-8")) for name in (
+    files = {f"config/{name}": json.loads((root / "resources" / "config" / name).read_text(encoding="utf-8")) for name in (
         "gemini_models.json",
         "other_models.json",
     )}

@@ -250,7 +250,7 @@ def test_both_protocols_are_registered():
 
 def test_the_dynamics_server_file_declares_a_protocol_its_tools_and_they_are_allowed():
     loaded = FileConfigSource(
-        str(ROOT),
+        str(ROOT / "resources"),
         FakeSettings({"DYNAMICS_MCP_URL": "http://placeholder"}),
     ).load_mcp_servers()
     server = McpServer.from_dict("dynamics_microservice", loaded.items["dynamics_microservice"])

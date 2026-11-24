@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[7]
 DECLARED = {path.stem: Step.from_dict(
     json.loads(path.read_text(encoding="utf-8")),
     path.stem,
-) for path in sorted((ROOT / "step_defs").glob("*.json"))}
+) for path in sorted((ROOT / "resources" / "step_defs").glob("*.json"))}
 CODE = {name: step for name, step in DECLARED.items() if step.kind.value == "code"}
 
 

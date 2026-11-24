@@ -12,8 +12,8 @@ PROJECT_ROOT = os.path.abspath(os.path.join(
     '..',
     '..',
 ))
-MODELS_PATH = os.path.join(PROJECT_ROOT, "config", "gemini_models.json")
-MODEL_SETS_DIR = os.path.join(PROJECT_ROOT, "model_sets")
+MODELS_PATH = os.path.join(PROJECT_ROOT, "resources", "config", "gemini_models.json")
+MODEL_SETS_DIR = os.path.join(PROJECT_ROOT, "resources", "model_sets")
 # The order the tables list the sets in (the order of the old step_models.json); a set that is not here goes after them, by name.
 SET_ORDER = (
     "proven",
@@ -108,7 +108,7 @@ def markdown(catalog: Dict[str, Any], config: Dict[str, Any]) -> str:
     lines = [
         "# Gemini models for each step",
         "",
-        "_Generated from `config/gemini_models.json` by `scripts/model_tables.py --write`. Edit that file, not this one._",
+        "_Generated from `resources/config/gemini_models.json` by `scripts/model_tables.py --write`. Edit that file, not this one._",
         "",
         f"- {catalog['_source']}",
         f"- {catalog['_api_check']}",

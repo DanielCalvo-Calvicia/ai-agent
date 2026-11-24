@@ -42,7 +42,7 @@ def test_explain_without_a_name_is_the_same_error():
 
 def test_a_profile_that_names_a_flow_that_does_not_exist_is_a_problem_with_its_file_and_the_exit_code_is_1(tmp_path):
     root = copy_of_repository(tmp_path)
-    path = root / "profiles" / "chat.json"
+    path = root / "resources" / "profiles" / "chat.json"
     profile_data = json.loads(path.read_text(encoding="utf-8"))
     profile_data["flow"] = "no_such_flow"
     path.write_text(
@@ -58,7 +58,7 @@ def test_a_profile_that_names_a_flow_that_does_not_exist_is_a_problem_with_its_f
 
 def test_a_file_that_is_not_json_is_a_problem_by_file(tmp_path):
     root = copy_of_repository(tmp_path)
-    (root / "flows" / "special.json").write_text("{ not json", encoding="utf-8")
+    (root / "resources" / "flows" / "special.json").write_text("{ not json", encoding="utf-8")
     code, text = _run(
         "--root",
         str(root),

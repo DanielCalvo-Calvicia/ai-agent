@@ -34,25 +34,25 @@ READ_TOOL = ToolDefinition.of(
 
 
 def _json(*parts):
-    return json.loads(pathlib.Path(ROOT, *parts).read_text(encoding="utf-8"))
+    return json.loads(pathlib.Path(ROOT, "resources", *parts).read_text(encoding="utf-8"))
 
 
 def real_config() -> AgentConfiguration:
     """Every flow, step and model set of the repository, and the text of the prompt of each step, as the assembly will hold them."""
     steps = {}
-    for path in sorted((ROOT / "step_defs").glob("*.json")):
+    for path in sorted((ROOT / "resources" / "step_defs").glob("*.json")):
         steps[path.stem] = Step.from_dict(
             _json("step_defs", path.name),
             path.stem,
         )
     flows = {}
-    for path in sorted((ROOT / "flows").glob("*.json")):
+    for path in sorted((ROOT / "resources" / "flows").glob("*.json")):
         flows[path.stem] = Flow.from_dict(
             _json("flows", path.name),
             path.stem,
         )
     sets = {}
-    for path in sorted((ROOT / "model_sets").glob("*.json")):
+    for path in sorted((ROOT / "resources" / "model_sets").glob("*.json")):
         sets[path.stem] = ModelSet.from_file(
             path.stem,
             _json("model_sets", path.name),
@@ -61,7 +61,7 @@ def real_config() -> AgentConfiguration:
     for name, step in steps.items():
         if step.prompt is None:
             continue
-        prompts[name] = Prompt((ROOT / step.prompt.file).read_text(encoding="utf-8"))
+        prompts[name] = Prompt((ROOT / "resources" / step.prompt.file).read_text(encoding="utf-8"))
     return AgentConfiguration(flows=flows, steps=steps, model_sets=sets, step_prompts=prompts)
 
 

@@ -14,7 +14,7 @@ SMALL_STEPS = {"triage_specialist", "data_engineer", "tool_selector", "emotion_r
 
 
 def _json(*parts):
-    return json.loads(ROOT.joinpath(*parts).read_text(encoding="utf-8"))
+    return json.loads(ROOT.joinpath("resources", *parts).read_text(encoding="utf-8"))
 
 
 def _prices():
@@ -83,7 +83,7 @@ def test_the_models_that_the_api_refused_are_not_used_by_any_model_set():
         if str(model.get("api_check", "")).startswith("FAILED"):
             refused.add(model["id"])
     used = set()
-    for path in (ROOT / "model_sets").glob("*.json"):
+    for path in (ROOT / "resources" / "model_sets").glob("*.json"):
         model_set = json.loads(path.read_text(encoding="utf-8"))
         for ids in model_set.values():
             if isinstance(ids, list):
@@ -179,7 +179,7 @@ def test_every_schema_piece_the_catalog_of_fields_names_exists_under_schema_resp
     for spec in fields.values():
         if spec.get("schema"):
             named.append(spec["schema"])
-    assert len(named) >= 10 and all((ROOT / "schema" / "response" / path).exists() for path in named), named
+    assert len(named) >= 10 and all((ROOT / "resources" / "schema" / "response" / path).exists() for path in named), named
 
 
 def test_a_whole_plan_read_from_a_model_gives_back_the_same_data_when_written_and_read_again():

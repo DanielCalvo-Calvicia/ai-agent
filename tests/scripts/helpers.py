@@ -20,7 +20,7 @@ CONFIG_FOLDERS = (
 def copy_of_repository(destination: Path) -> Path:
     """The folders the agent is made of, copied (not the code, not `.env`): `--root` of a script can point at it."""
     for folder in CONFIG_FOLDERS:
-        shutil.copytree(ROOT / folder, destination / folder)
+        shutil.copytree(ROOT / "resources" / folder, destination / "resources" / folder)
     (destination / "tests" / "manual").mkdir(parents=True)
     shutil.copy(
         ROOT / "tests" / "manual" / "profile_messages.json",

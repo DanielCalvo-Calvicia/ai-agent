@@ -416,6 +416,7 @@ def _read(path):
 def raws():
     pattern = os.path.join(
         PROJECT_ROOT,
+        "resources",
         "profiles",
         "*.json",
     )
@@ -565,6 +566,7 @@ class TestTheProfilesOfTheRepository:
         # They are not loaded by the service (their folder starts with `_`), but each one is still a valid declaration.
         for path in sorted(glob.glob(os.path.join(
             PROJECT_ROOT,
+            "resources",
             "profiles",
             "_unverified",
             "*.json",

@@ -188,7 +188,7 @@ def test_a_prompt_name_cannot_leave_the_project(tmp_path, name):
 
 def test_the_folders_of_the_repository_are_readable_and_hold_no_error():
     source = FileConfigSource(
-        str(ROOT),
+        str(ROOT / "resources"),
         EnvironmentSettings(),
     )
     for load in (
@@ -205,7 +205,7 @@ def test_the_folders_of_the_repository_are_readable_and_hold_no_error():
 
 def test_it_reads_the_same_files_as_the_in_memory_reader_of_the_tests():
     real, fake = FileConfigSource(
-        str(ROOT),
+        str(ROOT / "resources"),
         FakeSettings(),
     ), RepositoryConfigSource()
     assert real.load_profiles().items == fake.load_profiles().items and real.load_step_defs().items == fake.load_step_defs().items
@@ -215,12 +215,12 @@ def test_it_reads_the_same_files_as_the_in_memory_reader_of_the_tests():
 def test_the_real_adapters_assemble_the_whole_agent_with_no_problem_and_a_server_that_is_unset_does_not_disable_its_profiles(monkeypatch):
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
     source = FileConfigSource(
-        str(ROOT),
+        str(ROOT / "resources"),
         EnvironmentSettings(),
     )
     assembly = AgentAssembler(
         ConfigLoader(source),
         PromptReader(source),
-        FileExistenceCheck(FileResources(str(ROOT))),
+        FileExistenceCheck(FileResources(str(ROOT / "resources"))),
     ).assemble()
     assert not assembly.configuration.report.has_problems and len(assembly.configuration.profiles) == 9 and "dynamics_microservice" in assembly.server_names

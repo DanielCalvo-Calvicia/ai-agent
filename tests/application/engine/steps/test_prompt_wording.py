@@ -10,12 +10,12 @@ def flat(path) -> str:
 
 
 def prompt(number: int) -> str:
-    return flat(next(iter(sorted((ROOT / "prompts").glob(f"{number}_*.txt")))))
+    return flat(next(iter(sorted((ROOT / "resources" / "prompts").glob(f"{number}_*.txt")))))
 
 
-CAPABILITIES = flat(ROOT / "prompts" / "capabilities.txt")
-PLANNER_TOOLS = flat(ROOT / "prompts" / "profiles" / "tools" / "project_manager.txt")
-WRITER_TOOLS = flat(ROOT / "prompts" / "profiles" / "tools" / "draft_writer.txt")
+CAPABILITIES = flat(ROOT / "resources" / "prompts" / "capabilities.txt")
+PLANNER_TOOLS = flat(ROOT / "resources" / "prompts" / "profiles" / "tools" / "project_manager.txt")
+WRITER_TOOLS = flat(ROOT / "resources" / "prompts" / "profiles" / "tools" / "draft_writer.txt")
 WRITER = prompt(7) + " " + WRITER_TOOLS                   # what the draft writer of `special` and `dynamics` is told: its prompt plus the rules for a tool answer
 PLANNER = prompt(2) + " " + PLANNER_TOOLS
 

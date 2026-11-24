@@ -5,6 +5,7 @@ from typing import Any
 from engine.application.ports.outbound.resource_port import ResourcePort
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[3]
+RESOURCES = REPOSITORY / "resources"       # the folder the file adapters read: the paths of the ports are relative to it
 
 
 class RepositoryResources(ResourcePort):
@@ -13,7 +14,7 @@ class RepositoryResources(ResourcePort):
 
     _root: pathlib.Path
 
-    def __init__(self, root: pathlib.Path = REPOSITORY) -> None:
+    def __init__(self, root: pathlib.Path = RESOURCES) -> None:
         self._root = root
 
     def read_text(self, relative_path: str) -> str:

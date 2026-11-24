@@ -82,7 +82,7 @@ def test_a_function_the_declaration_names_that_does_not_exist_is_refused_when_th
     from engine.domain.base_objects.step.step import Step
     import json
     from tests.application.engine.steps.helpers import ROOT
-    declaration = json.loads((ROOT / "step_defs" / "project_manager.json").read_text(encoding="utf-8"))
+    declaration = json.loads((ROOT / "resources" / "step_defs" / "project_manager.json").read_text(encoding="utf-8"))
     declaration["functions"] = {"input": "does_not_exist"}
     with pytest.raises(ConfigError, match="does_not_exist"):
         builder(ScriptedLLM())[0].build(
@@ -96,7 +96,7 @@ def test_every_declared_step_that_is_not_per_action_builds():
     from tests.application.engine.steps.helpers import ROOT
     steps, _ = builder(ScriptedLLM())
     built = []
-    for path in sorted((ROOT / "step_defs").glob("*.json")):
+    for path in sorted((ROOT / "resources" / "step_defs").glob("*.json")):
         declared = step(path.stem)
         if declared.kind.value == "llm_per_action":
             continue

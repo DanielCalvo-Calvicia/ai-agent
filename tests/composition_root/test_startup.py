@@ -23,7 +23,7 @@ class BrokenProfile(FileConfigSource):
 
 def test_without_the_default_profile_the_service_does_not_start_and_says_why():
     out = adapters(config_source=WithoutDefault(
-        str(ROOT),
+        str(ROOT / "resources"),
         adapters().settings,
     ))
     with pytest.raises(StartupError, match="'default' profile is not usable.*check_agent"):
@@ -45,7 +45,7 @@ def test_a_broken_default_stops_the_start_too():
         create_app(
             str(ROOT),
             adapters(config_source=BrokenDefault(
-                str(ROOT),
+                str(ROOT / "resources"),
                 adapters().settings,
             )),
             init_logs=False,
@@ -56,7 +56,7 @@ def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_o
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
     out = adapters(config_source=BrokenProfile(
-        str(ROOT),
+        str(ROOT / "resources"),
         adapters().settings,
     ))
     assembly = ApplicationServices.assemble(out)
@@ -83,7 +83,7 @@ def test_the_log_says_the_file_and_a_count_and_never_the_text_of_a_problem(monke
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
     assembly = ApplicationServices.assemble(adapters(config_source=BrokenProfile(
-        str(ROOT),
+        str(ROOT / "resources"),
         adapters().settings,
     )))
     StartupReport(assembly).log()

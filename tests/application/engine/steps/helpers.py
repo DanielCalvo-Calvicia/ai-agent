@@ -36,7 +36,7 @@ ANSWER = {
 
 def step(name):
     return Step.from_dict(
-        json.loads((ROOT / "step_defs" / f"{name}.json").read_text(encoding="utf-8")),
+        json.loads((ROOT / "resources" / "step_defs" / f"{name}.json").read_text(encoding="utf-8")),
         name,
     )
 
@@ -67,7 +67,7 @@ def builder(llm, profile=None, server_names=("dynamics_microservice",)):
     chain = Chain(llm)
     sets = {name: ModelSet.from_file(
         name,
-        json.loads((ROOT / "model_sets" / f"{name}.json").read_text(encoding="utf-8")),
+        json.loads((ROOT / "resources" / "model_sets" / f"{name}.json").read_text(encoding="utf-8")),
     ) for name in ("proven",)}
     chooser = ModelChooser(
         profile or Profile.from_dict({"flow": "special", "models": "proven"}, "default"),

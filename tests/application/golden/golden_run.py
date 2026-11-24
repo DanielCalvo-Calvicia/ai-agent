@@ -70,9 +70,9 @@ class GoldenRun:
         self.ids = FakeIds()
         outbound = OutboundAdapters(
             settings=settings,
-            resources=FileResources(str(ROOT)),
+            resources=FileResources(str(ROOT / "resources")),
             config_source=FileConfigSource(
-                str(ROOT),
+                str(ROOT / "resources"),
                 settings,
             ),
             clock=FakeClock(FIXED_START),

@@ -270,7 +270,7 @@ class TestPrices:
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, *parts),
+        os.path.join(PROJECT_ROOT, "resources", *parts),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
@@ -279,7 +279,7 @@ def _read(*parts):
 @pytest.fixture(scope="module")
 def shipped():
     sets = {}
-    for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "model_sets", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "model_sets", "*.json"))):
         name = os.path.basename(path)[:-5]
         sets[name] = ModelSet.from_file(
             name,

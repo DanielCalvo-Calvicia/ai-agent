@@ -195,7 +195,7 @@ def test_the_shipped_dynamics_server_is_offered_when_its_url_is_set_and_left_out
     from tests.application.engine.assembly.helpers import ROOT
     for settings, offered in (({"DYNAMICS_MCP_URL": "http://placeholder/mcp"}, True), ({}, False)):
         loaded = FileConfigSource(
-            str(ROOT),
+            str(ROOT / "resources"),
             FakeSettings(settings),
         ).load_mcp_servers()
         dynamics_servers = []

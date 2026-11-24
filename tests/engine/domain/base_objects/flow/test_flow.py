@@ -193,7 +193,7 @@ class TestFlow:
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, *parts),
+        os.path.join(PROJECT_ROOT, "resources", *parts),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
@@ -201,7 +201,7 @@ def _read(*parts):
 
 @pytest.fixture(scope="module")
 def flows():
-    pattern = os.path.join(PROJECT_ROOT, "flows", "*.json")
+    pattern = os.path.join(PROJECT_ROOT, "resources", "flows", "*.json")
     flows_by_name = {}
     for file_path in sorted(glob.glob(pattern)):
         file_name = os.path.basename(file_path)
@@ -223,7 +223,7 @@ def flows():
 
 @pytest.fixture(scope="module")
 def steps():
-    pattern = os.path.join(PROJECT_ROOT, "step_defs", "*.json")
+    pattern = os.path.join(PROJECT_ROOT, "resources", "step_defs", "*.json")
     steps_by_name = {}
     for file_path in sorted(glob.glob(pattern)):
         file_name = os.path.basename(file_path)

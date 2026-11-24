@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = PROJECT_ROOT / "domain"
-SCHEMA_FILE = PROJECT_ROOT / "schema" / "response" / "general" / "full.schema.json"
+SCHEMA_FILE = PROJECT_ROOT / "resources" / "schema" / "response" / "general" / "full.schema.json"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

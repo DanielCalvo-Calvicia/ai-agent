@@ -9,7 +9,7 @@ from tests.application.engine.assembly.helpers import ROOT
 from tests.scripts.helpers import script
 
 split_schemas = script("split_schemas")
-SCHEMAS_ROOT = os.path.join(ROOT, "schema", "response")
+SCHEMAS_ROOT = os.path.join(ROOT, "resources", "schema", "response")
 
 
 @pytest.mark.parametrize("tree", split_schemas.TREES)

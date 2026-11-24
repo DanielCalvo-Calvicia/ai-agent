@@ -28,10 +28,10 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 |---|---|---|---|
 | L0 | `dtos/` | the domain | `inbound/` the request and answer objects of the three routes (pydantic); `outbound/` the domain's classes an adapter may use |
 | L1 | `ports/` | `dtos` | `inbound/` (`SessionInboundPort`, `ToolActivityPort`) and `outbound/` (the nine ports above) |
-| L2 | `mappers/`, `engine/messages/` | `dtos` | the answer of `/message` from a run's result; the texts said to the user (refusals, pauses, tool failures) and the answer for a refusal or a failure |
+| L2 | `mappers/`, `session_runtime/application/runtime/messages/` | `dtos` | the answer of `/message` from a run's result; the texts said to the user (refusals, pauses, tool failures) and the answer for a refusal or a failure |
 | L2 | `gateways/settings/`, `clock/`, `files/`, `tools/`, `usage/` | `ports`, `dtos` | the settings read through `SettingsPort`; the date text and the wait; the configuration, prompts, schemas and prices read through the ports of files; the scope of a step, the tools it sees, the wait budget and the direct call of a tool; the usage report |
 | L3 | `gateways/model/` | settings, `ports`, `dtos` | ONE call to a model: the retries, the fallback models, the wait; it records nothing |
-| L3 | `engine/metrics/` | `gateways/usage`, settings, `ports`, `dtos` | the records of one message, the log line, the texts that are reported |
+| L3 | `session_runtime/application/runtime/metrics/` | `gateways/usage`, settings, `ports`, `dtos` | the records of one message, the log line, the texts that are reported |
 | L4 | `engine/llm/` | metrics, gateways | the call of ONE step: the request, the models chosen, the schemas, the system prompt, the record of the call (`RecordingModelCaller`) |
 | L5 | `engine/steps/` | L1 to L4 | what a flow runs for a step: the LLM step, the code steps, the inputs, applies and extras of the declarations, the two prompts the runtime runs itself |
 | L6 | `engine/flow/`, `engine/assembly/` | L1 to L5 | running one flow (steps, retries, pauses, resumes, and what a message does to a waiting question: `resolve_waiting_question`); building the whole agent from the files at start |

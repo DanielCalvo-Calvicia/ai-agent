@@ -9,7 +9,7 @@ import pytest
 from engine.infrastructure.outbound.llm.shared.schemas.anthropic_schema import ACTION_DEPTH, UNSUPPORTED_KEYWORDS, anthropic_response_format, sanitize_schema
 
 ROOT = pathlib.Path(__file__).resolve().parents[7]
-ACTIONS = json.loads((ROOT / "schema" / "response" / "general" / "actions" / "actions.schema.json").read_text(encoding="utf-8"))
+ACTIONS = json.loads((ROOT / "resources" / "schema" / "response" / "general" / "actions" / "actions.schema.json").read_text(encoding="utf-8"))
 ACTION = {
     "type": "object",
     "properties": {

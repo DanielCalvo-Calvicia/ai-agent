@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from composition_root.paths import ProjectPaths
 from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from engine.application.ports.outbound.ids_port import IdsPort
@@ -39,10 +40,11 @@ class OutboundAdapters:
     @classmethod
     def real(cls, root: str) -> "OutboundAdapters":
         settings = EnvironmentSettings()
+        resources_root = ProjectPaths(root).resources_root
         return cls(
             settings=settings,
-            resources=FileResources(root),
-            config_source=FileConfigSource(root, settings),
+            resources=FileResources(resources_root),
+            config_source=FileConfigSource(resources_root, settings),
             clock=SystemClock(),
             ids=UuidIds(),
             random=SystemRandom(),

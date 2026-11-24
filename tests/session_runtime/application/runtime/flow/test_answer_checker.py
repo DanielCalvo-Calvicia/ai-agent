@@ -43,7 +43,7 @@ def test_the_model_is_told_the_question_and_the_reply_and_answers_in_the_checker
     }
     assert request.response_format.name.value == "answer_checker_phase9_response_format" and request.model.id == FAST
     assert run.steps_called() == ["answer_checker"] and run.metrics.request_log[0].phase_id == 9
-    assert (ROOT / "prompts" / "9_answer_checker.txt").read_text(encoding="utf-8") in request.system_prompt.content.value
+    assert (ROOT / "resources" / "prompts" / "9_answer_checker.txt").read_text(encoding="utf-8") in request.system_prompt.content.value
 
 
 VERDICT_CASES = [

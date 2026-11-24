@@ -117,14 +117,14 @@ class TestAssemblyReport:
 
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, *parts),
+        os.path.join(PROJECT_ROOT, "resources", *parts),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
 
 
 def _all(kind, build):
-    pattern = os.path.join(PROJECT_ROOT, kind, "*.json")
+    pattern = os.path.join(PROJECT_ROOT, "resources", kind, "*.json")
     built = {}
     for file_path in sorted(glob.glob(pattern)):
         file_name = os.path.basename(file_path)

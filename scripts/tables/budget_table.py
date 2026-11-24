@@ -10,9 +10,9 @@ from typing import Any, Dict, List
 from scripts.tables.cost_estimate import THINKING_FACTOR, StepUsage, price, rows_for, total_row, usage
 from scripts.tables.model_table import PROJECT_ROOT, blended, load_models
 
-OTHER_PATH = os.path.join(PROJECT_ROOT, "config", "other_models.json")
-BUDGET_PATH = os.path.join(PROJECT_ROOT, "config", "budget.json")
-MEASURED_PATH = os.path.join(PROJECT_ROOT, "config", "measured_runs.json")
+OTHER_PATH = os.path.join(PROJECT_ROOT, "resources", "config", "other_models.json")
+BUDGET_PATH = os.path.join(PROJECT_ROOT, "resources", "config", "budget.json")
+MEASURED_PATH = os.path.join(PROJECT_ROOT, "resources", "config", "measured_runs.json")
 DOC_PATH = os.path.join(PROJECT_ROOT, "docs", "models", "models_per_step_budget.md")
 
 LEVEL_WHY = {
@@ -147,8 +147,8 @@ def markdown(catalog: Dict[str, Any], config: Dict[str, Any], budget: Dict[str, 
     lines = [
         "# Models for each step, within a budget",
         "",
-        "_Generated from `config/gemini_models.json`, `config/other_models.json`, `config/measured_runs.json` and "
-        "`config/budget.json` by `scripts/model_tables.py --budget`. Edit those files, not this one._",
+        "_Generated from `resources/config/gemini_models.json`, `resources/config/other_models.json`, `resources/config/measured_runs.json` and "
+        "`resources/config/budget.json` by `scripts/model_tables.py --budget`. Edit those files, not this one._",
         "",
         "## The budget",
         "",
@@ -320,7 +320,7 @@ def markdown(catalog: Dict[str, Any], config: Dict[str, Any], budget: Dict[str, 
         "3. See what is in use with its price: `windows\\Scripts\\python.exe scripts\\model_tables.py`.",
         "4. Before you trust a model on a step: run a profile that uses it with `scripts/run_profile.py <profile> --label before`, change the model, "
         "run it again with `--label after` and compare the two reports.",
-        "5. To change the budget, the rate or the size of the plans: `config/budget.json`, then `model_tables.py --budget`.",
+        "5. To change the budget, the rate or the size of the plans: `resources/config/budget.json`, then `model_tables.py --budget`.",
         "",
     ]
     return "\n".join(lines)

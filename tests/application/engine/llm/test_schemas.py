@@ -18,7 +18,7 @@ def _real():
 
 def _step(name):
     import pathlib
-    root = pathlib.Path(__file__).resolve().parents[4] / "step_defs"
+    root = pathlib.Path(__file__).resolve().parents[4] / "resources" / "step_defs"
     return Step.from_dict(
         json.loads((root / f"{name}.json").read_text(encoding="utf-8")),
         name,

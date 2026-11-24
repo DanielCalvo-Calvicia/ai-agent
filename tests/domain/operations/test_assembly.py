@@ -754,7 +754,7 @@ class TestTheRepositoryAssembles:
     def real(self):
         def load(kind, cls):
             loaded = {}
-            pattern = os.path.join(PROJECT_ROOT, kind, "*.json")
+            pattern = os.path.join(PROJECT_ROOT, "resources", kind, "*.json")
             for file_path in sorted(glob.glob(pattern)):
                 file_name = os.path.basename(file_path)[:-5]
                 loaded[file_name] = cls.from_dict(
@@ -763,7 +763,7 @@ class TestTheRepositoryAssembles:
                 )
             return loaded
         servers = {}
-        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "mcps", "*.json"))):
+        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "mcps", "*.json"))):
             server_dictionary = _read(path)
             servers[server_dictionary.get("name") or os.path.basename(path)[:-5]] = server_dictionary.get("allowed_tools")
         return dict(
@@ -771,7 +771,12 @@ class TestTheRepositoryAssembles:
             flows=load("flows", Flow),
             steps=load("step_defs", Step),
             model_sets=load("model_sets", ModelSet),
-            fields=_read(os.path.join(PROJECT_ROOT, "config", "state_fields.json"))["fields"],
+            fields=_read(os.path.join(
+                PROJECT_ROOT,
+                "resources",
+                "config",
+                "state_fields.json",
+            ))["fields"],
             servers=servers,
         )
 

@@ -128,7 +128,12 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
 
     def _references(self):
         found = []
-        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "profiles", "*.json"))):
+        for path in sorted(glob.glob(os.path.join(
+            PROJECT_ROOT,
+            "resources",
+            "profiles",
+            "*.json",
+        ))):
             with open(path, encoding="utf-8") as handle:
                 profile = json.load(handle)
             for step, override in (profile.get("overrides") or {}).items():
@@ -145,6 +150,7 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
             ref = PromptRef.from_dict(reference_dictionary)
             assert ref.file is None or os.path.isfile(os.path.join(
                 PROJECT_ROOT,
+                "resources",
                 ref.file,
             )), (
                 profile,
@@ -159,7 +165,7 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
             text = ref.text
             if text is None:
                 with open(
-                    os.path.join(PROJECT_ROOT, ref.file),
+                    os.path.join(PROJECT_ROOT, "resources", ref.file),
                     encoding="utf-8",
                 ) as handle:
                     text = handle.read()
