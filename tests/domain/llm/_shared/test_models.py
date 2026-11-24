@@ -12,7 +12,15 @@ from domain.base_objects.llm._shared.value_objects.provider import Provider
 from domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel, get_selected_model
 from domain.base_objects.llm._shared.value_objects.supported_model import ModelIdList, SupportedModel
 
-ENUMS = (OpenAIModels, GoogleModels, AnthropicModels, MistralModels, GroqModels, CohereModels, OllamaModels)
+ENUMS = (
+    OpenAIModels,
+    GoogleModels,
+    AnthropicModels,
+    MistralModels,
+    GroqModels,
+    CohereModels,
+    OllamaModels,
+)
 
 
 class TestTheCatalog:
@@ -26,26 +34,45 @@ class TestTheCatalog:
         assert registry.OLLAMA is OllamaModels
 
     def test_no_id_belongs_to_two_providers_so_a_lookup_cannot_be_ambiguous(self):
-        ids = [member.value for enum in ENUMS for member in enum]
+        ids = []
+        for enum in ENUMS:
+            for member in enum:
+                ids.append(member.value)
         assert len(ids) == len(set(ids))
 
     def test_the_provider_names_are_the_enum_names_without_models(self):
-        assert {enum.__name__.replace("Models", "").upper() for enum in ENUMS} == {provider.value for provider in Provider}
+        enum_names = set()
+        for enum in ENUMS:
+            name_without_models = enum.__name__.replace("Models", "")
+            enum_names.add(name_without_models.upper())
+        provider_names = {provider.value for provider in Provider}
+        assert enum_names == provider_names
 
     def test_mistral_has_no_id_on_purpose(self):
         assert list(MistralModels) == []
 
     def test_the_file_holds_only_the_enums(self):
-        classes = {name for name, value in vars(known_models).items() if isinstance(value, type) and value.__module__ == known_models.__name__}
+        classes = set()
+        for name, member in vars(known_models).items():
+            if isinstance(member, type) and member.__module__ == known_models.__name__:
+                classes.add(name)
         assert classes == {enum.__name__ for enum in ENUMS}
 
 
 class TestGetSelectedModel:
-    @pytest.mark.parametrize("model_id, provider", [
-        ("gemini-3.1-flash-lite", "GOOGLE"), ("gemini-3.6-flash", "GOOGLE"), ("claude-haiku-5-5", "ANTHROPIC"),
-        ("claude-sonnet-5-5", "ANTHROPIC"), ("gpt-5.5", "OPENAI"), ("openai/gpt-oss-120b", "GROQ"),
-        ("command-a-03-2025", "COHERE"), ("llama4", "OLLAMA"),
-    ])
+    @pytest.mark.parametrize(
+        "model_id, provider",
+        [
+            ("gemini-3.1-flash-lite", "GOOGLE"),
+            ("gemini-3.6-flash", "GOOGLE"),
+            ("claude-haiku-5-5", "ANTHROPIC"),
+            ("claude-sonnet-5-5", "ANTHROPIC"),
+            ("gpt-5.5", "OPENAI"),
+            ("openai/gpt-oss-120b", "GROQ"),
+            ("command-a-03-2025", "COHERE"),
+            ("llama4", "OLLAMA"),
+        ],
+    )
     def test_an_id_gives_its_model_and_its_provider(self, model_id, provider):
         selected = get_selected_model(model_id)
         assert selected.id == model_id and selected.provider == provider and str(selected) == f"{provider}:{model_id}"
@@ -73,22 +100,33 @@ class TestSelectedModel:
 
     def test_the_provider_flags_agree_with_the_enum(self):
         flags = {
-            "is_openai": OpenAIModels.GPT_5_5, "is_google": GoogleModels.GEMINI_3_1_FLASH_LITE,
-            "is_anthropic": AnthropicModels.CLAUDE_HAIKU_5_5, "is_groq": GroqModels.GPT_OSS_20B,
-            "is_cohere": CohereModels.COMMAND_A, "is_ollama": OllamaModels.LLAMA4,
+            "is_openai": OpenAIModels.GPT_5_5,
+            "is_google": GoogleModels.GEMINI_3_1_FLASH_LITE,
+            "is_anthropic": AnthropicModels.CLAUDE_HAIKU_5_5,
+            "is_groq": GroqModels.GPT_OSS_20B,
+            "is_cohere": CohereModels.COMMAND_A,
+            "is_ollama": OllamaModels.LLAMA4,
         }
         for flag, member in flags.items():
             selected = SelectedModel(member)
             assert getattr(selected, flag)()
             assert [name for name in flags if getattr(selected, name)()] == [flag]
-        assert not any(getattr(SelectedModel(GoogleModels.GEMINI_3_6_FLASH), name)() for name in ("is_mistral", "is_local"))
+        assert not any(getattr(
+            SelectedModel(GoogleModels.GEMINI_3_6_FLASH),
+            name,
+        )() for name in (
+            "is_mistral",
+            "is_local",
+        ))
 
     def test_only_ollama_is_local(self):
         assert SelectedModel(OllamaModels.LLAMA4).is_local()
         assert not SelectedModel(GoogleModels.GEMINI_3_6_FLASH).is_local()
 
     def test_it_is_immutable_hashable_and_compares_by_value(self):
-        a, b = SelectedModel(GoogleModels.GEMINI_3_6_FLASH), SelectedModel(GoogleModels.GEMINI_3_6_FLASH)
-        assert a == b and hash(a) == hash(b) and a != SelectedModel(GoogleModels.GEMINI_3_1_FLASH_LITE)
+        first_model = SelectedModel(GoogleModels.GEMINI_3_6_FLASH)
+        second_model = SelectedModel(GoogleModels.GEMINI_3_6_FLASH)
+        assert first_model == second_model and hash(first_model) == hash(second_model)
+        assert first_model != SelectedModel(GoogleModels.GEMINI_3_1_FLASH_LITE)
         with pytest.raises(dataclasses.FrozenInstanceError):
-            a.model = GoogleModels.GEMINI_3_1_FLASH_LITE
+            first_model.model = GoogleModels.GEMINI_3_1_FLASH_LITE

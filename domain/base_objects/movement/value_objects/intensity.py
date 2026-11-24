@@ -7,13 +7,23 @@ MAX_INTENSITY = 5
 DEFAULT_INTENSITY_VALUE = 3
 
 
+# Used by: `ExpressionFlowState`, `_default_intensity()`, `intensity`, `emotion_result()`, `build_gesture()`; the tests also use it.
+# Path: domain/base_objects/flow/entities/expression_flow_state.py, domain/base_objects/movement/value_objects/intensity.py,
+# domain/operations/flow/emotion_result.py, domain/operations/gesture/build_gesture.py
+# Used for: How strong an emotion is: a whole number from 1 (barely there) to 5 (very strong), the enum of `schema/response/expression/intensity.schema.json`.
 @dataclass(frozen=True)
 class Intensity:
     """How strong an emotion is: a whole number from 1 (barely there) to 5 (very strong), the enum of `schema/response/expression/intensity.schema.json`."""
     value: int = DEFAULT_INTENSITY_VALUE
 
     def __post_init__(self) -> None:
-        if isinstance(self.value, bool) or not isinstance(self.value, int) or not (MIN_INTENSITY <= self.value <= MAX_INTENSITY):
+        if isinstance(
+            self.value,
+            bool,
+        ) or not isinstance(
+            self.value,
+            int,
+        ) or not (MIN_INTENSITY <= self.value <= MAX_INTENSITY):
             raise InvalidValue(f"The intensity must be a whole number from {MIN_INTENSITY} to {MAX_INTENSITY}, not {self.value!r}.")
 
 

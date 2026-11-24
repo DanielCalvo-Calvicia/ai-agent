@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field, fields
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.llm._shared.intent.intent import Intent
 from domain.base_objects.llm.request.message.message import Message
 from domain.base_objects.llm.response.action.action import Action
@@ -16,6 +17,13 @@ from domain.base_objects.llm.response.task_category.task_category import TaskCat
 from domain.base_objects.llm.response.user_goal.user_goal import UserGoal
 
 
+# Used by: `BuiltFlow`, `Clarifier`, `FlowRunner`, `PauseMaker`, `ResumeHandler`, `StepAttempts`, `StateInputs`, `ActionExecutor`, `GestureBuilder`,
+# `build_code_step()` and 31 more; the tests also use it.
+# Path: application/engine/flow/built_flow.py, application/engine/flow/clarifier.py, application/engine/flow/flow_runner.py,
+# application/engine/flow/pause_maker.py, application/engine/flow/resume_handler.py, application/engine/flow/step_attempts.py,
+# application/engine/profile/state_inputs.py, application/engine/steps/code/action_executor.py and 20 more files
+# Used for: What the steps of a flow read and write while ONE message travels through it, with the rules that belong to it alone: take the parts of a response,
+# give them back as one, confirm, ask whether the flow must pause, build the text ...
 @dataclass
 class FlowState:
     """What the steps of a flow read and write while ONE message travels through it, with the rules that belong to it alone: take the parts of a response, give
@@ -69,14 +77,21 @@ class FlowState:
     def take_over(self, other: "FlowState") -> None:
         """Starts from what an earlier flow found out (the triage of the identification flow): every field the shared state has."""
         for shared in fields(FlowState):
-            setattr(self, shared.name, getattr(other, shared.name))
+            setattr(
+                self,
+                shared.name,
+                getattr(other, shared.name),
+            )
 
     # ---- the control flow: does the flow stop, retry or go on -----------------------------------------------------------------------------
 
     def needs_user_input(self) -> bool:
         """True when next_step signals the flow must pause for the user (`awaiting_user_input` or `awaiting_confirmation`).
         next_step is the authoritative control-flow object of a run."""
-        return bool(self.next_step and self.next_step.status in (NextStepStatus.AWAITING_USER_INPUT, NextStepStatus.AWAITING_CONFIRMATION))
+        return bool(self.next_step and self.next_step.status in (
+            NextStepStatus.AWAITING_USER_INPUT,
+            NextStepStatus.AWAITING_CONFIRMATION,
+        ))
 
     def needs_confirmation(self) -> bool:
         """True when the flow waits for a yes or a no (next_step.status is `awaiting_confirmation`)."""
@@ -84,7 +99,10 @@ class FlowState:
 
     def next_step_says_retry(self) -> bool:
         """True when next_step.status is `retry` or `error`: the step asks to be run again."""
-        return bool(self.next_step and self.next_step.status in (NextStepStatus.RETRY, NextStepStatus.ERROR))
+        return bool(self.next_step and self.next_step.status in (
+            NextStepStatus.RETRY,
+            NextStepStatus.ERROR,
+        ))
 
     def requires_confirmation(self) -> bool:
         """True when the safety verdict says the user must agree before anything runs."""
@@ -96,6 +114,34 @@ class FlowState:
         sensitive = bool(self.safety_and_validation and self.safety_and_validation.sensitive.value)
         self.safety_and_validation = SafetyAndValidation.of(sensitive, False)
         self.next_step = NextStep.of("proceed", True, "", "", [])
+
+    # ---- what the user is asked and what a client hands over --------------------------------------------------------------------------------
+
+    def items_to_ask(self) -> List[str]:
+        """What the user is asked for when the flow stops: the questions of `next_step`, then what each action needs; when nothing was collected, the
+        blocking reason of `next_step`, else its recommended action. Empty when there is nothing to ask."""
+        items: List[str] = []
+        if self.next_step is not None and self.next_step.requested_user_input is not None:
+            items.extend(self.next_step.requested_user_input.values)
+        for action in self.actions or []:
+            if action.required_inputs is not None:
+                items.extend(action.required_inputs.values)
+        if not items and self.next_step is not None:
+            if self.next_step.blocking_reason is not None:
+                items = [self.next_step.blocking_reason.value]
+            elif self.next_step.recommended_action is not None:
+                items = [self.next_step.recommended_action.value]
+        return items
+
+    def take_inputs(self, values: Mapping[str, Any]) -> None:
+        """Puts what a client handed over (already checked by the profile's `InputNeeds`) into the fields of this state. A name that is not a
+        field of the state is refused: a client must never be able to set anything else."""
+        names = {field_.name for field_ in fields(self)}
+        unknown = [name for name in values if name not in names]
+        if unknown:
+            raise InvalidValue(f"{', '.join(unknown)} is not a field of the state of a flow.")
+        for name, handed_over in values.items():
+            setattr(self, name, handed_over)
 
     # ---- what the model is told and what the user hears ------------------------------------------------------------------------------------
 

@@ -9,4 +9,8 @@ def strip_markup(text: str) -> str:
     """The text without stray tags, and without the blanks they leave."""
     if "<" not in text:
         return text
-    return re.sub(r"[ \t]{2,}", " ", _STRAY_TAG.sub("", text)).strip()
+    return re.sub(
+        r"[ \t]{2,}",
+        " ",
+        _STRAY_TAG.sub("", text),
+    ).strip()

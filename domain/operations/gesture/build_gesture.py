@@ -29,6 +29,9 @@ PULL_BACK_FROM = 90.0                # an arm this far from where it started ten
 PULL_BACK_CHANCE = 0.85
 
 
+# Used by: `_direction()`, `build_gesture`.
+# Path: domain/operations/gesture/build_gesture.py
+# Used for: The shape of the randomness of one emotion (ranges, not recipes).
 @dataclass(frozen=True)
 class EmotionShape:
     """The shape of the randomness of one emotion (ranges, not recipes).
@@ -57,7 +60,13 @@ PAUSE_BY_INTENSITY = {1: 1.15, 2: 0.95, 3: 0.8, 4: 0.65, 5: 0.55}
 
 
 def _rounded(degrees: float, max_degrees: float) -> float:
-    return max(MIN_DEGREES, min(max_degrees, round(degrees / ROUND_TO) * ROUND_TO))
+    return max(
+        MIN_DEGREES,
+        min(
+            max_degrees,
+            round(degrees / ROUND_TO) * ROUND_TO,
+        ),
+    )
 
 
 def _clean(movement: Movement, max_degrees: float) -> Optional[Movement]:
@@ -66,31 +75,59 @@ def _clean(movement: Movement, max_degrees: float) -> Optional[Movement]:
         return None
     if not math.isfinite(movement.degrees) or movement.degrees == 0:
         return None
-    return Movement(arm=movement.arm, degrees=min(abs(movement.degrees), max_degrees), direction=movement.direction)
+    return Movement(
+        arm=movement.arm,
+        degrees=min(
+            abs(movement.degrees),
+            max_degrees,
+        ),
+        direction=movement.direction,
+    )
 
 
+# Used by: `_direction()`, `build_gesture()`.
+# Path: domain/operations/gesture/build_gesture.py
+# Used for: How far each arm is from where it started, and what bringing both back costs.
 class _Way:
     """How far each arm is from where it started, and what bringing both back costs."""
 
+    max_degrees: float
+    net: Dict[str, float]
+
     def __init__(self, max_degrees: float) -> None:
         self.max_degrees = max_degrees
-        self.net: Dict[str, float] = {arm: 0.0 for arm in ARMS}
+        self.net = {arm: 0.0 for arm in ARMS}
 
     def after(self, arm: str, degrees: float, direction: str) -> "_Way":
         other = _Way(self.max_degrees)
         other.net = dict(self.net)
-        other.net[arm] += degrees if direction == Direction.FORWARD.value else -degrees
+        if direction == Direction.FORWARD.value:
+            other.net[arm] += degrees
+        else:
+            other.net[arm] += -degrees
         return other
 
     def back_movements(self) -> int:
-        return sum(math.ceil(abs(value) / self.max_degrees) for value in self.net.values() if abs(value) >= 1.0)
+        movements_back = 0
+        for rotation in self.net.values():
+            if abs(rotation) >= 1.0:
+                movements_back += math.ceil(abs(rotation) / self.max_degrees)
+        return movements_back
 
     def back_degrees(self) -> float:
-        return sum(abs(value) for value in self.net.values() if abs(value) >= 1.0)
+        degrees_back = 0
+        for rotation in self.net.values():
+            if abs(rotation) >= 1.0:
+                degrees_back += abs(rotation)
+        return degrees_back
 
     def back_seconds(self) -> float:
         mean_pause = sum(RETURN_PAUSE) / 2
-        return sum(OVERHEAD_SECONDS + mean_pause + abs(value) / SPEED_DEGREES_PER_SECOND for value in self.net.values() if abs(value) >= 1.0)
+        seconds_back = 0
+        for rotation in self.net.values():
+            if abs(rotation) >= 1.0:
+                seconds_back += OVERHEAD_SECONDS + mean_pause + abs(rotation) / SPEED_DEGREES_PER_SECOND
+        return seconds_back
 
 
 def build_gesture(
@@ -112,14 +149,22 @@ def build_gesture(
     pause_scale = PAUSE_BY_INTENSITY[intensity.value]
     max_movements, max_total, max_degrees = limits.max_movements, limits.max_total_rotation, limits.max_degrees_per_movement
 
-    target = max(MIN_TARGET_SECONDS, speech_seconds * rng.uniform(*TARGET_SPREAD))
+    target = max(
+        MIN_TARGET_SECONDS,
+        speech_seconds * rng.uniform(*TARGET_SPREAD),
+    )
 
     # The model's own ideas come first in the budget, as long as they leave room for the way back.
     way = _Way(max_degrees)
     extras: List[Movement] = []
     elapsed = 0.0
     total = 0.0
-    for extra in (clean for clean in (_clean(movement, max_degrees) for movement in improvised) if clean is not None):
+    usable_extras: List[Movement] = []
+    for improvised_movement in improvised:
+        cleaned_movement = _clean(improvised_movement, max_degrees)
+        if cleaned_movement is not None:
+            usable_extras.append(cleaned_movement)
+    for extra in usable_extras:
         after = way.after(extra.arm, extra.degrees, extra.direction)
         if len(extras) + 1 + after.back_movements() > max_movements or total + extra.degrees + after.back_degrees() > max_total:
             continue
@@ -131,9 +176,18 @@ def build_gesture(
     generated: List[Movement] = []
     arm = rng.choice(ARMS)
     while True:
-        pause = 0.0 if not generated else round(rng.uniform(*shape.pause) * pause_scale, 2)
+        if not generated:
+            pause = 0.0
+        else:
+            pause = round(
+                rng.uniform(*shape.pause) * pause_scale,
+                2,
+            )
         direction = _direction(way, arm, shape, rng)
-        degrees = _rounded(rng.uniform(*shape.degrees) * size, max_degrees)
+        degrees = _rounded(
+            rng.uniform(*shape.degrees) * size,
+            max_degrees,
+        )
         while degrees >= MIN_DEGREES:                                # the biggest size that still fits
             after = way.after(arm, degrees, direction)
             fits = (
@@ -146,18 +200,37 @@ def build_gesture(
             degrees -= ROUND_TO
         else:
             break                                                    # nothing fits any more: the gesture is done
-        generated.append(Movement(arm=arm, degrees=degrees, direction=direction, pause_seconds=pause))
+        generated.append(Movement(
+            arm=arm,
+            degrees=degrees,
+            direction=direction,
+            pause_seconds=pause,
+        ))
         way = way.after(arm, degrees, direction)
         elapsed += pause + movement_seconds(degrees)
         total += degrees
         if rng.random() < shape.both_arms:
-            arm = ARMS[1] if arm == ARMS[0] else ARMS[0]
+            if arm == ARMS[0]:
+                arm = ARMS[1]
+            else:
+                arm = ARMS[0]
 
     movements = generated
     for extra in extras:                                             # the model's own ideas, anywhere in the gesture
-        position = rng.randint(0, len(movements))
+        position = rng.randint(
+            0,
+            len(movements),
+        )
         movements = (movements[:position]
-                     + [Movement(extra.arm, extra.degrees, extra.direction, round(rng.uniform(*IMPROVISED_PAUSE), 2))]
+                     + [Movement(
+                         extra.arm,
+                         extra.degrees,
+                         extra.direction,
+                         round(
+                             rng.uniform(*IMPROVISED_PAUSE),
+                             2,
+                         ),
+                     )]
                      + movements[position:])
     if movements:                                                    # the gesture starts with the speech
         first = movements[0]
@@ -169,8 +242,12 @@ def build_gesture(
 def _direction(way: _Way, arm: str, shape: EmotionShape, rng: random.Random) -> str:
     """Forward or reverse: the emotion's own taste, unless the arm has gone far and tends to turn back."""
     if abs(way.net[arm]) >= PULL_BACK_FROM and rng.random() < PULL_BACK_CHANCE:
-        return Direction.REVERSE.value if way.net[arm] > 0 else Direction.FORWARD.value
-    return Direction.REVERSE.value if rng.random() < shape.reverse else Direction.FORWARD.value
+        if way.net[arm] > 0:
+            return Direction.REVERSE.value
+        return Direction.FORWARD.value
+    if rng.random() < shape.reverse:
+        return Direction.REVERSE.value
+    return Direction.FORWARD.value
 
 
 def _returns(movements: Sequence[Movement], rng: random.Random, max_degrees: float) -> List[Movement]:
@@ -179,8 +256,25 @@ def _returns(movements: Sequence[Movement], rng: random.Random, max_degrees: flo
     for arm in ARMS:
         remaining = Gesture(tuple(movements)).net_rotation(arm)
         while abs(remaining) >= 1.0:
-            step = min(abs(remaining), max_degrees)
-            direction = Direction.REVERSE.value if remaining > 0 else Direction.FORWARD.value
-            back.append(Movement(arm, step, direction, round(rng.uniform(*RETURN_PAUSE), 2)))
-            remaining += -step if remaining > 0 else step
+            step = min(
+                abs(remaining),
+                max_degrees,
+            )
+            if remaining > 0:
+                direction = Direction.REVERSE.value
+            else:
+                direction = Direction.FORWARD.value
+            back.append(Movement(
+                arm,
+                step,
+                direction,
+                round(
+                    rng.uniform(*RETURN_PAUSE),
+                    2,
+                ),
+            ))
+            if remaining > 0:
+                remaining += -step
+            else:
+                remaining += step
     return back

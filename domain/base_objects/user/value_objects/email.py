@@ -11,6 +11,9 @@ def _is_plausible_email(text: str) -> bool:
     return bool(separator) and bool(local) and bool(domain) and "@" not in domain
 
 
+# Used by: `User`; the tests also use it.
+# Path: domain/base_objects/user/user.py
+# Used for: The email address of a user, when the client gave one.
 @dataclass(frozen=True)
 class Email:
     """The email address of a user, when the client gave one. Plausible in shape, not verified.

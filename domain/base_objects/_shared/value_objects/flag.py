@@ -4,6 +4,12 @@ from typing import ClassVar
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `Blocking`, `ReadyToExecute`, `RequiresConfirmation`, `Sensitive`.
+# Path: domain/base_objects/llm/response/missing_information/value_objects/blocking.py,
+# domain/base_objects/llm/response/next_step/value_objects/ready_to_execute.py,
+# domain/base_objects/llm/response/safety_and_validation/value_objects/requires_confirmation.py,
+# domain/base_objects/llm/response/safety_and_validation/value_objects/sensitive.py
+# Used for: The base of the value objects that are one true-or-false (`Sensitive`, `Blocking`, `ReadyToExecute`...).
 @dataclass(frozen=True)
 class Flag:
     """The base of the value objects that are one true-or-false (`Sensitive`, `Blocking`, `ReadyToExecute`...).

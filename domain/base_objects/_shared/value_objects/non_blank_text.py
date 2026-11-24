@@ -4,6 +4,14 @@ from typing import ClassVar
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `FlowName`, `ActionDescription`, `ActionError`, `ActionId`, `ActionOutput`, `McpServerId`, `McpToolName`, `Language`, `MissingField`, `WhyNeeded` and
+# 15 more.
+# Path: domain/base_objects/flow/value_objects/flow_name.py, domain/base_objects/llm/response/action/value_objects/action_description.py,
+# domain/base_objects/llm/response/action/value_objects/action_error.py, domain/base_objects/llm/response/action/value_objects/action_id.py,
+# domain/base_objects/llm/response/action/value_objects/action_output.py, domain/base_objects/llm/response/action/value_objects/mcp_server_id.py,
+# domain/base_objects/llm/response/action/value_objects/mcp_tool_name.py, domain/base_objects/llm/response/constraints/value_objects/language.py and 17 more
+# files
+# Used for: The base of the value objects that are one text that is never blank (`Summary`, `ActionId`, `ToolName`...).
 @dataclass(frozen=True)
 class NonBlankText:
     """The base of the value objects that are one text that is never blank (`Summary`, `ActionId`, `ToolName`...).

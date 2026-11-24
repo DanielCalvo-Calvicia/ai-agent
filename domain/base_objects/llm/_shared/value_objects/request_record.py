@@ -4,6 +4,12 @@ from typing import Any, Dict, Optional
 from domain.base_objects.llm._shared.value_objects.cost import CostUsd
 
 
+# Used by: `log_llm_call()`, `MessageMetrics`, `MessageService`, `UsageReport`, `UsageReporterPort`, `SessionMetrics`, `message_cost()`, `_label()`,
+# `duration_by()`, `total_by()` and 2 more; the tests also use it.
+# Path: application/engine/metrics/helpers/log_llm_call.py, application/engine/metrics/message_metrics.py, application/engine/session/message_service.py,
+# application/gateways/usage/usage_report.py, application/ports/outbound/usage_reporter_port.py, domain/base_objects/session/entities/session_metrics.py,
+# domain/operations/metrics/message_cost.py, domain/operations/metrics/total_by.py and 1 more files
+# Used for: Immutable snapshot of a single LLM call: who asked, which step and model, the tokens, the cost.
 @dataclass(frozen=True)
 class RequestRecord:
     """Immutable snapshot of a single LLM call: who asked, which step and model, the tokens, the cost.

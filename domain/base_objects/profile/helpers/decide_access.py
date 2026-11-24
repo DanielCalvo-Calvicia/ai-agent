@@ -14,7 +14,10 @@ def decide_access(name: ProfileName, profile: Optional[Profile], token: Optional
     `default` needs no token. The others need the right one. An unknown profile, a disabled one and a wrong token are the same refusal for the client;
     the reason is only for the log and never holds the token. The token is a check against a mistake, not access control (Q08-8).
     """
-    expected = profile.token_hash if profile is not None and profile.token_hash is not None else TokenHash(NO_HASH)
+    if profile is not None and profile.token_hash is not None:
+        expected = profile.token_hash
+    else:
+        expected = TokenHash(NO_HASH)
     matches = expected.matches(token)                                                            # always computed: same time whatever the answer
     if profile is None:
         return AccessDecision.refused(AccessReason.UNKNOWN_OR_DISABLED_PROFILE)
@@ -22,4 +25,6 @@ def decide_access(name: ProfileName, profile: Optional[Profile], token: Optional
         return AccessDecision.granted()
     if not token:
         return AccessDecision.refused(AccessReason.NO_TOKEN)
-    return AccessDecision.granted() if matches else AccessDecision.refused(AccessReason.WRONG_TOKEN)
+    if matches:
+        return AccessDecision.granted()
+    return AccessDecision.refused(AccessReason.WRONG_TOKEN)

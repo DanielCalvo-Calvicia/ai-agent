@@ -37,34 +37,49 @@ class TestAgainstTheSchema:
 
 
 class TestPrimaryIntent:
-    @pytest.mark.parametrize("value", ["information_request", "task_execution", "decision_support", "clarification_request",
-                                       "content_generation", "system_operation"])
-    def test_each_value_of_the_schema_is_accepted(self, value):
-        assert PrimaryIntent.of(value).value == value
+    @pytest.mark.parametrize(
+        "intent_text",
+        [
+            "information_request",
+            "task_execution",
+            "decision_support",
+            "clarification_request",
+            "content_generation",
+            "system_operation",
+        ],
+    )
+    def test_each_value_of_the_schema_is_accepted(self, intent_text):
+        assert PrimaryIntent.of(intent_text).value == intent_text
 
-    @pytest.mark.parametrize("value", ["", "x", "Information_Request", None, 3])
-    def test_anything_else_is_refused_and_the_valid_ones_are_listed(self, value):
+    @pytest.mark.parametrize("refused_intent", ["", "x", "Information_Request", None, 3])
+    def test_anything_else_is_refused_and_the_valid_ones_are_listed(self, refused_intent):
         with pytest.raises(InvalidValue, match="information_request"):
-            PrimaryIntent.of(value)
+            PrimaryIntent.of(refused_intent)
 
 
 class TestConfidence:
-    @pytest.mark.parametrize("value", [0, 0.0, 0.5, 1, 1.0])
-    def test_a_number_from_zero_to_one_is_accepted(self, value):
-        assert Confidence(value).value == float(value)
+    @pytest.mark.parametrize("confidence_number", [0, 0.0, 0.5, 1, 1.0])
+    def test_a_number_from_zero_to_one_is_accepted(self, confidence_number):
+        assert Confidence(confidence_number).value == float(confidence_number)
 
     def test_a_whole_number_becomes_a_float(self):
-        assert isinstance(Confidence(1).value, float)
+        assert isinstance(
+            Confidence(1).value,
+            float,
+        )
 
-    @pytest.mark.parametrize("value", [-0.01, 1.01, 2, -1, float("nan"), float("inf"), float("-inf")])
-    def test_a_number_outside_the_range_is_refused(self, value):
+    @pytest.mark.parametrize(
+        "number_outside_range",
+        [-0.01, 1.01, 2, -1, float("nan"), float("inf"), float("-inf")],
+    )
+    def test_a_number_outside_the_range_is_refused(self, number_outside_range):
         with pytest.raises(InvalidValue, match="between"):
-            Confidence(value)
+            Confidence(number_outside_range)
 
-    @pytest.mark.parametrize("value", ["0.5", None, [0.5], True, False])
-    def test_something_that_is_not_a_number_is_refused(self, value):
+    @pytest.mark.parametrize("not_a_number", ["0.5", None, [0.5], True, False])
+    def test_something_that_is_not_a_number_is_refused(self, not_a_number):
         with pytest.raises(InvalidValue, match="must be a number"):
-            Confidence(value)
+            Confidence(not_a_number)
 
     def test_the_threshold_of_high_confidence_is_included(self):
         assert Confidence(0.75).is_at_least() and not Confidence(0.74).is_at_least()
@@ -78,10 +93,10 @@ class TestSecondaryIntents:
     def test_none_is_an_empty_tuple_by_default(self):
         assert SecondaryIntents().values == ()
 
-    @pytest.mark.parametrize("value", ["a text", 3, None, {"a": 1}])
-    def test_something_that_is_not_a_list_is_refused(self, value):
+    @pytest.mark.parametrize("not_a_list", ["a text", 3, None, {"a": 1}])
+    def test_something_that_is_not_a_list_is_refused(self, not_a_list):
         with pytest.raises(InvalidValue):
-            SecondaryIntents(value)
+            SecondaryIntents(not_a_list)
 
     def test_an_item_that_is_not_a_text_is_refused(self):
         with pytest.raises(InvalidValue):
@@ -114,26 +129,51 @@ class TestIntent:
             Intent.of("information_request", [], 1.5)
 
     def test_it_round_trips_through_a_dictionary(self):
-        data = {"primary": "decision_support", "secondary": ["information_request"], "confidence": 0.6}
-        assert Intent.from_dict(data).to_dict() == data
+        intent_dictionary = {
+            "primary": "decision_support",
+            "secondary": ["information_request"],
+            "confidence": 0.6,
+        }
+        assert Intent.from_dict(intent_dictionary).to_dict() == intent_dictionary
 
     def test_a_dictionary_with_no_primary_is_refused(self):
         with pytest.raises(InvalidValue):
             Intent.from_dict({"secondary": [], "confidence": 0.5})
 
     def test_a_dictionary_with_only_a_primary_gets_the_defaults(self):
-        assert Intent.from_dict({"primary": "task_execution"}).to_dict() == {"primary": "task_execution", "secondary": [], "confidence": 0.0}
+        assert Intent.from_dict({"primary": "task_execution"}).to_dict() == {
+            "primary": "task_execution",
+            "secondary": [],
+            "confidence": 0.0,
+        }
 
     def test_high_confidence_uses_the_default_threshold_and_accepts_another(self):
         intent = Intent.of("information_request", [], 0.75)
-        assert intent.is_high_confidence() and not Intent.of("information_request", [], 0.5).is_high_confidence()
+        assert intent.is_high_confidence() and not Intent.of(
+            "information_request",
+            [],
+            0.5,
+        ).is_high_confidence()
         assert Intent.of("information_request", [], 0.5).is_high_confidence(0.5)
 
     def test_it_is_immutable_hashable_and_compares_by_value(self):
-        a, b = Intent.of("information_request", ["x"], 0.5), Intent.of("information_request", ["x"], 0.5)
-        assert a == b and hash(a) == hash(b)
+        first_intent = Intent.of(
+            "information_request",
+            ["x"],
+            0.5,
+        )
+        second_intent = Intent.of(
+            "information_request",
+            ["x"],
+            0.5,
+        )
+        assert first_intent == second_intent and hash(first_intent) == hash(second_intent)
         with pytest.raises(dataclasses.FrozenInstanceError):
-            a.primary = PrimaryIntent.TASK_EXECUTION
+            first_intent.primary = PrimaryIntent.TASK_EXECUTION
 
     def test_the_dictionary_it_gives_is_json(self):
-        assert json.loads(json.dumps(Intent.of("information_request", ["a"], 0.5).to_dict()))["primary"] == "information_request"
+        assert json.loads(json.dumps(Intent.of(
+            "information_request",
+            ["a"],
+            0.5,
+        ).to_dict()))["primary"] == "information_request"

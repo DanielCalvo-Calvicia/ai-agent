@@ -24,13 +24,44 @@ from domain.base_objects.step.value_objects.state_field import StateField
 from domain.base_objects.step.value_objects.step_name import StepName
 
 # The keys of a `profiles/*.json`. Another key is a typo and is refused.
-KNOWN_KEYS = ("schema_version", "name", "about", "token_sha256", "flow", "steps", "inputs", "default_return", "models", "tools", "settings",
-              "overrides", "flows", "initial_state", "tested", "result_from", "on_pause", "on_resume")
-OWN_FLOW_KEYS = ("result_from", "on_pause", "on_resume")      # what a profile that lists its own steps says about them, as a flow file does (T-08.10)
+KNOWN_KEYS = (
+    "schema_version",
+    "name",
+    "about",
+    "token_sha256",
+    "flow",
+    "steps",
+    "inputs",
+    "default_return",
+    "models",
+    "tools",
+    "settings",
+    "overrides",
+    "flows",
+    "initial_state",
+    "tested",
+    "result_from",
+    "on_pause",
+    "on_resume",
+)
+OWN_FLOW_KEYS = (
+    "result_from",
+    "on_pause",
+    "on_resume",
+)      # what a profile that lists its own steps says about them, as a flow file does (T-08.10)
 SCHEMA_VERSION = 1
-NOT_HASHED = ("token_sha256", "tested")      # the token is a check against a mistake and `tested` is a note: neither changes what a client gets
+NOT_HASHED = (
+    "token_sha256",
+    "tested",
+)      # the token is a check against a mistake and `tested` is a note: neither changes what a client gets
 
 
+# Used by: `build_config_objects()`, `FlowBuilder`, `ProfileGate`, `StateInputs`, `PromptReader`, `ToolScopes`, `AgentConfiguration`, `ConfigObjects`,
+# `decide_access()`, `check_profile_references()` and 6 more; the tests also use it.
+# Path: application/engine/assembly/helpers/build_config_objects.py, application/engine/flow/flow_builder.py, application/engine/profile/profile_gate.py,
+# application/engine/profile/state_inputs.py, application/gateways/files/prompt_reader.py, application/gateways/tools/tool_scopes.py,
+# domain/base_objects/agent_configuration/agent_configuration.py, domain/base_objects/agent_configuration/value_objects/config_objects.py and 7 more files
+# Used for: The DECLARATION of a profile (a `profiles/<name>.json`): what a client asks for.
 @dataclass(frozen=True)
 class Profile:
     """The DECLARATION of a profile (a `profiles/<name>.json`): what a client asks for. A request runs ONE profile.
@@ -70,14 +101,28 @@ class Profile:
             FlowName(flow_name)
         for state_field in self.initial_state:
             StateField(state_field)
-        object.__setattr__(self, "overrides", dict(self.overrides))
-        object.__setattr__(self, "flows", dict(self.flows))
-        object.__setattr__(self, "initial_state", dict(self.initial_state))
+        object.__setattr__(
+            self,
+            "overrides",
+            dict(self.overrides),
+        )
+        object.__setattr__(
+            self,
+            "flows",
+            dict(self.flows),
+        )
+        object.__setattr__(
+            self,
+            "initial_state",
+            dict(self.initial_state),
+        )
 
     @property
     def flow_name(self) -> FlowName:
         """The name of the flow this profile runs: the flow file it names, or its own name when it lists its own steps."""
-        return self.flow if self.flow is not None else FlowName(self.name.value)
+        if self.flow is not None:
+            return self.flow
+        return FlowName(self.name.value)
 
     @property
     def has_own_steps(self) -> bool:
@@ -106,113 +151,173 @@ class Profile:
         A model, a step, a tool or a prompt that changes changes the hash; a token does not.
         """
         own = {"schema_version": SCHEMA_VERSION, **self.to_dict()}
-        set_name = self.models.set_name.value if self.models is not None and self.models.set_name is not None else None
+        set_name = None
+        if self.models is not None and self.models.set_name is not None:
+            set_name = self.models.set_name.value
+        hashed_profile = {}
+        for key, own_value in own.items():
+            if key not in NOT_HASHED:
+                hashed_profile[key] = own_value
+        flow_file = None
+        if self.flow is not None:
+            flow_file = flows.get(self.flow.value)
+        model_set_file = None
+        if set_name is not None:
+            model_set_file = model_sets.get(set_name)
+        prompt_texts = {}
+        for step, override in sorted(prompts.items()):
+            prompt_texts[step] = {"replace": override.replace, "append": override.append}
         content = {
-            "profile": {key: value for key, value in own.items() if key not in NOT_HASHED},
-            "flow": flows.get(self.flow.value) if self.flow is not None else None,
-            "model_set": model_sets.get(set_name) if set_name is not None else None,
-            "prompts": {step: {"replace": override.replace, "append": override.append} for step, override in sorted(prompts.items())},
+            "profile": hashed_profile,
+            "flow": flow_file,
+            "model_set": model_set_file,
+            "prompts": prompt_texts,
         }
-        canonical = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+        canonical = json.dumps(
+            content,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            default=str,
+        )
         return ProfileHash(hashlib.sha256(canonical.encode("utf-8")).hexdigest())
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any], name: Optional[str] = None) -> "Profile":
+    def from_dict(cls, profile_data: Mapping[str, Any], name: Optional[str] = None) -> "Profile":
         """A profile from a `profiles/<name>.json`. `schema_version` is the application's check. The name is `name` (the file's) and, when the file says
         another one inside, the file is refused."""
-        if not isinstance(data, Mapping):
+        if not isinstance(profile_data, Mapping):
             raise InvalidValue("a profile must be an object")
-        unknown = [key for key in data if key not in KNOWN_KEYS]
+        unknown = [key for key in profile_data if key not in KNOWN_KEYS]
         if unknown:
             raise InvalidValue(f"unknown key {unknown[0]!r}. Keys: {', '.join(KNOWN_KEYS)}")
-        inside = data.get("name")
+        inside = profile_data.get("name")
         if name is not None and inside is not None and inside != name:
             raise InvalidValue(f"the file is called {name!r} but the name inside is {inside!r}")
-        profile_name = ProfileName(name if name is not None else inside)
+        if name is not None:
+            profile_name = ProfileName(name)
+        else:
+            profile_name = ProfileName(inside)
 
-        flow, steps = data.get("flow"), data.get("steps")
+        flow, steps = profile_data.get("flow"), profile_data.get("steps")
         if (flow is None) == (steps is None):
             raise InvalidValue("a profile has `flow` or `steps`, not both and not neither")
         flow_name, own_flow = None, None
         if steps is None:
             for own in OWN_FLOW_KEYS:
-                if own in data:
+                if own in profile_data:
                     raise InvalidValue(f"{own} belongs to a profile that lists its own `steps`; the flow file {flow!r} says it for this profile")
             flow_name = FlowName(flow)
         else:
-            own_flow = cls._own_flow(profile_name, data)
+            own_flow = cls._own_flow(profile_name, profile_data)
 
-        about = data.get("about", "")
+        about = profile_data.get("about", "")
         if not isinstance(about, str):
             raise InvalidValue("about must be a text")
         for key in ("overrides", "flows", "initial_state"):
-            if data.get(key) is not None and not isinstance(data[key], Mapping):
+            if profile_data.get(key) is not None and not isinstance(profile_data[key], Mapping):
                 raise InvalidValue(f"{key} must be an object")
+
+        token_hash = None
+        if profile_data.get("token_sha256") is not None:
+            token_hash = TokenHash(profile_data["token_sha256"])
+        models = None
+        if profile_data.get("models") is not None:
+            models = ModelChoice.from_value(profile_data["models"])
+        tools = None
+        if profile_data.get("tools") is not None:
+            tools = ToolLimit.from_value(profile_data["tools"])
+        tested = None
+        if profile_data.get("tested") is not None:
+            tested = TestedOn(profile_data["tested"])
+        overrides = {}
+        for step, entry in (profile_data.get("overrides") or {}).items():
+            overrides[step] = StepOverride.from_dict(entry)
+        flow_changes = {}
+        for flow_key, entry in (profile_data.get("flows") or {}).items():
+            flow_changes[flow_key] = FlowOverride.from_dict(entry)
 
         return cls(
             name=profile_name,
             flow=flow_name,
             own_flow=own_flow,
-            token_hash=TokenHash(data["token_sha256"]) if data.get("token_sha256") is not None else None,
+            token_hash=token_hash,
             about=about,
-            models=ModelChoice.from_value(data["models"]) if data.get("models") is not None else None,
-            tools=ToolLimit.from_value(data["tools"]) if data.get("tools") is not None else None,
-            inputs=InputNeeds.from_dict(data.get("inputs")),
-            default_return=DefaultReturn.of(data.get("default_return", DefaultReturn.TEXT.value)),
-            settings=ProfileSettings.from_dict(data.get("settings")),
-            overrides={step: StepOverride.from_dict(entry) for step, entry in (data.get("overrides") or {}).items()},
-            flows={flow_key: FlowOverride.from_dict(entry) for flow_key, entry in (data.get("flows") or {}).items()},
-            initial_state=dict(data.get("initial_state") or {}),
-            tested=TestedOn(data["tested"]) if data.get("tested") is not None else None,
+            models=models,
+            tools=tools,
+            inputs=InputNeeds.from_dict(profile_data.get("inputs")),
+            default_return=DefaultReturn.of(profile_data.get(
+                "default_return",
+                DefaultReturn.TEXT.value,
+            )),
+            settings=ProfileSettings.from_dict(profile_data.get("settings")),
+            overrides=overrides,
+            flows=flow_changes,
+            initial_state=dict(profile_data.get("initial_state") or {}),
+            tested=tested,
         )
 
     @staticmethod
-    def _own_flow(name: ProfileName, data: Mapping[str, Any]) -> Flow:
+    def _own_flow(name: ProfileName, profile_data: Mapping[str, Any]) -> Flow:
         """The anonymous flow of a profile that lists its own steps: named like the profile; `result_from` is its last step unless the profile says another."""
-        steps = data["steps"]
+        steps = profile_data["steps"]
         if not isinstance(steps, list) or not steps:
             raise InvalidValue("steps must be a list of steps")
         refs = tuple(StepRef.from_entry(entry) for entry in steps)
-        result_from = data.get("result_from")
-        return Flow.from_dict({
+        result_from = profile_data.get("result_from")
+        if result_from is None:
+            result_from = refs[-1].step.value
+        flow_data = {
             "name": name.value,
             "steps": steps,
-            "result_from": result_from if result_from is not None else refs[-1].step.value,
-            **{key: data[key] for key in ("on_pause", "on_resume") if key in data},
-        })
+            "result_from": result_from,
+        }
+        for key in ("on_pause", "on_resume"):
+            if key in profile_data:
+                flow_data[key] = profile_data[key]
+        return Flow.from_dict(flow_data)
 
     def to_dict(self) -> Dict[str, Any]:
         """The profile as its file has it (without `schema_version`). `tested` is always written (`null` when never run), as `scripts/run_profile.py`
         leaves it; a profile with its own steps always writes `result_from` and writes a step with no rules as just its name."""
-        data: Dict[str, Any] = {"name": self.name.value}
+        profile_data: Dict[str, Any] = {"name": self.name.value}
         if self.about:
-            data["about"] = self.about
+            profile_data["about"] = self.about
         if self.token_hash is not None:
-            data["token_sha256"] = self.token_hash.value
+            profile_data["token_sha256"] = self.token_hash.value
         if self.flow is not None:
-            data["flow"] = self.flow.value
+            profile_data["flow"] = self.flow.value
         else:
             own = self.own_flow.to_dict()
-            data["steps"] = [entry["step"] if list(entry) == ["step"] else entry for entry in own["steps"]]      # a step with no rules is written as its name
+            written_steps = []
+            for entry in own["steps"]:
+                if list(entry) == ["step"]:
+                    written_steps.append(entry["step"])      # a step with no rules is written as its name
+                else:
+                    written_steps.append(entry)
+            profile_data["steps"] = written_steps
             for key in ("on_pause", "on_resume"):
                 if key in own:
-                    data[key] = own[key]
-            data["result_from"] = own["result_from"]
+                    profile_data[key] = own[key]
+            profile_data["result_from"] = own["result_from"]
         if self.models is not None:
-            data["models"] = self.models.to_value()
+            profile_data["models"] = self.models.to_value()
         if self.tools is not None:
-            data["tools"] = self.tools.to_dict()
+            profile_data["tools"] = self.tools.to_dict()
         if not self.inputs.is_empty:
-            data["inputs"] = self.inputs.to_dict()
+            profile_data["inputs"] = self.inputs.to_dict()
         if self.default_return is not DefaultReturn.TEXT:
-            data["default_return"] = self.default_return.value
+            profile_data["default_return"] = self.default_return.value
         if not self.settings.is_empty:
-            data["settings"] = self.settings.to_dict()
+            profile_data["settings"] = self.settings.to_dict()
         if self.overrides:
-            data["overrides"] = {step: override.to_dict() for step, override in self.overrides.items()}
+            profile_data["overrides"] = {step: override.to_dict() for step, override in self.overrides.items()}
         if self.flows:
-            data["flows"] = {flow_name: change.to_dict() for flow_name, change in self.flows.items()}
+            profile_data["flows"] = {flow_name: change.to_dict() for flow_name, change in self.flows.items()}
         if self.initial_state:
-            data["initial_state"] = dict(self.initial_state)
-        data["tested"] = self.tested.value if self.tested is not None else None
-        return data
+            profile_data["initial_state"] = dict(self.initial_state)
+        if self.tested is not None:
+            profile_data["tested"] = self.tested.value
+        else:
+            profile_data["tested"] = None
+        return profile_data

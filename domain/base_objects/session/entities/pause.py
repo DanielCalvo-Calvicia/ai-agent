@@ -6,6 +6,9 @@ from domain.base_objects.profile.value_objects.profile_name import ProfileName
 from domain.base_objects.session.value_objects.pause_id import PauseId
 
 
+# Used by: `MessageService`, `Session`; the tests also use it.
+# Path: application/engine/session/message_service.py, domain/base_objects/session/session.py
+# Used for: A question a session is waiting an answer to: the run that stopped, the id of the question and the profile that asked it.
 @dataclass(frozen=True)
 class Pause:
     """A question a session is waiting an answer to: the run that stopped, the id of the question and the profile that asked it.

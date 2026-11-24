@@ -10,6 +10,9 @@ from domain.base_objects.movement.value_objects.direction import Direction
 RETURN_TOLERANCE_DEGREES = 1.0      # an arm less than this far from where it started counts as back
 
 
+# Used by: `_returns()`, `build_gesture()`; the tests also use it.
+# Path: domain/operations/gesture/build_gesture.py
+# Used for: The arm movements that go with a spoken reply, in order, each with the pause before it (`pause_seconds`).
 @dataclass(frozen=True)
 class Gesture:
     """The arm movements that go with a spoken reply, in order, each with the pause before it (`pause_seconds`).
@@ -31,7 +34,10 @@ class Gesture:
         total = 0.0
         for movement in self.movements:
             if movement.arm == arm:
-                total += abs(movement.degrees) if movement.direction == Direction.FORWARD.value else -abs(movement.degrees)
+                if movement.direction == Direction.FORWARD.value:
+                    total += abs(movement.degrees)
+                else:
+                    total += -abs(movement.degrees)
         return total
 
     def returns_every_arm(self, tolerance: float = RETURN_TOLERANCE_DEGREES) -> bool:

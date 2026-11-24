@@ -8,6 +8,12 @@ DEFAULT_PROFILE = "default"        # the profile a request with no `profile` run
 _PROFILE_NAME = re.compile(r"[a-z0-9][a-z0-9_]*")
 
 
+# Used by: `resolve_waiting_question()`, `ProfileGate`, `decide_access()`, `Profile`, `Pause`, `Session`; the tests also use it.
+# Path: application/engine/flow/helpers/resolve_waiting_question.py, application/engine/profile/profile_gate.py,
+# domain/base_objects/profile/helpers/decide_access.py, domain/base_objects/profile/profile.py, domain/base_objects/session/entities/pause.py,
+# domain/base_objects/session/session.py
+# Used for: The public name of a profile, what a client sends in `profile` and the name of its file: lower-case letters, digits and `_`, starting with a letter
+# or a digit.
 class ProfileName(NonBlankText):
     """The public name of a profile, what a client sends in `profile` and the name of its file: lower-case letters, digits and `_`, starting with a letter or a digit.
 

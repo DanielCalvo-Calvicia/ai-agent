@@ -17,6 +17,10 @@ from domain.base_objects.session.value_objects.session_name import SessionName
 from domain.base_objects.user.user import User
 
 
+# Used by: `resolve_waiting_question()`, `SessionRegistry`, `SessionService`; the tests also use it.
+# Path: application/engine/flow/helpers/resolve_waiting_question.py, application/engine/session/session_registry.py,
+# application/engine/session/session_service.py
+# Used for: One started session: who it belongs to, the last requests it remembers and, when a run stopped to ask the user something, the question it waits for.
 @dataclass
 class Session:
     """One started session: who it belongs to, the last requests it remembers and, when a run stopped to ask the user something, the question it waits for.
@@ -40,7 +44,11 @@ class Session:
     @classmethod
     def start(cls, session_id: str, username: str, email: Optional[str] = None, name: Optional[str] = None) -> "Session":
         """A new session from the plain values of the request that starts it (a blank email or name counts as none)."""
-        return cls(SessionId(session_id), User.of(username, email), SessionName.of(name))
+        return cls(
+            SessionId(session_id),
+            User.of(username, email),
+            SessionName.of(name),
+        )
 
     @property
     def waiting_run(self) -> Optional[PausedRun]:

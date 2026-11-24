@@ -5,6 +5,9 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.profile.value_objects.access_reason import AccessReason
 
 
+# Used by: `decide_access()`; the tests also use it.
+# Path: domain/base_objects/profile/helpers/decide_access.py
+# Used for: Whether a request may run the profile it asked for: allowed (no reason), or refused with the reason that goes to the log.
 @dataclass(frozen=True)
 class AccessDecision:
     """Whether a request may run the profile it asked for: allowed (no reason), or refused with the reason that goes to the log."""

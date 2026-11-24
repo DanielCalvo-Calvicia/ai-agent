@@ -7,6 +7,15 @@ from domain.base_objects.movement.value_objects.emotion import DEFAULT_EMOTION, 
 from domain.base_objects.movement.value_objects.intensity import DEFAULT_INTENSITY, Intensity
 
 
+def _default_intensity() -> Intensity:
+    return DEFAULT_INTENSITY
+
+
+# Used by: `StateInputs`, `GestureBuilder`, `exchange_text()`, `new_state`, `gesture_of_the_state()`, `emotion_result()`; the tests also use it.
+# Path: application/engine/profile/state_inputs.py, application/engine/steps/code/gesture_builder.py, application/engine/steps/helpers/named_functions.py,
+# domain/base_objects/flow/helpers/new_state.py, domain/base_objects/flow/helpers/result_builders.py, domain/operations/flow/emotion_result.py
+# Used for: The state of the expression flow: the exchange (`message` is what the user said, `reply` what the robot answers), the emotion found in it and the
+# movements built from it.
 @dataclass
 class ExpressionFlowState(FlowState):
     """The state of the expression flow: the exchange (`message` is what the user said, `reply` what the robot answers), the emotion found in it
@@ -14,7 +23,7 @@ class ExpressionFlowState(FlowState):
     reply: str = ""                                                          # what the robot answers
     speech_seconds: float = 0.0                                              # how long the robot will speak it (an estimate from its text)
     emotion: Emotion = DEFAULT_EMOTION                                       # what the emotion reader found in the exchange
-    intensity: Intensity = field(default_factory=lambda: DEFAULT_INTENSITY)
+    intensity: Intensity = field(default_factory=_default_intensity)
     improvised: List[Movement] = field(default_factory=list)                 # movements the emotion reader suggested on its own (optional, a few)
     movements: List[Movement] = field(default_factory=list)                  # the gesture the builder made (empty when the validator refused it)
 

@@ -18,11 +18,38 @@ from domain.base_objects.step.value_objects.step_name import StepName
 from domain.base_objects.step.value_objects.step_read import StepRead
 
 # The keys of a `step_defs/*.json`. Another key is a typo and is refused.
-KNOWN_KEYS = ("schema_version", "name", "about", "kind", "legacy_id", "group", "prompt", "answer", "reads", "writes", "write_always", "data",
-              "tools", "default_models", "intent", "format_name", "for_each", "function", "functions")
+KNOWN_KEYS = (
+    "schema_version",
+    "name",
+    "about",
+    "kind",
+    "legacy_id",
+    "group",
+    "prompt",
+    "answer",
+    "reads",
+    "writes",
+    "write_always",
+    "data",
+    "tools",
+    "default_models",
+    "intent",
+    "format_name",
+    "for_each",
+    "function",
+    "functions",
+)
 FOR_EACH_ACTIONS = "actions"      # the only thing a step can be run once for each of
 
 
+# Used by: `build_config_objects()`, `check_known_names()`, `StepCaller`, `ActionAsker`, `ActionExecutor`, `CodeStepContext`, `build_code_step()`,
+# `OperatorAttempts`, `ToolResultCleaner`, `StepBuilder` and 7 more; the tests also use it.
+# Path: application/engine/assembly/helpers/build_config_objects.py, application/engine/assembly/helpers/check_known_names.py,
+# application/engine/llm/step_caller.py, application/engine/steps/code/action_asker.py, application/engine/steps/code/action_executor.py,
+# application/engine/steps/code/code_step_context.py, application/engine/steps/code/helpers/code_steps.py, application/engine/steps/code/operator_attempts.py
+# and 9 more files
+# Used for: The DECLARATION of a step (a `step_defs/<name>.json`): what it is called, what runs it, what it reads from the state and writes back, and, for the
+# steps that call a model, its prompt, its default models, the intent it sends and ...
 @dataclass(frozen=True)
 class Step:
     """The DECLARATION of a step (a `step_defs/<name>.json`): what it is called, what runs it, what it reads from the state and writes back, and, for the
@@ -51,8 +78,16 @@ class Step:
     data_reads: Tuple[str, ...] = ()                 # `data.reads`: reserved for the data policy; nothing reads it yet
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "reads", tuple(self.reads))
-        object.__setattr__(self, "writes", tuple(self.writes))
+        object.__setattr__(
+            self,
+            "reads",
+            tuple(self.reads),
+        )
+        object.__setattr__(
+            self,
+            "writes",
+            tuple(self.writes),
+        )
         keys = [read.key for read in self.reads]
         if len(set(keys)) != len(keys):
             raise InvalidValue(f"reads: a key is used twice: {keys}")
@@ -69,14 +104,33 @@ class Step:
     def _check_code(self) -> None:
         if self.function is None:
             raise InvalidValue("a code step must name its function")
-        extras = [name for name, value in (("prompt", self.prompt), ("default_models", self.default_models), ("intent", self.intent),
-                                           ("format_name", self.format_name), ("answer", self.answer), ("for_each", self.for_each)) if value is not None]
+        possible_extras = (
+            ("prompt", self.prompt),
+            ("default_models", self.default_models),
+            ("intent", self.intent),
+            ("format_name", self.format_name),
+            ("answer", self.answer),
+            ("for_each", self.for_each),
+        )
+        extras = []
+        for name, declared in possible_extras:
+            if declared is not None:
+                extras.append(name)
         if extras or not self.functions.is_empty():
             raise InvalidValue(f"a code step has no model and no prompt: remove {', '.join(extras + (['functions'] if not self.functions.is_empty() else []))}")
 
     def _check_model_step(self) -> None:
-        missing = [name for name, value in (("prompt", self.prompt), ("default_models", self.default_models), ("intent", self.intent),
-                                            ("format_name", self.format_name), ("answer", self.answer)) if value is None]
+        needed_parts = (
+            ("prompt", self.prompt),
+            ("default_models", self.default_models),
+            ("intent", self.intent),
+            ("format_name", self.format_name),
+            ("answer", self.answer),
+        )
+        missing = []
+        for name, declared in needed_parts:
+            if declared is None:
+                missing.append(name)
         if missing:
             raise InvalidValue(f"a step of kind {self.kind.value!r} needs {', '.join(missing)}")
         if self.function is not None:
@@ -92,81 +146,113 @@ class Step:
             raise InvalidValue("for_each is for a step run once per action")
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any], name: Optional[str] = None) -> "Step":
+    def from_dict(cls, definition: Mapping[str, Any], name: Optional[str] = None) -> "Step":
         """A step from a `step_defs/<name>.json`. `schema_version` is the application's check; the name is `name`, or the one in the file."""
-        unknown = [key for key in data if key not in KNOWN_KEYS]
+        unknown = [key for key in definition if key not in KNOWN_KEYS]
         if unknown:
             raise InvalidValue(f"unknown key {unknown[0]!r}. Keys: {', '.join(KNOWN_KEYS)}")
         for needed in ("kind", "legacy_id", "group", "reads", "writes"):
-            if needed not in data:
+            if needed not in definition:
                 raise InvalidValue(f"a step declaration needs `{needed}`")
-        reads, writes = data["reads"], data["writes"]
+        reads, writes = definition["reads"], definition["writes"]
         if not isinstance(reads, list) or not isinstance(writes, list):
             raise InvalidValue("reads and writes must be lists")
-        about = data.get("about", "")
+        about = definition.get("about", "")
         if not isinstance(about, str):
             raise InvalidValue("about must be a text")
-        data_part = data.get("data")
+        data_part = definition.get("data")
         if data_part is not None:
             if not isinstance(data_part, Mapping) or set(data_part) - {"reads"}:
                 raise InvalidValue("data must be an object with only `reads` (reserved for the data policy; nothing reads it yet)")
             data_reads = data_part.get("reads", [])
-            if not isinstance(data_reads, list) or not all(isinstance(item, str) for item in data_reads):
+            if not isinstance(
+                data_reads,
+                list,
+            ) or not all(isinstance(
+                read_name,
+                str,
+            ) for read_name in data_reads):
                 raise InvalidValue("data.reads must be a list of texts (reserved for the data policy; nothing reads it yet)")
         else:
             data_reads = []
-        prompt = PromptRef.from_dict(data["prompt"]) if "prompt" in data else None
+        prompt = None
+        if "prompt" in definition:
+            prompt = PromptRef.from_dict(definition["prompt"])
+        default_models = None
+        if "default_models" in definition:
+            default_models = FallbackList.of(definition["default_models"])
+        intent = None
+        if "intent" in definition:
+            intent = Intent.from_dict(definition["intent"])
+        format_name = None
+        if "format_name" in definition:
+            format_name = FormatName(definition["format_name"])
+        answer = None
+        if "answer" in definition:
+            answer = AnswerPieces.from_dict(definition["answer"])
+        for_each = None
+        if "for_each" in definition:
+            for_each = StateField(definition["for_each"])
+        function = None
+        if "function" in definition:
+            function = FunctionName(definition["function"])
+        functions = StepFunctions()
+        if "functions" in definition:
+            functions = StepFunctions.from_dict(definition["functions"])
+        tools = None
+        if definition.get("tools") is not None:
+            tools = ToolLimit.from_value(definition["tools"])
         return cls(
-            name=StepName(name if name is not None else data.get("name")),
-            kind=StepKind.of(data["kind"]),
-            id=StepId(data["legacy_id"]),
-            group=StepGroup.of(data["group"]),
+            name=StepName(name if name is not None else definition.get("name")),
+            kind=StepKind.of(definition["kind"]),
+            id=StepId(definition["legacy_id"]),
+            group=StepGroup.of(definition["group"]),
             reads=tuple(StepRead.from_entry(entry) for entry in reads),
             writes=tuple(StateField(entry) for entry in writes),
             about=about,
             prompt=prompt,
-            default_models=FallbackList.of(data["default_models"]) if "default_models" in data else None,
-            intent=Intent.from_dict(data["intent"]) if "intent" in data else None,
-            format_name=FormatName(data["format_name"]) if "format_name" in data else None,
-            answer=AnswerPieces.from_dict(data["answer"]) if "answer" in data else None,
-            for_each=StateField(data["for_each"]) if "for_each" in data else None,
-            function=FunctionName(data["function"]) if "function" in data else None,
-            functions=StepFunctions.from_dict(data["functions"]) if "functions" in data else StepFunctions(),
-            write_always=data.get("write_always", False),
-            tools=ToolLimit.from_value(data["tools"]) if data.get("tools") is not None else None,
+            default_models=default_models,
+            intent=intent,
+            format_name=format_name,
+            answer=answer,
+            for_each=for_each,
+            function=function,
+            functions=functions,
+            write_always=definition.get("write_always", False),
+            tools=tools,
             data_reads=tuple(data_reads),
         )
 
     def to_dict(self) -> Dict[str, Any]:
         """The declaration as a file has it (without `schema_version`), leaving out what it has not."""
-        data: Dict[str, Any] = {"name": self.name.value}
+        definition: Dict[str, Any] = {"name": self.name.value}
         if self.about:
-            data["about"] = self.about
-        data["kind"] = self.kind.value
-        data["legacy_id"] = self.id.value
-        data["group"] = self.group.value
+            definition["about"] = self.about
+        definition["kind"] = self.kind.value
+        definition["legacy_id"] = self.id.value
+        definition["group"] = self.group.value
         if self.prompt is not None:
-            data["prompt"] = {"file": self.prompt.file}
+            definition["prompt"] = {"file": self.prompt.file}
         if self.default_models is not None:
-            data["default_models"] = self.default_models.ids()
+            definition["default_models"] = self.default_models.ids()
         if self.intent is not None:
-            data["intent"] = self.intent.to_dict()
+            definition["intent"] = self.intent.to_dict()
         if self.format_name is not None:
-            data["format_name"] = self.format_name.value
+            definition["format_name"] = self.format_name.value
         if self.answer is not None:
-            data["answer"] = self.answer.to_dict()
-        data["reads"] = [read.to_entry() for read in self.reads]
-        data["writes"] = [name.value for name in self.writes]
+            definition["answer"] = self.answer.to_dict()
+        definition["reads"] = [read.to_entry() for read in self.reads]
+        definition["writes"] = [name.value for name in self.writes]
         if self.write_always:
-            data["write_always"] = True
+            definition["write_always"] = True
         if self.for_each is not None:
-            data["for_each"] = self.for_each.value
+            definition["for_each"] = self.for_each.value
         if self.function is not None:
-            data["function"] = self.function.value
+            definition["function"] = self.function.value
         if not self.functions.is_empty():
-            data["functions"] = self.functions.to_dict()
+            definition["functions"] = self.functions.to_dict()
         if self.tools is not None:
-            data["tools"] = self.tools.to_dict()
+            definition["tools"] = self.tools.to_dict()
         if self.data_reads:
-            data["data"] = {"reads": list(self.data_reads)}
-        return data
+            definition["data"] = {"reads": list(self.data_reads)}
+        return definition

@@ -29,13 +29,25 @@ FLOW_FAST = ProblemKey(ProblemKind.FLOWS, "fast")
 class TestProblemKey:
     def test_it_is_a_kind_and_a_name_written_with_a_slash(self):
         assert SPECIAL.value == "profiles/special" and SPECIAL.is_profile and not FLOW_FAST.is_profile
-        assert [k.value for k in ProblemKind] == ["profiles", "flows", "step_defs", "model_sets", "state_fields"]
+        kind_values = []
+        for kind in ProblemKind:
+            kind_values.append(kind.value)
+        assert kind_values == [
+            "profiles",
+            "flows",
+            "step_defs",
+            "model_sets",
+            "state_fields",
+        ]
 
     def test_it_is_read_back_from_its_text(self):
         assert ProblemKey.of("profiles/special") == SPECIAL and ProblemKey.of("step_defs/a/b").name == "a/b"
         assert all(ProblemKey.of(key.value) == key for key in (SPECIAL, FLOW_FAST))
 
-    @pytest.mark.parametrize("text", ["special", "ghosts/special", "profiles/", "profiles/  ", "", None])
+    @pytest.mark.parametrize(
+        "text",
+        ["special", "ghosts/special", "profiles/", "profiles/  ", "", None],
+    )
     def test_anything_else_is_refused(self, text):
         with pytest.raises(InvalidValue):
             ProblemKey.of(text)
@@ -52,12 +64,33 @@ class TestAssemblyReport:
 
     def test_adding_a_problem_gives_a_new_report(self):
         empty = AssemblyReport()
-        one = empty.with_problem(SPECIAL, "token_sha256 must be the SHA-256 of the token").with_problem(SPECIAL, "unknown model set 'x'")
+        one = empty.with_problem(
+            SPECIAL,
+            "token_sha256 must be the SHA-256 of the token",
+        ).with_problem(
+            SPECIAL,
+            "unknown model set 'x'",
+        )
         assert not empty.has_problems and one.has_problems
-        assert one.problems_of(SPECIAL) == ("token_sha256 must be the SHA-256 of the token", "unknown model set 'x'")
+        assert one.problems_of(SPECIAL) == (
+            "token_sha256 must be the SHA-256 of the token",
+            "unknown model set 'x'",
+        )
 
     def test_only_a_profile_with_a_problem_is_disabled_and_the_reasons_are_joined(self):
-        report = AssemblyReport().with_problem(SPECIAL, "one").with_problem(SPECIAL, "two").with_problem(FLOW_FAST, "flow problem")
+        empty_report = AssemblyReport()
+        one_problem = empty_report.with_problem(
+            SPECIAL,
+            "one",
+        )
+        two_problems = one_problem.with_problem(
+            SPECIAL,
+            "two",
+        )
+        report = two_problems.with_problem(
+            FLOW_FAST,
+            "flow problem",
+        )
         assert report.disabled() == {"special": "one; two"}
         assert report.all_problems() == ["one", "two", "flow problem"]
 
@@ -65,7 +98,10 @@ class TestAssemblyReport:
         report = AssemblyReport({SPECIAL: ["one"], FLOW_FAST: []})
         assert report.problems == {SPECIAL: ("one",)} and report.disabled() == {"special": "one"}
 
-    @pytest.mark.parametrize("problems", [{"profiles/special": ["x"]}, {SPECIAL: "one"}, {SPECIAL: [""]}, {SPECIAL: [3]}])
+    @pytest.mark.parametrize(
+        "problems",
+        [{"profiles/special": ["x"]}, {SPECIAL: "one"}, {SPECIAL: [""]}, {SPECIAL: [3]}],
+    )
     def test_a_wrong_table_is_refused(self, problems):
         with pytest.raises(InvalidValue):
             AssemblyReport(problems)
@@ -80,19 +116,44 @@ class TestAssemblyReport:
 
 
 def _read(*parts):
-    with open(os.path.join(PROJECT_ROOT, *parts), encoding="utf-8") as handle:
+    with open(
+        os.path.join(PROJECT_ROOT, *parts),
+        encoding="utf-8",
+    ) as handle:
         return json.load(handle)
 
 
 def _all(kind, build):
-    return {os.path.basename(p)[:-5]: build(_read(kind, os.path.basename(p)), os.path.basename(p)[:-5])
-            for p in sorted(glob.glob(os.path.join(PROJECT_ROOT, kind, "*.json")))}
+    pattern = os.path.join(PROJECT_ROOT, kind, "*.json")
+    built = {}
+    for file_path in sorted(glob.glob(pattern)):
+        file_name = os.path.basename(file_path)
+        built[file_name[:-5]] = build(
+            _read(
+                kind,
+                file_name,
+            ),
+            file_name[:-5],
+        )
+    return built
+
+
+def _profiles_without_special(real):
+    remaining = {}
+    for profile_name, profile in real["profiles"].items():
+        if profile_name != "special":
+            remaining[profile_name] = profile
+    return remaining
 
 
 @pytest.fixture(scope="module")
 def real():
-    return dict(profiles=_all("profiles", Profile.from_dict), flows=_all("flows", Flow.from_dict), steps=_all("step_defs", Step.from_dict),
-                model_sets=_all("model_sets", ModelSet.from_dict))
+    return dict(
+        profiles=_all("profiles", Profile.from_dict),
+        flows=_all("flows", Flow.from_dict),
+        steps=_all("step_defs", Step.from_dict),
+        model_sets=_all("model_sets", ModelSet.from_dict),
+    )
 
 
 class TestAgentConfiguration:
@@ -106,7 +167,10 @@ class TestAgentConfiguration:
         assert config.flows["special"].name.value == "special" and config.model_sets["claude_mixed"].name.value == "claude_mixed"
 
     def test_an_unknown_or_disabled_profile_raises_unknown_profile(self, real):
-        config = AgentConfiguration(**{**real, "profiles": {k: v for k, v in real["profiles"].items() if k != "special"}})
+        config = AgentConfiguration(**{
+            **real,
+            "profiles": _profiles_without_special(real),
+        })
         with pytest.raises(UnknownProfile, match="unknown or disabled profile 'special'") as caught:
             config.profile("special")
         assert caught.value.name == "special" and isinstance(caught.value, KeyError)
@@ -132,12 +196,18 @@ class TestAgentConfiguration:
         assert config.prompt_of("tool_caller") is None
 
     def test_the_prompts_are_kept_by_step(self, real):
-        config = AgentConfiguration(**real, step_prompts={"draft_writer": Prompt("Write.")})
+        config = AgentConfiguration(
+            **real,
+            step_prompts={"draft_writer": Prompt("Write.")},
+        )
         assert config.prompt_of("draft_writer").text == "Write." and config.prompt_of("editor_in_chief") is None
 
     def test_the_report_gives_the_disabled_profiles_and_the_problems(self, real):
         report = AssemblyReport().with_problem(SPECIAL, "a problem")
-        config = AgentConfiguration(**{**real, "profiles": {k: v for k, v in real["profiles"].items() if k != "special"}}, report=report)
+        config = AgentConfiguration(
+            **{**real, "profiles": _profiles_without_special(real)},
+            report=report,
+        )
         assert config.disabled() == {"special": "a problem"} and config.all_problems() == ["a problem"]
 
     def test_each_one_is_kept_under_its_own_name(self, real):
@@ -152,7 +222,10 @@ class TestAgentConfiguration:
 
     def test_a_prompt_belongs_to_a_step_that_exists(self, real):
         with pytest.raises(InvalidValue, match="step_prompts: 'ghost' is not one of the steps"):
-            AgentConfiguration(steps=real["steps"], step_prompts={"ghost": Prompt("x")})
+            AgentConfiguration(
+                steps=real["steps"],
+                step_prompts={"ghost": Prompt("x")},
+            )
 
     def test_it_does_not_share_its_tables_with_the_caller(self, real):
         profiles = dict(real["profiles"])

@@ -24,7 +24,17 @@ class TestArmsAndDirections:
         assert ARMS == ("left", "right") and [arm.value for arm in Arm] == ["left", "right"]
 
     def test_an_arm_turns_forward_or_in_reverse(self):
-        assert DIRECTIONS == ("forward", "reverse") and [d.value for d in Direction] == ["forward", "reverse"]
+        assert DIRECTIONS == (
+            "forward",
+            "reverse",
+        )
+        direction_values = []
+        for direction in Direction:
+            direction_values.append(direction.value)
+        assert direction_values == [
+            "forward",
+            "reverse",
+        ]
 
     def test_they_compare_with_the_text_of_a_movement(self):
         assert Arm.LEFT == "left" and Direction.REVERSE == "reverse"
@@ -33,7 +43,17 @@ class TestArmsAndDirections:
 class TestMovement:
     def test_it_goes_forward_with_no_pause_by_default(self):
         movement = Movement("left", 90)
-        assert (movement.arm, movement.degrees, movement.direction, movement.pause_seconds) == ("left", 90, "forward", 0.0)
+        assert (
+            movement.arm,
+            movement.degrees,
+            movement.direction,
+            movement.pause_seconds,
+        ) == (
+            "left",
+            90,
+            "forward",
+            0.0,
+        )
 
     def test_degrees_are_signed_so_a_movement_can_be_undone(self):
         assert Movement("left", 90).degrees + Movement("left", -90).degrees == 0
@@ -43,39 +63,60 @@ class TestMovement:
         assert movement.arm == "middle" and movement.degrees == 0 and movement.direction == "sideways"
 
     def test_it_is_immutable_and_compares_by_value(self):
-        assert Movement("left", 90) == Movement("left", 90) and hash(Movement("left", 90)) == hash(Movement("left", 90))
+        assert Movement(
+            "left",
+            90,
+        ) == Movement(
+            "left",
+            90,
+        ) and hash(Movement(
+            "left",
+            90,
+        )) == hash(Movement(
+            "left",
+            90,
+        ))
         with pytest.raises(dataclasses.FrozenInstanceError):
             Movement("left", 90).degrees = 10
 
 
 class TestMovementLimits:
     def test_the_defaults_are_the_ones_the_motion_validator_had(self):
-        assert (DEFAULT_MOVEMENT_LIMITS.max_movements, DEFAULT_MOVEMENT_LIMITS.max_degrees_per_movement,
-                DEFAULT_MOVEMENT_LIMITS.max_total_rotation) == (20, 360.0, 3600.0)
+        assert (
+            DEFAULT_MOVEMENT_LIMITS.max_movements,
+            DEFAULT_MOVEMENT_LIMITS.max_degrees_per_movement,
+            DEFAULT_MOVEMENT_LIMITS.max_total_rotation,
+        ) == (20, 360.0, 3600.0)
 
     def test_other_limits_can_be_given(self):
         assert MovementLimits(5, 90, 400).max_movements == 5
 
-    @pytest.mark.parametrize("value", [0, -1, 1.5, True, None, "3"])
-    def test_the_number_of_movements_is_a_whole_number_of_one_or_more(self, value):
+    @pytest.mark.parametrize("invalid_value", [0, -1, 1.5, True, None, "3"])
+    def test_the_number_of_movements_is_a_whole_number_of_one_or_more(self, invalid_value):
         with pytest.raises(InvalidValue, match="max_movements"):
-            MovementLimits(max_movements=value)
+            MovementLimits(max_movements=invalid_value)
 
     @pytest.mark.parametrize("name", ["max_degrees_per_movement", "max_total_rotation"])
-    @pytest.mark.parametrize("value", [0, -5, float("nan"), float("inf"), True, None, "9"])
-    def test_the_degrees_are_a_finite_number_above_zero(self, name, value):
+    @pytest.mark.parametrize(
+        "invalid_value",
+        [0, -5, float("nan"), float("inf"), True, None, "9"],
+    )
+    def test_the_degrees_are_a_finite_number_above_zero(self, name, invalid_value):
         with pytest.raises(InvalidValue, match=name):
-            MovementLimits(**{name: value})
+            MovementLimits(**{name: invalid_value})
 
 
 class TestSpeechRate:
     def test_the_robot_talks_14_characters_a_second_unless_told_otherwise(self):
         assert DEFAULT_CHARS_PER_SECOND == 14.0 and DEFAULT_SPEECH_RATE.chars_per_second == 14.0 and SpeechRate().chars_per_second == 14.0
 
-    @pytest.mark.parametrize("value", [0, -1, float("nan"), float("inf"), True, None, "14"])
-    def test_a_rate_that_is_not_a_finite_number_above_zero_is_refused(self, value):
+    @pytest.mark.parametrize(
+        "invalid_value",
+        [0, -1, float("nan"), float("inf"), True, None, "14"],
+    )
+    def test_a_rate_that_is_not_a_finite_number_above_zero_is_refused(self, invalid_value):
         with pytest.raises(InvalidValue):
-            SpeechRate(value)
+            SpeechRate(invalid_value)
 
 
 class TestSpeechSeconds:
@@ -101,7 +142,11 @@ class TestGesture:
         assert Gesture([Movement("left", 45)]).movements == (Movement("left", 45),)
 
     def test_forward_counts_up_and_reverse_counts_down(self):
-        gesture = Gesture((Movement("left", 90), Movement("left", 30, "reverse"), Movement("right", 45)))
+        gesture = Gesture((
+            Movement("left", 90),
+            Movement("left", 30, "reverse"),
+            Movement("right", 45),
+        ))
         assert gesture.net_rotation("left") == 60 and gesture.net_rotation("right") == 45
 
     def test_the_sign_of_the_degrees_does_not_change_the_direction(self):
@@ -112,45 +157,93 @@ class TestGesture:
         assert Gesture((Movement("left", 90),)).net_rotation("right") == 0
 
     def test_every_arm_back_where_it_started_is_balanced(self):
-        gesture = Gesture((Movement("left", 90), Movement("right", 60, "reverse"), Movement("left", 90, "reverse"), Movement("right", 60)))
+        gesture = Gesture((
+            Movement("left", 90),
+            Movement("right", 60, "reverse"),
+            Movement("left", 90, "reverse"),
+            Movement("right", 60),
+        ))
         assert gesture.returns_every_arm()
 
     def test_one_arm_left_away_is_not(self):
-        assert not Gesture((Movement("left", 90), Movement("right", 60), Movement("right", 60, "reverse"))).returns_every_arm()
+        assert not Gesture((
+            Movement("left", 90),
+            Movement("right", 60),
+            Movement("right", 60, "reverse"),
+        )).returns_every_arm()
 
     def test_a_turn_of_less_than_a_degree_counts_as_back_and_the_tolerance_can_change(self):
         gesture = Gesture((Movement("left", 0.5),))
         assert gesture.returns_every_arm() and not gesture.returns_every_arm(tolerance=0.1)
 
-    @pytest.mark.parametrize("pause", [-0.1, float("nan"), float("inf")])
+    @pytest.mark.parametrize(
+        "pause",
+        [-0.1, float("nan"), float("inf")],
+    )
     def test_a_pause_that_is_negative_or_not_finite_is_refused(self, pause):
         with pytest.raises(InvalidValue, match="pause"):
             Gesture((Movement("left", 10, pause_seconds=pause),))
 
     def test_a_pause_of_zero_or_more_is_accepted(self):
-        assert Gesture((Movement("left", 10, pause_seconds=0.0), Movement("left", 10, "reverse", pause_seconds=2.5))).returns_every_arm()
+        assert Gesture((
+            Movement("left", 10, pause_seconds=0.0),
+            Movement("left", 10, "reverse", pause_seconds=2.5),
+        )).returns_every_arm()
 
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
             Gesture().movements = (Movement("left", 1),)
 
     def test_two_gestures_with_the_same_movements_are_equal(self):
-        assert Gesture((Movement("left", 45),)) == Gesture([Movement("left", 45)]) and math.isclose(Gesture().net_rotation("left"), 0)
+        assert Gesture((Movement(
+            "left",
+            45,
+        ),)) == Gesture([Movement(
+            "left",
+            45,
+        )]) and math.isclose(
+            Gesture().net_rotation("left"),
+            0,
+        )
 
 
 class TestEmotionAndIntensity:
     """What the emotion reader says about an exchange (T-09.6)."""
 
     def test_the_eight_emotions_and_the_calm_default(self):
-        assert [e.value for e in Emotion] == ["joy", "sadness", "anger", "fear", "surprise", "curiosity", "affection", "calm"]
+        emotion_values = []
+        for emotion in Emotion:
+            emotion_values.append(emotion.value)
+        assert emotion_values == [
+            "joy",
+            "sadness",
+            "anger",
+            "fear",
+            "surprise",
+            "curiosity",
+            "affection",
+            "calm",
+        ]
         assert DEFAULT_EMOTION is Emotion.CALM
         with pytest.raises(InvalidValue, match="joy"):
             Emotion.of("boredom")
 
     def test_the_intensity_is_a_whole_number_from_one_to_five(self):
-        assert [Intensity(n).value for n in range(1, 6)] == [1, 2, 3, 4, 5] and DEFAULT_INTENSITY == Intensity(3) and Intensity().value == 3
+        intensity_values = []
+        for level in range(
+            1,
+            6,
+        ):
+            intensity_values.append(Intensity(level).value)
+        assert intensity_values == [
+            1,
+            2,
+            3,
+            4,
+            5,
+        ] and DEFAULT_INTENSITY == Intensity(3) and Intensity().value == 3
 
-    @pytest.mark.parametrize("value", [0, 6, -1, 2.5, "3", True, None])
-    def test_anything_else_is_refused(self, value):
+    @pytest.mark.parametrize("invalid_value", [0, 6, -1, 2.5, "3", True, None])
+    def test_anything_else_is_refused(self, invalid_value):
         with pytest.raises(InvalidValue):
-            Intensity(value)
+            Intensity(invalid_value)

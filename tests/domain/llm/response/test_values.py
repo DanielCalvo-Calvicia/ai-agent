@@ -52,8 +52,22 @@ ENUMS = [
     (Length, ("properties", "constraints", "properties", "length")),
     (NextStepStatus, ("properties", "next_step", "properties", "status")),
 ]
-NON_BLANK_TEXTS = [Summary, ExpectedOutcome, ActionId, ActionDescription, ActionOutput, ActionError, McpServerId, McpToolName,
-                   MissingField, WhyNeeded, Language, RecommendedAction, BlockingReason, RetryActionId]
+NON_BLANK_TEXTS = [
+    Summary,
+    ExpectedOutcome,
+    ActionId,
+    ActionDescription,
+    ActionOutput,
+    ActionError,
+    McpServerId,
+    McpToolName,
+    MissingField,
+    WhyNeeded,
+    Language,
+    RecommendedAction,
+    BlockingReason,
+    RetryActionId,
+]
 FLAGS = [Sensitive, RequiresConfirmation, Blocking, ReadyToExecute]
 
 
@@ -81,17 +95,20 @@ class TestEnumsAreTheValuesOfTheSchema:
             assert enum.of(member.value) is member and member == member.value
 
     @pytest.mark.parametrize("enum, path", ENUMS, ids=[enum.__name__ for enum, _ in ENUMS])
-    @pytest.mark.parametrize("value", ["", "nonsense", None, 3, ["a"]])
-    def test_anything_else_is_refused_and_names_the_valid_values(self, enum, path, value):
+    @pytest.mark.parametrize("refused_value_text", ["", "nonsense", None, 3, ["a"]])
+    def test_anything_else_is_refused_and_names_the_valid_values(self, enum, path, refused_value_text):
         with pytest.raises(InvalidValue) as error:
-            enum.of(value)
+            enum.of(refused_value_text)
         assert enum.__name__ in str(error.value) and all(member.value in str(error.value) for member in enum)
 
     def test_they_all_share_one_base(self):
         assert all(issubclass(enum, ValueEnum) for enum, _ in ENUMS)
 
     def test_the_domain_communication_has_the_right_spelling(self):
-        assert TaskDomain.COMMUNICATION.value == "communication" and not hasattr(TaskDomain, "COMUNICATION")
+        assert TaskDomain.COMMUNICATION.value == "communication" and not hasattr(
+            TaskDomain,
+            "COMUNICATION",
+        )
 
     def test_the_text_of_the_tool_call_type_has_one_copy(self):
         assert MCP_ACTION_TYPE == "mcp_tool_call" == ActionType.MCP_TOOL_CALL.value
@@ -106,10 +123,10 @@ class TestNonBlankTexts:
         assert cls("some text").value == "some text"
 
     @pytest.mark.parametrize("cls", NON_BLANK_TEXTS, ids=[cls.__name__ for cls in NON_BLANK_TEXTS])
-    @pytest.mark.parametrize("value", ["", "   ", "\n", None, 3, ["x"]])
-    def test_a_blank_or_not_text_is_refused_and_the_message_names_the_value(self, cls, value):
+    @pytest.mark.parametrize("blank_text", ["", "   ", "\n", None, 3, ["x"]])
+    def test_a_blank_or_not_text_is_refused_and_the_message_names_the_value(self, cls, blank_text):
         with pytest.raises(InvalidValue, match=f"{cls.label} cannot be empty"):
-            cls(value)
+            cls(blank_text)
 
     @pytest.mark.parametrize("cls", NON_BLANK_TEXTS, ids=[cls.__name__ for cls in NON_BLANK_TEXTS])
     def test_it_is_immutable_hashable_and_compares_by_value(self, cls):
@@ -129,15 +146,15 @@ class TestNonBlankTexts:
 
 class TestFlags:
     @pytest.mark.parametrize("cls", FLAGS, ids=[cls.__name__ for cls in FLAGS])
-    @pytest.mark.parametrize("value", [True, False])
-    def test_a_bool_is_accepted(self, cls, value):
-        assert cls(value).value is value
+    @pytest.mark.parametrize("flag_value", [True, False])
+    def test_a_bool_is_accepted(self, cls, flag_value):
+        assert cls(flag_value).value is flag_value
 
     @pytest.mark.parametrize("cls", FLAGS, ids=[cls.__name__ for cls in FLAGS])
-    @pytest.mark.parametrize("value", ["true", "yes", 1, 0, None, []])
-    def test_anything_that_is_not_a_bool_is_refused(self, cls, value):
+    @pytest.mark.parametrize("not_a_flag", ["true", "yes", 1, 0, None, []])
+    def test_anything_that_is_not_a_bool_is_refused(self, cls, not_a_flag):
         with pytest.raises(InvalidValue, match=f"{cls.label} must be true or false"):
-            cls(value)
+            cls(not_a_flag)
 
     def test_it_is_immutable_and_compares_by_value(self):
         assert Sensitive(True) == Sensitive(True) and Sensitive(True) != Sensitive(False) and Sensitive(True) != Blocking(True)
@@ -165,7 +182,13 @@ class TestTextLists:
     def test_adding_a_dependency_gives_a_new_list_and_leaves_the_old_one(self):
         before = Dependencies(("a",))
         after = before.with_dependency("b")
-        assert before.values == ("a",) and after.values == ("a", "b") and isinstance(after, Dependencies)
+        assert before.values == ("a",) and after.values == (
+            "a",
+            "b",
+        ) and isinstance(
+            after,
+            Dependencies,
+        )
 
     def test_a_dependency_already_there_or_blank_is_refused(self):
         with pytest.raises(InvalidValue, match="already has"):
@@ -183,7 +206,10 @@ class TestTextLists:
     def test_requested_user_input_needs_one_item_and_refuses_a_repeated_one(self):
         with pytest.raises(InvalidValue, match="at least 1"):
             RequestedUserInput(())
-        assert RequestedUserInput(("what city?",)).with_input("which day?").values == ("what city?", "which day?")
+        assert RequestedUserInput(("what city?",)).with_input("which day?").values == (
+            "what city?",
+            "which day?",
+        )
         with pytest.raises(InvalidValue, match="already has"):
             RequestedUserInput(("what city?",)).with_input("what city?")
 

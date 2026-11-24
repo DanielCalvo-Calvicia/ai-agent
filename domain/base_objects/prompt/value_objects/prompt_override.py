@@ -4,6 +4,12 @@ from typing import Optional
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `AssemblyResult`, `FlowBuilder`, `RequestBuilder`, `StepCaller`, `SystemPromptBuilder`, `PromptReader`, `Profile`, `ProfileHashBook`,
+# `build_system_prompt()`; the tests also use it.
+# Path: application/engine/assembly/assembly_result.py, application/engine/flow/flow_builder.py, application/engine/llm/request_builder.py,
+# application/engine/llm/step_caller.py, application/engine/llm/system_prompt_builder.py, application/gateways/files/prompt_reader.py,
+# domain/base_objects/profile/profile.py, domain/operations/assembly/profile_hash_book.py and 1 more files
+# Used for: What a profile may do to the prompt of one step: replace the step's prompt text, add text after it, or both.
 @dataclass(frozen=True)
 class PromptOverride:
     """What a profile may do to the prompt of one step: replace the step's prompt text, add text after it, or both.
@@ -17,8 +23,11 @@ class PromptOverride:
 
     def __post_init__(self) -> None:
         for name in ("replace", "append"):
-            value = getattr(self, name)
-            if value is not None and (not isinstance(value, str) or not value.strip()):
+            prompt_text = getattr(self, name)
+            if prompt_text is not None and (not isinstance(
+                prompt_text,
+                str,
+            ) or not prompt_text.strip()):
                 raise InvalidValue(f"The {name} of a prompt override must be a text that is not blank, or nothing.")
 
     def apply(self, step_prompt: Optional[str]) -> Optional[str]:

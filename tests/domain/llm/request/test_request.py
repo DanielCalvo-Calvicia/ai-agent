@@ -27,10 +27,10 @@ class TestRoleAndMessage:
     def test_a_role_is_made_from_its_text_or_from_itself(self):
         assert Role.of("user") is Role.USER and Role.of(Role.TOOL) is Role.TOOL
 
-    @pytest.mark.parametrize("value", ["", "admin", "USER", None])
-    def test_another_role_is_refused_and_the_valid_ones_are_listed(self, value):
+    @pytest.mark.parametrize("role_text", ["", "admin", "USER", None])
+    def test_another_role_is_refused_and_the_valid_ones_are_listed(self, role_text):
         with pytest.raises(InvalidValue, match="system, user, assistant, tool"):
-            Role.of(value)
+            Role.of(role_text)
 
     @pytest.mark.parametrize("text", ["", " ", "\n\t", None, 3])
     def test_a_blank_content_is_refused(self, text):
@@ -49,7 +49,19 @@ class TestRoleAndMessage:
             Message.of("boss", "hello")
 
     def test_it_is_immutable_and_compares_by_value(self):
-        assert Message.of("user", "a") == Message.of("user", "a") and Message.of("user", "a") != Message.of("assistant", "a")
+        assert Message.of(
+            "user",
+            "a",
+        ) == Message.of(
+            "user",
+            "a",
+        ) and Message.of(
+            "user",
+            "a",
+        ) != Message.of(
+            "assistant",
+            "a",
+        )
         with pytest.raises(dataclasses.FrozenInstanceError):
             Message.of("user", "a").role = Role.SYSTEM
 
@@ -60,12 +72,25 @@ class TestToolDefinition:
     def test_it_is_made_from_plain_values_and_is_not_read_only_unless_it_says_so(self):
         tool = ToolDefinition.of("customer_card", "The card of a customer", self.SCHEMA)
         assert tool.name.value == "customer_card" and tool.read_only.value is False
-        assert ToolDefinition.of("customer_card", "d", self.SCHEMA, read_only=True).read_only.value is True
+        assert ToolDefinition.of(
+            "customer_card",
+            "d",
+            self.SCHEMA,
+            read_only=True,
+        ).read_only.value is True
 
     def test_the_openai_shape_is_the_one_the_old_class_gave(self):
-        assert ToolDefinition.of("count_emails", "Counts emails", {"type": "object"}).to_openai_dict() == {
+        assert ToolDefinition.of(
+            "count_emails",
+            "Counts emails",
+            {"type": "object"},
+        ).to_openai_dict() == {
             "type": "function",
-            "function": {"name": "count_emails", "description": "Counts emails", "parameters": {"type": "object"}},
+            "function": {
+                "name": "count_emails",
+                "description": "Counts emails",
+                "parameters": {"type": "object"},
+            },
         }
 
     def test_a_server_may_describe_nothing(self):
@@ -110,7 +135,9 @@ class TestReasoning:
 class TestResponseFormat:
     def test_it_gives_the_dictionary_the_old_class_gave(self):
         assert ResponseFormat.of("triage", {"type": "object"}).to_dict() == {
-            "type": "json_schema", "json_schema": {"name": "triage", "schema": {"type": "object"}}}
+            "type": "json_schema",
+            "json_schema": {"name": "triage", "schema": {"type": "object"}},
+        }
 
     @pytest.mark.parametrize("name", ["", "  ", None])
     def test_a_blank_name_is_refused(self, name):
@@ -125,33 +152,36 @@ class TestResponseFormat:
 
 class TestSampling:
     @pytest.mark.parametrize("cls", [Temperature, TopP])
-    @pytest.mark.parametrize("value", [0, 0.0, 0.5, 1, 1.0])
-    def test_a_number_from_zero_to_one_is_accepted(self, cls, value):
-        assert cls(value).value == value
+    @pytest.mark.parametrize("temperature_number", [0, 0.0, 0.5, 1, 1.0])
+    def test_a_number_from_zero_to_one_is_accepted(self, cls, temperature_number):
+        assert cls(temperature_number).value == temperature_number
 
     @pytest.mark.parametrize("cls", [Temperature, TopP])
-    @pytest.mark.parametrize("value", [-0.01, 1.01, 2, float("nan"), float("inf")])
-    def test_a_number_outside_the_range_is_refused(self, cls, value):
+    @pytest.mark.parametrize(
+        "number_outside_range",
+        [-0.01, 1.01, 2, float("nan"), float("inf")],
+    )
+    def test_a_number_outside_the_range_is_refused(self, cls, number_outside_range):
         with pytest.raises(InvalidValue, match="between"):
-            cls(value)
+            cls(number_outside_range)
 
     @pytest.mark.parametrize("cls", [Temperature, TopP])
-    @pytest.mark.parametrize("value", ["0.5", None, True])
-    def test_something_that_is_not_a_number_is_refused(self, cls, value):
+    @pytest.mark.parametrize("not_a_number", ["0.5", None, True])
+    def test_something_that_is_not_a_number_is_refused(self, cls, not_a_number):
         with pytest.raises(InvalidValue, match="number"):
-            cls(value)
+            cls(not_a_number)
 
     def test_top_p_is_one_by_default_which_means_no_limit(self):
         assert TopP().value == 1.0
 
-    @pytest.mark.parametrize("value", [1, 1024, 200_000])
-    def test_max_tokens_is_a_whole_number_of_one_or_more(self, value):
-        assert MaxTokens(value).value == value
+    @pytest.mark.parametrize("token_limit", [1, 1024, 200_000])
+    def test_max_tokens_is_a_whole_number_of_one_or_more(self, token_limit):
+        assert MaxTokens(token_limit).value == token_limit
 
-    @pytest.mark.parametrize("value", [0, -1, 1.5, True, None, "100"])
-    def test_anything_else_is_refused(self, value):
+    @pytest.mark.parametrize("wrong_token_limit", [0, -1, 1.5, True, None, "100"])
+    def test_anything_else_is_refused(self, wrong_token_limit):
         with pytest.raises(InvalidValue, match="one or more"):
-            MaxTokens(value)
+            MaxTokens(wrong_token_limit)
 
 
 def _request(**changes):
@@ -182,15 +212,27 @@ class TestRequest:
 
     def test_with_tools_and_a_format_the_dictionary_has_them(self):
         tool = ToolDefinition.of("customer_card", "The card of a customer", {"type": "object"})
-        data = _request(tools=[tool], response_format=ResponseFormat.of("triage", {"type": "object"}),
-                        temperature=Temperature(0.2), max_tokens=MaxTokens(500)).to_dict()
-        assert data["tools"] == [tool.to_openai_dict()]
-        assert data["response_format"] == {"type": "json_schema", "json_schema": {"name": "triage", "schema": {"type": "object"}}}
-        assert data["temperature"] == 0.2 and data["max_tokens"] == 500
+        request_dictionary = _request(
+            tools=[tool],
+            response_format=ResponseFormat.of("triage", {"type": "object"}),
+            temperature=Temperature(0.2),
+            max_tokens=MaxTokens(500),
+        ).to_dict()
+        assert request_dictionary["tools"] == [tool.to_openai_dict()]
+        assert request_dictionary["response_format"] == {
+            "type": "json_schema",
+            "json_schema": {"name": "triage", "schema": {"type": "object"}},
+        }
+        assert request_dictionary["temperature"] == 0.2 and request_dictionary["max_tokens"] == 500
 
     def test_the_dictionary_leaves_out_what_the_adapter_of_each_provider_adds(self):
-        data = _request(reasoning=ReasoningConfig.of("low"), seed=7, metadata={"k": "v"}, top_p=TopP(0.5)).to_dict()
-        assert set(data) == {"model", "messages", "temperature", "max_tokens"}
+        request_dictionary = _request(
+            reasoning=ReasoningConfig.of("low"),
+            seed=7,
+            metadata={"k": "v"},
+            top_p=TopP(0.5),
+        ).to_dict()
+        assert set(request_dictionary) == {"model", "messages", "temperature", "max_tokens"}
 
     def test_the_tools_become_a_tuple(self):
         tool = ToolDefinition.of("t", "d", {})

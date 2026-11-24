@@ -9,6 +9,10 @@ from domain.base_objects.step.value_objects.step_name import StepName
 FLOW_OVERRIDE_KEYS = ("models", "tools", "steps")
 
 
+# Used by: `Profile`; the tests also use it.
+# Path: domain/base_objects/profile/profile.py
+# Used for: What a profile changes about ONE flow (`flows.<flow>`): the models of the whole flow, the tools it may use, and the models of single steps of it
+# (`steps.<step>.models`, the most specific level of all).
 @dataclass(frozen=True)
 class FlowOverride:
     """What a profile changes about ONE flow (`flows.<flow>`): the models of the whole flow, the tools it may use, and the models of single steps
@@ -23,16 +27,20 @@ class FlowOverride:
     def __post_init__(self) -> None:
         for step in self.step_models:
             StepName(step)
-        object.__setattr__(self, "step_models", dict(self.step_models))
+        object.__setattr__(
+            self,
+            "step_models",
+            dict(self.step_models),
+        )
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "FlowOverride":
-        if not isinstance(data, Mapping):
+    def from_dict(cls, override_data: Mapping[str, Any]) -> "FlowOverride":
+        if not isinstance(override_data, Mapping):
             raise InvalidValue(f"a flow change must be an object with some of: {', '.join(FLOW_OVERRIDE_KEYS)}")
-        unknown = [key for key in data if key not in FLOW_OVERRIDE_KEYS]
+        unknown = [key for key in override_data if key not in FLOW_OVERRIDE_KEYS]
         if unknown:
             raise InvalidValue(f"a flow change has the key {unknown[0]!r}, which is not one of: {', '.join(FLOW_OVERRIDE_KEYS)}")
-        steps = data.get("steps")
+        steps = override_data.get("steps")
         if steps is not None and not isinstance(steps, Mapping):
             raise InvalidValue(f"steps of a flow change must be an object of step names, not {steps!r}")
         step_models: Dict[str, ModelChoice] = {}
@@ -40,18 +48,24 @@ class FlowOverride:
             if not isinstance(entry, Mapping) or set(entry) != {"models"}:
                 raise InvalidValue(f"steps.{step} must be an object with only `models`")
             step_models[step] = ModelChoice.from_value(entry["models"])
+        models = None
+        if override_data.get("models") is not None:
+            models = ModelChoice.from_value(override_data["models"])
+        tools = None
+        if override_data.get("tools") is not None:
+            tools = ToolLimit.from_value(override_data["tools"])
         return cls(
-            models=ModelChoice.from_value(data["models"]) if data.get("models") is not None else None,
-            tools=ToolLimit.from_value(data["tools"]) if data.get("tools") is not None else None,
+            models=models,
+            tools=tools,
             step_models=step_models,
         )
 
     def to_dict(self) -> Dict[str, Any]:
-        data: Dict[str, Any] = {}
+        override_data: Dict[str, Any] = {}
         if self.models is not None:
-            data["models"] = self.models.to_value()
+            override_data["models"] = self.models.to_value()
         if self.tools is not None:
-            data["tools"] = self.tools.to_dict()
+            override_data["tools"] = self.tools.to_dict()
         if self.step_models:
-            data["steps"] = {step: {"models": choice.to_value()} for step, choice in self.step_models.items()}
-        return data
+            override_data["steps"] = {step: {"models": choice.to_value()} for step, choice in self.step_models.items()}
+        return override_data

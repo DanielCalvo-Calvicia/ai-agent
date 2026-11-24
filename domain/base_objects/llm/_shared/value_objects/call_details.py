@@ -2,6 +2,10 @@ from dataclasses import dataclass
 from typing import Optional
 
 
+# Used by: `MessageMetrics`, `UsageReport`, `UsageReporterPort`, `LangfuseUsageReporter`, `_run_metadata()`, `_tags()`; the tests also use it.
+# Path: application/engine/metrics/message_metrics.py, application/gateways/usage/usage_report.py, application/ports/outbound/usage_reporter_port.py,
+# infrastructure/outbound/usage/langfuse.py
+# Used for: What went in and out of one LLM call, and what the user asked in the message it belongs to.
 @dataclass(frozen=True)
 class CallDetails:
     """What went in and out of one LLM call, and what the user asked in the message it belongs to.

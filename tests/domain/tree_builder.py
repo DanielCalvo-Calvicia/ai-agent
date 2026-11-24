@@ -22,7 +22,10 @@ def build_tree(files: Dict[str, str], auto_init: bool = True) -> DomainTree:
     return tree
 
 
-def rooted_object(path: str, root: str, cls: str, sections=("value_objects", "entities")) -> Dict[str, str]:
+def rooted_object(path: str, root: str, cls: str, sections=(
+    "value_objects",
+    "entities",
+)) -> Dict[str, str]:
     """A base object that follows the layout: root file, re-export and its sections (empty ones keep the __init__.py)."""
     files = {
         f"{path}/__init__.py": f"from .{root} import {cls}\n",

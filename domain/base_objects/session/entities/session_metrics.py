@@ -6,6 +6,9 @@ from domain.base_objects.llm._shared.value_objects.request_record import Request
 from domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
 
 
+# Used by: `MessageMetrics`; the tests also use it.
+# Path: application/engine/metrics/message_metrics.py
+# Used for: The records of the calls made while a session runs, in order: one RequestRecord per LLM call and one ToolCallRecord per MCP tool call.
 @dataclass
 class SessionMetrics:
     """The records of the calls made while a session runs, in order: one RequestRecord per LLM call and one ToolCallRecord per MCP tool call.

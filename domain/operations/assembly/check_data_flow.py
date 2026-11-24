@@ -36,7 +36,7 @@ def check_data_flow(
                                 f"and no initial_state gives it")
         available |= {field.value for field in step.writes}
 
-    result = steps[flow.result_from.value]
-    if result.kind is not StepKind.CODE and RESULT_FIELD not in {field.value for field in result.writes}:
-        problems.append(f"the result step {result.name.value!r} does not write {RESULT_FIELD}: the session keeps the input and the output of a request in it")
+    result_step = steps[flow.result_from.value]
+    if result_step.kind is not StepKind.CODE and RESULT_FIELD not in {field.value for field in result_step.writes}:
+        problems.append(f"the result step {result_step.name.value!r} does not write {RESULT_FIELD}: the session keeps the input and the output of a request in it")
     return problems

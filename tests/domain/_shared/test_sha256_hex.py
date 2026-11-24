@@ -17,10 +17,27 @@ class TestSha256Hex:
         digest = hashlib.sha256(b"x").hexdigest()
         assert Sha256Hex(digest).value == digest and Named("0" * 64).value == "0" * 64
 
-    @pytest.mark.parametrize("value", ["", "0" * 63, "0" * 65, "A" * 64, "g" * 64, " " + "0" * 63, "0" * 64 + chr(10), None, 12, b"0" * 64])
-    def test_anything_else_is_refused_and_the_message_names_the_value(self, value):
-        with pytest.raises(InvalidValue, match="The thing hash must be a SHA-256 in 64 lower-case hex characters"):
-            Named(value)
+    @pytest.mark.parametrize(
+        "refused_hash",
+        [
+            "",
+            "0" * 63,
+            "0" * 65,
+            "A" * 64,
+            "g" * 64,
+            " " + "0" * 63,
+            "0" * 64 + chr(10),
+            None,
+            12,
+            b"0" * 64,
+        ],
+    )
+    def test_anything_else_is_refused_and_the_message_names_the_value(self, refused_hash):
+        with pytest.raises(
+            InvalidValue,
+            match="The thing hash must be a SHA-256 in 64 lower-case hex characters",
+        ):
+            Named(refused_hash)
 
     def test_it_is_immutable_and_compares_by_value(self):
         assert Named("a" * 64) == Named("a" * 64) and Named("a" * 64) != Named("b" * 64)

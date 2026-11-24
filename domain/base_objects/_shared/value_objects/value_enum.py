@@ -3,6 +3,13 @@ from enum import Enum
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `ProblemKind`, `CheckVerdict`, `HookName`, `PauseConditionName`, `PauseKind`, `PrimaryIntent`, `Role`, `ReasoningEffort`, `ActionType`, `Length` and
+# 15 more; the tests also use it.
+# Path: domain/base_objects/agent_configuration/value_objects/problem_kind.py, domain/base_objects/flow/value_objects/check_verdict.py,
+# domain/base_objects/flow/value_objects/hook_name.py, domain/base_objects/flow/value_objects/pause_condition_name.py,
+# domain/base_objects/flow/value_objects/pause_kind.py, domain/base_objects/llm/_shared/intent/value_objects/primary_intent.py,
+# domain/base_objects/llm/request/message/value_objects/role.py, domain/base_objects/llm/request/reasoning/value_objects/reasoning_effort.py and 17 more files
+# Used for: The base of the enums that are the fixed values of a schema property (`status`, `tone`, `action_type`...).
 class ValueEnum(str, Enum):
     """The base of the enums that are the fixed values of a schema property (`status`, `tone`, `action_type`...).
 
@@ -11,9 +18,9 @@ class ValueEnum(str, Enum):
     """
 
     @classmethod
-    def of(cls, value):
+    def of(cls, raw_value):
         try:
-            return cls(value)
+            return cls(raw_value)
         except (ValueError, TypeError):
             valid = ", ".join(member.value for member in cls)
-            raise InvalidValue(f"The {cls.__name__} {value!r} is not one of: {valid}.") from None
+            raise InvalidValue(f"The {cls.__name__} {raw_value!r} is not one of: {valid}.") from None

@@ -13,5 +13,12 @@ def build_system_prompt(generic_rules: str, capabilities: str, now: str, step_te
     separated by a blank line. The generic rules, the capabilities and the date always stay in front, and the answer schema is the step's: a profile can never
     change the format of an answer.
     """
-    parts = [generic_rules, capabilities, f"CURRENT DATE AND TIME: {now}", override.apply(step_text) if override is not None else step_text]
-    return Message.of(Role.SYSTEM, "\n\n".join(part for part in parts if part))
+    if override is not None:
+        prompt_text = override.apply(step_text)
+    else:
+        prompt_text = step_text
+    parts = [generic_rules, capabilities, f"CURRENT DATE AND TIME: {now}", prompt_text]
+    return Message.of(
+        Role.SYSTEM,
+        "\n\n".join(part for part in parts if part),
+    )

@@ -9,6 +9,9 @@ PIECE_KEYS = ("name", "file", "key", "mcp_servers")
 READ_ONLY_SERVERS = "read_only"      # the one text `mcp_servers` may be, besides true
 
 
+# Used by: `AnswerPieces`; the tests also use it.
+# Path: domain/base_objects/step/value_objects/answer_pieces.py
+# Used for: One part of the answer of an LLM step: the name it has in the answer and the property of `schema/response/` it is (a file and a key in it).
 @dataclass(frozen=True)
 class AnswerPiece:
     """One part of the answer of an LLM step: the name it has in the answer and the property of `schema/response/` it is (a file and a key in it).
@@ -27,17 +30,28 @@ class AnswerPiece:
             raise InvalidValue(f"answer.pieces: mcp_servers must be true or {READ_ONLY_SERVERS!r}, not {self.mcp_servers!r}.")
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "AnswerPiece":
+    def from_dict(cls, definition: Mapping[str, Any]) -> "AnswerPiece":
         """From a piece of `answer.pieces`: `name` and `file` are needed, `key` is the name when it is left out."""
-        if not isinstance(data, Mapping) or set(data) - set(PIECE_KEYS):
+        if not isinstance(definition, Mapping) or set(definition) - set(PIECE_KEYS):
             raise InvalidValue('answer.pieces: a piece must be {"name", "file", "key"} (and `mcp_servers` where the servers are named).')
-        name, file = data.get("name"), data.get("file")
+        name, file = definition.get("name"), definition.get("file")
         if not isinstance(name, str) or not isinstance(file, str):
             raise InvalidValue('answer.pieces: a piece must be {"name", "file", "key"}.')
-        return cls(name, SchemaRef(file, data.get("key", name)), data.get("mcp_servers") or None)
+        return cls(
+            name,
+            SchemaRef(
+                file,
+                definition.get("key", name),
+            ),
+            definition.get("mcp_servers") or None,
+        )
 
     def to_dict(self) -> Dict[str, Any]:
-        data: Dict[str, Any] = {"name": self.name, "file": self.schema.file, "key": self.schema.key}
+        definition: Dict[str, Any] = {
+            "name": self.name,
+            "file": self.schema.file,
+            "key": self.schema.key,
+        }
         if self.mcp_servers is not None:
-            data["mcp_servers"] = self.mcp_servers
-        return data
+            definition["mcp_servers"] = self.mcp_servers
+        return definition

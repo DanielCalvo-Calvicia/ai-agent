@@ -6,6 +6,15 @@ from domain.base_objects.llm.response.action.value_objects.mcp_server_id import 
 from domain.base_objects.llm.response.action.value_objects.mcp_tool_name import McpToolName
 
 
+def _stripped(text: Any) -> Any:
+    if isinstance(text, str):
+        return text.strip()
+    return text
+
+
+# Used by: `Action`; the tests also use it.
+# Path: domain/base_objects/llm/response/action/action.py
+# Used for: the field `action.mcp_context` of the answer schema the models write.
 @dataclass(frozen=True)
 class McpContext:
     """schema: action.mcp_context. The tool a tool-call action calls: the server, the tool and its arguments. All three are required here
@@ -16,8 +25,15 @@ class McpContext:
 
     @classmethod
     def of(cls, server_id: str, tool_name: str, parameters: Mapping[str, Any]) -> "McpContext":
-        strip = lambda text: text.strip() if isinstance(text, str) else text
-        return cls(McpServerId(strip(server_id)), McpToolName(strip(tool_name)), McpParameters(parameters))
+        return cls(
+            McpServerId(_stripped(server_id)),
+            McpToolName(_stripped(tool_name)),
+            McpParameters(parameters),
+        )
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"server_id": self.server_id.value, "tool_name": self.tool_name.value, "parameters": dict(self.parameters.value)}
+        return {
+            "server_id": self.server_id.value,
+            "tool_name": self.tool_name.value,
+            "parameters": dict(self.parameters.value),
+        }

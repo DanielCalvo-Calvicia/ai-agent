@@ -10,8 +10,17 @@ from domain.base_objects.llm.response.response import Response
 from tests.domain.layout_rules import SCHEMA_FILE
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
-ROOT_PROPERTIES = ["intent", "user_goal", "task_category", "actions", "missing_information", "constraints", "safety_and_validation",
-                   "next_step", "mcp_routing"]
+ROOT_PROPERTIES = [
+    "intent",
+    "user_goal",
+    "task_category",
+    "actions",
+    "missing_information",
+    "constraints",
+    "safety_and_validation",
+    "next_step",
+    "mcp_routing",
+]
 
 
 @pytest.fixture(scope="module")
@@ -35,16 +44,34 @@ def _make(node, schema, full, depth=0):
         for name in names:
             if name == "subactions" and depth >= 2:
                 continue
-            made[name] = _make(properties[name], schema, full, depth + (1 if name == "subactions" else 0))
+            made[name] = _make(
+                properties[name],
+                schema,
+                full,
+                depth + (1 if name == "subactions" else 0),
+            )
         return made
     if kind == "array":
         items = node.get("items")
-        return [_make(items, schema, full, depth)] if items and (full or node.get("minItems", 0) >= 1) else []
+        minimum_items = node.get("minItems", 0)
+        if items and (full or minimum_items >= 1):
+            return [
+                _make(
+                    items,
+                    schema,
+                    full,
+                    depth,
+                ),
+            ]
+        return []
     if kind == "string":
         return "text"
     if kind == "number":
-        low, high = node.get("minimum"), node.get("maximum")
-        return (low + high) / 2 if low is not None and high is not None else 0.5
+        lowest = node.get("minimum")
+        highest = node.get("maximum")
+        if lowest is not None and highest is not None:
+            return (lowest + highest) / 2
+        return 0.5
     if kind == "boolean":
         return True
     return None
@@ -82,7 +109,10 @@ def test_what_the_domain_writes_is_valid_for_the_schema(schema, instance):
     assert set(written) <= set(ROOT_PROPERTIES)
     assert "missing_information" in written or not instance["missing_information"]      # an empty list is not written
     for name in written:
-        jsonschema.validate(written[name], _piece_schema(schema, name))
+        jsonschema.validate(
+            written[name],
+            _piece_schema(schema, name),
+        )
 
 
 def test_what_the_domain_writes_it_reads_back_the_same(instance):
@@ -99,24 +129,79 @@ def test_each_property_of_the_schema_alone_is_read_and_written_back_valid(schema
     if name == "missing_information":
         assert written["missing_information"] and len(written["missing_information"]) == 1
     assert name in written
-    jsonschema.validate(written[name], _piece_schema(schema, name))
+    jsonschema.validate(
+        written[name],
+        _piece_schema(schema, name),
+    )
 
 
 # --- what the domain refuses is what the schema refuses -------------------------------------------------------------------------------
+def _break_intent_primary(instance):
+    instance["intent"].update(primary="chat")
+
+
+def _break_intent_confidence_above_the_maximum(instance):
+    instance["intent"].update(confidence=1.1)
+
+
+def _break_intent_confidence_below_the_minimum(instance):
+    instance["intent"].update(confidence=-0.1)
+
+
+def _break_task_category_domain(instance):
+    instance["task_category"].update(domain="weather")
+
+
+def _break_task_category_type(instance):
+    instance["task_category"].update(type="chat")
+
+
+def _break_task_category_complexity(instance):
+    instance["task_category"].update(complexity="extreme")
+
+
+def _break_constraints_format(instance):
+    instance["constraints"].update(format="pdf")
+
+
+def _break_constraints_tone(instance):
+    instance["constraints"].update(tone="informal")
+
+
+def _break_constraints_length(instance):
+    instance["constraints"].update(length="huge")
+
+
+def _break_next_step_status(instance):
+    instance["next_step"].update(status="go")
+
+
+def _break_action_action_type(instance):
+    instance["actions"][0].update(action_type="cognitive_task")
+
+
+def _break_safety_sensitive(instance):
+    instance["safety_and_validation"].update(sensitive="yes")
+
+
+def _break_missing_information_blocking(instance):
+    instance["missing_information"][0].update(blocking="yes")
+
+
 BREAKS = [
-    ("intent.primary", lambda i: i["intent"].update(primary="chat")),
-    ("intent.confidence above the maximum", lambda i: i["intent"].update(confidence=1.1)),
-    ("intent.confidence below the minimum", lambda i: i["intent"].update(confidence=-0.1)),
-    ("task_category.domain", lambda i: i["task_category"].update(domain="weather")),
-    ("task_category.type", lambda i: i["task_category"].update(type="chat")),
-    ("task_category.complexity", lambda i: i["task_category"].update(complexity="extreme")),
-    ("constraints.format", lambda i: i["constraints"].update(format="pdf")),
-    ("constraints.tone", lambda i: i["constraints"].update(tone="informal")),
-    ("constraints.length", lambda i: i["constraints"].update(length="huge")),
-    ("next_step.status", lambda i: i["next_step"].update(status="go")),
-    ("action.action_type", lambda i: i["actions"][0].update(action_type="cognitive_task")),
-    ("safety.sensitive", lambda i: i["safety_and_validation"].update(sensitive="yes")),
-    ("missing_information.blocking", lambda i: i["missing_information"][0].update(blocking="yes")),
+    ("intent.primary", _break_intent_primary),
+    ("intent.confidence above the maximum", _break_intent_confidence_above_the_maximum),
+    ("intent.confidence below the minimum", _break_intent_confidence_below_the_minimum),
+    ("task_category.domain", _break_task_category_domain),
+    ("task_category.type", _break_task_category_type),
+    ("task_category.complexity", _break_task_category_complexity),
+    ("constraints.format", _break_constraints_format),
+    ("constraints.tone", _break_constraints_tone),
+    ("constraints.length", _break_constraints_length),
+    ("next_step.status", _break_next_step_status),
+    ("action.action_type", _break_action_action_type),
+    ("safety.sensitive", _break_safety_sensitive),
+    ("missing_information.blocking", _break_missing_information_blocking),
 ]
 
 

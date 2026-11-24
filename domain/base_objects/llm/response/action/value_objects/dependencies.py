@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.text_list import TextList
 
 
+# Used by: `Action`; the tests also use it.
+# Path: domain/base_objects/llm/response/action/action.py
+# Used for: the field `action.dependencies` of the answer schema the models write.
 class Dependencies(TextList):
     """schema: action.dependencies. The ids of the actions this one waits for; may be empty. A text is never blank."""
     label = "Action dependencies"

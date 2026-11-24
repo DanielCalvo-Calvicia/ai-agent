@@ -29,34 +29,116 @@ def test_an_empty_domain_has_no_violation():
     assert layer_violations(DomainTree({})) == []
 
 
-@pytest.mark.parametrize("path, source", [
-    ("base_objects/profile/helpers/rule.py", "from domain.base_objects.flow.flow import Flow\n"),                   # down
-    ("base_objects/flow/helpers/rule.py", "from domain.base_objects.llm.response.user_goal.user_goal import UserGoal\n"),
-    ("base_objects/session/helpers/rule.py", "from domain.base_objects.profile.profile import Profile\n"),
-    ("base_objects/llm/request/helpers/rule.py", "from domain.base_objects.llm._shared.intent.intent import Intent\n"),
-    ("base_objects/flow/helpers/rule.py", "from ..entities.flow_state import FlowState\n"),                          # its own object, relative
-    ("base_objects/flow/helpers/rule.py", "import json\nfrom dataclasses import dataclass\n"),                       # not the domain
-    ("operations/failure/rule.py", "from domain.base_objects.step.step import Step\n"),                            # operations may use any
-    ("operations/failure/rule.py", "from domain.base_objects.llm.response.action.action import Action\n"),
-    ("operations/failure/rule.py", "from .other import thing\n"),                                                   # its own folder
-])
+@pytest.mark.parametrize(
+    "path, source",
+    [
+        # down
+        (
+            "base_objects/profile/helpers/rule.py",
+            "from domain.base_objects.flow.flow import Flow\n",
+        ),
+        (
+            "base_objects/flow/helpers/rule.py",
+            "from domain.base_objects.llm.response.user_goal.user_goal import UserGoal\n",
+        ),
+        (
+            "base_objects/session/helpers/rule.py",
+            "from domain.base_objects.profile.profile import Profile\n",
+        ),
+        (
+            "base_objects/llm/request/helpers/rule.py",
+            "from domain.base_objects.llm._shared.intent.intent import Intent\n",
+        ),
+        # its own object, relative
+        (
+            "base_objects/flow/helpers/rule.py",
+            "from ..entities.flow_state import FlowState\n",
+        ),
+        # not the domain
+        (
+            "base_objects/flow/helpers/rule.py",
+            "import json\nfrom dataclasses import dataclass\n",
+        ),
+        # operations may use any
+        (
+            "operations/failure/rule.py",
+            "from domain.base_objects.step.step import Step\n",
+        ),
+        (
+            "operations/failure/rule.py",
+            "from domain.base_objects.llm.response.action.action import Action\n",
+        ),
+        # its own folder
+        (
+            "operations/failure/rule.py",
+            "from .other import thing\n",
+        ),
+    ],
+)
 def test_a_correct_import_is_accepted(path, source):
     assert _found({path: source}) == []
 
 
-@pytest.mark.parametrize("path, source, message", [
-    ("base_objects/flow/helpers/rule.py", "from domain.base_objects.profile.profile import Profile\n", "flow must not import profile"),
-    ("base_objects/step/helpers/rule.py", "from domain.base_objects.flow.flow import Flow\n", "step must not import flow"),
-    ("base_objects/prompt/helpers/rule.py", "from domain.base_objects.step.step import Step\n", "prompt must not import step"),
-    ("base_objects/_shared/helpers/rule.py", "from domain.base_objects.user.user import User\n", "_shared must not import user"),
-    ("base_objects/user/helpers/rule.py", "from domain.base_objects.movement.movement import Movement\n", "user must not import movement"),
-    ("base_objects/profile/helpers/rule.py", "from domain.base_objects.session.session import Session\n", "profile must not import session"),
-    ("base_objects/agent_configuration/helpers/rule.py", "from domain.base_objects.session.session import Session\n", "agent_configuration must not import session"),
-    ("base_objects/llm/request/helpers/rule.py", "from domain.base_objects.llm.response.response import Response\n", "llm/request must not import llm/response"),
-    ("base_objects/llm/response/helpers/rule.py", "from domain.base_objects.llm.request.request import Request\n", "llm/response must not import llm/request"),
-    ("base_objects/model_set/helpers/rule.py", "from domain.base_objects.mcp.mcp import McpServer\n", "model_set must not import mcp"),
-    ("base_objects/llm/_shared/helpers/rule.py", "from domain.base_objects.llm.request.request import Request\n", "llm/_shared must not import llm/request"),
-])
+@pytest.mark.parametrize(
+    "path, source, message",
+    [
+        (
+            "base_objects/flow/helpers/rule.py",
+            "from domain.base_objects.profile.profile import Profile\n",
+            "flow must not import profile",
+        ),
+        (
+            "base_objects/step/helpers/rule.py",
+            "from domain.base_objects.flow.flow import Flow\n",
+            "step must not import flow",
+        ),
+        (
+            "base_objects/prompt/helpers/rule.py",
+            "from domain.base_objects.step.step import Step\n",
+            "prompt must not import step",
+        ),
+        (
+            "base_objects/_shared/helpers/rule.py",
+            "from domain.base_objects.user.user import User\n",
+            "_shared must not import user",
+        ),
+        (
+            "base_objects/user/helpers/rule.py",
+            "from domain.base_objects.movement.movement import Movement\n",
+            "user must not import movement",
+        ),
+        (
+            "base_objects/profile/helpers/rule.py",
+            "from domain.base_objects.session.session import Session\n",
+            "profile must not import session",
+        ),
+        (
+            "base_objects/agent_configuration/helpers/rule.py",
+            "from domain.base_objects.session.session import Session\n",
+            "agent_configuration must not import session",
+        ),
+        (
+            "base_objects/llm/request/helpers/rule.py",
+            "from domain.base_objects.llm.response.response import Response\n",
+            "llm/request must not import llm/response",
+        ),
+        (
+            "base_objects/llm/response/helpers/rule.py",
+            "from domain.base_objects.llm.request.request import Request\n",
+            "llm/response must not import llm/request",
+        ),
+        (
+            "base_objects/model_set/helpers/rule.py",
+            "from domain.base_objects.mcp.mcp import McpServer\n",
+            "model_set must not import mcp",
+        ),
+        (
+            "base_objects/llm/_shared/helpers/rule.py",
+            "from domain.base_objects.llm.request.request import Request\n",
+            "llm/_shared must not import llm/request",
+        ),
+    ],
+)
 def test_an_upward_or_sideways_import_is_found(path, source, message):
     found = _found({path: source})
     assert any(message in violation for violation in found), found

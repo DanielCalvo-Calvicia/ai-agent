@@ -20,31 +20,62 @@ def _read(path):
         return json.load(handle)
 
 
-def old_algorithm(data, flow_file, model_set_file, prompts):
-    """What `_profile_hash` of the old assembly did, line by line: `data` is the profile file as read, `flow_file` the file of the flow it names."""
-    models = data.get("models")
+def old_algorithm(profile_fields, flow_file, model_set_file, prompts):
+    """What `_profile_hash` of the old assembly did, line by line: `profile_fields` is the profile file as read, `flow_file` the file of the flow it names."""
+    models = profile_fields.get("models")
+    profile_without_token = {}
+    for key, field_value in profile_fields.items():
+        if key not in ("token_sha256", "tested"):
+            profile_without_token[key] = field_value
+    prompt_texts = {}
+    for step, override in sorted(prompts.items()):
+        prompt_texts[step] = {
+            "replace": override.replace,
+            "append": override.append,
+        }
     content = {
-        "profile": {k: v for k, v in data.items() if k not in ("token_sha256", "tested")},
+        "profile": profile_without_token,
         "flow": flow_file,
         "model_set": model_set_file if isinstance(models, str) else None,
-        "prompts": {step: {"replace": p.replace, "append": p.append} for step, p in sorted(prompts.items())},
+        "prompts": prompt_texts,
     }
-    return hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
+    return hashlib.sha256(json.dumps(
+        content,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        default=str,
+    ).encode("utf-8")).hexdigest()
 
 
 FLOWS = {"f": {"schema_version": 1, "name": "f", "steps": [{"step": "a"}], "result_from": "a"}}
 SETS = {"m": {"schema_version": 1, "name": "m", "default": ["x"]}}
-TINY = {"schema_version": 1, "name": "mine", "flow": "f", "models": "m", "tools": {"servers": []}, "token_sha256": "1" * 64, "tested": "2026-11-17"}
+TINY = {
+    "schema_version": 1,
+    "name": "mine",
+    "flow": "f",
+    "models": "m",
+    "tools": {"servers": []},
+    "token_sha256": "1" * 64,
+    "tested": "2026-11-17",
+}
 
 
-def _hash(data=TINY, flows=FLOWS, sets=SETS, prompts=None):
-    return Profile.from_dict(data, data["name"]).compute_hash(flows, sets, prompts or {}).value
+def _hash(profile_fields=TINY, flows=FLOWS, sets=SETS, prompts=None):
+    return Profile.from_dict(
+        profile_fields,
+        profile_fields["name"],
+    ).compute_hash(
+        flows,
+        sets,
+        prompts or {},
+    ).value
 
 
 class TestTheHash:
     def test_it_is_a_profile_hash_of_64_hex_characters(self):
-        value = Profile.from_dict(TINY, "mine").compute_hash(FLOWS, SETS, {})
-        assert isinstance(value, ProfileHash) and len(value.value) == 64
+        field_value = Profile.from_dict(TINY, "mine").compute_hash(FLOWS, SETS, {})
+        assert isinstance(field_value, ProfileHash) and len(field_value.value) == 64
         with pytest.raises(InvalidValue):
             ProfileHash("not a hash")
 
@@ -56,13 +87,35 @@ class TestTheHash:
         assert _hash() == _hash()
 
     def test_the_token_and_the_tested_note_do_not_change_it(self):
-        assert _hash({**TINY, "token_sha256": "2" * 64}) == _hash({**TINY, "token_sha256": "3" * 64}) == _hash({**TINY, "tested": None})
+        assert _hash({
+            **TINY,
+            "token_sha256": "2" * 64,
+        }) == _hash({
+            **TINY,
+            "token_sha256": "3" * 64,
+        }) == _hash({
+            **TINY,
+            "tested": None,
+        })
 
-    @pytest.mark.parametrize("changes", [{"models": "other"}, {"models": ["claude-haiku-4-5"]}, {"tools": {"servers": ["s"]}}, {"tools": None},
-                                         {"overrides": {"a": {"prompt_append": {"text": "x"}}}}, {"about": "changed"}, {"default_return": "full"},
-                                         {"inputs": {"requires": ["reply"], "accepts": []}}])
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"models": "other"},
+            {"models": ["claude-haiku-4-5"]},
+            {"tools": {"servers": ["s"]}},
+            {"tools": None},
+            {"overrides": {"a": {"prompt_append": {"text": "x"}}}},
+            {"about": "changed"},
+            {"default_return": "full"},
+            {"inputs": {"requires": ["reply"], "accepts": []}},
+        ],
+    )
     def test_anything_else_in_the_file_changes_it(self, changes):
-        changed = {key: value for key, value in {**TINY, **changes}.items() if value is not None}
+        changed = {}
+        for key, field_value in {**TINY, **changes}.items():
+            if field_value is not None:
+                changed[key] = field_value
         assert _hash(changed) != _hash()
 
     def test_the_flow_file_the_model_set_file_and_the_prompts_change_it(self):
@@ -78,15 +131,36 @@ class TestTheHash:
     def test_a_model_list_has_no_model_set_in_it_and_own_steps_have_no_flow_file(self):
         listed = {**TINY, "models": ["gemini-3.1-flash-lite"]}
         assert _hash(listed, sets={}) == _hash(listed, sets=SETS)
-        own = {"schema_version": 1, "name": "mine", "steps": ["a"], "result_from": "a", "models": "m", "token_sha256": "1" * 64}
+        own = {
+            "schema_version": 1,
+            "name": "mine",
+            "steps": ["a"],
+            "result_from": "a",
+            "models": "m",
+            "token_sha256": "1" * 64,
+        }
         assert _hash(own, flows={}) == _hash(own, flows=FLOWS)
 
 
 class TestTheHashOfTheRealProfiles:
     @pytest.fixture(scope="class")
     def files(self):
-        read = lambda kind: {os.path.basename(p)[:-5]: _read(p) for p in sorted(glob.glob(os.path.join(PROJECT_ROOT, kind, "*.json")))}
-        return {"profiles": read("profiles"), "flows": read("flows"), "model_sets": read("model_sets")}
+        def read(kind):
+            pattern = os.path.join(
+                PROJECT_ROOT,
+                kind,
+                "*.json",
+            )
+            read_files = {}
+            for file_path in sorted(glob.glob(pattern)):
+                read_files[os.path.basename(file_path)[:-5]] = _read(file_path)
+            return read_files
+
+        return {
+            "profiles": read("profiles"),
+            "flows": read("flows"),
+            "model_sets": read("model_sets"),
+        }
 
     @staticmethod
     def _prompts(profile):
@@ -95,22 +169,45 @@ class TestTheHashOfTheRealProfiles:
                 return None
             if ref.text is not None:
                 return ref.text
-            with open(os.path.join(PROJECT_ROOT, ref.file), encoding="utf-8") as handle:
+            with open(
+                os.path.join(PROJECT_ROOT, ref.file),
+                encoding="utf-8",
+            ) as handle:
                 return handle.read()
-        return {step: PromptOverride(text(o.prompt_replace), text(o.prompt_append)) for step, o in profile.overrides.items() if o.changes_prompt}
+        prompt_overrides = {}
+        for step, override in profile.overrides.items():
+            if override.changes_prompt:
+                prompt_overrides[step] = PromptOverride(
+                    text(override.prompt_replace),
+                    text(override.prompt_append),
+                )
+        return prompt_overrides
 
     def test_each_has_the_hash_the_old_algorithm_gives_for_the_same_files(self, files):
-        for name, data in files["profiles"].items():
-            profile = Profile.from_dict(data, name)
+        for name, profile_fields in files["profiles"].items():
+            profile = Profile.from_dict(profile_fields, name)
             prompts = self._prompts(profile)
-            expected = old_algorithm(data, files["flows"].get(data.get("flow")), files["model_sets"].get(data.get("models")), prompts)
-            assert profile.compute_hash(files["flows"], files["model_sets"], prompts).value == expected, name
+            expected = old_algorithm(
+                profile_fields,
+                files["flows"].get(profile_fields.get("flow")),
+                files["model_sets"].get(profile_fields.get("models")),
+                prompts,
+            )
+            assert profile.compute_hash(
+                files["flows"],
+                files["model_sets"],
+                prompts,
+            ).value == expected, name
 
     def test_two_profiles_have_two_hashes_even_when_they_run_the_same_flow(self, files):
         values = {}
-        for name, data in files["profiles"].items():
-            profile = Profile.from_dict(data, name)
-            values[name] = profile.compute_hash(files["flows"], files["model_sets"], self._prompts(profile)).value
+        for name, profile_fields in files["profiles"].items():
+            profile = Profile.from_dict(profile_fields, name)
+            values[name] = profile.compute_hash(
+                files["flows"],
+                files["model_sets"],
+                self._prompts(profile),
+            ).value
         assert len(set(values.values())) == len(values)
         assert values["special"] != values["dynamics"]
 

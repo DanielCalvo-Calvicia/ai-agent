@@ -21,15 +21,18 @@ HTTP = {"type": "streamable_http", "url": "http://x.invalid/mcp"}
 
 class TestTransport:
     def test_a_server_is_reached_by_one_of_three_ways(self):
-        assert [t.value for t in Transport] == ["sse", "streamable_http", "stdio"]
+        transport_values = []
+        for transport in Transport:
+            transport_values.append(transport.value)
+        assert transport_values == ["sse", "streamable_http", "stdio"]
 
     def test_only_a_program_is_not_reached_by_a_url(self):
         assert Transport.SSE.reaches_by_url and Transport.STREAMABLE_HTTP.reaches_by_url and not Transport.STDIO.reaches_by_url
 
-    @pytest.mark.parametrize("value", ["", "http", "SSE", None])
-    def test_another_type_is_refused_and_the_valid_ones_are_listed(self, value):
+    @pytest.mark.parametrize("transport_text", ["", "http", "SSE", None])
+    def test_another_type_is_refused_and_the_valid_ones_are_listed(self, transport_text):
         with pytest.raises(InvalidValue, match="sse, streamable_http, stdio"):
-            Transport.of(value)
+            Transport.of(transport_text)
 
 
 class TestJobSettings:
@@ -45,22 +48,44 @@ class TestJobSettings:
     def test_the_cancel_and_the_recall_tools_are_optional(self):
         jobs = JobSettings("dynamics_v1", "read", "cancel", ["a", "b"])
         assert jobs.cancel_tool == "cancel" and jobs.recall_tools == ("a", "b")
-        assert jobs.named_tools() == [("job_read_tool", "read"), ("job_cancel_tool", "cancel"), ("job_recall_tools", "a"), ("job_recall_tools", "b")]
+        assert jobs.named_tools() == [
+            ("job_read_tool", "read"),
+            ("job_cancel_tool", "cancel"),
+            ("job_recall_tools", "a"),
+            ("job_recall_tools", "b"),
+        ]
 
-    @pytest.mark.parametrize("kwargs, message", [
-        ({"protocol": ""}, "job_protocol must be a name"),
-        ({"protocol": 3}, "job_protocol must be a name"),
-        ({"protocol": "p", "read_tool": ""}, "job_read_tool must be a tool name"),
-        ({"protocol": "p", "read_tool": "r", "cancel_tool": 3}, "job_cancel_tool must be a tool name"),
-        ({"protocol": "p", "read_tool": "r", "recall_tools": "a"}, "job_recall_tools must be a list of tool names"),
-        ({"protocol": "p", "read_tool": "r", "recall_tools": ["a", ""]}, "job_recall_tools must be a list of tool names"),
-    ])
+    @pytest.mark.parametrize(
+        "kwargs, message",
+        [
+            ({"protocol": ""}, "job_protocol must be a name"),
+            ({"protocol": 3}, "job_protocol must be a name"),
+            ({"protocol": "p", "read_tool": ""}, "job_read_tool must be a tool name"),
+            (
+                {"protocol": "p", "read_tool": "r", "cancel_tool": 3},
+                "job_cancel_tool must be a tool name",
+            ),
+            (
+                {"protocol": "p", "read_tool": "r", "recall_tools": "a"},
+                "job_recall_tools must be a list of tool names",
+            ),
+            (
+                {"protocol": "p", "read_tool": "r", "recall_tools": ["a", ""]},
+                "job_recall_tools must be a list of tool names",
+            ),
+        ],
+    )
     def test_a_wrong_setting_is_refused(self, kwargs, message):
         with pytest.raises(InvalidValue, match=message):
             JobSettings(**kwargs)
 
     def test_it_is_read_from_and_written_to_the_keys_of_a_server_config(self):
-        config = {"job_protocol": "dynamics_v1", "job_read_tool": "read", "job_cancel_tool": "cancel", "job_recall_tools": ["a"]}
+        config = {
+            "job_protocol": "dynamics_v1",
+            "job_read_tool": "read",
+            "job_cancel_tool": "cancel",
+            "job_recall_tools": ["a"],
+        }
         assert JobSettings.from_config(config).to_config() == config
         assert JobSettings.from_config({}) == JobSettings()
 
@@ -76,7 +101,10 @@ class TestMcpServer:
         assert server.command is None and server.args == () and server.allowed_tools is None and not server.jobs.follows_jobs
 
     def test_a_server_that_is_a_program(self):
-        server = McpServer.from_dict("local", {"type": "stdio", "command": "docker", "args": ["run", "-i"]})
+        server = McpServer.from_dict(
+            "local",
+            {"type": "stdio", "command": "docker", "args": ["run", "-i"]},
+        )
         assert server.command == "docker" and server.args == ("run", "-i") and server.url is None
 
     def test_the_type_is_stdio_when_the_file_says_none(self):
@@ -94,7 +122,10 @@ class TestMcpServer:
             McpServer.from_dict("local", {"type": "stdio", "command": command})
 
     def test_a_placeholder_for_a_variable_is_kept_as_written(self):
-        assert McpServer.from_dict("remote", {"type": "sse", "url": "${DYNAMICS_MCP_URL}"}).url == "${DYNAMICS_MCP_URL}"
+        assert McpServer.from_dict(
+            "remote",
+            {"type": "sse", "url": "${DYNAMICS_MCP_URL}"},
+        ).url == "${DYNAMICS_MCP_URL}"
 
     @pytest.mark.parametrize("args", [["run", 3], "run -i", 3])
     def test_the_args_are_a_list_of_texts_a_text_is_not_split_into_letters(self, args):
@@ -112,22 +143,47 @@ class TestMcpServer:
 
     def test_a_server_with_allowed_tools_allows_only_those(self):
         server = McpServer.from_dict("remote", {**HTTP, "allowed_tools": ["a", "b"]})
-        assert server.allowed_tools == ("a", "b") and server.allows_tool("a") and not server.allows_tool("run_query")
+        assert server.allowed_tools == (
+            "a",
+            "b",
+        ) and server.allows_tool("a") and not server.allows_tool("run_query")
 
     @pytest.mark.parametrize("tools", ["customer_orders", [""], ["a", 3], 3])
     def test_allowed_tools_is_a_list_of_names_a_text_is_not_split_into_letters(self, tools):
         with pytest.raises(InvalidValue, match="allowed_tools"):
             McpServer.from_dict("remote", {**HTTP, "allowed_tools": tools})
 
-    JOBS = {"job_protocol": "dynamics_v1", "job_read_tool": "get_job_result", "job_cancel_tool": "cancel_job",
-            "job_recall_tools": ["order_shipments"]}
+    JOBS = {
+        "job_protocol": "dynamics_v1",
+        "job_read_tool": "get_job_result",
+        "job_cancel_tool": "cancel_job",
+        "job_recall_tools": ["order_shipments"],
+    }
 
     def test_the_tools_of_the_jobs_must_be_allowed_tools(self):
         allowed = ["get_job_result", "cancel_job", "order_shipments"]
-        assert McpServer.from_dict("s", {**HTTP, **self.JOBS, "allowed_tools": allowed}).jobs.follows_jobs
-        for setting, tool in (("job_read_tool", "get_job_result"), ("job_cancel_tool", "cancel_job"), ("job_recall_tools", "order_shipments")):
+        assert McpServer.from_dict(
+            "s",
+            {**HTTP, **self.JOBS, "allowed_tools": allowed},
+        ).jobs.follows_jobs
+        for setting, tool in (
+            ("job_read_tool", "get_job_result"),
+            ("job_cancel_tool", "cancel_job"),
+            ("job_recall_tools", "order_shipments"),
+        ):
+            allowed_without_tool = []
+            for allowed_tool in allowed:
+                if allowed_tool != tool:
+                    allowed_without_tool.append(allowed_tool)
             with pytest.raises(InvalidValue, match=f"{setting} '{tool}' is not in allowed_tools"):
-                McpServer.from_dict("s", {**HTTP, **self.JOBS, "allowed_tools": [t for t in allowed if t != tool] + ["other"]})
+                McpServer.from_dict(
+                    "s",
+                    {
+                        **HTTP,
+                        **self.JOBS,
+                        "allowed_tools": allowed_without_tool + ["other"],
+                    },
+                )
 
     def test_with_no_allowed_tools_the_tools_of_the_jobs_are_not_checked(self):
         assert McpServer.from_dict("s", {**HTTP, **self.JOBS}).jobs.read_tool == "get_job_result"
@@ -136,17 +192,33 @@ class TestMcpServer:
         assert McpServer.from_dict("s", {**HTTP, "allowed_tools": ["a"]}).jobs == JobSettings()
 
     def test_a_file_has_one_server_or_more_each_under_its_name(self):
-        servers = McpServer.many_from_dict({"one": HTTP, "two": {"type": "sse", "url": "http://y.invalid"}})
-        assert [s.name.value for s in servers] == ["one", "two"] and servers[1].transport is Transport.SSE
+        servers = McpServer.many_from_dict({
+            "one": HTTP,
+            "two": {"type": "sse", "url": "http://y.invalid"},
+        })
+        server_names = []
+        for server in servers:
+            server_names.append(server.name.value)
+        assert server_names == [
+            "one",
+            "two",
+        ] and servers[1].transport is Transport.SSE
 
     def test_a_blank_name_is_refused(self):
         with pytest.raises(InvalidValue, match="Server name cannot be empty"):
             McpServer.from_dict("  ", HTTP)
 
     def test_it_is_written_as_a_file_has_it_and_read_back(self):
-        config = {**HTTP, "allowed_tools": ["get_job_result", "cancel_job", "order_shipments"], **self.JOBS}
+        config = {
+            **HTTP,
+            "allowed_tools": ["get_job_result", "cancel_job", "order_shipments"],
+            **self.JOBS,
+        }
         server = McpServer.from_dict("s", config)
-        assert server.to_dict() == config and McpServer.from_dict("s", server.to_dict()) == server
+        assert server.to_dict() == config and McpServer.from_dict(
+            "s",
+            server.to_dict(),
+        ) == server
 
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
@@ -170,20 +242,38 @@ class TestTheServersOfTheRepository:
 
     def test_each_one_is_written_and_read_back_the_same(self, servers):
         for name, server in servers.items():
-            assert McpServer.from_dict(name, server.to_dict()) == server, name
+            assert McpServer.from_dict(
+                name,
+                server.to_dict(),
+            ) == server, name
 
     def test_the_servers_over_the_network_have_a_url_and_the_programs_a_command(self, servers):
-        assert {n: s.transport.value for n, s in servers.items()} == {
-            "aws_microservice": "sse", "dynamics_microservice": "streamable_http", "fetch": "stdio", "filesystem": "stdio"}
-        assert all(s.url for s in servers.values() if s.transport.reaches_by_url)
-        assert all(s.command == "docker" for s in servers.values() if not s.transport.reaches_by_url)
+        transports_by_name = {}
+        for server_name, server in servers.items():
+            transports_by_name[server_name] = server.transport.value
+        assert transports_by_name == {
+            "aws_microservice": "sse",
+            "dynamics_microservice": "streamable_http",
+            "fetch": "stdio",
+            "filesystem": "stdio",
+        }
+        for server in servers.values():
+            if server.transport.reaches_by_url:
+                assert server.url
+            else:
+                assert server.command == "docker"
 
     def test_the_url_of_dynamics_is_a_placeholder_the_application_fills(self, servers):
         assert servers["dynamics_microservice"].url == "${DYNAMICS_MCP_URL}"
 
     def test_dynamics_follows_its_jobs_and_reads_only_ten_tools(self, servers):
         dynamics = servers["dynamics_microservice"]
-        assert dynamics.jobs == JobSettings("dynamics_v1", "get_job_result", "cancel_job", ("order_shipments", "shipment_status", "shipment_tracking"))
+        assert dynamics.jobs == JobSettings(
+            "dynamics_v1",
+            "get_job_result",
+            "cancel_job",
+            ("order_shipments", "shipment_status", "shipment_tracking"),
+        )
         assert len(dynamics.allowed_tools) == 10 and dynamics.allows_tool("customer_orders") and not dynamics.allows_tool("run_query")
 
     def test_the_other_servers_have_no_jobs_and_no_limit_on_their_tools(self, servers):

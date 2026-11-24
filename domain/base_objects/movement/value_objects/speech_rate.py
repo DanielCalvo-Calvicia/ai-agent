@@ -6,6 +6,9 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 DEFAULT_CHARS_PER_SECOND = 14.0      # how fast the robot talks, to size a gesture to its speech
 
 
+# Used by: `AgentSettings`, `speech_rate`; the tests also use it.
+# Path: application/gateways/settings/agent_settings.py, domain/base_objects/movement/value_objects/speech_rate.py
+# Used for: How fast the robot talks, in characters per second: a finite number above zero.
 @dataclass(frozen=True)
 class SpeechRate:
     """How fast the robot talks, in characters per second: a finite number above zero.
@@ -15,9 +18,15 @@ class SpeechRate:
     chars_per_second: float = DEFAULT_CHARS_PER_SECOND
 
     def __post_init__(self) -> None:
-        value = self.chars_per_second
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
-            raise InvalidValue(f"The speech rate must be a finite number above zero, not {value!r}.")
+        rate = self.chars_per_second
+        if isinstance(
+            rate,
+            bool,
+        ) or not isinstance(
+            rate,
+            (int, float),
+        ) or not math.isfinite(rate) or rate <= 0:
+            raise InvalidValue(f"The speech rate must be a finite number above zero, not {rate!r}.")
 
 
     def seconds_for(self, reply: str) -> float:

@@ -20,13 +20,24 @@ class TestUserGoal:
     def test_it_is_made_read_and_written(self):
         goal = UserGoal.of("Know the orders", "You have 3 open orders.")
         assert goal.summary.value == "Know the orders" and goal.expected_outcome.value == "You have 3 open orders."
-        assert UserGoal.from_dict(goal.to_dict()) == goal and goal.to_dict() == {"summary": "Know the orders", "expected_outcome": "You have 3 open orders."}
+        assert UserGoal.from_dict(goal.to_dict()) == goal and goal.to_dict() == {
+            "summary": "Know the orders",
+            "expected_outcome": "You have 3 open orders.",
+        }
 
-    @pytest.mark.parametrize("data", [{}, {"summary": "s"}, {"expected_outcome": "o"}, {"summary": "", "expected_outcome": "o"},
-                                      {"summary": "s", "expected_outcome": " "}])
-    def test_a_missing_or_blank_part_is_refused(self, data):
+    @pytest.mark.parametrize(
+        "goal_dictionary",
+        [
+            {},
+            {"summary": "s"},
+            {"expected_outcome": "o"},
+            {"summary": "", "expected_outcome": "o"},
+            {"summary": "s", "expected_outcome": " "},
+        ],
+    )
+    def test_a_missing_or_blank_part_is_refused(self, goal_dictionary):
         with pytest.raises(InvalidValue):
-            UserGoal.from_dict(data)
+            UserGoal.from_dict(goal_dictionary)
 
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
@@ -39,24 +50,40 @@ class TestTaskCategory:
         assert category.domain is TaskDomain.COMMUNICATION and category.type.value == "analysis" and category.complexity.value == "low"
         assert TaskCategory.from_dict(category.to_dict()) == category
 
-    @pytest.mark.parametrize("data", [{}, {"domain": "system", "type": "analysis"}, {"domain": "weather", "type": "analysis", "complexity": "low"},
-                                      {"domain": "system", "type": "chat", "complexity": "low"}, {"domain": "system", "type": "analysis", "complexity": "extreme"}])
-    def test_a_missing_or_unknown_part_is_refused(self, data):
+    @pytest.mark.parametrize(
+        "category_dictionary",
+        [
+            {},
+            {"domain": "system", "type": "analysis"},
+            {"domain": "weather", "type": "analysis", "complexity": "low"},
+            {"domain": "system", "type": "chat", "complexity": "low"},
+            {"domain": "system", "type": "analysis", "complexity": "extreme"},
+        ],
+    )
+    def test_a_missing_or_unknown_part_is_refused(self, category_dictionary):
         with pytest.raises(InvalidValue):
-            TaskCategory.from_dict(data)
+            TaskCategory.from_dict(category_dictionary)
 
 
 class TestMissingInformation:
     def test_it_is_made_read_and_written(self):
-        item = MissingInformation.of("arm", "which arm moves", True)
-        assert item.field.value == "arm" and item.why_needed.value == "which arm moves" and item.blocking.value is True
-        assert MissingInformation.from_dict(item.to_dict()) == item
+        missing_entry = MissingInformation.of("arm", "which arm moves", True)
+        assert missing_entry.field.value == "arm" and missing_entry.why_needed.value == "which arm moves" and missing_entry.blocking.value is True
+        assert MissingInformation.from_dict(missing_entry.to_dict()) == missing_entry
 
-    @pytest.mark.parametrize("data", [{}, {"field": "f", "why_needed": "w"}, {"field": "f", "why_needed": "w", "blocking": "yes"},
-                                      {"field": "", "why_needed": "w", "blocking": True}, {"field": "f", "why_needed": " ", "blocking": False}])
-    def test_a_missing_blank_or_wrong_part_is_refused(self, data):
+    @pytest.mark.parametrize(
+        "missing_dictionary",
+        [
+            {},
+            {"field": "f", "why_needed": "w"},
+            {"field": "f", "why_needed": "w", "blocking": "yes"},
+            {"field": "", "why_needed": "w", "blocking": True},
+            {"field": "f", "why_needed": " ", "blocking": False},
+        ],
+    )
+    def test_a_missing_blank_or_wrong_part_is_refused(self, missing_dictionary):
         with pytest.raises(InvalidValue):
-            MissingInformation.from_dict(data)
+            MissingInformation.from_dict(missing_dictionary)
 
 
 class TestConstraints:
@@ -69,21 +96,29 @@ class TestConstraints:
         assert constraints.to_dict() == self.FULL
 
     def test_the_language_is_free_text_not_a_list_of_five(self):
-        assert Constraints.of("plain_text", "Catalan", "formal", "short").language.value == "Catalan"
+        assert Constraints.of(
+            "plain_text",
+            "Catalan",
+            "formal",
+            "short",
+        ).language.value == "Catalan"
 
     @pytest.mark.parametrize("key", ["format", "language", "tone", "length"])
     def test_every_part_is_required_the_old_code_let_an_empty_text_through(self, key):
-        data = {**self.FULL}
-        del data[key]
+        constraints_dictionary = {**self.FULL}
+        del constraints_dictionary[key]
         with pytest.raises(InvalidValue):
-            Constraints.from_dict(data)
+            Constraints.from_dict(constraints_dictionary)
         with pytest.raises(InvalidValue):
             Constraints.from_dict({**self.FULL, key: ""})
 
-    @pytest.mark.parametrize("key, value", [("format", "pdf"), ("tone", "informal"), ("length", "extra long")])
-    def test_a_value_outside_the_schema_is_refused_informal_is_not_a_tone_of_the_schema(self, key, value):
+    @pytest.mark.parametrize(
+        "key, refused_part",
+        [("format", "pdf"), ("tone", "informal"), ("length", "extra long")],
+    )
+    def test_a_value_outside_the_schema_is_refused_informal_is_not_a_tone_of_the_schema(self, key, refused_part):
         with pytest.raises(InvalidValue):
-            Constraints.from_dict({**self.FULL, key: value})
+            Constraints.from_dict({**self.FULL, key: refused_part})
 
 
 class TestSafetyAndValidation:
@@ -93,13 +128,16 @@ class TestSafetyAndValidation:
         assert SafetyAndValidation.from_dict(safety.to_dict()) == safety
 
     def test_a_part_the_answer_leaves_out_is_false(self):
-        assert SafetyAndValidation.from_dict({}).to_dict() == {"sensitive": False, "requires_confirmation": False}
+        assert SafetyAndValidation.from_dict({}).to_dict() == {
+            "sensitive": False,
+            "requires_confirmation": False,
+        }
         assert SafetyAndValidation.from_dict({"sensitive": True}).requires_confirmation.value is False
 
-    @pytest.mark.parametrize("value", ["true", 1, None])
-    def test_a_part_that_is_not_a_bool_is_refused(self, value):
+    @pytest.mark.parametrize("not_a_bool", ["true", 1, None])
+    def test_a_part_that_is_not_a_bool_is_refused(self, not_a_bool):
         with pytest.raises(InvalidValue):
-            SafetyAndValidation.from_dict({"sensitive": value})
+            SafetyAndValidation.from_dict({"sensitive": not_a_bool})
 
 
 class TestNextStep:
@@ -126,7 +164,10 @@ class TestNextStep:
 
     @pytest.mark.parametrize("status", ["", "go", "PROCEED", None])
     def test_a_status_outside_the_schema_is_refused(self, status):
-        with pytest.raises(InvalidValue, match="proceed, awaiting_user_input, awaiting_confirmation, retry, error, complete"):
+        with pytest.raises(
+            InvalidValue,
+            match="proceed, awaiting_user_input, awaiting_confirmation, retry, error, complete",
+        ):
             NextStep.of(status)
 
     def test_the_requested_user_input_is_a_list_a_text_is_not_split_into_letters(self):
@@ -143,11 +184,23 @@ class TestNextStep:
         assert NextStep.from_dict({"status": "proceed"}).ready_to_execute.value is False
 
     def test_it_keeps_the_retry_action_id_or_has_none(self):
-        assert NextStep.from_dict({"ready_to_execute": False, "status": "retry", "recommended_action": "retry", "retry_action_id": "a2"}).retry_action_id.value == "a2"
-        assert NextStep.from_dict({"ready_to_execute": True, "status": "proceed", "recommended_action": "go"}).retry_action_id is None
+        assert NextStep.from_dict({
+            "ready_to_execute": False,
+            "status": "retry",
+            "recommended_action": "retry",
+            "retry_action_id": "a2",
+        }).retry_action_id.value == "a2"
+        assert NextStep.from_dict({
+            "ready_to_execute": True,
+            "status": "proceed",
+            "recommended_action": "go",
+        }).retry_action_id is None
 
     def test_the_requested_user_input_is_read(self):
-        assert NextStep.from_dict({"status": "awaiting_user_input", "requested_user_input": ["what city?"]}).requested_user_input.values == ("what city?",)
+        assert NextStep.from_dict({
+            "status": "awaiting_user_input",
+            "requested_user_input": ["what city?"],
+        }).requested_user_input.values == ("what city?",)
 
     def test_it_writes_only_what_it_has_and_reads_it_back(self):
         full = NextStep.of("retry", False, "run it again", "it failed", ["why?"], "a2")

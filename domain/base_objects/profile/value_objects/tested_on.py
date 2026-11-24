@@ -7,6 +7,9 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
+# Used by: `Profile`; the tests also use it.
+# Path: domain/base_objects/profile/profile.py
+# Used for: The day of the last real run of a profile (`tested`, written as `YYYY-MM-DD` by `scripts/run_profile.py`).
 @dataclass(frozen=True)
 class TestedOn:
     """The day of the last real run of a profile (`tested`, written as `YYYY-MM-DD` by `scripts/run_profile.py`). A note for people: it is not part of the

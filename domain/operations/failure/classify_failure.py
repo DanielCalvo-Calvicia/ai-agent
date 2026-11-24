@@ -19,7 +19,10 @@ def classify_failure(error: BaseException) -> FailureKind:
         return FailureKind.TIMEOUT
     if "Connection" in name or isinstance(error, (ConnectionError, OSError)):
         return FailureKind.CONNECTION
-    if isinstance(error, (ValueError, TypeError, KeyError)):         # includes JSONDecodeError and the validation errors of the domain
+    if isinstance(
+        error,
+        (ValueError, TypeError, KeyError),
+    ):         # includes JSONDecodeError and the validation errors of the domain
         return FailureKind.BAD_ANSWER
 
     return FailureKind.UNKNOWN

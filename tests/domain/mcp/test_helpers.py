@@ -11,9 +11,9 @@ from domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_REA
 from domain.base_objects.mcp.value_objects.direct_call import DirectCall
 
 
-def _action(id_, action_type="analysis"):
+def _action(action_id, action_type="analysis"):
     # the old tests used "cognitive_task", which is not a type of the schema; "analysis" is
-    return Action.of(id=id_, description="d", action_type=action_type)
+    return Action.of(id=action_id, description="d", action_type=action_type)
 
 
 class TestActionTree:
@@ -49,20 +49,35 @@ class TestActionTree:
         child_a, child_b = _action("1.1"), _action("1.2")
         first, second = _action("1"), _action("2")
         first.subactions = {"1.1": child_a, "1.2": child_b}
-        assert [action.id.value for action in Action.in_execution_order([first, second])] == ["1.1", "1.2", "1", "2"]
+        assert [action.id.value for action in Action.in_execution_order([
+            first,
+            second,
+        ])] == [
+            "1.1",
+            "1.2",
+            "1",
+            "2",
+        ]
 
     def test_the_order_goes_down_to_every_level(self):
         grandchild, child, top = _action("1.1.1"), _action("1.1"), _action("1")
         child.subactions = {"1.1.1": grandchild}
         top.subactions = {"1.1": child}
-        assert [action.id.value for action in Action.in_execution_order([top])] == ["1.1.1", "1.1", "1"]
+        assert [action.id.value for action in Action.in_execution_order([top])] == [
+            "1.1.1",
+            "1.1",
+            "1",
+        ]
 
 
 class TestWithOutputs:
     def test_the_results_of_the_dependencies_are_added_and_the_base_is_not_changed(self):
         base = {"action": "a"}
         context = with_outputs(base, {"a0": "17 orders"}, {})
-        assert context == {"action": "a", "dependency_outputs": {"a0": "17 orders"}} and base == {"action": "a"}
+        assert context == {
+            "action": "a",
+            "dependency_outputs": {"a0": "17 orders"},
+        } and base == {"action": "a"}
 
     def test_the_results_of_the_subactions_are_added_only_when_there_are_some(self):
         assert "subaction_outputs" not in with_outputs({}, {}, {})
@@ -70,7 +85,14 @@ class TestWithOutputs:
 
 
 def _tool_action(**changes):
-    values = dict(id="1", description="read", action_type="mcp_tool_call", server_id="s", tool_name="t", parameters={"a": 1})
+    values = dict(
+        id="1",
+        description="read",
+        action_type="mcp_tool_call",
+        server_id="s",
+        tool_name="t",
+        parameters={"a": 1},
+    )
     values.update(changes)
     return Action.of(**values)
 
@@ -81,12 +103,18 @@ class TestDirectCallOf:
     def test_an_independent_tool_action_with_a_complete_context_is_a_direct_call(self):
         assert DirectCall.of_action(_tool_action()) == DirectCall.of("t", {"a": 1})
 
-    @pytest.mark.parametrize("changes", [
-        {"dependencies": ["2"]},                      # it needs the result of another action
-        {"action_type": "generation"},                # not a tool call
-        {"parameters": {}},                           # no parameters: the context is not built
-        {"tool_name": None},
-    ])
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            # it needs the result of another action
+            {"dependencies": ["2"]},
+            # not a tool call
+            {"action_type": "generation"},
+            # no parameters: the context is not built
+            {"parameters": {}},
+            {"tool_name": None},
+        ],
+    )
     def test_anything_else_is_left_to_the_model(self, changes):
         assert DirectCall.of_action(_tool_action(**changes)) is None
 
@@ -107,10 +135,16 @@ class TestReadOnlyRefusal:
         return ToolDefinition.of("customer_card", "d", {"type": "object"}, read_only=read_only)
 
     def test_a_read_only_tool_may_run(self):
-        assert read_only_refusal("customer_card", self._offered(True)) is None
+        assert read_only_refusal(
+            "customer_card",
+            self._offered(True),
+        ) is None
 
     def test_a_tool_that_does_not_say_it_is_read_only_is_refused(self):
-        assert read_only_refusal("customer_card", self._offered(False)) == NOT_READ_ONLY.format(tool="customer_card")
+        assert read_only_refusal(
+            "customer_card",
+            self._offered(False),
+        ) == NOT_READ_ONLY.format(tool="customer_card")
 
     def test_a_tool_no_server_offers_is_refused_as_not_offered_not_as_not_read_only(self):
         text = read_only_refusal("order_shipments", None)
@@ -120,10 +154,19 @@ class TestReadOnlyRefusal:
         assert "'customer_card'" in NOT_READ_ONLY.format(tool="customer_card") and "'x'" in NOT_OFFERED.format(tool="x")
 
 
-@pytest.mark.parametrize("text, clean", [
-    ("status: ok\nreturned: 1", True), ("returned: 2\ntotal: 2", True), ("coverage: the orders\n\nNo.|S", True), ("  \nstatus: ok", True),
-    ('{"data": {"rows": []}}', False), ("No.|Status\nSO-1|Open", False), ("HTTP/1.1 200 OK", False), ("", False),
-])
+@pytest.mark.parametrize(
+    "text, clean",
+    [
+        ("status: ok\nreturned: 1", True),
+        ("returned: 2\ntotal: 2", True),
+        ("coverage: the orders\n\nNo.|S", True),
+        ("  \nstatus: ok", True),
+        ('{"data": {"rows": []}}', False),
+        ("No.|Status\nSO-1|Open", False),
+        ("HTTP/1.1 200 OK", False),
+        ("", False),
+    ],
+)
 def test_an_answer_with_the_lines_of_the_contract_is_already_clean(text, clean):
     """Ported from old/tests/test_direct_call.py."""
     assert has_contract_shape(text) is clean

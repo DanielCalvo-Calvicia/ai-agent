@@ -7,24 +7,44 @@ from domain.base_objects.llm._shared.intent.value_objects.primary_intent import 
 from domain.base_objects.llm._shared.intent.value_objects.secondary_intents import SecondaryIntents
 
 
+def _zero_confidence() -> Confidence:
+    return Confidence(0.0)
+
+
+# Used by: `RequestBuilder`, `StepCaller`, `AnswerCheckerPrompt`, `FlowState`, `Request`, `Response`, `Step`, `ClarificationPrompt`; the tests also use it.
+# Path: application/engine/llm/request_builder.py, application/engine/llm/step_caller.py, application/engine/steps/runtime_prompts/answer_checker_prompt.py,
+# domain/base_objects/flow/entities/flow_state.py, domain/base_objects/llm/request/request.py, domain/base_objects/llm/response/response.py,
+# domain/base_objects/step/step.py, domain/operations/prompting/clarification_prompt.py
+# Used for: the field `intent` of the answer schema the models write.
 @dataclass(frozen=True)
 class Intent:
     """schema: intent. What the user is trying to do. The request and the response both carry it, so it lives in llm/_shared."""
     primary: PrimaryIntent
     secondary: SecondaryIntents = field(default_factory=SecondaryIntents)
-    confidence: Confidence = field(default_factory=lambda: Confidence(0.0))
+    confidence: Confidence = field(default_factory=_zero_confidence)
 
     @classmethod
     def of(cls, primary: str, secondary: Iterable[str] = (), confidence: float = 0.0) -> "Intent":
         """An intent from plain values: the primary as its text, the others as a list, the confidence as a number."""
-        if isinstance(secondary, str):          # a text is not a list: it must not be split into letters
+        if isinstance(
+            secondary,
+            str,
+        ):          # a text is not a list: it must not be split into letters
             raise InvalidValue(f"The secondary intents must be a list of texts, not {secondary!r}.")
-        return cls(PrimaryIntent.of(primary), SecondaryIntents(tuple(secondary)), Confidence(confidence))
+        return cls(
+            PrimaryIntent.of(primary),
+            SecondaryIntents(tuple(secondary)),
+            Confidence(confidence),
+        )
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "Intent":
+    def from_dict(cls, intent_dict: Mapping[str, Any]) -> "Intent":
         """An intent from the object the schema describes (`primary`, `secondary`, `confidence`)."""
-        return cls.of(data.get("primary", ""), data.get("secondary", []), data.get("confidence", 0.0))
+        return cls.of(
+            intent_dict.get("primary", ""),
+            intent_dict.get("secondary", []),
+            intent_dict.get("confidence", 0.0),
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return {

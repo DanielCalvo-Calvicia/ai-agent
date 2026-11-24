@@ -13,10 +13,18 @@ def _levels(profile: Profile, flow: str, step: str) -> List[Tuple[str, Optional[
     """The places a profile may name models for a step, from the most specific to the least."""
     flow_change = profile.flows.get(flow)
     override = profile.overrides.get(step)
+    step_choice = None
+    flow_choice = None
+    if flow_change is not None:
+        step_choice = flow_change.step_models.get(step)
+        flow_choice = flow_change.models
+    override_choice = None
+    if override is not None:
+        override_choice = override.models
     return [
-        (f"flows.{flow}.steps.{step}", flow_change.step_models.get(step) if flow_change is not None else None),
-        (f"overrides.{step}", override.models if override is not None else None),
-        (f"flows.{flow}", flow_change.models if flow_change is not None else None),
+        (f"flows.{flow}.steps.{step}", step_choice),
+        (f"overrides.{step}", override_choice),
+        (f"flows.{flow}", flow_choice),
         ("models", profile.models),
     ]
 

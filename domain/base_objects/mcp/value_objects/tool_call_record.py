@@ -5,6 +5,12 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.mcp.value_objects.tool_outcome import ToolOutcome
 
 
+# Used by: `MessageMetrics`, `ContextToolActivity`, `UsageReport`, `ToolActivityPort`, `UsageReporterPort`, `ToolFailures`, `SessionMetrics`, `MCPToolExecutor`,
+# `LangfuseUsageReporter`; the tests also use it.
+# Path: application/engine/metrics/message_metrics.py, application/gateways/tools/context_tool_activity.py, application/gateways/usage/usage_report.py,
+# application/ports/inbound/tool_activity_port.py, application/ports/outbound/usage_reporter_port.py, domain/base_objects/mcp/entities/tool_failures.py,
+# domain/base_objects/session/entities/session_metrics.py, infrastructure/outbound/mcp/execution/tool_executor.py and 1 more files
+# Used for: One tool call, as the metrics and the usage report see it: the tool, how it ended, how long it took and how many tries.
 @dataclass(frozen=True)
 class ToolCallRecord:
     """One tool call, as the metrics and the usage report see it: the tool, how it ended, how long it took and how many tries. Never the arguments or the answer."""
@@ -21,14 +27,26 @@ class ToolCallRecord:
         if not isinstance(self.outcome, ToolOutcome):
             raise InvalidValue(f"The outcome of a tool call must be a ToolOutcome, not {self.outcome!r}.")
         for name in ("duration_ms", "attempts", "started_ns", "ended_ns"):
-            value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise InvalidValue(f"{name} must be a whole number of zero or more, not {value!r}.")
+            number = getattr(self, name)
+            if isinstance(number, bool) or not isinstance(number, int) or number < 0:
+                raise InvalidValue(f"{name} must be a whole number of zero or more, not {number!r}.")
 
     @classmethod
     def of(cls, tool: str, outcome: Union[ToolOutcome, str], duration_ms: int, attempts: int = 1, started_ns: int = 0, ended_ns: int = 0) -> "ToolCallRecord":
         """A record from plain values: the outcome as a member or its text."""
-        return cls(tool, ToolOutcome.of(outcome), duration_ms, attempts, started_ns, ended_ns)
+        return cls(
+            tool,
+            ToolOutcome.of(outcome),
+            duration_ms,
+            attempts,
+            started_ns,
+            ended_ns,
+        )
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"tool": self.tool, "outcome": self.outcome.value, "duration_ms": self.duration_ms, "attempts": self.attempts}
+        return {
+            "tool": self.tool,
+            "outcome": self.outcome.value,
+            "duration_ms": self.duration_ms,
+            "attempts": self.attempts,
+        }

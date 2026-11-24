@@ -7,6 +7,9 @@ from domain.base_objects.llm.request.message.value_objects.role import Role
 from domain.base_objects.llm.response.response import Response
 
 
+# Used by: `History`; the tests also use it.
+# Path: domain/base_objects/session/entities/history.py
+# Used for: What a session remembers of ONE request: the words of the user, the reply that was sent and, when the run had one, the structured Response.
 @dataclass(frozen=True)
 class HistoryEntry:
     """What a session remembers of ONE request: the words of the user, the reply that was sent and, when the run had one, the structured Response.

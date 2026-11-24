@@ -23,7 +23,14 @@ def total_by(records: Iterable[RequestRecord], *keys: str) -> Dict[Tuple[str, ..
     _check_keys(keys)
     groups: Dict[Tuple[str, ...], TokenCount] = {}
     for record in records:
-        groups.setdefault(_label(record, keys), TokenCount()).add(record.prompt_tokens, record.completion_tokens, record.total_tokens)
+        groups.setdefault(
+            _label(record, keys),
+            TokenCount(),
+        ).add(
+            record.prompt_tokens,
+            record.completion_tokens,
+            record.total_tokens,
+        )
     return groups
 
 

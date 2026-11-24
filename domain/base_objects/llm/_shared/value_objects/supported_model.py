@@ -12,6 +12,9 @@ from domain.base_objects.llm._shared.value_objects.known_models import (
 )
 
 
+# Used by: `SelectedModel`, `supported_model`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/selected_model.py, domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: The registry of supported providers and their model enums, by provider name.
 @dataclass(frozen=True)
 class ModelIdList:
     """The registry of supported providers and their model enums, by provider name."""

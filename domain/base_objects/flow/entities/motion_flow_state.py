@@ -5,6 +5,10 @@ from domain.base_objects.flow.entities.flow_state import FlowState
 from domain.base_objects.movement.movement import Movement
 
 
+# Used by: `StateInputs`, `MotionValidator`, `new_state`, `movements_of_the_state()`, `motion_plan_result()`; the tests also use it.
+# Path: application/engine/profile/state_inputs.py, application/engine/steps/code/motion_validator.py, domain/base_objects/flow/helpers/new_state.py,
+# domain/base_objects/flow/helpers/result_builders.py, domain/operations/flow/motion_plan_result.py
+# Used for: The state of the movement flow: everything of the shared state (the triage of `identification` filled it), plus the movement sequence.
 @dataclass
 class MotionFlowState(FlowState):
     """The state of the movement flow: everything of the shared state (the triage of `identification` filled it), plus the movement sequence."""

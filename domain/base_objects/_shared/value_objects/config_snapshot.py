@@ -2,6 +2,10 @@ from dataclasses import dataclass, field
 from typing import Dict, Optional
 
 
+# Used by: `build_config_objects()`, `ConfigLoader`, `ProfileHashBook`; the tests also use it.
+# Path: application/engine/assembly/helpers/build_config_objects.py, application/gateways/files/config_loader.py,
+# domain/operations/assembly/profile_hash_book.py
+# Used for: Everything the agent is made of, read once at start: one dictionary per kind of file, as the files are (raw on purpose).
 @dataclass(frozen=True)
 class ConfigSnapshot:
     """Everything the agent is made of, read once at start: one dictionary per kind of file, as the files are (raw on purpose).
@@ -22,4 +26,7 @@ class ConfigSnapshot:
 
     def first_error(self) -> Optional[str]:
         """What is wrong with the first file that cannot be used, or None when every file is good."""
-        return next(iter(self.errors.values()), None)
+        return next(
+            iter(self.errors.values()),
+            None,
+        )

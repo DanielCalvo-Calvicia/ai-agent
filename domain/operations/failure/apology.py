@@ -19,16 +19,42 @@ STEP_ACTIVITIES = {
 
 # category -> (what happened, why)
 EXPLANATIONS = {
-    FailureKind.CONNECTION: ("I could not reach the language model service", "the network or the service is down"),
-    FailureKind.TIMEOUT: ("the language model service took too long to answer", "it may be overloaded"),
-    FailureKind.RATE_LIMIT: ("the language model service refused more requests for now", "the request limit or quota was reached"),
-    FailureKind.AUTH: ("the language model service did not accept my credentials", "the API key is missing, wrong or not allowed to use that model"),
-    FailureKind.NOT_FOUND: ("the language model service does not know the model I asked for",
-                            "the model name or the service address is wrong or the model was retired"),
-    FailureKind.BAD_REQUEST: ("the language model service rejected my request", "the request or the answer format I asked for was not accepted"),
-    FailureKind.BAD_ANSWER: ("the language model answered in a format I could not read", "the answer was not the JSON I asked for"),
-    FailureKind.REPORTED_ERROR: ("one of my steps reported an error and kept failing", "the model marked its own answer as an error"),
-    FailureKind.UNKNOWN: ("something unexpected went wrong on my side", "the cause was not recognised"),
+    FailureKind.CONNECTION: (
+        "I could not reach the language model service",
+        "the network or the service is down",
+    ),
+    FailureKind.TIMEOUT: (
+        "the language model service took too long to answer",
+        "it may be overloaded",
+    ),
+    FailureKind.RATE_LIMIT: (
+        "the language model service refused more requests for now",
+        "the request limit or quota was reached",
+    ),
+    FailureKind.AUTH: (
+        "the language model service did not accept my credentials",
+        "the API key is missing, wrong or not allowed to use that model",
+    ),
+    FailureKind.NOT_FOUND: (
+        "the language model service does not know the model I asked for",
+        "the model name or the service address is wrong or the model was retired",
+    ),
+    FailureKind.BAD_REQUEST: (
+        "the language model service rejected my request",
+        "the request or the answer format I asked for was not accepted",
+    ),
+    FailureKind.BAD_ANSWER: (
+        "the language model answered in a format I could not read",
+        "the answer was not the JSON I asked for",
+    ),
+    FailureKind.REPORTED_ERROR: (
+        "one of my steps reported an error and kept failing",
+        "the model marked its own answer as an error",
+    ),
+    FailureKind.UNKNOWN: (
+        "something unexpected went wrong on my side",
+        "the cause was not recognised",
+    ),
 }
 
 UNKNOWN_SESSION_APOLOGY = ("Sorry, I could not find this conversation. What happened: the session does not exist "
@@ -53,5 +79,8 @@ def apology(kind: Union[FailureKind, str], step: Optional[str] = None) -> str:
     """What the user is told: what happened, when (the step, when it has a sentence) and why. A template, not a model call, so it still works when the
     model is what failed. It never includes the text of the error: that can hold request details."""
     what, why = EXPLANATIONS[kind_of(kind)]
-    when = f" while {STEP_ACTIVITIES[step]}" if step in STEP_ACTIVITIES else ""
+    if step in STEP_ACTIVITIES:
+        when = f" while {STEP_ACTIVITIES[step]}"
+    else:
+        when = ""
     return f"Sorry, I could not finish your request. What happened: {what}{when}. Why: {why}. Please try again in a moment."

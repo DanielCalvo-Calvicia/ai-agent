@@ -7,6 +7,10 @@ from domain.base_objects.step.value_objects.answer_piece import AnswerPiece
 ANSWER_KEYS = ("pieces", "required", "schema_file")
 
 
+# Used by: `AnswerSchema`, `Step`; the tests also use it.
+# Path: application/engine/llm/schemas/answer_schema.py, domain/base_objects/step/step.py
+# Used for: What a step's answer is made of (`answer` of its declaration): pieces of `schema/response/` (and which of them are `required`), or one whole
+# `schema_file` (the actions schema of the steps run once per action).
 @dataclass(frozen=True)
 class AnswerPieces:
     """What a step's answer is made of (`answer` of its declaration): pieces of `schema/response/` (and which of them are `required`), or one whole
@@ -32,7 +36,10 @@ class AnswerPieces:
             if len(set(names)) != len(names):
                 raise InvalidValue(f"answer.pieces: a piece is named twice: {names}")
             required = tuple(self.required)
-            if not isinstance(self.required, (list, tuple)) or any(item not in names for item in required):
+            if not isinstance(
+                self.required,
+                (list, tuple),
+            ) or any(required_name not in names for required_name in required):
                 raise InvalidValue(f"answer.required must name pieces of the answer. Pieces: {', '.join(names)}")
             object.__setattr__(self, "required", required)
         object.__setattr__(self, "pieces", pieces)
@@ -42,20 +49,30 @@ class AnswerPieces:
         return [piece.name for piece in self.pieces]
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "AnswerPieces":
-        if not isinstance(data, Mapping):
+    def from_dict(cls, definition: Mapping[str, Any]) -> "AnswerPieces":
+        if not isinstance(definition, Mapping):
             raise InvalidValue("answer must be an object")
-        unknown = [key for key in data if key not in ANSWER_KEYS]
+        unknown = [key for key in definition if key not in ANSWER_KEYS]
         if unknown:
             raise InvalidValue(f"answer: unknown key {unknown[0]!r}. Keys: {', '.join(ANSWER_KEYS)}")
-        if "schema_file" in data:
-            return cls(schema_file=data["schema_file"], pieces=tuple(data.get("pieces") or ()), required=tuple(data.get("required") or ()))
-        pieces = data.get("pieces")
+        if "schema_file" in definition:
+            return cls(
+                schema_file=definition["schema_file"],
+                pieces=tuple(definition.get("pieces") or ()),
+                required=tuple(definition.get("required") or ()),
+            )
+        pieces = definition.get("pieces")
         if not isinstance(pieces, (list, tuple)):
             raise InvalidValue('answer.pieces must be a list of pieces of schema/response/ ({"name", "file", "key"})')
-        return cls(pieces=tuple(AnswerPiece.from_dict(piece) for piece in pieces), required=data.get("required"))
+        return cls(
+            pieces=tuple(AnswerPiece.from_dict(piece) for piece in pieces),
+            required=definition.get("required"),
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         if self.schema_file is not None:
             return {"schema_file": self.schema_file}
-        return {"required": list(self.required), "pieces": [piece.to_dict() for piece in self.pieces]}
+        return {
+            "required": list(self.required),
+            "pieces": [piece.to_dict() for piece in self.pieces],
+        }

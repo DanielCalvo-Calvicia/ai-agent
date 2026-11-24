@@ -47,10 +47,10 @@ class TestPromptOverride:
         assert override.replace is None and override.append is None
 
     @pytest.mark.parametrize("field", ["replace", "append"])
-    @pytest.mark.parametrize("value", ["", "   ", 3, ["x"]])
-    def test_a_part_that_is_blank_or_not_text_is_refused(self, field, value):
+    @pytest.mark.parametrize("refused_text", ["", "   ", 3, ["x"]])
+    def test_a_part_that_is_blank_or_not_text_is_refused(self, field, refused_text):
         with pytest.raises(InvalidValue, match=field):
-            PromptOverride(**{field: value})
+            PromptOverride(**{field: refused_text})
 
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
@@ -64,7 +64,17 @@ class TestPromptRef:
     def test_a_windows_path_is_judged_like_a_unix_one(self):
         assert PromptRef(file="prompts\\profiles\\x.txt").file == "prompts\\profiles\\x.txt"
 
-    @pytest.mark.parametrize("file", ["other/x.txt", "x.txt", "../prompts/x.txt", "prompts/../x.txt", "prompts\\..\\x.txt", "/prompts/x.txt"])
+    @pytest.mark.parametrize(
+        "file",
+        [
+            "other/x.txt",
+            "x.txt",
+            "../prompts/x.txt",
+            "prompts/../x.txt",
+            "prompts\\..\\x.txt",
+            "/prompts/x.txt",
+        ],
+    )
     def test_a_file_outside_prompts_or_that_climbs_out_is_refused(self, file):
         with pytest.raises(InvalidValue, match="under prompts/"):
             PromptRef(file=file)
@@ -77,7 +87,10 @@ class TestPromptRef:
         with pytest.raises(InvalidValue, match="not both and not neither"):
             PromptRef(**kwargs)
 
-    @pytest.mark.parametrize("kwargs", [{"text": ""}, {"text": "   "}, {"file": ""}, {"file": "  "}, {"text": 5}])
+    @pytest.mark.parametrize(
+        "kwargs",
+        [{"text": ""}, {"text": "   "}, {"file": ""}, {"file": "  "}, {"text": 5}],
+    )
     def test_a_blank_reference_is_refused(self, kwargs):
         with pytest.raises(InvalidValue, match="non-empty"):
             PromptRef(**kwargs)
@@ -89,11 +102,21 @@ class TestPromptRef:
         assert PromptRef.from_dict({"file": "prompts/x.txt"}) == PromptRef(file="prompts/x.txt")
         assert PromptRef.from_dict({"text": "hello"}) == PromptRef(text="hello")
 
-    @pytest.mark.parametrize("value", [{}, {"file": "prompts/x.txt", "text": "y"}, {"other": "x"}, {"file": "prompts/x.txt", "other": 1},
-                                       "prompts/x.txt", None, ["file"]])
-    def test_an_object_that_is_not_one_key_of_file_or_text_is_refused(self, value):
+    @pytest.mark.parametrize(
+        "refused_reference",
+        [
+            {},
+            {"file": "prompts/x.txt", "text": "y"},
+            {"other": "x"},
+            {"file": "prompts/x.txt", "other": 1},
+            "prompts/x.txt",
+            None,
+            ["file"],
+        ],
+    )
+    def test_an_object_that_is_not_one_key_of_file_or_text_is_refused(self, refused_reference):
         with pytest.raises(InvalidValue, match="file.*text"):
-            PromptRef.from_dict(value)
+            PromptRef.from_dict(refused_reference)
 
     def test_the_content_of_the_object_is_checked_like_the_constructor_does(self):
         with pytest.raises(InvalidValue):
@@ -118,18 +141,32 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
         assert len(self._references()) >= 4
 
     def test_every_one_parses_and_its_file_exists(self):
-        for profile, step, which, value in self._references():
-            ref = PromptRef.from_dict(value)
-            assert ref.file is None or os.path.isfile(os.path.join(PROJECT_ROOT, ref.file)), (profile, step, which, value)
+        for profile, step, which, reference_dictionary in self._references():
+            ref = PromptRef.from_dict(reference_dictionary)
+            assert ref.file is None or os.path.isfile(os.path.join(
+                PROJECT_ROOT,
+                ref.file,
+            )), (
+                profile,
+                step,
+                which,
+                reference_dictionary,
+            )
 
     def test_every_one_is_a_valid_override_once_its_text_is_read(self):
-        for profile, step, which, value in self._references():
-            ref = PromptRef.from_dict(value)
+        for profile, step, which, reference_dictionary in self._references():
+            ref = PromptRef.from_dict(reference_dictionary)
             text = ref.text
             if text is None:
-                with open(os.path.join(PROJECT_ROOT, ref.file), encoding="utf-8") as handle:
+                with open(
+                    os.path.join(PROJECT_ROOT, ref.file),
+                    encoding="utf-8",
+                ) as handle:
                     text = handle.read()
-            assert PromptOverride(**{which.replace("prompt_", ""): text}).append or which == "prompt_replace"
+            assert PromptOverride(**{which.replace(
+                "prompt_",
+                "",
+            ): text}).append or which == "prompt_replace"
 
 
 class TestSchemaRef:
@@ -137,13 +174,33 @@ class TestSchemaRef:
         ref = SchemaRef(file="general/intent/intent.schema.json", key="intent")
         assert (ref.file, ref.key) == ("general/intent/intent.schema.json", "intent")
 
-    @pytest.mark.parametrize("kwargs", [{"file": "", "key": "k"}, {"file": "f", "key": " "}, {"file": None, "key": "k"}, {"file": "f", "key": 3}])
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"file": "", "key": "k"},
+            {"file": "f", "key": " "},
+            {"file": None, "key": "k"},
+            {"file": "f", "key": 3},
+        ],
+    )
     def test_a_blank_or_not_text_part_is_refused(self, kwargs):
         with pytest.raises(InvalidValue):
             SchemaRef(**kwargs)
 
     def test_it_compares_by_value(self):
-        assert SchemaRef("f", "k") == SchemaRef("f", "k") and hash(SchemaRef("f", "k")) == hash(SchemaRef("f", "k"))
+        assert SchemaRef(
+            "f",
+            "k",
+        ) == SchemaRef(
+            "f",
+            "k",
+        ) and hash(SchemaRef(
+            "f",
+            "k",
+        )) == hash(SchemaRef(
+            "f",
+            "k",
+        ))
 
 
 class TestPrompt:

@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `Step`; the tests also use it.
+# Path: domain/base_objects/step/step.py
+# Used for: The number of a step (`legacy_id` of its declaration, the old phase number): a label that stays next to the name in failures and metrics.
 @dataclass(frozen=True)
 class StepId:
     """The number of a step (`legacy_id` of its declaration, the old phase number): a label that stays next to the name in failures and metrics.

@@ -7,6 +7,9 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 _SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 
 
+# Used by: `ProfileHash`, `TokenHash`; the tests also use it.
+# Path: domain/base_objects/profile/value_objects/profile_hash.py, domain/base_objects/profile/value_objects/token_hash.py
+# Used for: The base of the value objects that are a SHA-256 written in hex: exactly 64 characters, each one of `0-9a-f` (lower case).
 @dataclass(frozen=True)
 class Sha256Hex:
     """The base of the value objects that are a SHA-256 written in hex: exactly 64 characters, each one of `0-9a-f` (lower case).

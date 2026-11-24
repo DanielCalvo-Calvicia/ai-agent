@@ -24,50 +24,59 @@ def test_an_absent_domain_has_no_violation():
     assert purity_violations(DomainTree({})) == []
 
 
-@pytest.mark.parametrize("source", [
-    "import re\nimport json\nimport hashlib\nimport hmac\nimport math\nimport copy\n",
-    "from dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import List, Optional\n",
-    "from abc import ABC\nfrom collections import OrderedDict\nfrom functools import lru_cache\nimport datetime\n",
-    "from . import sibling\nfrom .sibling import thing\n",
-    "from domain.base_objects._shared.errors.domain_error import DomainError\n",
-    "value = ' '.join(['a', 'b']).strip()\n",
-])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import re\nimport json\nimport hashlib\nimport hmac\nimport math\nimport copy\n",
+        "from dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import List, Optional\n",
+        "from abc import ABC\nfrom collections import OrderedDict\nfrom functools import lru_cache\nimport datetime\n",
+        "from . import sibling\nfrom .sibling import thing\n",
+        "from domain.base_objects._shared.errors.domain_error import DomainError\n",
+        "value = ' '.join(['a', 'b']).strip()\n",
+    ],
+)
 def test_what_a_pure_rule_needs_is_accepted(source):
     assert _found(source) == []
 
 
-@pytest.mark.parametrize("source, message", [
-    ("import os\n", "imports os"),
-    ("from os import environ\n", "imports os"),
-    ("import os.path\n", "imports os"),
-    ("import logging\n", "imports logging"),
-    ("from shared_logging import get_logger\n", "imports shared_logging"),
-    ("from application.service.session_service import SessionService\n", "imports application"),
-    ("import infrastructure.outbound.llm\n", "imports infrastructure"),
-    ("from composition_root import main\n", "imports composition_root"),
-    ("from old.domain.entities import x\n", "imports old"),
-    ("import old\n", "imports old"),
-    ("import time\n", "imports time"),
-    ("from pathlib import Path\n", "imports pathlib"),
-    ("import random\n", "imports random"),
-    ("import requests\n", "imports requests"),
-    ("import httpx\n", "imports httpx"),
-    ("import urllib.request\n", "imports urllib"),
-    ("import socket\n", "imports socket"),
-    ("import subprocess\n", "imports subprocess"),
-    ("import shutil\n", "imports shutil"),
-    ("data = open('file.txt').read()\n", "calls open()"),
-    ("print('hello')\n", "calls print()"),
-    ("answer = input()\n", "calls input()"),
-    ("eval('1 + 1')\n", "calls eval()"),
-    ("exec('x = 1')\n", "calls exec()"),
-    ("thing.sleep(1)\n", "uses .sleep"),
-    ("value = thing.environ\n", "uses .environ"),
-    ("value = thing.getenv('A')\n", "uses .getenv"),
-    ("text = path.read_text()\n", "uses .read_text"),
-    ("path.write_text('x')\n", "uses .write_text"),
-    ("data = path.read_bytes()\n", "uses .read_bytes"),
-])
+@pytest.mark.parametrize(
+    "source, message",
+    [
+        ("import os\n", "imports os"),
+        ("from os import environ\n", "imports os"),
+        ("import os.path\n", "imports os"),
+        ("import logging\n", "imports logging"),
+        ("from shared_logging import get_logger\n", "imports shared_logging"),
+        (
+            "from application.engine.session.session_service import SessionService\n",
+            "imports application",
+        ),
+        ("import infrastructure.outbound.llm\n", "imports infrastructure"),
+        ("from composition_root import main\n", "imports composition_root"),
+        ("from old.domain.entities import x\n", "imports old"),
+        ("import old\n", "imports old"),
+        ("import time\n", "imports time"),
+        ("from pathlib import Path\n", "imports pathlib"),
+        ("import random\n", "imports random"),
+        ("import requests\n", "imports requests"),
+        ("import httpx\n", "imports httpx"),
+        ("import urllib.request\n", "imports urllib"),
+        ("import socket\n", "imports socket"),
+        ("import subprocess\n", "imports subprocess"),
+        ("import shutil\n", "imports shutil"),
+        ("data = open('file.txt').read()\n", "calls open()"),
+        ("print('hello')\n", "calls print()"),
+        ("answer = input()\n", "calls input()"),
+        ("eval('1 + 1')\n", "calls eval()"),
+        ("exec('x = 1')\n", "calls exec()"),
+        ("thing.sleep(1)\n", "uses .sleep"),
+        ("value = thing.environ\n", "uses .environ"),
+        ("value = thing.getenv('A')\n", "uses .getenv"),
+        ("text = path.read_text()\n", "uses .read_text"),
+        ("path.write_text('x')\n", "uses .write_text"),
+        ("data = path.read_bytes()\n", "uses .read_bytes"),
+    ],
+)
 def test_a_forbidden_thing_is_found(source, message):
     found = _found(source)
     assert any(message in violation for violation in found), found
@@ -89,8 +98,14 @@ def test_the_exceptions_name_each_file_and_each_module():
 
 def test_the_gesture_builder_may_import_random_and_nothing_else_may():
     assert _found("import random\n", path="operations/gesture/build_gesture.py") == []
-    assert any("imports random" in v for v in _found("import random\n", path="operations/gesture/another.py"))
-    assert any("imports time" in v for v in _found("import time\n", path="operations/gesture/build_gesture.py"))
+    assert any("imports random" in violation for violation in _found(
+        "import random\n",
+        path="operations/gesture/another.py",
+    ))
+    assert any("imports time" in violation for violation in _found(
+        "import time\n",
+        path="operations/gesture/build_gesture.py",
+    ))
 
 
 def test_every_file_of_the_domain_is_scanned_including_operations_and_init():
@@ -99,4 +114,4 @@ def test_every_file_of_the_domain_is_scanned_including_operations_and_init():
         "operations/failure/rule.py": "import logging\n",
     })
     found = purity_violations(tree)
-    assert any("base_objects/user/__init__.py" in v for v in found) and any("operations/failure/rule.py" in v for v in found)
+    assert any("base_objects/user/__init__.py" in violation for violation in found) and any("operations/failure/rule.py" in violation for violation in found)

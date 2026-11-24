@@ -5,6 +5,13 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
 
 
+# Used by: `_keep_the_ones_without_problems()`, `_build_each()`, `build_config_objects()`, `check_known_names()`, `FileExistenceCheck`, `PromptReader`,
+# `AgentConfiguration`, `check_profile_references()`, `check_step_names()`, `DependentProblems` and 1 more; the tests also use it.
+# Path: application/engine/assembly/agent_assembler.py, application/engine/assembly/helpers/build_config_objects.py,
+# application/engine/assembly/helpers/check_known_names.py, application/gateways/files/file_existence_check.py, application/gateways/files/prompt_reader.py,
+# domain/base_objects/agent_configuration/agent_configuration.py, domain/operations/assembly/check_profile_references.py,
+# domain/operations/assembly/check_step_names.py and 2 more files
+# Used for: What was wrong when the agent was assembled: every problem found, by the file it is about (`ProblemKey`).
 @dataclass(frozen=True)
 class AssemblyReport:
     """What was wrong when the agent was assembled: every problem found, by the file it is about (`ProblemKey`).
@@ -19,7 +26,13 @@ class AssemblyReport:
         for key, messages in self.problems.items():
             if not isinstance(key, ProblemKey):
                 raise InvalidValue(f"A problem is filed under a ProblemKey, not {key!r}.")
-            if isinstance(messages, str) or any(not isinstance(message, str) or not message.strip() for message in messages):
+            if isinstance(
+                messages,
+                str,
+            ) or any(not isinstance(
+                message,
+                str,
+            ) or not message.strip() for message in messages):
                 raise InvalidValue(f"The problems of {key.value} must be a list of texts that are not blank.")
             if messages:
                 clean[key] = tuple(messages)
@@ -47,8 +60,16 @@ class AssemblyReport:
 
     def disabled(self) -> Dict[str, str]:
         """Profile name -> why it cannot be used (a profile whose file could not even be read is here too)."""
-        return {key.name: "; ".join(messages) for key, messages in self.problems.items() if key.is_profile}
+        disabled_profiles: Dict[str, str] = {}
+        for key, messages in self.problems.items():
+            if key.is_profile:
+                disabled_profiles[key.name] = "; ".join(messages)
+        return disabled_profiles
 
     def all_problems(self) -> List[str]:
         """Every message, in the order the problems were found."""
-        return [message for messages in self.problems.values() for message in messages]
+        every_message: List[str] = []
+        for messages in self.problems.values():
+            for message in messages:
+                every_message.append(message)
+        return every_message

@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `Message`; the tests also use it.
+# Path: domain/base_objects/llm/request/message/message.py
+# Used for: The text of a message: not blank.
 @dataclass(frozen=True)
 class Content:
     """The text of a message: not blank. It holds the user's words and the texts of the call, so it is never logged."""

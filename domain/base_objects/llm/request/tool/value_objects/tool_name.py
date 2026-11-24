@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `ToolDefinition`, `DirectCall`; the tests also use it.
+# Path: domain/base_objects/llm/request/tool/tool.py, domain/base_objects/mcp/value_objects/direct_call.py
+# Used for: The name of a tool, as its server knows it: not blank.
 @dataclass(frozen=True)
 class ToolName:
     """The name of a tool, as its server knows it: not blank."""

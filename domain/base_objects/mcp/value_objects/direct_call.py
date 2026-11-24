@@ -7,6 +7,9 @@ from domain.base_objects.llm.response.action.action import Action
 from domain.base_objects.llm.response.action.value_objects.action_type import MCP_ACTION_TYPE
 
 
+# Used by: `McpAction`, `ToolCaller`, `DirectToolCall`; the tests also use it.
+# Path: application/engine/steps/code/mcp_action.py, application/engine/steps/code/tool_caller.py, application/gateways/tools/direct_tool_call.py
+# Used for: The call an action describes: the tool and its arguments, as the plan wrote them.
 @dataclass(frozen=True)
 class DirectCall:
     """The call an action describes: the tool and its arguments, as the plan wrote them. A call whose tool and arguments are decided is made by
@@ -20,11 +23,18 @@ class DirectCall:
     def __post_init__(self) -> None:
         if not isinstance(self.arguments, Mapping):
             raise InvalidValue(f"The arguments of a call must be an object, not {self.arguments!r}.")
-        object.__setattr__(self, "arguments", dict(self.arguments))
+        object.__setattr__(
+            self,
+            "arguments",
+            dict(self.arguments),
+        )
 
     @classmethod
     def of(cls, tool: str, arguments: Mapping[str, Any]) -> "DirectCall":
-        return cls(ToolName(tool), arguments)
+        return cls(
+            ToolName(tool),
+            arguments,
+        )
 
     @classmethod
     def of_action(cls, action: Action) -> Optional["DirectCall"]:

@@ -18,6 +18,12 @@ MAX_SUBACTIONS = 10      # the most subactions one action may have: the `maxItem
 BLOCKED_BY_CONFIRMATION = "Execution blocked: requires user confirmation before running MCP tools."
 
 
+# Used by: `ActionAsker`, `ActionExecutor`, `inputs_needed_by()`, `is_action_ready()`, `settle_ready_actions()`, `McpAction`, `OperatorAttempts`, `ToolCaller`,
+# `ToolResultCleaner`, `ActionResults` and 3 more; the tests also use it.
+# Path: application/engine/steps/code/action_asker.py, application/engine/steps/code/action_executor.py, application/engine/steps/code/mcp_action.py,
+# application/engine/steps/code/operator_attempts.py, application/engine/steps/code/tool_caller.py, application/engine/steps/code/tool_result_cleaner.py,
+# domain/base_objects/flow/entities/action_results.py, domain/base_objects/flow/entities/flow_state.py and 2 more files
+# Used for: the `action` definition of the answer schema the models write.
 @dataclass(eq=False)
 class Action:
     """schema: $defs/action. One thing the plan does. An entity: two actions are the same when their `id` is the same.
@@ -46,62 +52,121 @@ class Action:
            output: Optional[str] = None, error: Optional[str] = None) -> "Action":
         """An action from plain values. A part that is empty is None: an empty `action_type`, `dependencies`, `required_inputs`,
         `output` or `error` gives no object, and the MCP context is built only when the server, the tool and the arguments are all given."""
-        for name, value in (("dependencies", dependencies), ("required_inputs", required_inputs)):
-            if isinstance(value, str):          # a text is not a list: it must not be split into letters
-                raise InvalidValue(f"{name} must be a list of texts, not {value!r}.")
+        for name, list_argument in (
+            ("dependencies", dependencies),
+            ("required_inputs", required_inputs),
+        ):
+            if isinstance(
+                list_argument,
+                str,
+            ):          # a text is not a list: it must not be split into letters
+                raise InvalidValue(f"{name} must be a list of texts, not {list_argument!r}.")
         dependency_list = list(dependencies or [])
         input_list = list(required_inputs or [])
+
+        action_type_object = None
+        if action_type:
+            action_type_object = ActionType.of(action_type)
+
+        mcp_context_object = None
+        if server_id and tool_name and parameters:
+            mcp_context_object = McpContext.of(server_id, tool_name, parameters)
+
+        dependencies_object = None
+        if dependency_list:
+            dependencies_object = Dependencies(tuple(dependency_list))
+
+        required_inputs_object = None
+        if input_list:
+            required_inputs_object = RequiredInputs(tuple(input_list))
+
+        output_object = None
+        if output:
+            output_object = ActionOutput(output)
+
+        error_object = None
+        if error:
+            error_object = ActionError(error)
+
         return cls(
             id=ActionId(id),
             description=ActionDescription(description),
-            action_type=ActionType.of(action_type) if action_type else None,
-            mcp_context=McpContext.of(server_id, tool_name, parameters) if server_id and tool_name and parameters else None,
-            dependencies=Dependencies(tuple(dependency_list)) if dependency_list else None,
-            required_inputs=RequiredInputs(tuple(input_list)) if input_list else None,
-            output=ActionOutput(output) if output else None,
-            error=ActionError(error) if error else None,
+            action_type=action_type_object,
+            mcp_context=mcp_context_object,
+            dependencies=dependencies_object,
+            required_inputs=required_inputs_object,
+            output=output_object,
+            error=error_object,
         )
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "Action":
+    def from_dict(cls, action_dict: Mapping[str, Any]) -> "Action":
         """An action from the object the schema describes, with its subactions (the first MAX_SUBACTIONS, each one read the same way).
 
         The arguments of a tool call may come as an object or as a text that holds one (Claude): see McpParameters.arguments_of.
         A `null` mcp_context is read as none.
         """
-        mcp = data.get("mcp_context") or {}
+        mcp = action_dict.get("mcp_context") or {}
         action = cls.of(
-            id=data.get("id", ""),
-            description=data.get("description", ""),
-            action_type=data.get("action_type", ""),
+            id=action_dict.get("id", ""),
+            description=action_dict.get("description", ""),
+            action_type=action_dict.get("action_type", ""),
             server_id=mcp.get("server_id", ""),
             tool_name=mcp.get("tool_name", ""),
             parameters=McpParameters.arguments_of(mcp.get("parameters")),
-            dependencies=data.get("dependencies", []),
-            required_inputs=data.get("required_inputs", []),
-            output=data.get("output", ""),
-            error=data.get("error", ""),
+            dependencies=action_dict.get("dependencies", []),
+            required_inputs=action_dict.get("required_inputs", []),
+            output=action_dict.get("output", ""),
+            error=action_dict.get("error", ""),
         )
-        subactions = (data.get("subactions") or [])[:MAX_SUBACTIONS]
-        if subactions:
-            action.subactions = {sub.id.value: sub for sub in (cls.from_dict(item) for item in subactions)}
+        subaction_dicts = (action_dict.get("subactions") or [])[:MAX_SUBACTIONS]
+        if subaction_dicts:
+            subactions_by_id: Dict[str, Action] = {}
+            for subaction_dict in subaction_dicts:
+                subaction = cls.from_dict(subaction_dict)
+                subactions_by_id[subaction.id.value] = subaction
+            action.subactions = subactions_by_id
         return action
 
     def to_dict(self) -> Dict[str, Any]:
         """The action as the schema writes it: every key, an empty text or list for what it has not."""
-        data: Dict[str, Any] = {
+        action_type_text = ""
+        if self.action_type:
+            action_type_text = self.action_type.value
+
+        dependency_list: List[str] = []
+        if self.dependencies:
+            dependency_list = list(self.dependencies.values)
+
+        mcp_context_dict: Dict[str, Any] = {"server_id": "", "tool_name": "", "parameters": {}}
+        if self.mcp_context:
+            mcp_context_dict = self.mcp_context.to_dict()
+
+        required_input_list: List[str] = []
+        if self.required_inputs:
+            required_input_list = list(self.required_inputs.values)
+
+        output_text = ""
+        if self.output:
+            output_text = self.output.value
+
+        error_text = ""
+        if self.error:
+            error_text = self.error.value
+
+        action_dict: Dict[str, Any] = {
             "id": self.id.value,
             "description": self.description.value,
-            "action_type": self.action_type.value if self.action_type else "",
-            "dependencies": list(self.dependencies.values) if self.dependencies else [],
-            "mcp_context": self.mcp_context.to_dict() if self.mcp_context else {"server_id": "", "tool_name": "", "parameters": {}},
-            "required_inputs": list(self.required_inputs.values) if self.required_inputs else [],
-            "output": self.output.value if self.output else "",
-            "error": self.error.value if self.error else "",
+            "action_type": action_type_text,
+            "dependencies": dependency_list,
+            "mcp_context": mcp_context_dict,
+            "required_inputs": required_input_list,
+            "output": output_text,
+            "error": error_text,
         }
         if self.subactions:
-            data["subactions"] = [sub.to_dict() for sub in self.subactions.values()]
-        return data
+            action_dict["subactions"] = [subaction.to_dict() for subaction in self.subactions.values()]
+        return action_dict
 
     # -- identity ------------------------------------------------------------------------------------------------------
     def __eq__(self, other: object) -> bool:
@@ -128,7 +193,10 @@ class Action:
 
     def add_required_input(self, input_name: str) -> None:
         """Adds an input the action needs from the user. (Unlike the old code, an action with no inputs yet gets its first one.)"""
-        self.required_inputs = RequiredInputs((input_name,)) if self.required_inputs is None else self.required_inputs.with_input(input_name)
+        if self.required_inputs is None:
+            self.required_inputs = RequiredInputs((input_name,))
+        else:
+            self.required_inputs = self.required_inputs.with_input(input_name)
 
     # -- what can be asked of it -----------------------------------------------------------------------------------------
     def is_successful(self) -> bool:

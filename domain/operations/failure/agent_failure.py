@@ -4,15 +4,30 @@ from domain.operations.failure.apology import STEP_ACTIVITIES, apology, explanat
 from domain.operations.failure.failure_kind import FailureKind
 
 
+# Used by: `StepAttempts`, `MessageService`, `ActionExecutor`, `ModelCaller`, `apology_for_unexpected()`; the tests also use it.
+# Path: application/engine/flow/step_attempts.py, application/engine/session/message_service.py, application/engine/steps/code/action_executor.py,
+# application/gateways/model/model_caller.py, domain/operations/failure/agent_failure.py
+# Used for: A step could not be completed.
 class AgentFailure(Exception):
     """A step could not be completed. Carries what the user is told: its kind and the step that failed (by name), never the text of the error that caused it."""
+
+    kind: FailureKind
+    step: Optional[str]
+    cause: Optional[BaseException]
 
     def __init__(self, kind: Union[FailureKind, str], step: Optional[str] = None, cause: Optional[BaseException] = None) -> None:
         self.kind = kind_of(kind)
         self.step = step
         self.cause = cause
-        activity = STEP_ACTIVITIES.get(step, "working") if step is not None else "working"
-        super().__init__(f"{self.kind.value} while {activity}" + (f": {type(cause).__name__}" if cause else ""))
+        if step is not None:
+            activity = STEP_ACTIVITIES.get(step, "working")
+        else:
+            activity = "working"
+        if cause:
+            cause_text = f": {type(cause).__name__}"
+        else:
+            cause_text = ""
+        super().__init__(f"{self.kind.value} while {activity}" + cause_text)
 
     def apology(self) -> str:
         return apology(self.kind, self.step)
@@ -24,4 +39,6 @@ class AgentFailure(Exception):
 
 def apology_for_unexpected(error: BaseException) -> str:
     """The apology for any error: the specific one for an AgentFailure, a general one otherwise."""
-    return error.apology() if isinstance(error, AgentFailure) else apology(FailureKind.UNKNOWN)
+    if isinstance(error, AgentFailure):
+        return error.apology()
+    return apology(FailureKind.UNKNOWN)

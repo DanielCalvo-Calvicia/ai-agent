@@ -29,6 +29,8 @@ def _join(folder: str, name: str) -> str:
 class DomainTree:
     """The files of `domain/` as {path relative to domain/, with '/': text}. Folders are the prefixes of the paths; the root is ''."""
 
+    files: Dict[str, str]
+
     def __init__(self, files: Dict[str, str]):
         self.files: Dict[str, str] = dict(files)
 
@@ -39,7 +41,10 @@ class DomainTree:
             for path in sorted(domain_dir.rglob("*")):
                 if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                     rel = path.relative_to(domain_dir).as_posix()
-                    files[rel] = path.read_text(encoding="utf-8") if path.suffix == ".py" else ""
+                    if path.suffix == ".py":
+                        files[rel] = path.read_text(encoding="utf-8")
+                    else:
+                        files[rel] = ""
         return cls(files)
 
     @property
@@ -47,8 +52,11 @@ class DomainTree:
         found: Set[str] = set()
         for rel in self.files:
             parts = rel.split("/")[:-1]
-            for i in range(1, len(parts) + 1):
-                found.add("/".join(parts[:i]))
+            for depth in range(
+                1,
+                len(parts) + 1,
+            ):
+                found.add("/".join(parts[:depth]))
         return found
 
     def is_empty(self) -> bool:
@@ -62,7 +70,10 @@ class DomainTree:
 
     def entries(self, folder: str) -> List[str]:
         prefix = f"{folder}/" if folder else ""
-        names = {rel[len(prefix):].split("/")[0] for rel in self.files if rel.startswith(prefix)}
+        names = set()
+        for rel in self.files:
+            if rel.startswith(prefix):
+                names.add(rel[len(prefix):].split("/")[0])
         return sorted(names)
 
     def subdirs(self, folder: str) -> List[str]:
@@ -88,13 +99,19 @@ def real_tree() -> DomainTree:
 # ---------------------------------------------------------------------------------------------------------------------
 LAYER: Dict[str, int] = {
     "_shared": 0,
-    "llm/_shared": 1, "prompt": 1, "movement": 1, "user": 1,
-    "llm/request": 2, "llm/response": 2,
-    "model_set": 3, "mcp": 3,
+    "llm/_shared": 1,
+    "prompt": 1,
+    "movement": 1,
+    "user": 1,
+    "llm/request": 2,
+    "llm/response": 2,
+    "model_set": 3,
+    "mcp": 3,
     "step": 4,
     "flow": 5,
     "profile": 6,
-    "agent_configuration": 7, "session": 7,
+    "agent_configuration": 7,
+    "session": 7,
 }
 _LLM = {"llm/_shared", "llm/request", "llm/response"}
 ALLOWED_IMPORTS: Dict[str, Set[str]] = {
@@ -118,8 +135,19 @@ LLM_PARTS = ("_shared", "request", "response")
 # ---------------------------------------------------------------------------------------------------------------------
 # The shape
 # ---------------------------------------------------------------------------------------------------------------------
-BASE_OBJECTS = {"_shared", "user", "prompt", "movement", "model_set", "mcp", "step", "flow", "profile", "session",
-                "agent_configuration"}
+BASE_OBJECTS = {
+    "_shared",
+    "user",
+    "prompt",
+    "movement",
+    "model_set",
+    "mcp",
+    "step",
+    "flow",
+    "profile",
+    "session",
+    "agent_configuration",
+}
 REQUIRED_SECTIONS = ("value_objects",)                  # always there, even empty; `entities/`, `helpers/` and `errors/` exist only when the object has something for them
 OPTIONAL_SECTIONS = ("entities", "helpers", "errors")
 NAME_RE = re.compile(r"^[a-z_][a-z0-9_]*$")
@@ -131,11 +159,35 @@ MULTI_CLASS_FILES = {"base_objects/llm/_shared/value_objects/known_models.py"}
 # The purity
 # ---------------------------------------------------------------------------------------------------------------------
 FORBIDDEN_IMPORT_ROOTS = {
-    "application", "infrastructure", "composition_root", "old", "shared_logging", "logging", "os", "pathlib", "time",
-    "random", "requests", "httpx", "aiohttp", "urllib", "http", "socket", "subprocess", "shutil",
+    "application",
+    "infrastructure",
+    "composition_root",
+    "old",
+    "shared_logging",
+    "logging",
+    "os",
+    "pathlib",
+    "time",
+    "random",
+    "requests",
+    "httpx",
+    "aiohttp",
+    "urllib",
+    "http",
+    "socket",
+    "subprocess",
+    "shutil",
 }
 FORBIDDEN_CALLS = {"open", "print", "input", "exec", "eval"}
-FORBIDDEN_ATTRIBUTES = {"sleep", "environ", "getenv", "read_text", "write_text", "read_bytes", "write_bytes"}
+FORBIDDEN_ATTRIBUTES = {
+    "sleep",
+    "environ",
+    "getenv",
+    "read_text",
+    "write_text",
+    "read_bytes",
+    "write_bytes",
+}
 # (file relative to `domain/`, imported module): a rule that needs randomness takes the generator as an argument and may
 # name `random.Random` as a type. Each file is named here on purpose.
 PURITY_EXCEPTIONS = {("operations/gesture/build_gesture.py", "random")}
@@ -150,7 +202,19 @@ def _parse(text: str, out: List[str], rel: str) -> Optional[ast.AST]:
 
 
 def public_classes(tree: ast.AST) -> List[str]:
-    return [n.name for n in getattr(tree, "body", []) if isinstance(n, ast.ClassDef) and not n.name.startswith("_")]
+    names = []
+    body = getattr(
+        tree,
+        "body",
+        [],
+    )
+    for node in body:
+        if isinstance(
+            node,
+            ast.ClassDef,
+        ) and not node.name.startswith("_"):
+            names.append(node.name)
+    return names
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -164,10 +228,14 @@ def node_of_file(rel: str) -> str:
         if len(rest) == 1:
             return "base_objects"
         if rest[0] == "llm":
-            return f"llm/{rest[1]}" if len(rest) > 2 and rest[1] in LLM_PARTS else "llm"
+            if len(rest) > 2 and rest[1] in LLM_PARTS:
+                return f"llm/{rest[1]}"
+            return "llm"
         return rest[0]
     if parts[0] == "operations":
-        return f"operations/{parts[1]}" if len(parts) > 2 else "operations/"
+        if len(parts) > 2:
+            return f"operations/{parts[1]}"
+        return "operations/"
     return parts[0]
 
 
@@ -185,7 +253,11 @@ def imported_modules(source: str, package: str) -> List[str]:
                 module = ".".join(base + (node.module.split(".") if node.module else []))
             else:
                 module = node.module or ""
-            if module in ("domain", "domain.base_objects", "domain.operations") or (not node.module and node.level):
+            if module in (
+                "domain",
+                "domain.base_objects",
+                "domain.operations",
+            ) or (not node.module and node.level):
                 found += [f"{module}.{alias.name}" for alias in node.names]
             else:
                 found.append(module)
@@ -205,10 +277,14 @@ def classify(dotted: str) -> Tuple[str, str]:
             return "base", ""
         rest = parts[2:]
         if rest[0] == "llm":
-            return "base", (f"llm/{rest[1]}" if len(rest) > 1 and rest[1] in LLM_PARTS else "llm")
+            if len(rest) > 1 and rest[1] in LLM_PARTS:
+                return "base", f"llm/{rest[1]}"
+            return "base", "llm"
         return "base", rest[0]
     if parts[1] == "operations":
-        return "operations", (parts[2] if len(parts) > 2 else "")
+        if len(parts) > 2:
+            return "operations", parts[2]
+        return "operations", ""
     return "domain", parts[1]
 
 
@@ -224,7 +300,10 @@ def layer_violations(tree: DomainTree) -> List[str]:
             continue
         package = ".".join(["domain"] + rel.split("/")[:-1])
         try:
-            modules = imported_modules(tree.text(rel), package)
+            modules = imported_modules(
+                tree.text(rel),
+                package,
+            )
         except SyntaxError as error:
             out.append(f"{rel}: cannot be parsed ({error.msg}, line {error.lineno})")
             continue
@@ -240,12 +319,21 @@ def layer_violations(tree: DomainTree) -> List[str]:
                 elif target != node.split("/", 1)[1]:
                     out.append(f"{rel}: an operation must not import another operations folder ({module})")
             else:  # a base object
-                if target in ("", "llm") and not (node == "llm" or node.startswith("llm/") and target == "llm"):
+                if target in (
+                    "",
+                    "llm",
+                ) and not (node == "llm" or node.startswith("llm/") and target == "llm"):
                     out.append(f"{rel}: imports {module}; import a concrete base object")
                 elif target not in ALLOWED_IMPORTS and target != "llm":
                     out.append(f"{rel}: imports {module}, which is not a base object of the layout")
-                elif not is_operations and target != node and target not in ALLOWED_IMPORTS.get(node, set()):
-                    allowed = ", ".join(sorted(ALLOWED_IMPORTS.get(node, set()))) or "nothing"
+                elif not is_operations and target != node and target not in ALLOWED_IMPORTS.get(
+                    node,
+                    set(),
+                ):
+                    allowed = ", ".join(sorted(ALLOWED_IMPORTS.get(
+                        node,
+                        set(),
+                    ))) or "nothing"
                     out.append(f"{rel}: {node} must not import {target} ({module}); it may import {allowed}")
     return out
 
@@ -270,7 +358,11 @@ def _reexports(text: str, root: str) -> bool:
 
 
 def _check_classes(tree: DomainTree, rel: str, out: List[str], need_one: bool = False) -> None:
-    parsed = _parse(tree.text(rel), out, rel)
+    parsed = _parse(
+        tree.text(rel),
+        out,
+        rel,
+    )
     if parsed is None:
         return
     classes = public_classes(parsed)
@@ -297,7 +389,10 @@ def _check_object(tree: DomainTree, folder: str, out: List[str], *, root: Option
         if name == "__init__.py":
             continue
         if root is None or name != f"{root}.py":
-            wanted = f"its root file ({root}.py)" if root else "nothing (this folder has no root file)"
+            if root:
+                wanted = f"its root file ({root}.py)"
+            else:
+                wanted = "nothing (this folder has no root file)"
             out.append(f"{_join(folder, name)}: a file at the level of the object must be {wanted}")
     if root is not None:
         root_rel = _join(folder, f"{root}.py")
@@ -306,7 +401,10 @@ def _check_object(tree: DomainTree, folder: str, out: List[str], *, root: Option
         else:
             _check_classes(tree, root_rel, out, need_one=True)
             init = _join(folder, "__init__.py")
-            if tree.is_file(init) and not _reexports(tree.text(init), root):
+            if tree.is_file(init) and not _reexports(
+                tree.text(init),
+                root,
+            ):
                 out.append(f"{folder}/__init__.py: does not re-export the root file ({root}.py)")
     names = set(tree.subdirs(folder))
     for section in required:
@@ -317,7 +415,15 @@ def _check_object(tree: DomainTree, folder: str, out: List[str], *, root: Option
         if sub in required or sub in optional:
             _check_section(tree, sub_rel, out)
         elif nested:
-            _check_object(tree, sub_rel, out, root=sub, required=("value_objects",), optional=(), nested=False)
+            _check_object(
+                tree,
+                sub_rel,
+                out,
+                root=sub,
+                required=("value_objects",),
+                optional=(),
+                nested=False,
+            )
         else:
             out.append(f"{sub_rel}/: not allowed here (a base object holds only "
                        f"{', '.join(REQUIRED_SECTIONS + OPTIONAL_SECTIONS)})")
@@ -332,9 +438,25 @@ def _check_llm(tree: DomainTree, folder: str, out: List[str]) -> None:
         if sub not in LLM_PARTS:
             out.append(f"{sub_rel}/: not one of {', '.join(LLM_PARTS)}")
         elif sub == "_shared":
-            _check_object(tree, sub_rel, out, root=None, required=REQUIRED_SECTIONS, optional=("entities",), nested=True)
+            _check_object(
+                tree,
+                sub_rel,
+                out,
+                root=None,
+                required=REQUIRED_SECTIONS,
+                optional=("entities",),
+                nested=True,
+            )
         else:
-            _check_object(tree, sub_rel, out, root=sub, required=(), optional=("helpers",), nested=True)
+            _check_object(
+                tree,
+                sub_rel,
+                out,
+                root=sub,
+                required=(),
+                optional=("helpers",),
+                nested=True,
+            )
 
 
 def shape_violations(tree: DomainTree) -> List[str]:
@@ -368,10 +490,25 @@ def shape_violations(tree: DomainTree) -> List[str]:
             elif name == "llm":
                 _check_llm(tree, rel, out)
             elif name == "_shared":
-                _check_object(tree, rel, out, root=None, required=REQUIRED_SECTIONS, optional=("entities", "errors"), nested=False)
+                _check_object(
+                    tree,
+                    rel,
+                    out,
+                    root=None,
+                    required=REQUIRED_SECTIONS,
+                    optional=("entities", "errors"),
+                    nested=False,
+                )
             elif name in BASE_OBJECTS:
-                _check_object(tree, rel, out, root=name, required=REQUIRED_SECTIONS, optional=OPTIONAL_SECTIONS,
-                              nested=False)
+                _check_object(
+                    tree,
+                    rel,
+                    out,
+                    root=name,
+                    required=REQUIRED_SECTIONS,
+                    optional=OPTIONAL_SECTIONS,
+                    nested=False,
+                )
             else:
                 out.append(f"{rel}/: not a base object of the layout")
 
@@ -417,32 +554,48 @@ RENAMES: Dict[Tuple[str, str], str] = {
 }
 # An object property that has properties of its own: the files of those parts (mcp_context is flat, Q12-9)
 NESTED: Dict[Tuple[str, str], Dict[str, str]] = {
-    ("action", "mcp_context"): {"server_id": "mcp_server_id", "tool_name": "mcp_tool_name", "parameters": "mcp_parameters"},
+    (
+        "action",
+        "mcp_context",
+    ): {
+        "server_id": "mcp_server_id",
+        "tool_name": "mcp_tool_name",
+        "parameters": "mcp_parameters",
+    },
 }
 # A property that is a field of the root class and has no file of its own: `subactions` is a list of Action
 NO_FILE = {("action", "subactions")}
 # The properties of the root of the schema: one per object above, except `actions`, a list of Action held by Response
-KNOWN_ROOT_PROPERTIES = {"intent", "user_goal", "task_category", "actions", "missing_information", "constraints",
-                         "safety_and_validation", "next_step", "mcp_routing"}
+KNOWN_ROOT_PROPERTIES = {
+    "intent",
+    "user_goal",
+    "task_category",
+    "actions",
+    "missing_information",
+    "constraints",
+    "safety_and_validation",
+    "next_step",
+    "mcp_routing",
+}
 
 
 def expected_value_objects(schema: dict) -> Dict[str, Set[str]]:
     """object folder -> the file names (without .py) its value_objects/ must hold, taken from the schema."""
     expected: Dict[str, Set[str]] = {}
     for folder, (section, key) in SCHEMA_OBJECTS.items():
-        obj = folder.rsplit("/", 1)[1]
+        object_name = folder.rsplit("/", 1)[1]
         node = schema[section][key]
         if node.get("type") == "array":
             node = node["items"]
         names: Set[str] = set()
         for prop, spec in node["properties"].items():
-            if (obj, prop) in NO_FILE:
+            if (object_name, prop) in NO_FILE:
                 continue
-            names.add(RENAMES.get((obj, prop), prop))
+            names.add(RENAMES.get((object_name, prop), prop))
             if spec.get("type") == "object" and spec.get("properties"):
-                nested = NESTED.get((obj, prop))
+                nested = NESTED.get((object_name, prop))
                 if nested is None:
-                    raise AssertionError(f"{obj}.{prop} is an object with properties of its own and has no entry in NESTED")
+                    raise AssertionError(f"{object_name}.{prop} is an object with properties of its own and has no entry in NESTED")
                 for sub in spec["properties"]:
                     if sub not in nested:
                         raise AssertionError(f"{obj}.{prop}.{sub} has no file name in NESTED")
@@ -471,7 +624,10 @@ def schema_violations(tree: DomainTree, schema: dict) -> List[str]:
         if not tree.is_dir(values):
             out.append(f"{values}/: missing")
             continue
-        actual = {name[:-3] for name in tree.subfiles(values) if name.endswith(".py") and name != "__init__.py"}
+        actual = set()
+        for name in tree.subfiles(values):
+            if name.endswith(".py") and name != "__init__.py":
+                actual.add(name[:-3])
         if names - actual:
             out.append(f"{values}/: no file for {sorted(names - actual)} (a schema property)")
         if actual - names:
@@ -485,7 +641,11 @@ def schema_violations(tree: DomainTree, schema: dict) -> List[str]:
 def purity_violations(tree: DomainTree) -> List[str]:
     out: List[str] = []
     for rel in tree.py_files():
-        parsed = _parse(tree.text(rel), out, rel)
+        parsed = _parse(
+            tree.text(rel),
+            out,
+            rel,
+        )
         if parsed is None:
             continue
         for node in ast.walk(parsed):
@@ -497,7 +657,13 @@ def purity_violations(tree: DomainTree) -> List[str]:
             for root in roots:
                 if root in FORBIDDEN_IMPORT_ROOTS and (rel, root) not in PURITY_EXCEPTIONS:
                     out.append(f"{rel}: imports {root}; the domain has no I/O, no environment, no logging and no clock")
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in FORBIDDEN_CALLS:
+            if isinstance(
+                node,
+                ast.Call,
+            ) and isinstance(
+                node.func,
+                ast.Name,
+            ) and node.func.id in FORBIDDEN_CALLS:
                 out.append(f"{rel}: calls {node.func.id}(); the domain does no I/O")
             if isinstance(node, ast.Attribute) and node.attr in FORBIDDEN_ATTRIBUTES:
                 out.append(f"{rel}: uses .{node.attr}; the domain does no I/O, no sleep and reads no variable")

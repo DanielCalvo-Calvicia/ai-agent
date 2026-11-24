@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `MessageMetrics`, `RequestRecord`, `cost_of_call()`, `message_cost()`; the tests also use it.
+# Path: application/engine/metrics/message_metrics.py, domain/base_objects/llm/_shared/value_objects/request_record.py,
+# domain/operations/metrics/cost_of_call.py, domain/operations/metrics/message_cost.py
+# Used for: An amount in US dollars: a finite number, zero or more.
 @dataclass(frozen=True)
 class CostUsd:
     """An amount in US dollars: a finite number, zero or more. A model with no price has no CostUsd (None), not a zero."""

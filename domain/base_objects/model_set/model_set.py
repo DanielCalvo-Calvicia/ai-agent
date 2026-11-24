@@ -7,9 +7,18 @@ from domain.base_objects.model_set.value_objects.fallback_list import FallbackLi
 from domain.base_objects.model_set.value_objects.model_set_name import ModelSetName
 
 DEFAULT_KEY = "default"
-_NOT_AN_ENTRY = ("schema_version", "name")      # keys of a model set file that are not a step; so are the ones that start with `_`
+_NOT_AN_ENTRY = (
+    "schema_version",
+    "name",
+)      # keys of a model set file that are not a step; so are the ones that start with `_`
 
 
+# Used by: `build_config_objects()`, `AgentConfiguration`, `ConfigObjects`, `check_profile_references()`, `check_step_names()`, `ModelChooser`,
+# `resolve_models()`; the tests also use it.
+# Path: application/engine/assembly/helpers/build_config_objects.py, domain/base_objects/agent_configuration/agent_configuration.py,
+# domain/base_objects/agent_configuration/value_objects/config_objects.py, domain/operations/assembly/check_profile_references.py,
+# domain/operations/assembly/check_step_names.py, domain/operations/models/model_chooser.py, domain/operations/models/resolve_models.py
+# Used for: A named table of which models answer which step: `default` for the steps that say nothing, and one ordered list per step.
 @dataclass(frozen=True)
 class ModelSet:
     """A named table of which models answer which step: `default` for the steps that say nothing, and one ordered list per step.
@@ -27,33 +36,41 @@ class ModelSet:
             raise InvalidValue(f"A model set needs `{DEFAULT_KEY}` or at least one step.")
         if any(not isinstance(step, str) or not step.strip() for step in self.steps):
             raise InvalidValue("The steps of a model set are named by a text that is not blank.")
-        object.__setattr__(self, "steps", dict(self.steps))
+        object.__setattr__(
+            self,
+            "steps",
+            dict(self.steps),
+        )
 
     def models_for(self, step: str) -> Optional[FallbackList]:
         """The list of a step: its own entry, else `default`, else None (the level above decides)."""
         return self.steps.get(step) or self.default
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any], name: Optional[str] = None) -> "ModelSet":
+    def from_dict(cls, file_content: Mapping[str, Any], name: Optional[str] = None) -> "ModelSet":
         """A model set from the object of a file of `model_sets/`. `schema_version`, `name` and every key that starts with `_` (the comments)
         are not entries; every other key is a step, whose value is a list of model ids."""
         default = None
         steps: Dict[str, FallbackList] = {}
-        for key, value in data.items():
+        for key, model_ids in file_content.items():
             if key.startswith("_") or key in _NOT_AN_ENTRY:
                 continue
             try:
-                models = FallbackList.of(value)
+                models = FallbackList.of(model_ids)
             except InvalidValue as error:
                 raise InvalidValue(f"{key}: {error}") from None
             if key == DEFAULT_KEY:
                 default = models
             else:
                 steps[key] = models
-        return cls(ModelSetName(name if name is not None else data.get("name")), default, steps)
+        return cls(
+            ModelSetName(name if name is not None else file_content.get("name")),
+            default,
+            steps,
+        )
 
     @classmethod
-    def from_file(cls, name: str, data: Mapping[str, Any]) -> "ModelSet":
+    def from_file(cls, name: str, file_content: Mapping[str, Any]) -> "ModelSet":
         """The model set of a file of `model_sets/`, or a ConfigError that names the file and says what is wrong with it: a list that is not
         a list or is empty, a model the catalog does not have, a model listed twice, a set with no entry.
 
@@ -61,7 +78,7 @@ class ModelSet:
         profiles (operations/assembly).
         """
         try:
-            return cls.from_dict(data, name)
+            return cls.from_dict(file_content, name)
         except InvalidValue as error:
             raise ConfigError(f"model_sets/{name}.json: {error}") from None
 

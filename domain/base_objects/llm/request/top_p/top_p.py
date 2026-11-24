@@ -7,6 +7,9 @@ MIN_TOP_P = 0.0
 MAX_TOP_P = 1.0
 
 
+# Used by: `Request`, `_default_top_p()`; the tests also use it.
+# Path: domain/base_objects/llm/request/request.py
+# Used for: The share of the likeliest words a model may choose from: a number from 0 to 1 (both included).
 @dataclass(frozen=True)
 class TopP:
     """The share of the likeliest words a model may choose from: a number from 0 to 1 (both included). 1 means no limit."""

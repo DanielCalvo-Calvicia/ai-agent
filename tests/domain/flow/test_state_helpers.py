@@ -49,12 +49,22 @@ class TestLoadingAResponse:
         assert state.as_response() == Response()
 
     def test_a_response_with_less_leaves_the_parts_it_has_not_empty_not_as_they_were(self):
-        state = _state_with("retry", user_goal=UserGoal.of("old", "old"))
-        state.load_from(Response.from_model_json({"next_step": {"status": "proceed", "recommended_action": "go"}}, USAGE))
+        state = _state_with(
+            "retry",
+            user_goal=UserGoal.of("old", "old"),
+        )
+        state.load_from(Response.from_model_json(
+            {"next_step": {"status": "proceed", "recommended_action": "go"}},
+            USAGE,
+        ))
         assert state.user_goal is None and state.next_step.status.value == "proceed"
 
     def test_taking_over_another_state_copies_every_field_of_the_shared_state(self):
-        earlier = FlowState(message="earlier", history=[Message.of("user", "hi")], answers=[("q", "a")])
+        earlier = FlowState(
+            message="earlier",
+            history=[Message.of("user", "hi")],
+            answers=[("q", "a")],
+        )
         earlier.load_from(Response.from_model_json(ANSWER, USAGE))
         state = FlowState(message="new")
         state.take_over(earlier)
@@ -74,7 +84,10 @@ class TestConfirming:
     def test_a_state_with_no_safety_verdict_gets_one_that_is_not_sensitive(self):
         state = FlowState(message="hello")
         state.confirm()
-        assert state.safety_and_validation.to_dict() == {"sensitive": False, "requires_confirmation": False}
+        assert state.safety_and_validation.to_dict() == {
+            "sensitive": False,
+            "requires_confirmation": False,
+        }
 
     def test_after_confirming_the_state_no_longer_asks(self):
         state = _state_with("awaiting_confirmation")
@@ -83,20 +96,38 @@ class TestConfirming:
 
 
 class TestPauseRules:
-    @pytest.mark.parametrize("status, user_input, confirmation, retry", [
-        ("proceed", False, False, False), ("complete", False, False, False), ("awaiting_user_input", True, False, False),
-        ("awaiting_confirmation", True, True, False), ("retry", False, False, True), ("error", False, False, True),
-    ])
+    @pytest.mark.parametrize(
+        "status, user_input, confirmation, retry",
+        [
+            ("proceed", False, False, False),
+            ("complete", False, False, False),
+            ("awaiting_user_input", True, False, False),
+            ("awaiting_confirmation", True, True, False),
+            ("retry", False, False, True),
+            ("error", False, False, True),
+        ],
+    )
     def test_what_each_status_means_for_the_flow(self, status, user_input, confirmation, retry):
         state = _state_with(status)
-        assert (state.needs_user_input(), state.needs_confirmation(), state.next_step_says_retry()) == (user_input, confirmation, retry)
+        assert (
+            state.needs_user_input(),
+            state.needs_confirmation(),
+            state.next_step_says_retry(),
+        ) == (
+            user_input,
+            confirmation,
+            retry,
+        )
 
     def test_a_state_with_no_next_step_asks_for_nothing(self):
         state = FlowState(message="hello")
         assert not state.needs_user_input() and not state.needs_confirmation() and not state.next_step_says_retry() and not state.requires_confirmation()
 
     def test_the_safety_verdict_says_whether_the_user_must_agree(self):
-        state = FlowState(message="hello", safety_and_validation=SafetyAndValidation.of(False, True))
+        state = FlowState(
+            message="hello",
+            safety_and_validation=SafetyAndValidation.of(False, True),
+        )
         assert state.requires_confirmation()
         state.safety_and_validation = SafetyAndValidation.of(True, False)
         assert not state.requires_confirmation()
@@ -104,7 +135,7 @@ class TestPauseRules:
 
 class TestConditions:
     def test_the_only_condition_is_needs_user_input_and_it_is_that_rule(self):
-        assert [c for c in PauseConditionName] == [PauseConditionName.NEEDS_USER_INPUT]
+        assert list(PauseConditionName) == [PauseConditionName.NEEDS_USER_INPUT]
         state = _state_with("awaiting_confirmation")
         assert PauseConditionName.NEEDS_USER_INPUT.holds(state) is state.needs_user_input()
 
@@ -118,7 +149,10 @@ class TestThePromptText:
         assert FlowState(message="How are my orders?").message_with_history() == "How are my orders?"
 
     def test_the_earlier_turns_go_before_the_message(self):
-        state = FlowState(message="and the second one?", history=[Message.of("user", "my orders"), Message.of("assistant", "you have three")])
+        state = FlowState(
+            message="and the second one?",
+            history=[Message.of("user", "my orders"), Message.of("assistant", "you have three")],
+        )
         assert state.message_with_history() == (
             "Conversation so far:\nuser: my orders\nassistant: you have three\n\nCurrent user message:\nand the second one?")
 
@@ -127,15 +161,31 @@ class TestThePromptText:
         assert state.message_with_history() == "move my arm\n\nInformation the user gave when asked:\n- Asked: Which arm? Answer: the left one"
 
     def test_with_both_the_history_comes_first_and_the_answers_last(self):
-        state = FlowState(message="m", history=[Message.of("user", "h")], answers=[("q", "a")])
+        state = FlowState(
+            message="m",
+            history=[Message.of("user", "h")],
+            answers=[("q", "a")],
+        )
         text = state.message_with_history()
         assert text.index("Conversation so far") < text.index("Current user message") < text.index("Information the user gave")
 
     def test_the_turns_and_the_answers_as_the_steps_are_told_them(self):
-        state = FlowState(message="m", history=[Message.of("user", "h"), Message.of("assistant", "r")])
+        state = FlowState(
+            message="m",
+            history=[Message.of("user", "h"), Message.of("assistant", "r")],
+        )
         state.add_answer("Which arm?", "left")
-        assert state.history_as_dicts() == [{"role": "user", "content": "h"}, {"role": "assistant", "content": "r"}]
-        assert state.answers_as_dicts() == [{"question": "Which arm?", "answer": "left"}] and state.answers == [("Which arm?", "left")]
+        assert state.history_as_dicts() == [
+            {"role": "user", "content": "h"},
+            {"role": "assistant", "content": "r"},
+        ]
+        assert state.answers_as_dicts() == [{
+            "question": "Which arm?",
+            "answer": "left",
+        }] and state.answers == [(
+            "Which arm?",
+            "left",
+        )]
 
 
 # Stray model markup (a closing parameter tag seen once on Claude) must never reach the reply, which is spoken aloud. The tags are built from pieces so
@@ -145,10 +195,16 @@ END_PARAMETER = "<" + "/parameter>"
 
 class TestTheFinalText:
     def test_it_is_the_expected_outcome_the_last_step_wrote(self):
-        assert FlowState(message="hi", user_goal=UserGoal.of("s", "You have 17 orders.")).final_text() == "You have 17 orders."
+        assert FlowState(
+            message="hi",
+            user_goal=UserGoal.of("s", "You have 17 orders."),
+        ).final_text() == "You have 17 orders."
 
     def test_the_final_text_of_a_flow_has_no_stray_markup(self):
-        state = FlowState(message="hi", user_goal=UserGoal.of("s", "Seventeen orders." + END_PARAMETER))
+        state = FlowState(
+            message="hi",
+            user_goal=UserGoal.of("s", "Seventeen orders." + END_PARAMETER),
+        )
         assert state.final_text() == "Seventeen orders."
 
     def test_the_final_text_is_empty_without_a_goal(self):
@@ -157,39 +213,75 @@ class TestTheFinalText:
 
 def _motion(**changes):
     state = MotionFlowState(message="move my arm")
-    for name, value in changes.items():
-        setattr(state, name, value)
+    for name, field_value in changes.items():
+        setattr(state, name, field_value)
     return state
 
 
 class TestTheResultOfAFlow:
     def test_the_final_text_is_the_default_result(self):
-        result = reply_of_the_state(FlowState(message="hi", user_goal=UserGoal.of("s", "Done.")))
-        assert result == FlowResult(reply="Done.") and result_builder("editor_in_chief") is reply_of_the_state and result_builder(None) is reply_of_the_state
+        state_result = reply_of_the_state(FlowState(
+            message="hi",
+            user_goal=UserGoal.of("s", "Done."),
+        ))
+        assert state_result == FlowResult(reply="Done.") and result_builder("editor_in_chief") is reply_of_the_state and result_builder(None) is reply_of_the_state
 
     def test_identification_only_classifies_and_says_nothing(self):
-        assert nothing_to_say(FlowState(message="hi", user_goal=UserGoal.of("s", "o"))).reply == "" and result_builder("triage_specialist") is nothing_to_say
+        assert nothing_to_say(FlowState(
+            message="hi",
+            user_goal=UserGoal.of("s", "o"),
+        )).reply == "" and result_builder("triage_specialist") is nothing_to_say
 
     def test_a_refusal_is_always_said(self):
         for speak in (True, False):
-            state = _motion(movements=[Movement("left", 90)], motion_rejection="That is too many movements.", spoken_reply="Moving.", speak_movements=speak)
+            state = _motion(
+                movements=[Movement("left", 90)],
+                motion_rejection="That is too many movements.",
+                spoken_reply="Moving.",
+                speak_movements=speak,
+            )
             assert movements_of_the_state(state).reply == "That is too many movements."
 
     def test_a_movement_that_goes_ahead_is_announced_only_when_the_client_wants_it(self):
         moves = [Movement("left", 90)]
-        assert movements_of_the_state(_motion(movements=moves, spoken_reply="Moving.", speak_movements=True)) == FlowResult(reply="Moving.", movements=tuple(moves))
-        assert movements_of_the_state(_motion(movements=moves, spoken_reply="Moving.", speak_movements=False)) == FlowResult(reply="", movements=tuple(moves))
+        assert movements_of_the_state(_motion(
+            movements=moves,
+            spoken_reply="Moving.",
+            speak_movements=True,
+        )) == FlowResult(
+            reply="Moving.",
+            movements=tuple(moves),
+        )
+        assert movements_of_the_state(_motion(
+            movements=moves,
+            spoken_reply="Moving.",
+            speak_movements=False,
+        )) == FlowResult(
+            reply="",
+            movements=tuple(moves),
+        )
 
     def test_when_nothing_moves_and_nothing_was_refused_the_line_of_the_planner_is_said(self):
-        assert movements_of_the_state(_motion(spoken_reply="That was not a movement.", speak_movements=False)).reply == "That was not a movement."
+        assert movements_of_the_state(_motion(
+            spoken_reply="That was not a movement.",
+            speak_movements=False,
+        )).reply == "That was not a movement."
 
     def test_the_gesture_comes_with_no_reply_and_is_marked(self):
         state = ExpressionFlowState(message="hi", reply="hello")
         state.movements = [Movement("left", 30)]
-        assert gesture_of_the_state(state) == FlowResult(reply="", movements=(Movement("left", 30),), gesture=True)
+        assert gesture_of_the_state(state) == FlowResult(
+            reply="",
+            movements=(Movement("left", 30),),
+            gesture=True,
+        )
 
     def test_the_builder_of_each_result_step(self):
-        assert RESULT_BUILDERS == {"triage_specialist": nothing_to_say, "motion_validator": movements_of_the_state, "gesture_builder": gesture_of_the_state}
+        assert RESULT_BUILDERS == {
+            "triage_specialist": nothing_to_say,
+            "motion_validator": movements_of_the_state,
+            "gesture_builder": gesture_of_the_state,
+        }
 
     def test_a_state_of_the_wrong_kind_is_a_wiring_mistake(self):
         with pytest.raises(TypeError, match="needs a MotionFlowState, got FlowState"):
@@ -203,14 +295,23 @@ class TestTheResultOfAFlow:
 
 class TestTheStateAFlowStartsWith:
     def test_a_flow_with_the_motion_planner_starts_a_motion_state_and_one_with_the_emotion_reader_an_expression_state(self):
-        assert STATE_OF_STEP == {"motion_planner": MotionFlowState, "emotion_reader": ExpressionFlowState}
+        assert STATE_OF_STEP == {
+            "motion_planner": MotionFlowState,
+            "emotion_reader": ExpressionFlowState,
+        }
         assert state_class_for(["motion_planner", "motion_validator"]) is MotionFlowState
         assert state_class_for(["emotion_reader", "gesture_builder"]) is ExpressionFlowState
 
     def test_any_other_flow_starts_the_shared_state(self):
-        assert state_class_for(["draft_writer", "editor_in_chief"]) is FlowState and state_class_for([]) is FlowState
+        assert state_class_for([
+            "draft_writer",
+            "editor_in_chief",
+        ]) is FlowState and state_class_for([]) is FlowState
 
     def test_the_new_state_has_the_message_and_the_earlier_turns(self):
         history = [Message.of("user", "hi")]
         state = new_state(["motion_planner"], "move my arm", history)
-        assert isinstance(state, MotionFlowState) and state.message == "move my arm" and state.history == history
+        assert isinstance(
+            state,
+            MotionFlowState,
+        ) and state.message == "move my arm" and state.history == history

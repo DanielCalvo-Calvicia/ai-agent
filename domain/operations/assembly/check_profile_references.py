@@ -46,7 +46,11 @@ def check_profile_references(
         problems = []
 
         # ---- the flow it runs -------------------------------------------------------------------------------------------------------
-        flow: Optional[Flow] = profile.own_flow if profile.has_own_steps else flows.get(profile.flow.value)
+        flow: Optional[Flow]
+        if profile.has_own_steps:
+            flow = profile.own_flow
+        else:
+            flow = flows.get(profile.flow.value)
         if profile.has_own_steps:
             for index, ref in enumerate(profile.own_flow.steps):
                 step = steps.get(ref.step.value)
@@ -100,7 +104,10 @@ def check_profile_references(
                     problems.append(f"{where}: {step_name!r} is not a step of the flow this profile runs")
 
         # ---- inputs, initial state, tools ---------------------------------------------------------------------------------------------
-        for which, names in (("inputs.requires", profile.inputs.required_names), ("inputs.accepts", profile.inputs.accepted_names)):
+        for which, names in (
+            ("inputs.requires", profile.inputs.required_names),
+            ("inputs.accepts", profile.inputs.accepted_names),
+        ):
             for field_name in names:
                 if field_name not in fields:
                     problems.append(f"{which}: {field_name!r} is not a field of config/state_fields.json")
@@ -111,8 +118,14 @@ def check_profile_references(
 
         # ---- the data flow -----------------------------------------------------------------------------------------------------------
         if flow is not None:
-            problems += check_data_flow(flow_name if not profile.has_own_steps else "steps", flow, steps, profile.inputs.required_names,
-                                        profile.initial_state, always)
+            problems += check_data_flow(
+                flow_name if not profile.has_own_steps else "steps",
+                flow,
+                steps,
+                profile.inputs.required_names,
+                profile.initial_state,
+                always,
+            )
 
         for problem in problems:
             report = report.with_problem(key, problem)

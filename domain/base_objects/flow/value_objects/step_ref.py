@@ -9,6 +9,9 @@ from domain.base_objects.step.value_objects.step_name import StepName
 STEP_REF_KEYS = ("step", "pause_if", "retry_on_status", "tools")
 
 
+# Used by: `StepBuilder`, `Flow`, `Profile`; the tests also use it.
+# Path: application/engine/steps/step_builder.py, domain/base_objects/flow/flow.py, domain/base_objects/profile/profile.py
+# Used for: One entry of the `steps` of a flow file: which step runs at this place, and the rules of the place.
 @dataclass(frozen=True)
 class StepRef:
     """One entry of the `steps` of a flow file: which step runs at this place, and the rules of the place.
@@ -28,17 +31,26 @@ class StepRef:
     @classmethod
     def from_entry(cls, entry: Union[str, Mapping[str, Any]]) -> "StepRef":
         """From an entry of `steps`: a text is a step with no rules, an object has `step` and, optionally, the rules."""
-        item = {"step": entry} if isinstance(entry, str) else entry
-        if not isinstance(item, Mapping):
+        if isinstance(entry, str):
+            entry_object = {"step": entry}
+        else:
+            entry_object = entry
+        if not isinstance(entry_object, Mapping):
             raise InvalidValue(f"a step of a flow is a name or an object, not {entry!r}")
-        unknown = [key for key in item if key not in STEP_REF_KEYS]
+        unknown = [key for key in entry_object if key not in STEP_REF_KEYS]
         if unknown:
             raise InvalidValue(f"a step of a flow has the key {unknown[0]!r}, which is not one of: {', '.join(STEP_REF_KEYS)}")
+        pause_if = None
+        if entry_object.get("pause_if") is not None:
+            pause_if = PauseConditionName.of(entry_object["pause_if"])
+        tools = None
+        if entry_object.get("tools") is not None:
+            tools = ToolLimit.from_value(entry_object["tools"])
         return cls(
-            step=StepName(item.get("step")),
-            pause_if=PauseConditionName.of(item["pause_if"]) if item.get("pause_if") is not None else None,
-            retry_on_status=item.get("retry_on_status", False),
-            tools=ToolLimit.from_value(item["tools"]) if item.get("tools") is not None else None,
+            step=StepName(entry_object.get("step")),
+            pause_if=pause_if,
+            retry_on_status=entry_object.get("retry_on_status", False),
+            tools=tools,
         )
 
     def to_entry(self) -> Dict[str, Any]:

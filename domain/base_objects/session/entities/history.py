@@ -7,6 +7,9 @@ from domain.base_objects.session.value_objects.history_entry import HistoryEntry
 from domain.base_objects.session.value_objects.history_limit import HistoryLimit
 
 
+# Used by: `Session`; the tests also use it.
+# Path: domain/base_objects/session/session.py
+# Used for: What a session remembers: one HistoryEntry per request, oldest first.
 @dataclass
 class History:
     """What a session remembers: one HistoryEntry per request, oldest first. It keeps only the last `limit` requests.
@@ -23,4 +26,7 @@ class History:
 
     def messages(self) -> List[Message]:
         """The entries as messages for the steps: a NEW list each time, so a step cannot change what the session remembers."""
-        return [message for entry in self.entries for message in entry.messages()]
+        all_messages: List[Message] = []
+        for entry in self.entries:
+            all_messages.extend(entry.messages())
+        return all_messages

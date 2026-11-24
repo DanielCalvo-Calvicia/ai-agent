@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.text_list import TextList
 
 
+# Used by: `NextStep`; the tests also use it.
+# Path: domain/base_objects/llm/response/next_step/next_step.py
+# Used for: the field `next_step.requested_user_input` of the answer schema the models write.
 class RequestedUserInput(TextList):
     """schema: next_step.requested_user_input. What to ask the user when the status is `awaiting_user_input`: at least one item."""
     label = "Requested user input"

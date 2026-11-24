@@ -5,6 +5,9 @@ from domain.base_objects.user.value_objects.email import Email
 from domain.base_objects.user.value_objects.username import Username
 
 
+# Used by: `Session`; the tests also use it.
+# Path: domain/base_objects/session/session.py
+# Used for: Who is talking to the robot: a username and, when the client gave one, an email address.
 @dataclass(frozen=True)
 class User:
     """Who is talking to the robot: a username and, when the client gave one, an email address.
@@ -17,4 +20,7 @@ class User:
     @classmethod
     def of(cls, username: str, email: Optional[str] = None) -> "User":
         """A user from the plain values a request carries. A blank email counts as no email."""
-        return cls(Username(username), Email(email) if email and email.strip() else None)
+        return cls(
+            Username(username),
+            Email(email) if email and email.strip() else None,
+        )

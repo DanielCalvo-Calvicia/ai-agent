@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.value_enum import ValueEnum
 
 
+# Used by: `ToolCallRecord`, `MCPToolExecutor`; the tests also use it.
+# Path: domain/base_objects/mcp/value_objects/tool_call_record.py, infrastructure/outbound/mcp/execution/tool_executor.py
+# Used for: How a tool call ended.
 class ToolOutcome(ValueEnum):
     """How a tool call ended. A tool error is read from `error (<kind>): ...` (`input`, `not_found`, `retry_later`, `source_problem`, `internal`);
     `timeout` and `transport` are the call that did not finish or reach the server. The `job_*` ones are the end of an answer that held a job

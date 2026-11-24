@@ -33,7 +33,11 @@ def movements_of_the_state(state: FlowState) -> FlowResult:
 def gesture_of_the_state(state: FlowState) -> FlowResult:
     """The gesture. The reply is not this flow's: the client keeps the one the answering profile wrote."""
     state = ExpressionFlowState.cast(state)
-    return FlowResult(reply="", movements=tuple(state.movements), gesture=True)
+    return FlowResult(
+        reply="",
+        movements=tuple(state.movements),
+        gesture=True,
+    )
 
 
 # The builder of a flow is the one of its `result_from` step; a step that is not here gives the final text.

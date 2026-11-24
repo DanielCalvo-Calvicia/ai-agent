@@ -18,14 +18,30 @@ EXPECTED = {
     "llm/_shared/intent": {"primary_intent", "secondary_intents", "confidence"},
     "llm/response/user_goal": {"summary", "expected_outcome"},
     "llm/response/task_category": {"task_domain", "task_type", "task_complexity"},
-    "llm/response/action": {"action_id", "action_description", "action_type", "dependencies", "required_inputs",
-                            "mcp_context", "mcp_server_id", "mcp_tool_name", "mcp_parameters", "action_output",
-                            "action_error"},
+    "llm/response/action": {
+        "action_id",
+        "action_description",
+        "action_type",
+        "dependencies",
+        "required_inputs",
+        "mcp_context",
+        "mcp_server_id",
+        "mcp_tool_name",
+        "mcp_parameters",
+        "action_output",
+        "action_error",
+    },
     "llm/response/missing_information": {"missing_field", "why_needed", "blocking"},
     "llm/response/constraints": {"output_format", "language", "tone", "length"},
     "llm/response/safety_and_validation": {"sensitive", "requires_confirmation"},
-    "llm/response/next_step": {"ready_to_execute", "next_step_status", "recommended_action", "blocking_reason",
-                               "requested_user_input", "retry_action_id"},
+    "llm/response/next_step": {
+        "ready_to_execute",
+        "next_step_status",
+        "recommended_action",
+        "blocking_reason",
+        "requested_user_input",
+        "retry_action_id",
+    },
     "llm/response/mcp_routing": {"required_servers"},
 }
 
@@ -50,18 +66,28 @@ def test_subactions_is_a_field_of_action_not_a_file(schema):
 
 
 def test_the_real_domain_has_one_value_object_per_schema_property(schema):
-    assert schema_violations(real_tree(), schema) == []
+    assert schema_violations(
+        real_tree(),
+        schema,
+    ) == []
 
 
 def _tree(folder, names):
-    files = nested_object(f"base_objects/{folder}", folder.rsplit("/", 1)[1], "Thing")
+    files = nested_object(
+        f"base_objects/{folder}",
+        folder.rsplit("/", 1)[1],
+        "Thing",
+    )
     for name in names:
         files[f"base_objects/{folder}/value_objects/{name}.py"] = "class Value:\n    pass\n"
     return build_tree(files)
 
 
 def test_an_object_that_is_not_written_yet_is_skipped(schema):
-    assert schema_violations(build_tree({}), schema) == []
+    assert schema_violations(
+        build_tree({}),
+        schema,
+    ) == []
 
 
 def test_a_complete_object_passes(schema):
@@ -123,6 +149,9 @@ def test_a_new_root_property_is_found(schema):
 
 def test_a_new_nested_object_must_be_mapped(schema):
     changed = copy.deepcopy(schema)
-    changed["properties"]["intent"]["properties"]["extra"] = {"type": "object", "properties": {"a": {"type": "string"}}}
+    changed["properties"]["intent"]["properties"]["extra"] = {
+        "type": "object",
+        "properties": {"a": {"type": "string"}},
+    }
     with pytest.raises(AssertionError, match="no entry in NESTED"):
         expected_value_objects(changed)

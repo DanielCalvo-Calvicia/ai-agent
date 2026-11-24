@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.value_enum import ValueEnum
 
 
+# Used by: `Constraints`; the tests also use it.
+# Path: domain/base_objects/llm/response/constraints/constraints.py
+# Used for: the field `constraints.format` of the answer schema the models write.
 class OutputFormat(ValueEnum):
     """schema: constraints.format. The structure the final output must have."""
     JSON = "json"

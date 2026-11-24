@@ -74,7 +74,10 @@ def refused(make, *args, **kwargs):
 # ---------------------------------------------------------------------------------------------------------------------
 class TestT0903:
     def test_01_a_primary_intent_is_one_of_the_six_of_the_schema(self):
-        refused(PrimaryIntent.of, "x")                       # the old Intent took any non-empty text
+        refused(
+            PrimaryIntent.of,
+            "x",
+        )                       # the old Intent took any non-empty text
 
     def test_02_a_username_is_not_blank(self):
         refused(Username, "  ")
@@ -87,7 +90,10 @@ class TestT0903:
         refused(TokensUsage, -1, 0, 0)
         refused(TokensUsage, 1.5, 0, 0)
         refused(CostUsd, -0.01)
-        refused(CostUsd, float("inf"))
+        refused(
+            CostUsd,
+            float("inf"),
+        )
 
     def test_05_a_speech_rate_and_the_movement_limits_are_above_zero(self):
         refused(SpeechRate, 0)
@@ -95,7 +101,10 @@ class TestT0903:
         refused(MovementLimits, max_total_rotation=-1)
 
     def test_06_the_pause_before_a_movement_of_a_gesture_is_not_negative(self):
-        refused(Gesture, (Movement("left", 10, "forward", -0.5),))
+        refused(
+            Gesture,
+            (Movement("left", 10, "forward", -0.5),),
+        )
 
     def test_07_a_prompt_reference_override_prompt_and_schema_reference_are_not_blank(self):
         refused(PromptRef, text="  ")
@@ -116,10 +125,21 @@ class TestT0904:
         refused(ActionType.of, "cognitive_task")
 
     def test_02_constraints_follow_the_schema(self):
-        refused(Constraints.of, "plain_text", "en", "informal", "short")        # the old code took `informal`, refused `technical`, took any length
+        refused(
+            Constraints.of,
+            "plain_text",
+            "en",
+            "informal",
+            "short",
+        )        # the old code took `informal`, refused `technical`, took any length
         refused(Constraints.of, "plain_text", "en", "formal", "huge")
         refused(Constraints.of, "plain_text", "", "formal", "short")
-        assert Constraints.of("plain_text", "any language at all", "technical", "long").tone.value == "technical"
+        assert Constraints.of(
+            "plain_text",
+            "any language at all",
+            "technical",
+            "long",
+        ).tone.value == "technical"
 
     def test_03_a_text_that_is_only_blanks_is_refused_where_the_old_code_let_it_through(self):
         refused(Summary, "   ")
@@ -134,7 +154,12 @@ class TestT0904:
         refused(Dependencies, ("1", " "))
         refused(RequestedUserInput, ("",))
         refused(RequiredServers, ("a", ""))
-        refused(Action.of, "1", "d", dependencies="abc")                  # a text is not split into letters
+        refused(
+            Action.of,
+            "1",
+            "d",
+            dependencies="abc",
+        )                  # a text is not split into letters
 
     def test_06_max_tokens_is_one_or_more_and_temperature_and_top_p_refuse_what_is_not_a_number(self):
         refused(MaxTokens, 0)
@@ -150,9 +175,18 @@ class TestT0904:
 
     def test_08_an_action_has_at_most_ten_subactions(self):
         parent = Action.of("1", "d")
-        ten = {f"1.{i}": Action.of(f"1.{i}", "d") for i in range(10)}
-        assert len(Action(id=parent.id, description=parent.description, subactions=ten).subactions) == 10
-        refused(Action, id=parent.id, description=parent.description, subactions={**ten, "1.10": Action.of("1.10", "d")})
+        ten = {f"1.{position}": Action.of(f"1.{position}", "d") for position in range(10)}
+        assert len(Action(
+            id=parent.id,
+            description=parent.description,
+            subactions=ten,
+        ).subactions) == 10
+        refused(
+            Action,
+            id=parent.id,
+            description=parent.description,
+            subactions={**ten, "1.10": Action.of("1.10", "d")},
+        )
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -163,10 +197,18 @@ class TestT0905:
         refused(FallbackList.of, [LITE, LITE])
 
     def test_02_a_server_has_only_known_keys_and_a_network_server_needs_its_address(self):
-        refused(McpServer.from_dict, "s", {"type": "streamable_http", "url": "http://x", "allowed_tool": ["a"]})      # a typo used to do nothing
+        refused(
+            McpServer.from_dict,
+            "s",
+            {"type": "streamable_http", "url": "http://x", "allowed_tool": ["a"]},
+        )      # a typo used to do nothing
         refused(McpServer.from_dict, "s", {"type": "streamable_http"})
         refused(McpServer.from_dict, "s", {"type": "stdio"})
-        refused(McpServer.from_dict, "s", {"type": "streamable_http", "url": "http://x", "allowed_tools": "customer_orders"})
+        refused(
+            McpServer.from_dict,
+            "s",
+            {"type": "streamable_http", "url": "http://x", "allowed_tools": "customer_orders"},
+        )
 
     def test_03_a_price_list_entry_needs_an_id_and_two_numbers_of_zero_or_more(self):
         refused(PriceList.from_dict, {"models": [{"id": "m", "input": "1"}]})
@@ -187,16 +229,37 @@ class TestT0905:
 # T-09.6: step and flow
 # ---------------------------------------------------------------------------------------------------------------------
 LLM_STEP = {
-    "name": "writer", "kind": "llm", "legacy_id": 99, "group": "common", "prompt": {"file": "prompts/x.txt"}, "default_models": [LITE],
-    "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9}, "format_name": "f",
-    "answer": {"required": ["user_goal"], "pieces": [{"name": "user_goal", "file": "general/user_goal/user_goal.schema.json", "key": "user_goal"}]},
-    "reads": ["message"], "writes": ["user_goal"],
+    "name": "writer",
+    "kind": "llm",
+    "legacy_id": 99,
+    "group": "common",
+    "prompt": {"file": "prompts/x.txt"},
+    "default_models": [LITE],
+    "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
+    "format_name": "f",
+    "answer": {
+        "required": ["user_goal"],
+        "pieces": [{
+            "name": "user_goal",
+            "file": "general/user_goal/user_goal.schema.json",
+            "key": "user_goal",
+        }],
+    },
+    "reads": ["message"],
+    "writes": ["user_goal"],
 }
 
 
 class TestT0906:
     def test_01_a_flow_with_a_step_that_can_ask_needs_both_hooks(self):
-        refused(Flow.from_dict, {"name": "f", "steps": [{"step": "a", "pause_if": "needs_user_input"}], "result_from": "a"})
+        refused(
+            Flow.from_dict,
+            {
+                "name": "f",
+                "steps": [{"step": "a", "pause_if": "needs_user_input"}],
+                "result_from": "a",
+            },
+        )
 
     def test_02_a_flow_does_not_list_a_step_twice_and_has_a_result_that_is_one_of_its_steps(self):
         refused(Flow.from_dict, {"name": "f", "steps": ["a", "a"], "result_from": "a"})
@@ -204,9 +267,38 @@ class TestT0906:
         refused(Flow.from_dict, {"name": "f", "steps": [], "result_from": "a"})
 
     def test_03_a_code_step_has_no_model_and_no_prompt_and_an_llm_step_has_both(self):
-        refused(Step.from_dict, {"name": "c", "kind": "code", "legacy_id": 1, "group": "fast", "function": "f", "reads": [], "writes": [], "prompt": {"file": "prompts/x.txt"}})
-        refused(Step.from_dict, {"name": "c", "kind": "code", "legacy_id": 1, "group": "fast", "reads": [], "writes": []})
-        refused(Step.from_dict, {key: value for key, value in LLM_STEP.items() if key != "prompt"})
+        refused(
+            Step.from_dict,
+            {
+                "name": "c",
+                "kind": "code",
+                "legacy_id": 1,
+                "group": "fast",
+                "function": "f",
+                "reads": [],
+                "writes": [],
+                "prompt": {"file": "prompts/x.txt"},
+            },
+        )
+        refused(
+            Step.from_dict,
+            {
+                "name": "c",
+                "kind": "code",
+                "legacy_id": 1,
+                "group": "fast",
+                "reads": [],
+                "writes": [],
+            },
+        )
+        step_without_prompt = {}
+        for key, field_value in LLM_STEP.items():
+            if key != "prompt":
+                step_without_prompt[key] = field_value
+        refused(
+            Step.from_dict,
+            step_without_prompt,
+        )
 
     def test_04_an_unknown_key_is_refused_in_a_flow_a_step_and_a_step_reference(self):
         refused(Flow.from_dict, {"name": "f", "steps": ["a"], "result_from": "a", "surprise": 1})
@@ -217,12 +309,18 @@ class TestT0906:
         refused(Step.from_dict, {**LLM_STEP, "reads": ["message", "message"]})
         refused(Step.from_dict, {**LLM_STEP, "writes": ["user_goal", "user_goal"]})
         piece = LLM_STEP["answer"]["pieces"][0]
-        refused(Step.from_dict, {**LLM_STEP, "answer": {"required": ["user_goal"], "pieces": [piece, piece]}})
+        refused(
+            Step.from_dict,
+            {**LLM_STEP, "answer": {"required": ["user_goal"], "pieces": [piece, piece]}},
+        )
 
     def test_06_a_legacy_id_is_a_whole_number_of_one_or_more_and_models_are_a_list_or_a_set_name(self):
         refused(Step.from_dict, {**LLM_STEP, "legacy_id": 0})
         refused(Step.from_dict, {**LLM_STEP, "legacy_id": True})
-        refused(Flow.from_dict, {"name": "f", "steps": ["a"], "result_from": "a", "models": {"default": [LITE]}})
+        refused(
+            Flow.from_dict,
+            {"name": "f", "steps": ["a"], "result_from": "a", "models": {"default": [LITE]}},
+        )
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -233,12 +331,19 @@ class TestT0907:
         refused(ProfileName, "Special")
         refused(ProfileName, "my-profile")
         refused(ProfileName, "chat\n")
-        refused(Profile.from_dict, {"name": "other", "flow": "special", "token_sha256": TOKEN}, "mine")          # the file and the name inside must agree
+        refused(
+            Profile.from_dict,
+            {"name": "other", "flow": "special", "token_sha256": TOKEN},
+            "mine",
+        )          # the file and the name inside must agree
 
     def test_02_the_tools_of_a_level_are_an_object_with_only_servers_and_tools(self):
         refused(ToolLimit.from_value, "dynamics")
         refused(ToolLimit.from_value, ["a"])
-        refused(Flow.from_dict, {"name": "f", "steps": ["a"], "result_from": "a", "tools": "dynamics"})       # T-09.6 read these as "no limit"
+        refused(
+            Flow.from_dict,
+            {"name": "f", "steps": ["a"], "result_from": "a", "tools": "dynamics"},
+        )       # T-09.6 read these as "no limit"
         refused(Step.from_dict, {**LLM_STEP, "tools": ["a"]})
         refused(StepRef.from_entry, {"step": "a", "tools": "s"})
 
@@ -248,14 +353,26 @@ class TestT0907:
         refused(Profile.from_dict, {**base, "inputs": {"requires": ["a", "a"]}}, "mine")
         refused(Profile.from_dict, {**base, "settings": {"history": 3}}, "mine")
         refused(Profile.from_dict, {**base, "overrides": {"w": {"surprise": 1}}}, "mine")
-        refused(Profile.from_dict, {**base, "flows": {"special": {"steps": {"w": {"tools": {}}}}}}, "mine")
+        refused(
+            Profile.from_dict,
+            {**base, "flows": {"special": {"steps": {"w": {"tools": {}}}}}},
+            "mine",
+        )
 
     def test_04_tested_is_a_real_day_and_a_token_hash_is_exactly_64_lower_case_hex_characters(self):
         refused(TestedOn, "2025-02-29")
         refused(TestedOn, "2026-11-17\n")
         refused(Sha256Hex, TOKEN + "\n")
-        refused(Profile.from_dict, {"name": "mine", "flow": "special", "token_sha256": "short"}, "mine")
-        refused(Profile.from_dict, {"name": "mine", "flow": "special"}, "mine")                                     # only `default` has no token
+        refused(
+            Profile.from_dict,
+            {"name": "mine", "flow": "special", "token_sha256": "short"},
+            "mine",
+        )
+        refused(
+            Profile.from_dict,
+            {"name": "mine", "flow": "special"},
+            "mine",
+        )                                     # only `default` has no token
 
     def test_05_settings_are_whole_numbers_of_zero_or_more(self):
         refused(ProfileSettings, history_turns=-1)
@@ -287,26 +404,76 @@ class TestT0908:
 # ---------------------------------------------------------------------------------------------------------------------
 class TestT0909:
     def test_01_a_flow_cannot_list_a_step_that_runs_once_per_action(self):
-        worker = Step.from_dict({"name": "worker", "kind": "llm_per_action", "legacy_id": 98, "group": "special", "prompt": {"file": "prompts/x.txt"},
-                                 "default_models": [LITE], "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9}, "format_name": "f",
-                                 "for_each": "actions", "answer": {"schema_file": "general/actions/actions.schema.json"}, "reads": ["actions"], "writes": ["actions"]})
-        report = check_step_names({"worker": worker}, {"main": Flow.from_dict({"name": "main", "steps": ["worker"], "result_from": "worker"})}, {}, ["actions"])
+        worker = Step.from_dict({
+            "name": "worker",
+            "kind": "llm_per_action",
+            "legacy_id": 98,
+            "group": "special",
+            "prompt": {"file": "prompts/x.txt"},
+            "default_models": [LITE],
+            "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
+            "format_name": "f",
+            "for_each": "actions",
+            "answer": {"schema_file": "general/actions/actions.schema.json"},
+            "reads": ["actions"],
+            "writes": ["actions"],
+        })
+        report = check_step_names(
+            {"worker": worker},
+            {"main": Flow.from_dict({
+                "name": "main",
+                "steps": ["worker"],
+                "result_from": "worker",
+            })},
+            {},
+            ["actions"],
+        )
         assert any("runs once per action" in message for message in report.all_problems())
 
     def test_02_a_flow_change_of_a_profile_names_a_flow_that_exists(self):
         from domain.operations.assembly.check_profile_references import check_profile_references
         flow = Flow.from_dict({"name": "main", "steps": ["writer"], "result_from": "writer"})
-        profile = Profile.from_dict({"name": "mine", "flow": "main", "token_sha256": TOKEN, "flows": {"ghost": {"models": [LITE]}}}, "mine")
-        report = check_profile_references({"mine": profile}, {"main": flow}, {"writer": Step.from_dict(LLM_STEP)}, {}, {"message": {"always": True}, "user_goal": {}})
+        profile = Profile.from_dict(
+            {
+                "name": "mine",
+                "flow": "main",
+                "token_sha256": TOKEN,
+                "flows": {"ghost": {"models": [LITE]}},
+            },
+            "mine",
+        )
+        report = check_profile_references(
+            {"mine": profile},
+            {"main": flow},
+            {"writer": Step.from_dict(LLM_STEP)},
+            {},
+            {"message": {"always": True}, "user_goal": {}},
+        )
         assert any(message.startswith("flows.ghost: unknown flow") for message in report.problems_of(ProblemKey.of("profiles/mine")))
 
     def test_03_a_model_set_cannot_name_a_code_step(self):
-        code = Step.from_dict({"name": "caller", "kind": "code", "legacy_id": 97, "group": "fast", "function": "f", "reads": [], "writes": []})
-        report = check_step_names({"caller": code}, {}, {"s": ModelSet.from_dict({"default": [LITE], "caller": [LITE]}, "s")}, [])
+        code = Step.from_dict({
+            "name": "caller",
+            "kind": "code",
+            "legacy_id": 97,
+            "group": "fast",
+            "function": "f",
+            "reads": [],
+            "writes": [],
+        })
+        report = check_step_names(
+            {"caller": code},
+            {},
+            {"s": ModelSet.from_dict({"default": [LITE], "caller": [LITE]}, "s")},
+            [],
+        )
         assert any("has no model: it is plain code" in message for message in report.all_problems())
 
     def test_04_a_model_set_that_does_not_exist_is_a_config_error_that_says_where(self):
-        profile = Profile.from_dict({"name": "mine", "flow": "main", "token_sha256": TOKEN, "models": "ghost"}, "mine")
+        profile = Profile.from_dict(
+            {"name": "mine", "flow": "main", "token_sha256": TOKEN, "models": "ghost"},
+            "mine",
+        )
         with pytest.raises(ConfigError, match="models: unknown model set 'ghost'"):
             resolve_models(profile, "main", "writer", {})
 

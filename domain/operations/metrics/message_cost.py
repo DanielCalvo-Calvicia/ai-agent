@@ -6,5 +6,8 @@ from domain.base_objects.llm._shared.value_objects.request_record import Request
 
 def message_cost(records: Iterable[RequestRecord]) -> Optional[CostUsd]:
     """The cost in US dollars of the calls that have a price; None when no call has one (not zero: unknown)."""
-    costs = [float(record.cost_usd) for record in records if record.cost_usd is not None]
+    costs = []
+    for record in records:
+        if record.cost_usd is not None:
+            costs.append(float(record.cost_usd))
     return CostUsd(sum(costs)) if costs else None

@@ -20,10 +20,10 @@ def _action(id="a1", **changes):
 
 
 def _plain(id, subs=None):
-    data = {"id": id, "description": "d", "action_type": "analysis"}
+    action_dictionary = {"id": id, "description": "d", "action_type": "analysis"}
     if subs is not None:
-        data["subactions"] = subs
-    return data
+        action_dictionary["subactions"] = subs
+    return action_dictionary
 
 
 class TestHowItIsMade:
@@ -34,14 +34,25 @@ class TestHowItIsMade:
         assert action.required_inputs is None and action.output is None and action.error is None and action.subactions is None
 
     def test_every_part_can_be_given(self):
-        action = _action(action_type="mcp_tool_call", server_id="dynamics", tool_name="customer_card", parameters={"customer": "CL-1"},
-                         dependencies=["a0"], required_inputs=["customer"], output="done", error="failed")
+        action = _action(
+            action_type="mcp_tool_call",
+            server_id="dynamics",
+            tool_name="customer_card",
+            parameters={"customer": "CL-1"},
+            dependencies=["a0"],
+            required_inputs=["customer"],
+            output="done",
+            error="failed",
+        )
         assert action.action_type is ActionType.MCP_TOOL_CALL
         assert action.mcp_context.tool_name.value == "customer_card" and action.mcp_context.parameters.value == {"customer": "CL-1"}
         assert action.dependencies.values == ("a0",) and action.required_inputs.values == ("customer",)
         assert action.output.value == "done" and action.error.value == "failed"
 
-    @pytest.mark.parametrize("id, description", [("", "d"), ("  ", "d"), ("a", ""), ("a", "  "), (None, "d"), ("a", None)])
+    @pytest.mark.parametrize(
+        "id, description",
+        [("", "d"), ("  ", "d"), ("a", ""), ("a", "  "), (None, "d"), ("a", None)],
+    )
     def test_a_blank_id_or_description_is_refused(self, id, description):
         with pytest.raises(InvalidValue):
             Action.of(id, description)
@@ -55,17 +66,24 @@ class TestHowItIsMade:
         assert action.action_type is None and action.dependencies is None and action.required_inputs is None
         assert action.output is None and action.error is None
 
-    @pytest.mark.parametrize("parts", [
-        {"server_id": "s", "tool_name": "t"},                                   # no arguments
-        {"server_id": "s", "tool_name": "t", "parameters": {}},
-        {"server_id": "s", "parameters": {"a": 1}},                             # no tool
-        {"tool_name": "t", "parameters": {"a": 1}},                             # no server
-    ])
+    @pytest.mark.parametrize(
+        "parts",
+        [
+            {"server_id": "s", "tool_name": "t"},  # no arguments
+            {"server_id": "s", "tool_name": "t", "parameters": {}},
+            {"server_id": "s", "parameters": {"a": 1}},  # no tool
+            {"tool_name": "t", "parameters": {"a": 1}},  # no server
+        ],
+    )
     def test_the_mcp_context_is_built_only_when_the_server_the_tool_and_the_arguments_are_all_given(self, parts):
         assert _action(**parts).mcp_context is None
 
     def test_the_names_of_the_mcp_context_lose_the_blanks_at_their_ends(self):
-        context = _action(server_id=" dynamics ", tool_name="\tcustomer_card\n", parameters={"a": 1}).mcp_context
+        context = _action(
+            server_id=" dynamics ",
+            tool_name="\tcustomer_card\n",
+            parameters={"a": 1},
+        ).mcp_context
         assert (context.server_id.value, context.tool_name.value) == ("dynamics", "customer_card")
 
     @pytest.mark.parametrize("name", ["dependencies", "required_inputs"])
@@ -84,7 +102,10 @@ class TestHowItIsMade:
 
 class TestIdentity:
     def test_two_actions_with_the_same_id_are_the_same_action(self):
-        assert _action("a1") == Action.of("a1", "another description") and hash(_action("a1")) == hash(_action("a1"))
+        assert _action("a1") == Action.of(
+            "a1",
+            "another description",
+        ) and hash(_action("a1")) == hash(_action("a1"))
 
     def test_two_with_another_id_are_not(self):
         assert _action("a1") != _action("a2") and _action("a1") != "a1"
@@ -152,13 +173,30 @@ class TestSubactions:
         assert schema["$defs"]["action"]["properties"]["subactions"]["maxItems"] == MAX_SUBACTIONS == 10
 
     def test_ten_subactions_are_accepted_and_eleven_are_refused(self):
-        subs = {f"1.{i}": _action(f"1.{i}") for i in range(1, 12)}
-        assert len(Action(id=_action().id, description=_action().description, subactions=dict(list(subs.items())[:10])).subactions) == 10
+        subs = {f"1.{subaction_number}": _action(f"1.{subaction_number}") for subaction_number in range(
+            1,
+            12,
+        )}
+        assert len(Action(
+            id=_action().id,
+            description=_action().description,
+            subactions=dict(list(subs.items())[:10]),
+        ).subactions) == 10
         with pytest.raises(InvalidValue, match="at most 10 subactions"):
-            Action(id=_action().id, description=_action().description, subactions=subs)
+            Action(
+                id=_action().id,
+                description=_action().description,
+                subactions=subs,
+            )
 
     def test_nested_subactions_are_kept_at_every_level_by_id(self):
-        top = Action.from_dict(_plain("1", [_plain("1.1", [_plain("1.1.1")])]))
+        top = Action.from_dict(_plain(
+            "1",
+            [_plain(
+                "1.1",
+                [_plain("1.1.1")],
+            )],
+        ))
         child = top.subactions["1.1"]
         assert list(top.subactions) == ["1.1"] and list(child.subactions) == ["1.1.1"]
 
@@ -167,35 +205,60 @@ class TestSubactions:
         assert Action.from_dict(_plain("1", [])).subactions is None
 
     def test_at_most_ten_subactions_are_read_the_first_ones(self):
-        subs = [_plain(f"1.{i}") for i in range(1, 15)]
+        subs = [_plain(f"1.{subaction_number}") for subaction_number in range(1, 15)]
         top = Action.from_dict(_plain("1", subs))
-        assert list(top.subactions) == [f"1.{i}" for i in range(1, 11)]
+        assert list(top.subactions) == [f"1.{subaction_number}" for subaction_number in range(
+            1,
+            11,
+        )]
 
     def test_two_subactions_with_the_same_id_are_one(self):
-        top = Action.from_dict(_plain("1", [_plain("1.1"), _plain("1.1")]))
+        top = Action.from_dict(_plain(
+            "1",
+            [_plain("1.1"), _plain("1.1")],
+        ))
         assert list(top.subactions) == ["1.1"]
 
 
 class TestHowItIsRead:
     def test_actions_with_and_without_an_mcp_context(self):
         first = Action.from_dict({"id": "a1", "description": "d", "action_type": "analysis"})
-        second = Action.from_dict({"id": "a2", "description": "d", "action_type": "mcp_tool_call", "dependencies": ["a1"],
-                                   "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": {"x": 1}}})
+        second = Action.from_dict({
+            "id": "a2",
+            "description": "d",
+            "action_type": "mcp_tool_call",
+            "dependencies": ["a1"],
+            "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": {"x": 1}},
+        })
         assert first.mcp_context is None
         assert second.dependencies.values == ("a1",) and second.mcp_context.tool_name.value == "t"
 
     def test_a_null_mcp_context_is_read_as_none(self):
-        assert Action.from_dict({"id": "a1", "description": "d", "mcp_context": None}).mcp_context is None
+        assert Action.from_dict({
+            "id": "a1",
+            "description": "d",
+            "mcp_context": None,
+        }).mcp_context is None
 
     def test_the_arguments_may_be_an_object_or_a_text_that_holds_one(self):
         base = {"id": "a1", "description": "d", "action_type": "mcp_tool_call"}
-        as_object = Action.from_dict({**base, "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": {"a": 1}}})
-        as_text = Action.from_dict({**base, "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": '{"a": 1}'}})
+        as_object = Action.from_dict({
+            **base,
+            "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": {"a": 1}},
+        })
+        as_text = Action.from_dict({
+            **base,
+            "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": '{"a": 1}'},
+        })
         assert as_object.mcp_context == as_text.mcp_context
 
     @pytest.mark.parametrize("parameters", ["not json", "[1, 2]", "3", "", None, 5])
     def test_arguments_that_are_not_an_object_are_no_arguments_so_there_is_no_context(self, parameters):
-        action = Action.from_dict({"id": "a1", "description": "d", "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": parameters}})
+        action = Action.from_dict({
+            "id": "a1",
+            "description": "d",
+            "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": parameters},
+        })
         assert action.mcp_context is None
 
     def test_a_missing_id_is_refused(self):
@@ -219,15 +282,38 @@ class TestHowItIsRead:
 
 
 class TestHowItIsWritten:
-    FULL = {"id": "a1", "description": "d", "action_type": "mcp_tool_call", "dependencies": ["a0"], "required_inputs": ["c"],
-            "output": "o", "error": "e", "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": {"x": 1}},
-            "subactions": [{"id": "a1.1", "description": "sub", "action_type": "analysis", "dependencies": [], "required_inputs": [],
-                            "output": "", "error": "", "mcp_context": {"server_id": "", "tool_name": "", "parameters": {}}}]}
+    FULL = {
+        "id": "a1",
+        "description": "d",
+        "action_type": "mcp_tool_call",
+        "dependencies": ["a0"],
+        "required_inputs": ["c"],
+        "output": "o",
+        "error": "e",
+        "mcp_context": {"server_id": "s", "tool_name": "t", "parameters": {"x": 1}},
+        "subactions": [{
+            "id": "a1.1",
+            "description": "sub",
+            "action_type": "analysis",
+            "dependencies": [],
+            "required_inputs": [],
+            "output": "",
+            "error": "",
+            "mcp_context": {"server_id": "", "tool_name": "", "parameters": {}},
+        }],
+    }
 
     def test_every_key_of_the_schema_is_there_with_an_empty_text_or_list_for_what_it_has_not(self):
         assert _action().to_dict() == {
-            "id": "a1", "description": "Look up the customer", "action_type": "", "dependencies": [],
-            "mcp_context": {"server_id": "", "tool_name": "", "parameters": {}}, "required_inputs": [], "output": "", "error": ""}
+            "id": "a1",
+            "description": "Look up the customer",
+            "action_type": "",
+            "dependencies": [],
+            "mcp_context": {"server_id": "", "tool_name": "", "parameters": {}},
+            "required_inputs": [],
+            "output": "",
+            "error": "",
+        }
 
     def test_what_it_reads_it_writes_back(self):
         assert Action.from_dict(self.FULL).to_dict() == self.FULL

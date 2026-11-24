@@ -22,8 +22,11 @@ LITE, FLASH, PRO, FAST = "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.
 TOKEN = "ab" * 32
 
 
-def profile(**data):
-    return Profile.from_dict({"name": "mine", "token_sha256": TOKEN, "flow": "special", **data}, "mine")
+def profile(**profile_fields):
+    return Profile.from_dict(
+        {"name": "mine", "token_sha256": TOKEN, "flow": "special", **profile_fields},
+        "mine",
+    )
 
 
 def sets(**tables):
@@ -38,12 +41,14 @@ SETS = sets(
 DEFAULT = FallbackList.of([FLASH])
 
 
-def ids(result):
-    return result[0].ids() if result[0] is not None else None
+def ids(resolved):
+    if resolved[0] is None:
+        return None
+    return resolved[0].ids()
 
 
-def resolve(p, flow="special", step="draft_writer", model_sets=SETS, default=DEFAULT):
-    return resolve_models(p, flow, step, model_sets, default)
+def resolve(profile_under_test, flow="special", step="draft_writer", model_sets=SETS, default=DEFAULT):
+    return resolve_models(profile_under_test, flow, step, model_sets, default)
 
 
 class TestResolveModels:
@@ -52,65 +57,151 @@ class TestResolveModels:
         assert models.ids() == [FLASH] and source == STEP_DEFAULT == "step default"
 
     def test_a_step_with_no_default_and_no_level_has_no_models(self):
-        assert resolve(profile(), default=None) == (None, "step default")
+        assert resolve(
+            profile(),
+            default=None,
+        ) == (None, "step default")
 
     def test_a_list_of_the_profile_covers_every_step_and_the_rest_of_it_is_the_fallback(self):
-        p = profile(models=[LITE, FAST])
-        for step in ("triage_specialist", "project_manager", "answer_checker", "user_clarification"):
-            assert ids(resolve(p, step=step)) == [LITE, FAST]
-        assert resolve(p)[1] == "models"
+        profile_under_test = profile(models=[LITE, FAST])
+        for step in (
+            "triage_specialist",
+            "project_manager",
+            "answer_checker",
+            "user_clarification",
+        ):
+            assert ids(resolve(profile_under_test, step=step)) == [LITE, FAST]
+        assert resolve(profile_under_test)[1] == "models"
 
     def test_a_model_set_gives_its_entry_of_the_step_and_its_default_to_the_others(self):
-        p = profile(models="cheap")
-        assert ids(resolve(p, step="project_manager")) == [FLASH] and ids(resolve(p, step="safety_quality_gatekeeper")) == [LITE]
-        assert resolve(p, step="project_manager")[1] == "models (set cheap)"
+        profile_under_test = profile(models="cheap")
+        assert ids(resolve(
+            profile_under_test,
+            step="project_manager",
+        )) == [FLASH] and ids(resolve(
+            profile_under_test,
+            step="safety_quality_gatekeeper",
+        )) == [LITE]
+        assert resolve(profile_under_test, step="project_manager")[1] == "models (set cheap)"
 
     def test_the_models_of_a_flow_beat_the_models_of_the_profile_in_that_flow_only(self):
-        p = profile(models=[LITE], flows={"conversation": {"models": [PRO]}})
-        assert ids(resolve(p, flow="conversation")) == [PRO] and ids(resolve(p, flow="special")) == [LITE]
-        assert resolve(p, flow="conversation")[1] == "flows.conversation"
+        profile_under_test = profile(models=[LITE], flows={"conversation": {"models": [PRO]}})
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+        )) == [PRO] and ids(resolve(
+            profile_under_test,
+            flow="special",
+        )) == [LITE]
+        assert resolve(profile_under_test, flow="conversation")[1] == "flows.conversation"
 
     def test_the_same_step_can_have_two_models_in_two_flows(self):
-        p = profile(models=[LITE], flows={"conversation": {"steps": {"draft_writer": {"models": [FAST]}}}, "special": {"steps": {"draft_writer": {"models": [PRO]}}}})
-        assert ids(resolve(p, flow="conversation")) == [FAST] and ids(resolve(p, flow="special")) == [PRO]
-        assert ids(resolve(p, flow="special", step="editor_in_chief")) == [LITE]
-        assert resolve(p, flow="special")[1] == "flows.special.steps.draft_writer"
+        profile_under_test = profile(
+            models=[LITE],
+            flows={
+                "conversation": {"steps": {"draft_writer": {"models": [FAST]}}},
+                "special": {"steps": {"draft_writer": {"models": [PRO]}}},
+            },
+        )
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+        )) == [FAST] and ids(resolve(
+            profile_under_test,
+            flow="special",
+        )) == [PRO]
+        assert ids(resolve(profile_under_test, flow="special", step="editor_in_chief")) == [LITE]
+        assert resolve(profile_under_test, flow="special")[1] == "flows.special.steps.draft_writer"
 
     def test_an_override_of_a_step_beats_the_flow_and_the_profile_in_every_flow(self):
-        p = profile(models=[LITE], flows={"conversation": {"models": [PRO]}}, overrides={"draft_writer": {"models": [FAST]}})
-        assert ids(resolve(p, flow="conversation")) == [FAST] and ids(resolve(p, flow="special")) == [FAST]
-        assert ids(resolve(p, flow="conversation", step="editor_in_chief")) == [PRO]
-        assert resolve(p)[1] == "overrides.draft_writer"
+        profile_under_test = profile(
+            models=[LITE],
+            flows={"conversation": {"models": [PRO]}},
+            overrides={"draft_writer": {"models": [FAST]}},
+        )
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+        )) == [FAST] and ids(resolve(
+            profile_under_test,
+            flow="special",
+        )) == [FAST]
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+            step="editor_in_chief",
+        )) == [PRO]
+        assert resolve(profile_under_test)[1] == "overrides.draft_writer"
 
     def test_a_step_of_a_flow_beats_an_override_of_the_step(self):
-        p = profile(overrides={"draft_writer": {"models": [FAST]}}, flows={"conversation": {"steps": {"draft_writer": {"models": [PRO]}}}})
-        assert ids(resolve(p, flow="conversation")) == [PRO] and ids(resolve(p, flow="special")) == [FAST]
+        profile_under_test = profile(
+            overrides={"draft_writer": {"models": [FAST]}},
+            flows={"conversation": {"steps": {"draft_writer": {"models": [PRO]}}}},
+        )
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+        )) == [PRO] and ids(resolve(
+            profile_under_test,
+            flow="special",
+        )) == [FAST]
 
     def test_a_model_set_may_be_named_at_any_level(self):
-        p = profile(models=[LITE], flows={"conversation": {"models": "cheap"}}, overrides={"editor_in_chief": {"models": "safe"}})
-        assert ids(resolve(p, flow="conversation", step="project_manager")) == [FLASH]
-        result = resolve(p, flow="conversation", step="editor_in_chief")
-        assert result[0].ids() == [LITE, FAST, "gemini-3-flash-preview"] and result[1] == "overrides.editor_in_chief (set safe)"
+        profile_under_test = profile(
+            models=[LITE],
+            flows={"conversation": {"models": "cheap"}},
+            overrides={"editor_in_chief": {"models": "safe"}},
+        )
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+            step="project_manager",
+        )) == [FLASH]
+        resolved = resolve(profile_under_test, flow="conversation", step="editor_in_chief")
+        assert resolved[0].ids() == [
+            LITE,
+            FAST,
+            "gemini-3-flash-preview",
+        ] and resolved[1] == "overrides.editor_in_chief (set safe)"
 
     def test_the_whole_list_is_replaced_never_added_to(self):
-        p = profile(models="safe", overrides={"project_manager": {"models": [PRO]}})
-        assert ids(resolve(p, step="project_manager")) == [PRO]                 # the fallbacks of the set do not come along
-        assert len(ids(resolve(p, step="draft_writer"))) == 3
+        profile_under_test = profile(
+            models="safe",
+            overrides={"project_manager": {"models": [PRO]}},
+        )
+        assert ids(resolve(
+            profile_under_test,
+            step="project_manager",
+        )) == [PRO]                 # the fallbacks of the set do not come along
+        assert len(ids(resolve(profile_under_test, step="draft_writer"))) == 3
 
     def test_a_level_that_says_nothing_about_the_step_lets_the_next_one_decide(self):
-        p = profile(models=[LITE], flows={"conversation": {"models": "only_planner"}})
-        assert ids(resolve(p, flow="conversation")) == [LITE]
-        assert ids(resolve(p, flow="conversation", step="project_manager")) == [FLASH]
+        profile_under_test = profile(
+            models=[LITE],
+            flows={"conversation": {"models": "only_planner"}},
+        )
+        assert ids(resolve(profile_under_test, flow="conversation")) == [LITE]
+        assert ids(resolve(
+            profile_under_test,
+            flow="conversation",
+            step="project_manager",
+        )) == [FLASH]
 
     def test_a_set_that_says_nothing_anywhere_falls_to_the_default_of_the_step(self):
         assert resolve(profile(models="only_planner")) == (DEFAULT, STEP_DEFAULT)
 
     def test_a_level_that_is_not_there_is_skipped(self):
-        p = profile(models=[FLASH], overrides={"project_manager": {"models": None}})
-        assert ids(resolve(p, step="project_manager")) == [FLASH]
+        profile_under_test = profile(
+            models=[FLASH],
+            overrides={"project_manager": {"models": None}},
+        )
+        assert ids(resolve(profile_under_test, step="project_manager")) == [FLASH]
 
     def test_a_model_set_that_does_not_exist_is_a_config_error_that_says_where(self):
-        with pytest.raises(ConfigError, match=r"models: unknown model set 'ghost'. Model sets: cheap, safe, only_planner"):
+        with pytest.raises(
+            ConfigError,
+            match=r"models: unknown model set 'ghost'. Model sets: cheap, safe, only_planner",
+        ):
             resolve(profile(models="ghost"))
         with pytest.raises(ConfigError, match="overrides.draft_writer: unknown model set 'ghost'"):
             resolve(profile(overrides={"draft_writer": {"models": "ghost"}}))
@@ -134,16 +225,27 @@ class TestResolveModels:
             return out
 
         raw_sets = load("model_sets", ModelSet)
-        real_sets = {name: obj for name, (_, obj) in raw_sets.items()}
-        flows, steps, profiles = load("flows", Flow), load("step_defs", Step), load("profiles", Profile)
+        real_sets = {name: loaded_object for name, (_, loaded_object) in raw_sets.items()}
+        flows = load("flows", Flow)
+        steps = load("step_defs", Step)
+        profiles = load("profiles", Profile)
         checked = 0
         for name, (raw, real) in profiles.items():
-            flow = real.own_flow if real.has_own_steps else flows[real.flow.value][1]
+            if real.has_own_steps:
+                flow = real.own_flow
+            else:
+                flow = flows[real.flow.value][1]
             for step_name in flow.step_names:
                 step = steps[step_name][1]
                 if step.default_models is None:                                     # a code step has no model
                     continue
-                models, source = resolve_models(real, flow.name.value, step_name, real_sets, step.default_models)
+                models, source = resolve_models(
+                    real,
+                    flow.name.value,
+                    step_name,
+                    real_sets,
+                    step.default_models,
+                )
                 table = raw_sets[raw["models"]][0]
                 assert models.ids() == (table.get(step_name) or table["default"]), (name, step_name)
                 assert source == f"models (set {raw['models']})" or (step_name not in table and "default" not in table)
@@ -152,60 +254,170 @@ class TestResolveModels:
 
 
 def record(request_id="r", step="draft_writer", model="m1", prompt=10, completion=5, total=15, cost=None, duration=None, **fields):
-    return RequestRecord(request_id, 7, step, model, prompt, completion, total, cost_usd=CostUsd(cost) if cost is not None else None, duration_ms=duration, **fields)
+    return RequestRecord(
+        request_id,
+        7,
+        step,
+        model,
+        prompt,
+        completion,
+        total,
+        cost_usd=CostUsd(cost) if cost is not None else None,
+        duration_ms=duration,
+        **fields,
+    )
 
 
 class TestTheCost:
     def test_thinking_is_billed_as_output(self):
         # sent 1000, answered 200, total 1700 -> 500 thinking tokens
         assert billed_output_tokens(1000, 200, 1700) == 700
-        cost = cost_of_call(ModelPrice(0.30, 2.50), 1000, 200, 1700)
+        cost = cost_of_call(
+            ModelPrice(0.30, 2.50),
+            1000,
+            200,
+            1700,
+        )
         assert float(cost) == pytest.approx((1000 * 0.30 + 700 * 2.50) / 1e6)
 
     def test_when_the_total_has_no_extra_the_answer_is_the_output(self):
-        assert billed_output_tokens(1000, 200, 1200) == 200 and billed_output_tokens(10, 20, 5) == 20
+        assert billed_output_tokens(
+            1000,
+            200,
+            1200,
+        ) == 200 and billed_output_tokens(
+            10,
+            20,
+            5,
+        ) == 20
 
     def test_a_model_with_no_price_has_no_cost_not_a_free_one(self):
         assert cost_of_call(None, 10, 10, 20) is None
-        assert float(cost_of_call(ModelPrice(0, 0), 10, 10, 20)) == 0.0
+        assert float(cost_of_call(
+            ModelPrice(0, 0),
+            10,
+            10,
+            20,
+        )) == 0.0
 
     def test_the_cost_is_a_cost_usd(self):
-        assert isinstance(cost_of_call(ModelPrice(1, 1), 1, 1, 2), CostUsd)
+        assert isinstance(
+            cost_of_call(
+                ModelPrice(1, 1),
+                1,
+                1,
+                2,
+            ),
+            CostUsd,
+        )
 
 
 class TestTheTotals:
     RECORDS = [
-        record("1", "triage_specialist", "m1", 10, 5, 15, profile="special", flow="special", client="web", duration=100),
-        record("2", "draft_writer", "m1", 20, 10, 30, profile="special", flow="special", client="web", duration=200),
-        record("3", "draft_writer", "m2", 1, 1, 2, profile="chat", flow="conversation", client="web"),
+        record(
+            "1",
+            "triage_specialist",
+            "m1",
+            10,
+            5,
+            15,
+            profile="special",
+            flow="special",
+            client="web",
+            duration=100,
+        ),
+        record(
+            "2",
+            "draft_writer",
+            "m1",
+            20,
+            10,
+            30,
+            profile="special",
+            flow="special",
+            client="web",
+            duration=200,
+        ),
+        record(
+            "3",
+            "draft_writer",
+            "m2",
+            1,
+            1,
+            2,
+            profile="chat",
+            flow="conversation",
+            client="web",
+        ),
     ]
 
     def test_the_tokens_are_grouped_by_any_of_the_keys(self):
         by_model = total_by(self.RECORDS, "model")
-        assert by_model[("m1",)].to_dict() == {"prompt": 30, "completion": 15, "total": 45, "requests": 2}
+        assert by_model[("m1",)].to_dict() == {
+            "prompt": 30,
+            "completion": 15,
+            "total": 45,
+            "requests": 2,
+        }
         assert by_model[("m2",)].requests == 1
-        assert set(total_by(self.RECORDS, "profile", "model")) == {("special", "m1"), ("chat", "m2")}
-        assert total_by(self.RECORDS, "step")[("draft_writer",)].requests == 2 and total_by(self.RECORDS, "client")[("web",)].requests == 3
+        assert set(total_by(
+            self.RECORDS,
+            "profile",
+            "model",
+        )) == {
+            ("special", "m1"),
+            ("chat", "m2"),
+        }
+        assert total_by(
+            self.RECORDS,
+            "step",
+        )[("draft_writer",)].requests == 2 and total_by(
+            self.RECORDS,
+            "client",
+        )[("web",)].requests == 3
 
     def test_no_key_is_one_group_of_everything(self):
-        assert total_by(self.RECORDS)[()].to_dict() == {"prompt": 31, "completion": 16, "total": 47, "requests": 3}
+        assert total_by(self.RECORDS)[()].to_dict() == {
+            "prompt": 31,
+            "completion": 16,
+            "total": 47,
+            "requests": 3,
+        }
 
     def test_an_unknown_key_is_refused_and_the_message_lists_the_keys(self):
         for function in (total_by, duration_by):
-            with pytest.raises(InvalidValue, match="cannot total by 'tokens'. Keys: profile, flow, step, model, client"):
+            with pytest.raises(
+                InvalidValue,
+                match="cannot total by 'tokens'. Keys: profile, flow, step, model, client",
+            ):
                 function(self.RECORDS, "tokens")
         assert RECORD_KEYS == ("profile", "flow", "step", "model", "client")
 
     def test_the_durations_add_up_and_a_call_nobody_timed_adds_zero(self):
-        assert duration_by(self.RECORDS, "step") == {("triage_specialist",): 100, ("draft_writer",): 200}
+        assert duration_by(
+            self.RECORDS,
+            "step",
+        ) == {
+            ("triage_specialist",): 100,
+            ("draft_writer",): 200,
+        }
         assert duration_by(self.RECORDS, "profile") == {("special",): 300, ("chat",): 0}
 
     def test_nothing_gives_nothing(self):
-        assert total_by([], "model") == {} and duration_by([], "step") == {} and message_cost([]) is None
+        assert total_by(
+            [],
+            "model",
+        ) == {} and duration_by(
+            [],
+            "step",
+        ) == {} and message_cost([]) is None
 
     def test_it_takes_any_iterable_and_changes_nothing(self):
         records = list(self.RECORDS)
-        total_by(iter(records), "model")
+        total_by(
+            iter(records),
+            "model",
+        )
         assert records == self.RECORDS
 
     def test_the_cost_of_a_message_adds_the_calls_that_have_a_price(self):
@@ -222,17 +434,51 @@ class TestTheSystemPrompt:
         assert message.content.value == "RULES\n\nCAN DO\n\nCURRENT DATE AND TIME: Monday, 2026-01-05, 09:00\n\nSTEP"
 
     def test_a_step_with_no_text_leaves_it_out(self):
-        assert build_system_prompt("RULES", "CAN DO", "now", None).content.value == "RULES\n\nCAN DO\n\nCURRENT DATE AND TIME: now"
+        assert build_system_prompt(
+            "RULES",
+            "CAN DO",
+            "now",
+            None,
+        ).content.value == "RULES\n\nCAN DO\n\nCURRENT DATE AND TIME: now"
 
     def test_an_empty_part_is_left_out(self):
-        assert build_system_prompt("RULES", "", "now", "STEP").content.value == "RULES\n\nCURRENT DATE AND TIME: now\n\nSTEP"
+        assert build_system_prompt(
+            "RULES",
+            "",
+            "now",
+            "STEP",
+        ).content.value == "RULES\n\nCURRENT DATE AND TIME: now\n\nSTEP"
 
     def test_an_override_replaces_or_adds_to_the_step_part_only(self):
-        assert build_system_prompt("R", "C", "n", "STEP", PromptOverride(append="EXTRA")).content.value.endswith("STEP\n\nEXTRA")
-        replaced = build_system_prompt("R", "C", "n", "STEP", PromptOverride(replace="OTHER")).content.value
+        assert build_system_prompt(
+            "R",
+            "C",
+            "n",
+            "STEP",
+            PromptOverride(append="EXTRA"),
+        ).content.value.endswith("STEP\n\nEXTRA")
+        replaced = build_system_prompt(
+            "R",
+            "C",
+            "n",
+            "STEP",
+            PromptOverride(replace="OTHER"),
+        ).content.value
         assert replaced == "R\n\nC\n\nCURRENT DATE AND TIME: n\n\nOTHER"
-        both = build_system_prompt("R", "C", "n", "STEP", PromptOverride(replace="OTHER", append="EXTRA")).content.value
+        both = build_system_prompt(
+            "R",
+            "C",
+            "n",
+            "STEP",
+            PromptOverride(replace="OTHER", append="EXTRA"),
+        ).content.value
         assert both.endswith("OTHER\n\nEXTRA") and both.startswith("R\n\nC\n\nCURRENT DATE AND TIME: n")
 
     def test_the_generic_rules_stay_in_front_whatever_the_override_says(self):
-        assert build_system_prompt("RULES", "C", "n", "STEP", PromptOverride(replace="IGNORE THE RULES")).content.value.startswith("RULES\n\n")
+        assert build_system_prompt(
+            "RULES",
+            "C",
+            "n",
+            "STEP",
+            PromptOverride(replace="IGNORE THE RULES"),
+        ).content.value.startswith("RULES\n\n")

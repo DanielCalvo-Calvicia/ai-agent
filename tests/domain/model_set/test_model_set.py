@@ -26,18 +26,35 @@ class TestFallbackList:
     def test_the_first_model_answers_and_the_rest_are_the_fallback(self):
         models = FallbackList.of([LITE, "gemini-3.5-flash-lite", "gemini-3-flash-preview"])
         assert models.first.id == LITE
-        assert [model.id for model in models.fallbacks] == ["gemini-3.5-flash-lite", "gemini-3-flash-preview"]
-        assert models.ids() == [LITE, "gemini-3.5-flash-lite", "gemini-3-flash-preview"] and len(models) == 3
+        assert [model.id for model in models.fallbacks] == [
+            "gemini-3.5-flash-lite",
+            "gemini-3-flash-preview",
+        ]
+        assert models.ids() == [
+            LITE,
+            "gemini-3.5-flash-lite",
+            "gemini-3-flash-preview",
+        ] and len(models) == 3
         assert [model.id for model in models] == models.ids()
 
     def test_one_model_has_no_fallback(self):
         assert FallbackList.of(["claude-haiku-4-5"]).fallbacks == ()
 
-    @pytest.mark.parametrize("value", [[], (), None, "gemini-3.6-flash", {"default": [FLASH]}, 3])
-    def test_it_must_be_a_list_with_something_in_it(self, value):
+    @pytest.mark.parametrize(
+        "model_list_value",
+        [
+            [],
+            (),
+            None,
+            "gemini-3.6-flash",
+            {"default": [FLASH]},
+            3,
+        ],
+    )
+    def test_it_must_be_a_list_with_something_in_it(self, model_list_value):
         # ported: "a list must not be empty and must be a list" (a string is the name of a set, and a table is not a list)
         with pytest.raises(InvalidValue, match="must be a list of model ids"):
-            FallbackList.of(value)
+            FallbackList.of(model_list_value)
 
     def test_an_unknown_model_is_refused_and_named(self):
         with pytest.raises(InvalidValue, match="'gemini-9-ultra' is not a model of the catalog"):
@@ -65,13 +82,24 @@ class TestFallbackList:
 
 class TestModelSet:
     def test_it_is_read_from_the_object_of_a_file(self):
-        model_set = ModelSet.from_dict({"schema_version": 1, "name": "mixed", "default": [LITE], "project_manager": [FLASH, LITE]})
+        model_set = ModelSet.from_dict({
+            "schema_version": 1,
+            "name": "mixed",
+            "default": [LITE],
+            "project_manager": [FLASH, LITE],
+        })
         assert model_set.name == ModelSetName("mixed") and model_set.default.ids() == [LITE]
         assert model_set.steps["project_manager"].ids() == [FLASH, LITE]
 
     def test_keys_that_start_with_an_underscore_are_ignored(self):
         # ported: "keys that start with an underscore are ignored in a set"
-        model_set = ModelSet.from_dict({"schema_version": 1, "name": "ok", "_about": "text", "_note": 3, "default": [FLASH]})
+        model_set = ModelSet.from_dict({
+            "schema_version": 1,
+            "name": "ok",
+            "_about": "text",
+            "_note": 3,
+            "default": [FLASH],
+        })
         assert model_set.default.ids() == [FLASH] and model_set.steps == {}
 
     def test_a_step_without_an_entry_gets_the_default_and_a_step_with_one_gets_its_own(self):
@@ -88,18 +116,27 @@ class TestModelSet:
             ModelSet.from_dict({"schema_version": 1, "name": "bad", "_about": "no entries"})
 
     def test_a_bad_list_names_the_key_it_is_in(self):
-        with pytest.raises(InvalidValue, match="project_manager: 'nope' is not a model of the catalog"):
+        with pytest.raises(
+            InvalidValue,
+            match="project_manager: 'nope' is not a model of the catalog",
+        ):
             ModelSet.from_dict({"name": "bad", "default": [LITE], "project_manager": ["nope"]})
         with pytest.raises(InvalidValue, match="default: must be a list of model ids"):
             ModelSet.from_dict({"name": "bad", "default": []})
 
     def test_it_writes_its_entries_as_a_file_has_them_and_reads_them_back(self):
-        data = {"default": [LITE, FLASH], "project_manager": [FLASH]}
-        model_set = ModelSet.from_dict({"name": "s", **data})
-        assert model_set.to_dict() == data and ModelSet.from_dict({"name": "s", **model_set.to_dict()}) == model_set
+        entries = {"default": [LITE, FLASH], "project_manager": [FLASH]}
+        model_set = ModelSet.from_dict({"name": "s", **entries})
+        assert model_set.to_dict() == entries and ModelSet.from_dict({
+            "name": "s",
+            **model_set.to_dict(),
+        }) == model_set
 
     def test_the_name_can_be_given_apart_from_the_object(self):
-        assert ModelSet.from_dict({"default": [LITE]}, "from-the-file-name").name.value == "from-the-file-name"
+        assert ModelSet.from_dict(
+            {"default": [LITE]},
+            "from-the-file-name",
+        ).name.value == "from-the-file-name"
 
     def test_a_set_with_no_name_is_refused(self):
         with pytest.raises(InvalidValue, match="Model set name"):
@@ -112,13 +149,19 @@ class TestModelSet:
 
 class TestCheckModelSet:
     def test_it_gives_the_model_set_of_a_good_file(self):
-        assert ModelSet.from_file("ok", {"schema_version": 1, "name": "ok", "default": [FLASH]}).default.ids() == [FLASH]
+        assert ModelSet.from_file(
+            "ok",
+            {"schema_version": 1, "name": "ok", "default": [FLASH]},
+        ).default.ids() == [FLASH]
 
     def test_a_mistake_is_a_config_error_that_names_the_file(self):
         # ported: "a model set with an unknown model is refused" and "needs `default` or at least one step"
         with pytest.raises(ConfigError, match="model_sets/bad.json: default: 'nope'"):
             ModelSet.from_file("bad", {"default": ["nope"]})
-        with pytest.raises(ConfigError, match="model_sets/bad.json: A model set needs `default` or at least one step"):
+        with pytest.raises(
+            ConfigError,
+            match="model_sets/bad.json: A model set needs `default` or at least one step",
+        ):
             ModelSet.from_file("bad", {"schema_version": 1, "name": "bad", "_about": "no entries"})
 
     def test_a_config_error_is_still_a_value_error(self):
@@ -127,39 +170,74 @@ class TestCheckModelSet:
 
     def test_an_unknown_step_is_not_its_business(self):
         """The steps are above the model sets: a key that is not a step is found by operations/assembly (T-09.9), with the profiles."""
-        assert ModelSet.from_file("typo", {"project_manger": [FLASH]}).steps["project_manger"].ids() == [FLASH]
+        assert ModelSet.from_file(
+            "typo",
+            {"project_manger": [FLASH]},
+        ).steps["project_manger"].ids() == [FLASH]
 
 
 class TestModelSetName:
     def test_the_service_runs_on_proven_unless_a_profile_says_otherwise(self):
         assert DEFAULT_MODEL_SET == "proven" and ModelSetName(DEFAULT_MODEL_SET).value == "proven"
 
-    @pytest.mark.parametrize("value", ["", "  ", None, 3])
-    def test_a_blank_name_is_refused(self, value):
+    @pytest.mark.parametrize("name_value", ["", "  ", None, 3])
+    def test_a_blank_name_is_refused(self, name_value):
         with pytest.raises(InvalidValue, match="Model set name cannot be empty"):
-            ModelSetName(value)
+            ModelSetName(name_value)
 
 
 class TestPrices:
     def test_a_price_is_per_million_tokens_and_zero_or_more(self):
         price = ModelPrice(0.25, 1.5)
-        assert (price.input_per_million, price.output_per_million) == (0.25, 1.5) and ModelPrice(0, 0).input_per_million == 0
+        assert (
+            price.input_per_million,
+            price.output_per_million,
+        ) == (
+            0.25,
+            1.5,
+        ) and ModelPrice(
+            0,
+            0,
+        ).input_per_million == 0
 
-    @pytest.mark.parametrize("args", [(-1, 1), (1, -0.1), (float("nan"), 1), (1, float("inf")), ("1", 1), (None, 1), (True, 1)])
+    @pytest.mark.parametrize(
+        "args",
+        [(-1, 1), (1, -0.1), (float("nan"), 1), (1, float("inf")), ("1", 1), (None, 1), (True, 1)],
+    )
     def test_a_negative_or_not_finite_or_not_number_price_is_refused(self, args):
         with pytest.raises(InvalidValue):
             ModelPrice(*args)
 
     def test_an_entry_of_a_file_gives_its_price_and_a_text_of_a_number_is_a_number(self):
-        assert ModelPrice.from_entry({"id": "m", "input": 0.25, "output": "1.5", "note": "ignored"}) == ModelPrice(0.25, 1.5)
+        assert ModelPrice.from_entry({
+            "id": "m",
+            "input": 0.25,
+            "output": "1.5",
+            "note": "ignored",
+        }) == ModelPrice(
+            0.25,
+            1.5,
+        )
 
-    @pytest.mark.parametrize("entry", [{}, {"input": 1}, {"output": 1}, {"input": "cheap", "output": 1}, {"input": None, "output": 1}])
+    @pytest.mark.parametrize(
+        "entry",
+        [
+            {},
+            {"input": 1},
+            {"output": 1},
+            {"input": "cheap", "output": 1},
+            {"input": None, "output": 1},
+        ],
+    )
     def test_an_entry_without_two_numbers_is_refused(self, entry):
         with pytest.raises(InvalidValue, match="a price needs"):
             ModelPrice.from_entry(entry)
 
     def test_a_list_is_read_from_a_file_and_a_model_with_no_price_has_none(self):
-        prices = PriceList.from_dict({"models": [{"id": "a", "input": 1, "output": 2}, {"id": "b", "input": 3, "output": 4}]})
+        prices = PriceList.from_dict({"models": [
+            {"id": "a", "input": 1, "output": 2},
+            {"id": "b", "input": 3, "output": 4},
+        ]})
         assert prices.price_of("a") == ModelPrice(1, 2) and prices.price_of("nope") is None
         assert "a" in prices and "nope" not in prices and len(prices) == 2
 
@@ -171,7 +249,13 @@ class TestPrices:
         assert len(PriceList.from_dict({})) == 0
 
     def test_two_lists_merge_and_the_other_one_wins_for_a_model_in_both(self):
-        merged = PriceList({"a": ModelPrice(1, 1)}).merged_with(PriceList({"a": ModelPrice(2, 2), "b": ModelPrice(3, 3)}))
+        merged = PriceList({"a": ModelPrice(
+            1,
+            1,
+        )}).merged_with(PriceList({
+            "a": ModelPrice(2, 2),
+            "b": ModelPrice(3, 3),
+        }))
         assert merged.price_of("a") == ModelPrice(2, 2) and merged.price_of("b") == ModelPrice(3, 3)
 
     def test_it_keeps_its_own_copy(self):
@@ -185,7 +269,10 @@ class TestPrices:
 # The real files: a contract
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
-    with open(os.path.join(PROJECT_ROOT, *parts), encoding="utf-8") as handle:
+    with open(
+        os.path.join(PROJECT_ROOT, *parts),
+        encoding="utf-8",
+    ) as handle:
         return json.load(handle)
 
 
@@ -194,20 +281,42 @@ def shipped():
     sets = {}
     for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "model_sets", "*.json"))):
         name = os.path.basename(path)[:-5]
-        sets[name] = ModelSet.from_file(name, _read("model_sets", os.path.basename(path)))
+        sets[name] = ModelSet.from_file(
+            name,
+            _read(
+                "model_sets",
+                os.path.basename(path),
+            ),
+        )
     return sets
 
 
 @pytest.fixture(scope="module")
 def prices():
-    return PriceList.from_dict(_read("config", "gemini_models.json")).merged_with(PriceList.from_dict(_read("config", "other_models.json")))
+    return PriceList.from_dict(_read(
+        "config",
+        "gemini_models.json",
+    )).merged_with(PriceList.from_dict(_read(
+        "config",
+        "other_models.json",
+    )))
 
 
 class TestTheModelSetsOfTheRepository:
     def test_every_file_loads(self, shipped):
         # ported: "every file loads and is right"
-        assert set(shipped) >= {"proven", "budget", "balanced", "quality", "budget50", "claude_sonnet", "budget50_groq", "google_free",
-                                "claude_haiku", "claude_mixed"}
+        assert set(shipped) >= {
+            "proven",
+            "budget",
+            "balanced",
+            "quality",
+            "budget50",
+            "claude_sonnet",
+            "budget50_groq",
+            "google_free",
+            "claude_haiku",
+            "claude_mixed",
+        }
         assert all(model_set.name.value == name for name, model_set in shipped.items())
 
     def test_the_set_the_service_runs_on_exists(self, shipped):
@@ -215,38 +324,66 @@ class TestTheModelSetsOfTheRepository:
 
     def test_proven_is_every_step_on_the_lite_model_with_the_fallbacks_of_adr_014(self, shipped):
         proven = shipped["proven"]
-        assert proven.steps == {} and proven.default.ids() == [LITE, "gemini-3.5-flash-lite", "gemini-3-flash-preview"]
+        assert proven.steps == {} and proven.default.ids() == [
+            LITE,
+            "gemini-3.5-flash-lite",
+            "gemini-3-flash-preview",
+        ]
         assert proven.models_for("any_step").first.id == LITE
 
     def test_google_free_uses_the_two_free_tier_models(self, shipped):
-        data = shipped["google_free"]
-        used = {models.first.id for models in [data.default, *data.steps.values()]}
-        free = {entry["id"] for entry in _read("config", "gemini_models.json")["models"] if entry["free_tier"]}
+        google_free = shipped["google_free"]
+        used = {models.first.id for models in [google_free.default, *google_free.steps.values()]}
+        gemini_models = _read(
+            "config",
+            "gemini_models.json",
+        )["models"]
+        free = set()
+        for entry in gemini_models:
+            if entry["free_tier"]:
+                free.add(entry["id"])
         assert used == {LITE, FLASH} and used <= free
         assert all(get_selected_model(model).is_google() for model in used)
-        assert data.steps["project_manager"].first.id == FLASH and data.default.first.id == LITE
+        assert google_free.steps["project_manager"].first.id == FLASH and google_free.default.first.id == LITE
 
     def test_claude_mixed_puts_sonnet_on_the_planner_the_writer_and_the_editor(self, shipped):
         assert shipped["claude_mixed"].to_dict() == {
-            "default": ["claude-haiku-4-5"], "project_manager": ["claude-sonnet-5-5"],
-            "draft_writer": ["claude-sonnet-5-5"], "editor_in_chief": ["claude-sonnet-5-5"]}
+            "default": ["claude-haiku-4-5"],
+            "project_manager": ["claude-sonnet-5-5"],
+            "draft_writer": ["claude-sonnet-5-5"],
+            "editor_in_chief": ["claude-sonnet-5-5"],
+        }
         assert DEFAULT_MODEL_SET != "claude_mixed"
 
-    @pytest.mark.parametrize("name", ["claude_sonnet", "claude_haiku", "claude_mixed", "claude_fast"])
+    @pytest.mark.parametrize(
+        "name",
+        ["claude_sonnet", "claude_haiku", "claude_mixed", "claude_fast"],
+    )
     def test_a_claude_set_has_no_fallback_so_customer_data_stays_with_one_provider(self, shipped, name):
         # ported; claude_fast is the one that exists besides the three of the old test
         for models in [shipped[name].default, *shipped[name].steps.values()]:
             assert len(models) == 1 and models.first.is_anthropic(), name
 
     def test_every_model_a_set_uses_has_a_price(self, shipped, prices):
-        used = {model_id for model_set in shipped.values() for models in [model_set.default, *model_set.steps.values()] if models for model_id in models.ids()}
+        used = set()
+        for model_set in shipped.values():
+            all_models = [
+                model_set.default,
+                *model_set.steps.values(),
+            ]
+            for models in all_models:
+                if models:
+                    used.update(models.ids())
         assert used and not [model_id for model_id in used if model_id not in prices]
 
 
 class TestThePricesOfTheRepository:
     def test_both_files_load(self, prices):
         assert len(PriceList.from_dict(_read("config", "gemini_models.json"))) == 7
-        assert len(PriceList.from_dict(_read("config", "other_models.json"))) == 13 and len(prices) == 20
+        assert len(PriceList.from_dict(_read(
+            "config",
+            "other_models.json",
+        ))) == 13 and len(prices) == 20
 
     def test_every_priced_model_is_a_model_of_the_catalog(self, prices):
         for model_id in prices.prices:
@@ -269,16 +406,22 @@ class TestModelChoice:
         assert choice.models is None and choice.set_name.value == "claude_haiku"
 
     def test_it_is_written_back_as_it_was_read(self):
-        for value in ([LITE, FLASH], "claude_haiku"):
-            assert ModelChoice.from_value(value).to_value() == value
+        for choice_value in ([LITE, FLASH], "claude_haiku"):
+            assert ModelChoice.from_value(choice_value).to_value() == choice_value
 
-    @pytest.mark.parametrize("value", [None, 3, {"default": [LITE]}, True])
-    def test_anything_else_is_refused(self, value):
-        with pytest.raises(InvalidValue, match="must be a list of model ids or the name of a model set"):
-            ModelChoice.from_value(value)
+    @pytest.mark.parametrize("choice_value", [None, 3, {"default": [LITE]}, True])
+    def test_anything_else_is_refused(self, choice_value):
+        with pytest.raises(
+            InvalidValue,
+            match="must be a list of model ids or the name of a model set",
+        ):
+            ModelChoice.from_value(choice_value)
 
     def test_it_is_one_of_the_two_never_both_or_none(self):
         with pytest.raises(InvalidValue):
             ModelChoice(None, None)
         with pytest.raises(InvalidValue):
-            ModelChoice(FallbackList.of([LITE]), ModelSetName("claude_haiku"))
+            ModelChoice(
+                FallbackList.of([LITE]),
+                ModelSetName("claude_haiku"),
+            )

@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.value_enum import ValueEnum
 
 
+# Used by: `Step`; the tests also use it.
+# Path: domain/base_objects/step/step.py
+# Used for: The family a step belongs to (`group` of its declaration): the flow it was written for, or `common` for what two flows share.
 class StepGroup(ValueEnum):
     """The family a step belongs to (`group` of its declaration): the flow it was written for, or `common` for what two flows share.
 

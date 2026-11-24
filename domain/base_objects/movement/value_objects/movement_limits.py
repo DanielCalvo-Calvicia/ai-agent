@@ -4,6 +4,12 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `FlowBuilder`, `CodeStepContext`, `GestureBuilder`, `MotionValidator`, `movement_limits`, `build_gesture()`, `too_far()`, `too_many_movements()`,
+# `too_much_in_total()`, `refusal_for()`; the tests also use it.
+# Path: application/engine/flow/flow_builder.py, application/engine/steps/code/code_step_context.py, application/engine/steps/code/gesture_builder.py,
+# application/engine/steps/code/motion_validator.py, domain/base_objects/movement/value_objects/movement_limits.py, domain/operations/gesture/build_gesture.py,
+# domain/operations/movement/refusal_texts.py, domain/operations/movement/refuse_movements.py
+# Used for: How much the robot may be asked to move in one go.
 @dataclass(frozen=True)
 class MovementLimits:
     """How much the robot may be asked to move in one go. The rule that applies them is operations/movement."""
@@ -12,12 +18,24 @@ class MovementLimits:
     max_total_rotation: float = 3600.0         # the sum of |degrees| of the whole sequence
 
     def __post_init__(self) -> None:
-        if isinstance(self.max_movements, bool) or not isinstance(self.max_movements, int) or self.max_movements < 1:
+        if isinstance(
+            self.max_movements,
+            bool,
+        ) or not isinstance(
+            self.max_movements,
+            int,
+        ) or self.max_movements < 1:
             raise InvalidValue(f"max_movements must be a whole number of one or more, not {self.max_movements!r}.")
         for name in ("max_degrees_per_movement", "max_total_rotation"):
-            value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
-                raise InvalidValue(f"{name} must be a finite number above zero, not {value!r}.")
+            limit = getattr(self, name)
+            if isinstance(
+                limit,
+                bool,
+            ) or not isinstance(
+                limit,
+                (int, float),
+            ) or not math.isfinite(limit) or limit <= 0:
+                raise InvalidValue(f"{name} must be a finite number above zero, not {limit!r}.")
 
 
 DEFAULT_MOVEMENT_LIMITS = MovementLimits()

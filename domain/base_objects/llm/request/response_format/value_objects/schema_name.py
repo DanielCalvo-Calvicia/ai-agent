@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `ResponseFormat`.
+# Path: domain/base_objects/llm/request/response_format/response_format.py
+# Used for: The name the provider shows for the schema of a structured answer: not blank.
 @dataclass(frozen=True)
 class SchemaName:
     """The name the provider shows for the schema of a structured answer: not blank."""

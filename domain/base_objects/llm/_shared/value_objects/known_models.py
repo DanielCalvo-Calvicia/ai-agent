@@ -8,6 +8,9 @@ from enum import Enum
 # An id without full information (id, price or status) is not used: it stays below as a comment, with the reason.
 
 
+# Used by: `ModelIdList`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: the ids of the OpenAI models the agent knows.
 class OpenAIModels(str, Enum):
     # GPT-6 and GPT-6.1 (priced in config/other_models.json when it has an entry there)
     GPT_6_ASTRA = "gpt-6-astra"
@@ -35,6 +38,10 @@ class OpenAIModels(str, Enum):
     # Not used: the GPT-4.1 family (deprecated, shutdown 2027-01-14; the nano one was shut down on 2026-10-23), the *-pro models, o3 and o3-pro (not needed here)
     # Shut down: o1, o4-mini, gpt-4-turbo (2026-10-23), o1-mini, gpt-4.5-preview (earlier); gpt-5-turbo was never listed
 
+# Used by: `AnswerCheckerPrompt`, `ModelIdList`, `ClarificationPrompt`; the tests also use it.
+# Path: application/engine/steps/runtime_prompts/answer_checker_prompt.py, domain/base_objects/llm/_shared/value_objects/supported_model.py,
+# domain/operations/prompting/clarification_prompt.py
+# Used for: the ids of the Google models the agent knows.
 class GoogleModels(str, Enum):
     # Gemini ids of Google's models and pricing pages, 2026-10-27; prices in config/gemini_models.json
     GEMINI_4_ARGON = "gemini-4-argon"  # no free tier; price doubles on 2026-12-01
@@ -49,6 +56,9 @@ class GoogleModels(str, Enum):
     # Not listed any more: gemini-3.7-flash, gemini-3.5-flash, gemini-1.5-pro, gemini-1.5-flash
     # Refused with this project's key (404, "no longer available to new users"): gemini-2.5-pro
 
+# Used by: `ModelIdList`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: the ids of the Anthropic models the agent knows.
 class AnthropicModels(str, Enum):
     # Current (Anthropic's models overview, 2026-10-27; every id is its own pinned snapshot)
     CLAUDE_FABLE_5_1 = "claude-fable-5-1"
@@ -62,6 +72,9 @@ class AnthropicModels(str, Enum):
     # Claude Fable 5, Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Opus 4.5, Sonnet 4.6
     # Not listed any more: the "-latest" ids of the 4.6, 4.5, 3.7 and 3.5 generations
 
+# Used by: `ModelIdList`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: the ids of the Mistral models the agent knows.
 class MistralModels(str, Enum):
     # Empty on purpose (T-02, decision 2 and 6): Mistral's pages name the current models (Large 4, Medium 3.5, Small 4,
     # Ministral 3, Codestral) but give no confirmed API id and no price, only documentation slugs. The provider route
@@ -69,6 +82,9 @@ class MistralModels(str, Enum):
     # Not confirmed: mistral-pi-01, codestral-mamba, pixtral-12b, mistral-small-latest
     pass
 
+# Used by: `ModelIdList`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: the ids of the Groq models the agent knows.
 class GroqModels(str, Enum):
     # Production models of Groq's model list, 2026-10-27
     GPT_OSS_120B = "openai/gpt-oss-120b"
@@ -78,6 +94,9 @@ class GroqModels(str, Enum):
     # Preview only (evaluation, not production): qwen/qwen3.8-27b, minimaxai/minimax-m2.7
     # Not listed any more: llama4-70b-preview, llama4-8b-preview, llama-3.1-405b-reasoning, mixtral-8x7b-32768
 
+# Used by: `ModelIdList`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: the ids of the Cohere models the agent knows.
 class CohereModels(str, Enum):
     # Live Command models of Cohere's models page, 2026-10-27 (no price found for them)
     COMMAND_A_PLUS = "command-a-plus-05-2026"
@@ -88,6 +107,9 @@ class CohereModels(str, Enum):
     COMMAND_R_PLUS_08_2024 = "command-r-plus-08-2024"
     # Deprecated 2025-09-15: command-r, command-r-plus (and their dated 03/04-2024 ids); command-r7 is command-r7b-12-2024
 
+# Used by: `ModelIdList`; the tests also use it.
+# Path: domain/base_objects/llm/_shared/value_objects/supported_model.py
+# Used for: the ids of the Ollama models the agent knows.
 class OllamaModels(str, Enum):
     # Names of the Ollama library, 2026-10-27: none is marked deprecated; the page shows sizes, not full tags
     LLAMA4 = "llama4"

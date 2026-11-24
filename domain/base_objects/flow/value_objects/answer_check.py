@@ -7,6 +7,9 @@ from domain.base_objects.flow.value_objects.pause_kind import PauseKind
 FALLBACK_MESSAGE = "I did not understand your reply. Could you answer my question, or tell me to stop?"
 
 
+# Used by: `AnswerChecker`; the tests also use it.
+# Path: application/engine/flow/answer_checker.py
+# Used for: The verdict on a reply to a question the assistant asked: what it is, the answer it holds (for `answered`) and what to say when it is not one.
 @dataclass(frozen=True)
 class Check:
     """The verdict on a reply to a question the assistant asked: what it is, the answer it holds (for `answered`) and what to say when it is not one.
@@ -24,7 +27,11 @@ class Check:
             verdict = CheckVerdict.of(str(raw.get("verdict", "")))
         except ValueError:
             verdict = CheckVerdict.NOT_ANSWERED
-        return cls(verdict, str(raw.get("answer", "") or ""), str(raw.get("message_to_user", "") or ""))
+        return cls(
+            verdict,
+            str(raw.get("answer", "") or ""),
+            str(raw.get("message_to_user", "") or ""),
+        )
 
     def fitted_to(self, kind: PauseKind) -> "Check":
         """The closest verdict that fits the kind of question that was asked: a yes to a question for information is the answer, an answer to a
@@ -33,7 +40,9 @@ class Check:
         if self.verdict is CheckVerdict.STOP:
             return self
         if self.verdict in (CheckVerdict.ANSWERED, CheckVerdict.CONFIRMED):
-            return Check(CheckVerdict.CONFIRMED) if confirmation else Check(CheckVerdict.ANSWERED, answer=self.answer)
+            if confirmation:
+                return Check(CheckVerdict.CONFIRMED)
+            return Check(CheckVerdict.ANSWERED, answer=self.answer)
         if self.verdict is CheckVerdict.DECLINED and confirmation:
             return self
         return Check(CheckVerdict.NOT_ANSWERED, message=self.message or FALLBACK_MESSAGE)

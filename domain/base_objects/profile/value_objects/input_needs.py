@@ -9,24 +9,36 @@ INPUT_KEYS = ("requires", "accepts")
 # What a model answer carries that is never an input: the token usage and the raw text are always dropped.
 INTERNAL_INPUTS = ("tokens_usage", "raw", "text")
 # The fields a client may send as a structured part of an earlier `Response` (read with the same checks as a model answer).
-RESPONSE_INPUTS = ("intent", "user_goal", "mcp_routing", "task_category", "actions", "missing_information", "constraints", "safety_and_validation",
-                   "next_step")
+RESPONSE_INPUTS = (
+    "intent",
+    "user_goal",
+    "mcp_routing",
+    "task_category",
+    "actions",
+    "missing_information",
+    "constraints",
+    "safety_and_validation",
+    "next_step",
+)
 # The fields that are plain values, and the type each must be (a number is not a bool).
 PLAIN_INPUTS = {"reply": (str,), "speech_seconds": (int, float)}
 
 
-def _fields(which: str, value: Any) -> Tuple[StateField, ...]:
-    if value is None:
+def _fields(which: str, raw_fields: Any) -> Tuple[StateField, ...]:
+    if raw_fields is None:
         return ()
-    if isinstance(value, str) or not isinstance(value, (list, tuple)):
-        raise InvalidValue(f"inputs.{which} must be a list of state fields, not {value!r}")
-    fields = tuple(StateField(name) for name in value)
+    if isinstance(raw_fields, str) or not isinstance(raw_fields, (list, tuple)):
+        raise InvalidValue(f"inputs.{which} must be a list of state fields, not {raw_fields!r}")
+    fields = tuple(StateField(name) for name in raw_fields)
     names = [field.value for field in fields]
     if len(set(names)) != len(names):
         raise InvalidValue(f"inputs.{which} names a field twice: {names}")
     return fields
 
 
+# Used by: `StateInputs`, `Profile`, `InputsReader`; the tests also use it.
+# Path: application/engine/profile/state_inputs.py, domain/base_objects/profile/profile.py, domain/operations/inputs/inputs_reader.py
+# Used for: The fields of the state a client may hand to a profile in `inputs` (what an earlier profile already found, when the client chains them).
 @dataclass(frozen=True)
 class InputNeeds:
     """The fields of the state a client may hand to a profile in `inputs` (what an earlier profile already found, when the client chains them).
@@ -39,8 +51,16 @@ class InputNeeds:
     accepts: Tuple[StateField, ...] = ()
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "requires", tuple(self.requires))
-        object.__setattr__(self, "accepts", tuple(self.accepts))
+        object.__setattr__(
+            self,
+            "requires",
+            tuple(self.requires),
+        )
+        object.__setattr__(
+            self,
+            "accepts",
+            tuple(self.accepts),
+        )
 
     @property
     def required_names(self) -> Tuple[str, ...]:
@@ -60,16 +80,25 @@ class InputNeeds:
         return not self.requires and not self.accepts
 
     @classmethod
-    def from_dict(cls, data: Optional[Mapping[str, Any]]) -> "InputNeeds":
+    def from_dict(cls, inputs_data: Optional[Mapping[str, Any]]) -> "InputNeeds":
         """From the `inputs` object of a profile: `{"requires": [...], "accepts": [...]}`, each part optional. Nothing is no inputs."""
-        if data is None:
+        if inputs_data is None:
             return cls()
-        if not isinstance(data, Mapping):
-            raise InvalidValue(f"inputs must be an object with `requires` and `accepts`, not {data!r}")
-        unknown = [key for key in data if key not in INPUT_KEYS]
+        if not isinstance(inputs_data, Mapping):
+            raise InvalidValue(f"inputs must be an object with `requires` and `accepts`, not {inputs_data!r}")
+        unknown = [key for key in inputs_data if key not in INPUT_KEYS]
         if unknown:
             raise InvalidValue(f"inputs has the key {unknown[0]!r}, which is not one of: {', '.join(INPUT_KEYS)}")
-        return cls(_fields("requires", data.get("requires")), _fields("accepts", data.get("accepts")))
+        return cls(
+            _fields(
+                "requires",
+                inputs_data.get("requires"),
+            ),
+            _fields(
+                "accepts",
+                inputs_data.get("accepts"),
+            ),
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return {"requires": list(self.required_names), "accepts": list(self.accepted_names)}
@@ -86,19 +115,34 @@ class InputNeeds:
         Inputs are DATA, never instructions: they fill state fields and are never added to a prompt as text of the client. Reading the structured ones
         (`RESPONSE_INPUTS`) as a `Response` and checking the plain ones with `check_plain` is done after this.
         """
-        given = {name: value for name, value in (inputs or {}).items() if name not in INTERNAL_INPUTS}
+        given = {}
+        for name, input_value in (inputs or {}).items():
+            if name not in INTERNAL_INPUTS:
+                given[name] = input_value
         missing = [name for name in self.required_names if name not in given]
         if missing:
-            raise InputsError(MISSING_INPUT, f"The profile {profile_name!r} needs the input {', '.join(missing)}.")
+            raise InputsError(
+                MISSING_INPUT,
+                f"The profile {profile_name!r} needs the input {', '.join(missing)}.",
+            )
         unknown = [name for name in given if name not in self.allowed_names]
         if unknown:
-            raise InputsError(INVALID_INPUT, f"The profile {profile_name!r} does not take the input {', '.join(unknown)}.")
+            raise InputsError(
+                INVALID_INPUT,
+                f"The profile {profile_name!r} does not take the input {', '.join(unknown)}.",
+            )
         return given
 
     @staticmethod
-    def check_plain(name: str, value: Any) -> None:
+    def check_plain(name: str, input_value: Any) -> None:
         """A plain input (not a part of a Response) must be a field the service knows and have the right type; `reply` is a text and `speech_seconds`
         a number. Any other catalog field passes `accepted` but is refused here, so a client cannot fill a field it has no business with."""
         expected = PLAIN_INPUTS.get(name)
-        if expected is None or isinstance(value, bool) or not isinstance(value, expected):
+        if expected is None or isinstance(
+            input_value,
+            bool,
+        ) or not isinstance(
+            input_value,
+            expected,
+        ):
             raise InputsError(INVALID_INPUT, f"The input {name!r} is not valid.")

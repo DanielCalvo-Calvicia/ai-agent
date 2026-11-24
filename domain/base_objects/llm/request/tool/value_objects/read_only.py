@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `ToolDefinition`, `_not_read_only()`; the tests also use it.
+# Path: domain/base_objects/llm/request/tool/tool.py
+# Used for: True when the server says the tool changes nothing (the MCP `readOnlyHint`).
 @dataclass(frozen=True)
 class ReadOnly:
     """True when the server says the tool changes nothing (the MCP `readOnlyHint`). A tool that says nothing is not read-only."""

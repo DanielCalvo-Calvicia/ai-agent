@@ -13,4 +13,8 @@ def cost_of_call(price: Optional[ModelPrice], prompt: int, completion: int, tota
     """What one call was billed in US dollars, from the price of its model (per million tokens). None when the model has no price: unknown, not free."""
     if price is None:
         return None
-    return CostUsd((prompt * price.input_per_million + billed_output_tokens(prompt, completion, total) * price.output_per_million) / 1e6)
+    return CostUsd((prompt * price.input_per_million + billed_output_tokens(
+        prompt,
+        completion,
+        total,
+    ) * price.output_per_million) / 1e6)

@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `ToolDefinition`.
+# Path: domain/base_objects/llm/request/tool/tool.py
+# Used for: What a tool does, as shown to the model.
 @dataclass(frozen=True)
 class ToolDescription:
     """What a tool does, as shown to the model. It may be empty: some servers describe none of their tools."""

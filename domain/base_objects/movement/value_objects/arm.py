@@ -1,6 +1,9 @@
 from enum import Enum
 
 
+# Used by: `arm`; the tests also use it.
+# Path: domain/base_objects/movement/value_objects/arm.py
+# Used for: The arms the robot has.
 class Arm(str, Enum):
     """The arms the robot has."""
     LEFT = "left"

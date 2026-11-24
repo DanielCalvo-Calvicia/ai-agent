@@ -6,6 +6,10 @@ from domain.base_objects.flow.entities.paused_run import PausedRun
 from domain.base_objects.session.value_objects.pause_refusal import PauseRefusal
 
 
+# Used by: `resolve_waiting_question()`, `Session`; the tests also use it.
+# Path: application/engine/flow/helpers/resolve_waiting_question.py, domain/base_objects/session/session.py
+# Used for: What a message does to the question that is waiting: it answers it (`run` is the run to resume), it throws it away (`discarded`), it is refused
+# (`refusal`), or nothing was waiting and nothing happens (all empty).
 @dataclass(frozen=True)
 class PauseResolution:
     """What a message does to the question that is waiting: it answers it (`run` is the run to resume), it throws it away (`discarded`), it is refused

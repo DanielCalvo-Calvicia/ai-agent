@@ -11,15 +11,31 @@ INPUT, CONFIRMATION = PauseKind.INPUT, PauseKind.CONFIRMATION
 
 class TestCheckVerdict:
     def test_the_five_verdicts(self):
-        assert [v.value for v in CheckVerdict] == ["answered", "confirmed", "declined", "not_answered", "stop"]
+        verdict_values = []
+        for verdict in CheckVerdict:
+            verdict_values.append(verdict.value)
+        assert verdict_values == [
+            "answered",
+            "confirmed",
+            "declined",
+            "not_answered",
+            "stop",
+        ]
 
 
 class TestFromTheModel:
     def test_it_reads_the_verdict_the_answer_and_the_message(self):
-        check = Check.from_model({"verdict": "answered", "answer": "the left one", "message_to_user": "ok"})
+        check = Check.from_model({
+            "verdict": "answered",
+            "answer": "the left one",
+            "message_to_user": "ok",
+        })
         assert check == Check(V.ANSWERED, "the left one", "ok")
 
-    @pytest.mark.parametrize("raw", [{}, {"verdict": ""}, {"verdict": "maybe"}, {"verdict": None}, {"verdict": 3}])
+    @pytest.mark.parametrize(
+        "raw",
+        [{}, {"verdict": ""}, {"verdict": "maybe"}, {"verdict": None}, {"verdict": 3}],
+    )
     def test_a_verdict_that_is_not_one_of_the_five_is_a_reply_that_does_not_answer(self, raw):
         assert Check.from_model(raw).verdict is V.NOT_ANSWERED
 
@@ -47,8 +63,17 @@ class TestFittedToTheQuestion:
         assert fitted.verdict is V.NOT_ANSWERED and fitted.message == FALLBACK_MESSAGE
 
     def test_a_reply_that_does_not_answer_keeps_the_message_of_the_model_or_says_the_fallback(self):
-        assert Check(V.NOT_ANSWERED, message="Which arm?").fitted_to(INPUT) == Check(V.NOT_ANSWERED, message="Which arm?")
-        assert Check(V.NOT_ANSWERED).fitted_to(CONFIRMATION) == Check(V.NOT_ANSWERED, message=FALLBACK_MESSAGE)
+        assert Check(
+            V.NOT_ANSWERED,
+            message="Which arm?",
+        ).fitted_to(INPUT) == Check(
+            V.NOT_ANSWERED,
+            message="Which arm?",
+        )
+        assert Check(V.NOT_ANSWERED).fitted_to(CONFIRMATION) == Check(
+            V.NOT_ANSWERED,
+            message=FALLBACK_MESSAGE,
+        )
 
     def test_the_fallback_text_is_the_old_one(self):
         assert FALLBACK_MESSAGE == "I did not understand your reply. Could you answer my question, or tell me to stop?"

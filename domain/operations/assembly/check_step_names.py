@@ -37,9 +37,15 @@ def check_step_names(
         for index, ref in enumerate(flow.steps):
             step = steps.get(ref.step.value)
             if step is None:
-                report = report.with_problem(key, f"steps[{index}]: unknown step {ref.step.value!r}. Steps: {names}")
+                report = report.with_problem(
+                    key,
+                    f"steps[{index}]: unknown step {ref.step.value!r}. Steps: {names}",
+                )
             elif step.kind is StepKind.LLM_PER_ACTION:
-                report = report.with_problem(key, f"steps[{index}]: {ref.step.value!r} runs once per action: only the action executor runs it, a flow cannot list it")
+                report = report.with_problem(
+                    key,
+                    f"steps[{index}]: {ref.step.value!r} runs once per action: only the action executor runs it, a flow cannot list it",
+                )
             for problem in check_tool_names(f"steps[{index}].tools", ref.tools, mcp_servers):
                 report = report.with_problem(key, problem)
         for problem in check_tool_names("tools", flow.tools, mcp_servers):
@@ -54,14 +60,23 @@ def check_step_names(
             if step is None:
                 report = report.with_problem(key, f"unknown step {step_name!r}. Steps: {names}")
             elif step.kind is StepKind.CODE:
-                report = report.with_problem(key, f"{step_name!r} has no model: it is plain code, so a model set cannot name it")
+                report = report.with_problem(
+                    key,
+                    f"{step_name!r} has no model: it is plain code, so a model set cannot name it",
+                )
 
     for step_name, step in steps.items():
         key = ProblemKey(ProblemKind.STEP_DEFS, step_name)
-        for which, used in (("reads", [read.field.value for read in step.reads]), ("writes", [field.value for field in step.writes])):
+        for which, used in (
+            ("reads", [read.field.value for read in step.reads]),
+            ("writes", [field.value for field in step.writes]),
+        ):
             for field_name in used:
                 if field_name not in fields:
-                    report = report.with_problem(key, f"{which}: {field_name!r} is not a field of config/state_fields.json. Fields: {', '.join(fields)}")
+                    report = report.with_problem(
+                        key,
+                        f"{which}: {field_name!r} is not a field of config/state_fields.json. Fields: {', '.join(fields)}",
+                    )
         for problem in check_tool_names("tools", step.tools, mcp_servers):
             report = report.with_problem(key, problem)
     return report

@@ -6,6 +6,10 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 NO_JOBS = "none"      # the default: the server has no jobs, so nothing is followed
 
 
+# Used by: `McpServer`; the tests also use it.
+# Path: domain/base_objects/mcp/mcp.py
+# Used for: How a server's job answers are followed (ADR-018): the protocol that finds the jobs in an answer, the tool that reads a job and the one that cancels
+# it, and the tools that are called again instead of read.
 @dataclass(frozen=True)
 class JobSettings:
     """How a server's job answers are followed (ADR-018): the protocol that finds the jobs in an answer, the tool that reads a job and the one
@@ -22,13 +26,26 @@ class JobSettings:
     def __post_init__(self) -> None:
         if not isinstance(self.protocol, str) or not self.protocol.strip():
             raise InvalidValue(f"job_protocol must be a name, not {self.protocol!r}")
-        for field_name, tool in (("job_read_tool", self.read_tool), ("job_cancel_tool", self.cancel_tool)):
+        for field_name, tool in (
+            ("job_read_tool", self.read_tool),
+            ("job_cancel_tool", self.cancel_tool),
+        ):
             if tool is not None and (not isinstance(tool, str) or not tool.strip()):
                 raise InvalidValue(f"{field_name} must be a tool name")
         recall = self.recall_tools
-        if not isinstance(recall, (list, tuple)) or any(not isinstance(tool, str) or not tool.strip() for tool in recall):
+        if not isinstance(
+            recall,
+            (list, tuple),
+        ) or any(not isinstance(
+            tool,
+            str,
+        ) or not tool.strip() for tool in recall):
             raise InvalidValue("job_recall_tools must be a list of tool names")
-        object.__setattr__(self, "recall_tools", tuple(recall))
+        object.__setattr__(
+            self,
+            "recall_tools",
+            tuple(recall),
+        )
         if self.follows_jobs and not self.read_tool:
             raise InvalidValue(f"job_protocol {self.protocol!r} needs a job_read_tool")
 
@@ -40,7 +57,11 @@ class JobSettings:
         """(the setting, the tool) of every tool the settings name: the read tool, the cancel tool and the recall tools."""
         named = [("job_read_tool", self.read_tool), ("job_cancel_tool", self.cancel_tool)]
         named += [("job_recall_tools", tool) for tool in self.recall_tools]
-        return [(setting, tool) for setting, tool in named if tool]
+        named_with_tool: List[Tuple[str, str]] = []
+        for setting, tool in named:
+            if tool:
+                named_with_tool.append((setting, tool))
+        return named_with_tool
 
     @classmethod
     def from_config(cls, config: Mapping[str, Any]) -> "JobSettings":

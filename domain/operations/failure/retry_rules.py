@@ -1,7 +1,12 @@
 from domain.operations.failure.classify_failure import classify_failure
 from domain.operations.failure.failure_kind import FailureKind
 
-NOT_WORTH_RETRYING = (400, 401, 403, 404)      # HTTP statuses that will not get better by asking again
+NOT_WORTH_RETRYING = (
+    400,
+    401,
+    403,
+    404,
+)      # HTTP statuses that will not get better by asking again
 MAX_WAIT_FACTOR = 8                            # the wait doubles on every try, up to this many times the base wait
 
 
@@ -12,7 +17,13 @@ def worth_retrying(error: BaseException) -> bool:
 def capacity_problem(error: BaseException) -> bool:
     """The provider is out of capacity or unreachable for now (429, any 5xx, a timeout, no connection): another model may answer."""
     status = getattr(error, "status_code", None)
-    if status == 429 or (isinstance(status, int) and not isinstance(status, bool) and status >= 500):
+    if status == 429 or (isinstance(
+        status,
+        int,
+    ) and not isinstance(
+        status,
+        bool,
+    ) and status >= 500):
         return True
     return classify_failure(error) in (FailureKind.TIMEOUT, FailureKind.CONNECTION)
 

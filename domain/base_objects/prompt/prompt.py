@@ -5,6 +5,9 @@ from domain.base_objects._shared.errors.invalid_value import InvalidValue
 from domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
 
 
+# Used by: `PromptReader`, `AgentConfiguration`; the tests also use it.
+# Path: application/gateways/files/prompt_reader.py, domain/base_objects/agent_configuration/agent_configuration.py
+# Used for: The text of a step's prompt and, when it is known, where it came from (a file under prompts/ or text written in a profile).
 @dataclass(frozen=True)
 class Prompt:
     """The text of a step's prompt and, when it is known, where it came from (a file under prompts/ or text written in a profile).

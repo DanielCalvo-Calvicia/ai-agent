@@ -7,6 +7,9 @@ from domain.base_objects.llm.response.constraints.value_objects.output_format im
 from domain.base_objects.llm.response.constraints.value_objects.tone import Tone
 
 
+# Used by: `FlowState`, `Response`; the tests also use it.
+# Path: domain/base_objects/flow/entities/flow_state.py, domain/base_objects/llm/response/response.py
+# Used for: the field `constraints` of the answer schema the models write.
 @dataclass(frozen=True)
 class Constraints:
     """schema: constraints. What the user asked of the answer: its format, language, tone and length. All four, as the schema requires.
@@ -21,11 +24,26 @@ class Constraints:
 
     @classmethod
     def of(cls, format: str, language: str, tone: str, length: str) -> "Constraints":
-        return cls(OutputFormat.of(format), Language(language), Tone.of(tone), Length.of(length))
+        return cls(
+            OutputFormat.of(format),
+            Language(language),
+            Tone.of(tone),
+            Length.of(length),
+        )
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "Constraints":
-        return cls.of(data.get("format", ""), data.get("language", ""), data.get("tone", ""), data.get("length", ""))
+    def from_dict(cls, constraints_dict: Mapping[str, Any]) -> "Constraints":
+        return cls.of(
+            constraints_dict.get("format", ""),
+            constraints_dict.get("language", ""),
+            constraints_dict.get("tone", ""),
+            constraints_dict.get("length", ""),
+        )
 
     def to_dict(self) -> Dict[str, str]:
-        return {"format": self.output_format.value, "language": self.language.value, "tone": self.tone.value, "length": self.length.value}
+        return {
+            "format": self.output_format.value,
+            "language": self.language.value,
+            "tone": self.tone.value,
+            "length": self.length.value,
+        }

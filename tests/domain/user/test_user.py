@@ -13,10 +13,10 @@ class TestUsername:
     def test_a_name_is_kept_as_it_was_given(self):
         assert Username("test_user").value == "test_user" and str(Username("test_user")) == "test_user"
 
-    @pytest.mark.parametrize("value", ["", " ", "\t\n", None, 3])
-    def test_a_blank_or_not_text_name_is_refused(self, value):
+    @pytest.mark.parametrize("blank_name", ["", " ", "\t\n", None, 3])
+    def test_a_blank_or_not_text_name_is_refused(self, blank_name):
         with pytest.raises(InvalidValue):
-            Username(value)
+            Username(blank_name)
 
     def test_it_is_a_value_error_too(self):
         with pytest.raises(ValueError):
@@ -32,12 +32,28 @@ class TestUsername:
 
 
 class TestEmail:
-    @pytest.mark.parametrize("text", ["name@example.test", "a@b", "first.last+tag@sub.example.test"])
+    @pytest.mark.parametrize(
+        "text",
+        ["name@example.test", "a@b", "first.last+tag@sub.example.test"],
+    )
     def test_what_has_the_shape_of_an_address_is_plausible(self, text):
         assert Email(text).value == text
 
-    @pytest.mark.parametrize("text", ["", "name", "@example.test", "name@", "name@@example.test", "a@b@c", "na me@example.test",
-                                      "name@exa mple.test", "name@example.test ", " name@example.test"])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "name",
+            "@example.test",
+            "name@",
+            "name@@example.test",
+            "a@b@c",
+            "na me@example.test",
+            "name@exa mple.test",
+            "name@example.test ",
+            " name@example.test",
+        ],
+    )
     def test_what_is_obviously_wrong_is_not(self, text):
         with pytest.raises(InvalidValue):
             Email(text)
@@ -46,10 +62,10 @@ class TestEmail:
     def test_a_plausible_address_is_kept(self):
         assert Email("name@example.test").value == "name@example.test" and str(Email("name@example.test")) == "name@example.test"
 
-    @pytest.mark.parametrize("value", ["", "name", "a b@c.d", None, 5])
-    def test_a_wrong_address_is_refused(self, value):
+    @pytest.mark.parametrize("wrong_address", ["", "name", "a b@c.d", None, 5])
+    def test_a_wrong_address_is_refused(self, wrong_address):
         with pytest.raises(InvalidValue):
-            Email(value)
+            Email(wrong_address)
 
     def test_its_repr_never_shows_the_address(self):
         assert "name@example.test" not in repr(Email("name@example.test"))

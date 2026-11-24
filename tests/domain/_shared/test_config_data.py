@@ -13,7 +13,10 @@ class TestLoaded:
         assert loaded.items == {} and loaded.errors == {}
 
     def test_it_keeps_the_files_and_the_reasons(self):
-        loaded = Loaded(items={"special": {"schema_version": 1}}, errors={"broken": "invalid JSON at line 3"})
+        loaded = Loaded(
+            items={"special": {"schema_version": 1}},
+            errors={"broken": "invalid JSON at line 3"},
+        )
         assert loaded.items["special"] == {"schema_version": 1}
         assert loaded.errors["broken"] == "invalid JSON at line 3"
 
@@ -31,12 +34,20 @@ class TestConfigSnapshot:
         assert not snapshot.has_errors() and snapshot.first_error() is None
 
     def test_it_keeps_every_kind_of_file_as_the_files_are(self):
-        snapshot = ConfigSnapshot(profiles={"p": {"a": 1}}, flows={"f": {}}, step_defs={"s": {}}, model_sets={"m": {}},
-                                  state_fields={"intent": {}})
+        snapshot = ConfigSnapshot(
+            profiles={"p": {"a": 1}},
+            flows={"f": {}},
+            step_defs={"s": {}},
+            model_sets={"m": {}},
+            state_fields={"intent": {}},
+        )
         assert snapshot.profiles["p"] == {"a": 1} and snapshot.state_fields == {"intent": {}}
 
     def test_the_first_error_is_the_first_that_was_recorded(self):
-        snapshot = ConfigSnapshot(errors={"profiles/a": "first problem", "flows/b": "second problem"})
+        snapshot = ConfigSnapshot(errors={
+            "profiles/a": "first problem",
+            "flows/b": "second problem",
+        })
         assert snapshot.has_errors()
         assert snapshot.first_error() == "first problem"
 

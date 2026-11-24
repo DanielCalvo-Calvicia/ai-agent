@@ -5,6 +5,12 @@ from domain.base_objects.llm.request.message.value_objects.content import Conten
 from domain.base_objects.llm.request.message.value_objects.role import Role
 
 
+# Used by: `BuiltFlow`, `FlowRunner`, `ResumeHandler`, `RequestBuilder`, `SystemPromptBuilder`, `ProfileRunner`, `FlowState`, `new_state()`, `Request`,
+# `History` and 3 more; the tests also use it.
+# Path: application/engine/flow/built_flow.py, application/engine/flow/flow_runner.py, application/engine/flow/resume_handler.py,
+# application/engine/llm/request_builder.py, application/engine/llm/system_prompt_builder.py, application/engine/profile/profile_runner.py,
+# domain/base_objects/flow/entities/flow_state.py, domain/base_objects/flow/helpers/new_state.py and 5 more files
+# Used for: One chat message: who says it and what.
 @dataclass(frozen=True)
 class Message:
     """One chat message: who says it and what. The text is never blank."""
@@ -14,7 +20,10 @@ class Message:
     @classmethod
     def of(cls, role: Union[Role, str], content: str) -> "Message":
         """A message from plain values: the role as a member or its text, the content as text."""
-        return cls(Role.of(role), Content(content))
+        return cls(
+            Role.of(role),
+            Content(content),
+        )
 
     def to_dict(self) -> Dict[str, str]:
         return {"role": self.role.value, "content": self.content.value}

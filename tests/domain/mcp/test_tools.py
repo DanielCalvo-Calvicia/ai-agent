@@ -29,7 +29,16 @@ class TestTheScope:
 
     def test_one_tool_written_as_server_dot_tool(self):
         scope = ToolScope.of({"tools": [f"{DYN}.customer_orders"]})
-        assert scope.allows(DYN, "customer_orders") and not scope.allows(DYN, "order_status") and not scope.allows(AWS, "customer_orders")
+        assert scope.allows(
+            DYN,
+            "customer_orders",
+        ) and not scope.allows(
+            DYN,
+            "order_status",
+        ) and not scope.allows(
+            AWS,
+            "customer_orders",
+        )
 
     def test_a_bare_name_is_the_tool_of_whichever_server_has_it(self):
         scope = ToolScope.of({"tools": ["count_emails"]})
@@ -37,20 +46,38 @@ class TestTheScope:
 
     def test_a_server_and_a_tool_of_another_server_add_up_inside_one_level(self):
         scope = ToolScope.of({"servers": [DYN], "tools": [f"{AWS}.count_emails"]})
-        assert scope.allows(DYN, "order_status") and scope.allows(AWS, "count_emails") and not scope.allows(AWS, "shared")
+        assert scope.allows(
+            DYN,
+            "order_status",
+        ) and scope.allows(
+            AWS,
+            "count_emails",
+        ) and not scope.allows(
+            AWS,
+            "shared",
+        )
 
     def test_an_empty_level_is_no_tool_at_all(self):
         scope = ToolScope.of({"servers": []})
         assert not scope.allows(DYN, "customer_orders") and not scope.may_use(DYN)
 
     def test_the_levels_are_intersected_and_the_narrowest_wins(self):
-        profile, flow, step = {"servers": [DYN, AWS]}, {"servers": [DYN]}, {"tools": [f"{DYN}.order_status"]}
+        profile, flow, step = {"servers": [
+            DYN,
+            AWS,
+        ]}, {"servers": [DYN]}, {"tools": [f"{DYN}.order_status"]}
         scope = ToolScope.of(profile, flow, step)
-        assert [scope.allows(DYN, t) for t in ("customer_orders", "order_status")] == [False, True]
+        allowed_flags = []
+        for tool_name in ("customer_orders", "order_status"):
+            allowed_flags.append(scope.allows(DYN, tool_name))
+        assert allowed_flags == [False, True]
         assert not scope.allows(AWS, "count_emails")
 
     def test_a_level_that_names_a_tool_the_level_above_does_not_allow_gets_nothing_extra(self):
-        scope = ToolScope.of({"tools": [f"{DYN}.customer_orders"]}, {"tools": [f"{DYN}.order_status", f"{DYN}.customer_orders"]})
+        scope = ToolScope.of(
+            {"tools": [f"{DYN}.customer_orders"]},
+            {"tools": [f"{DYN}.order_status", f"{DYN}.customer_orders"]},
+        )
         assert scope.allows(DYN, "customer_orders") and not scope.allows(DYN, "order_status")
 
 
@@ -67,12 +94,18 @@ class TestToolLimit:
         assert ToolLimit.of({"tools": [f"{DYN}.a"]}).may_use(DYN) and not ToolLimit.of({"tools": [f"{DYN}.a"]}).may_use(AWS)
         assert ToolLimit.of({"tools": ["bare_name"]}).may_use(AWS)             # a bare name may belong to any server
 
-    @pytest.mark.parametrize("definition", [{"servers": DYN}, {"tools": "a"}, {"servers": 3}, {"tools": {"a": 1}}])
+    @pytest.mark.parametrize(
+        "definition",
+        [{"servers": DYN}, {"tools": "a"}, {"servers": 3}, {"tools": {"a": 1}}],
+    )
     def test_a_part_that_is_not_a_list_of_names_is_refused(self, definition):
         with pytest.raises(InvalidValue, match="must be a list of names"):
             ToolLimit.of(definition)
 
-    @pytest.mark.parametrize("definition", [{"servers": [""]}, {"tools": ["a", " "]}, {"servers": [3]}])
+    @pytest.mark.parametrize(
+        "definition",
+        [{"servers": [""]}, {"tools": ["a", " "]}, {"servers": [3]}],
+    )
     def test_a_name_that_is_blank_or_not_text_is_refused(self, definition):
         with pytest.raises(InvalidValue, match="not blank"):
             ToolLimit.of(definition)
@@ -81,18 +114,29 @@ class TestToolLimit:
         with pytest.raises(InvalidValue, match="'server'"):
             ToolLimit.of({"server": [DYN]})
 
-    @pytest.mark.parametrize("value", ["dynamics", ["a"], 3, True])
-    def test_what_a_file_writes_under_tools_must_be_an_object(self, value):
+    @pytest.mark.parametrize("tool_limit_value", ["dynamics", ["a"], 3, True])
+    def test_what_a_file_writes_under_tools_must_be_an_object(self, tool_limit_value):
         with pytest.raises(InvalidValue, match="must be an object"):
-            ToolLimit.from_value(value)
+            ToolLimit.from_value(tool_limit_value)
         assert ToolLimit.from_value({"servers": [DYN]}) == ToolLimit.of({"servers": [DYN]})
 
     def test_it_is_written_as_a_file_writes_it(self):
         assert ToolLimit.of({"servers": [DYN]}).to_dict() == {"servers": [DYN]}
         assert ToolLimit.of({"tools": ["a"]}).to_dict() == {"tools": ["a"]}
-        assert ToolLimit.of({"servers": [DYN, AWS], "tools": ["b", "a"]}).to_dict() == {"servers": sorted([DYN, AWS]), "tools": ["a", "b"]}
+        assert ToolLimit.of({
+            "servers": [DYN, AWS],
+            "tools": ["b", "a"],
+        }).to_dict() == {
+            "servers": sorted([DYN, AWS]),
+            "tools": ["a", "b"],
+        }
         assert ToolLimit.of({}).to_dict() == {"servers": []}                          # no tool at all stays written
-        for limit in (ToolLimit.of({"servers": [DYN]}), ToolLimit.of({"tools": ["a"]}), ToolLimit(), ToolLimit.of({"servers": ["s"], "tools": ["a"]})):
+        for limit in (
+            ToolLimit.of({"servers": [DYN]}),
+            ToolLimit.of({"tools": ["a"]}),
+            ToolLimit(),
+            ToolLimit.of({"servers": ["s"], "tools": ["a"]}),
+        ):
             assert ToolLimit.of(limit.to_dict()) == limit
 
     def test_it_is_immutable_and_compares_by_value(self):
@@ -109,8 +153,19 @@ class TestToolLimit:
 class TestToolOutcome:
     def test_the_outcomes_are_the_ones_the_old_code_listed_in_the_same_order(self):
         assert [outcome.value for outcome in ToolOutcome] == [
-            "ok", "timeout", "input", "not_found", "retry_later", "source_problem", "internal", "transport",
-            "job_done", "job_running", "job_cancelled", "job_unknown_shape"]
+            "ok",
+            "timeout",
+            "input",
+            "not_found",
+            "retry_later",
+            "source_problem",
+            "internal",
+            "transport",
+            "job_done",
+            "job_running",
+            "job_cancelled",
+            "job_unknown_shape",
+        ]
 
     def test_anything_else_is_refused(self):
         with pytest.raises(InvalidValue, match="job_unknown_shape"):
@@ -120,11 +175,21 @@ class TestToolOutcome:
 class TestToolCallRecord:
     def test_it_is_made_from_plain_values(self):
         record = ToolCallRecord.of("customer_card", "ok", 120, 1, 10, 130)
-        assert record.tool == "customer_card" and record.outcome is ToolOutcome.OK and (record.duration_ms, record.attempts) == (120, 1)
+        assert record.tool == "customer_card" and record.outcome is ToolOutcome.OK and (
+            record.duration_ms,
+            record.attempts,
+        ) == (
+            120,
+            1,
+        )
 
     def test_it_gives_the_dictionary_of_the_old_record_and_never_the_arguments_or_the_answer(self):
         assert ToolCallRecord.of("customer_card", "timeout", 30000, 2, 1, 2).to_dict() == {
-            "tool": "customer_card", "outcome": "timeout", "duration_ms": 30000, "attempts": 2}
+            "tool": "customer_card",
+            "outcome": "timeout",
+            "duration_ms": 30000,
+            "attempts": 2,
+        }
 
     def test_no_attempt_means_no_call_was_made(self):
         assert ToolCallRecord.of("ghost", "not_found", 0, attempts=0).attempts == 0
@@ -141,10 +206,10 @@ class TestToolCallRecord:
             ToolCallRecord("t", "ok", 1)
 
     @pytest.mark.parametrize("name", ["duration_ms", "attempts", "started_ns", "ended_ns"])
-    @pytest.mark.parametrize("value", [-1, 1.5, True, "1", None])
-    def test_a_number_that_is_negative_or_not_whole_is_refused(self, name, value):
+    @pytest.mark.parametrize("number_value", [-1, 1.5, True, "1", None])
+    def test_a_number_that_is_negative_or_not_whole_is_refused(self, name, number_value):
         numbers = {"duration_ms": 1, "attempts": 1, "started_ns": 0, "ended_ns": 0}
-        numbers[name] = value
+        numbers[name] = number_value
         with pytest.raises(InvalidValue, match=name):
             ToolCallRecord.of("t", "ok", **numbers)
 
@@ -165,18 +230,33 @@ class TestToolWaitBudget:
     def test_it_never_goes_below_zero(self):
         assert ToolWaitBudget(10).after_spending(99).remaining() == 0.0
 
-    @pytest.mark.parametrize("seconds", [-5, float("nan"), float("inf"), float("-inf"), True, "3", None])
+    @pytest.mark.parametrize(
+        "seconds",
+        [-5, float("nan"), float("inf"), float("-inf"), True, "3", None],
+    )
     def test_a_time_that_is_negative_or_not_a_finite_number_spends_nothing(self, seconds):
         assert ToolWaitBudget(10).after_spending(seconds).remaining() == 10
 
-    @pytest.mark.parametrize("kwargs", [{"seconds": -1}, {"seconds": float("nan")}, {"seconds": float("inf")}, {"seconds": True},
-                                        {"seconds": "9"}, {"seconds": 5, "spent": -1}])
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"seconds": -1},
+            {"seconds": float("nan")},
+            {"seconds": float("inf")},
+            {"seconds": True},
+            {"seconds": "9"},
+            {"seconds": 5, "spent": -1},
+        ],
+    )
     def test_a_wrong_number_is_refused(self, kwargs):
         with pytest.raises(InvalidValue):
             ToolWaitBudget(**kwargs)
 
     def test_a_budget_of_zero_has_nothing_to_wait(self):
-        assert ToolWaitBudget(0).remaining() == 0 and math.isclose(ToolWaitBudget(0.5).after_spending(0.25).remaining(), 0.25)
+        assert ToolWaitBudget(0).remaining() == 0 and math.isclose(
+            ToolWaitBudget(0.5).after_spending(0.25).remaining(),
+            0.25,
+        )
 
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
@@ -214,7 +294,19 @@ class TestDirectCall:
         assert call.arguments == {"a": 1}
 
     def test_two_calls_with_the_same_tool_and_arguments_are_equal(self):
-        assert DirectCall.of("t", {"a": 1}) == DirectCall.of("t", {"a": 1}) and DirectCall.of("t", {"a": 1}) != DirectCall.of("t", {"a": 2})
+        assert DirectCall.of(
+            "t",
+            {"a": 1},
+        ) == DirectCall.of(
+            "t",
+            {"a": 1},
+        ) and DirectCall.of(
+            "t",
+            {"a": 1},
+        ) != DirectCall.of(
+            "t",
+            {"a": 2},
+        )
 
     @pytest.mark.parametrize("tool", ["", "  ", None])
     def test_a_blank_tool_is_refused(self, tool):

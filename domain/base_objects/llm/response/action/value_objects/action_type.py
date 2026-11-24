@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.value_enum import ValueEnum
 
 
+# Used by: `Action`, `action_type`; the tests also use it.
+# Path: domain/base_objects/llm/response/action/action.py, domain/base_objects/llm/response/action/value_objects/action_type.py
+# Used for: the field `action.action_type` of the answer schema the models write.
 class ActionType(ValueEnum):
     """schema: action.action_type. The category that tells the executor how to run an action: the seven values of the schema, no others."""
     ANALYSIS = "analysis"

@@ -10,9 +10,26 @@ from domain.base_objects.model_set.value_objects.model_choice import ModelChoice
 from domain.base_objects.step.value_objects.step_name import StepName
 
 # The keys of a `flows/*.json`. Another key is a typo and is refused.
-KNOWN_KEYS = ("schema_version", "name", "about", "steps", "on_pause", "on_resume", "result_from", "tools", "models")
+KNOWN_KEYS = (
+    "schema_version",
+    "name",
+    "about",
+    "steps",
+    "on_pause",
+    "on_resume",
+    "result_from",
+    "tools",
+    "models",
+)
 
 
+# Used by: `build_config_objects()`, `BuiltFlow`, `PauseMaker`, `ResumeHandler`, `ToolScopes`, `AgentConfiguration`, `ConfigObjects`, `Profile`,
+# `check_data_flow()`, `check_profile_references()` and 2 more; the tests also use it.
+# Path: application/engine/assembly/helpers/build_config_objects.py, application/engine/flow/built_flow.py, application/engine/flow/pause_maker.py,
+# application/engine/flow/resume_handler.py, application/gateways/tools/tool_scopes.py, domain/base_objects/agent_configuration/agent_configuration.py,
+# domain/base_objects/agent_configuration/value_objects/config_objects.py, domain/base_objects/profile/profile.py and 4 more files
+# Used for: The DECLARATION of a flow (a `flows/<name>.json`): the steps it runs in order, the rules of each place, the hooks for a run that asks the user, the
+# step its result comes from, and the limits it puts on tools and models.
 @dataclass(frozen=True)
 class Flow:
     """The DECLARATION of a flow (a `flows/<name>.json`): the steps it runs in order, the rules of each place, the hooks for a run that asks the user,
@@ -53,43 +70,58 @@ class Flow:
         return self.on_pause is not None and self.on_resume is not None
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any], name: Optional[str] = None) -> "Flow":
+    def from_dict(cls, definition: Mapping[str, Any], name: Optional[str] = None) -> "Flow":
         """A flow from a `flows/<name>.json`. `schema_version` is the application's check; the name is `name`, or the one in the file."""
-        unknown = [key for key in data if key not in KNOWN_KEYS]
+        unknown = [key for key in definition if key not in KNOWN_KEYS]
         if unknown:
             raise InvalidValue(f"unknown key {unknown[0]!r}. Keys: {', '.join(KNOWN_KEYS)}")
-        steps = data.get("steps")
+        steps = definition.get("steps")
         if not isinstance(steps, list) or not steps:
             raise InvalidValue("steps must be a list of steps")
-        if data.get("result_from") is None:
+        if definition.get("result_from") is None:
             raise InvalidValue("no result_from: say which step produces the result of the flow")
-        about = data.get("about", "")
+        about = definition.get("about", "")
         if not isinstance(about, str):
             raise InvalidValue("about must be a text")
+        step_refs = []
+        for entry in steps:
+            step_refs.append(StepRef.from_entry(entry))
+        on_pause = None
+        if definition.get("on_pause") is not None:
+            on_pause = HookName.of(definition["on_pause"])
+        on_resume = None
+        if definition.get("on_resume") is not None:
+            on_resume = HookName.of(definition["on_resume"])
+        tools = None
+        if definition.get("tools") is not None:
+            tools = ToolLimit.from_value(definition["tools"])
+        models = None
+        if definition.get("models") is not None:
+            models = ModelChoice.from_value(definition["models"])
         return cls(
-            name=FlowName(name if name is not None else data.get("name")),
-            steps=tuple(StepRef.from_entry(entry) for entry in steps),
-            result_from=StepName(data["result_from"]),
+            name=FlowName(name if name is not None else definition.get("name")),
+            steps=tuple(step_refs),
+            result_from=StepName(definition["result_from"]),
             about=about,
-            on_pause=HookName.of(data["on_pause"]) if data.get("on_pause") is not None else None,
-            on_resume=HookName.of(data["on_resume"]) if data.get("on_resume") is not None else None,
-            tools=ToolLimit.from_value(data["tools"]) if data.get("tools") is not None else None,
-            models=ModelChoice.from_value(data["models"]) if data.get("models") is not None else None,
+            on_pause=on_pause,
+            on_resume=on_resume,
+            tools=tools,
+            models=models,
         )
 
     def to_dict(self) -> Dict[str, Any]:
         """The flow as a file has it (without `schema_version`), leaving out what it has not."""
-        data: Dict[str, Any] = {"name": self.name.value}
+        definition: Dict[str, Any] = {"name": self.name.value}
         if self.about:
-            data["about"] = self.about
-        data["steps"] = [ref.to_entry() for ref in self.steps]
+            definition["about"] = self.about
+        definition["steps"] = [ref.to_entry() for ref in self.steps]
         if self.on_pause is not None:
-            data["on_pause"] = self.on_pause.value
+            definition["on_pause"] = self.on_pause.value
         if self.on_resume is not None:
-            data["on_resume"] = self.on_resume.value
-        data["result_from"] = self.result_from.value
+            definition["on_resume"] = self.on_resume.value
+        definition["result_from"] = self.result_from.value
         if self.tools is not None:
-            data["tools"] = self.tools.to_dict()
+            definition["tools"] = self.tools.to_dict()
         if self.models is not None:
-            data["models"] = self.models.to_value()
-        return data
+            definition["models"] = self.models.to_value()
+        return definition

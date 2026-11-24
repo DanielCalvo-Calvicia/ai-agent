@@ -1,6 +1,9 @@
 from domain.base_objects._shared.value_objects.value_enum import ValueEnum
 
 
+# Used by: `McpServer`; the tests also use it.
+# Path: domain/base_objects/mcp/mcp.py
+# Used for: How an MCP server is reached: over the network by `sse` or `streamable_http` (they need a url), or as a program by `stdio` (it needs a command).
 class Transport(ValueEnum):
     """How an MCP server is reached: over the network by `sse` or `streamable_http` (they need a url), or as a program by `stdio` (it needs a command).
 

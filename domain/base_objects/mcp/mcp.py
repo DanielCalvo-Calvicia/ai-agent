@@ -7,9 +7,25 @@ from domain.base_objects.mcp.value_objects.server_name import ServerName
 from domain.base_objects.mcp.value_objects.transport import Transport
 
 # The keys a server of `mcps/*.json` may have. Another key is a typo and is refused, so it does not silently do nothing.
-KNOWN_KEYS = ("type", "url", "command", "args", "allowed_tools", "job_protocol", "job_read_tool", "job_cancel_tool", "job_recall_tools")
+KNOWN_KEYS = (
+    "type",
+    "url",
+    "command",
+    "args",
+    "allowed_tools",
+    "job_protocol",
+    "job_read_tool",
+    "job_cancel_tool",
+    "job_recall_tools",
+)
 
 
+# Used by: `_allowed_tools_by_server()`, `AssemblyResult`, `ConfigLoader`, `McpAdapters`, `MCPToolCatalog`, `MCPClientManager`, `MCPToolExecutor`,
+# `_protocol_of()`, `ReachableServers`; the tests also use it.
+# Path: application/engine/assembly/agent_assembler.py, application/engine/assembly/assembly_result.py, application/gateways/files/config_loader.py,
+# composition_root/mcp_adapters.py, infrastructure/outbound/mcp/catalog/tool_catalog.py, infrastructure/outbound/mcp/connection/client_manager.py,
+# infrastructure/outbound/mcp/execution/tool_executor.py, infrastructure/outbound/mcp/reachable_servers.py
+# Used for: An MCP server of `mcps/*.json`: how to reach it, which of its tools may be used, and how its jobs are followed (ADR-011, ADR-018).
 @dataclass(frozen=True)
 class McpServer:
     """An MCP server of `mcps/*.json`: how to reach it, which of its tools may be used, and how its jobs are followed (ADR-011, ADR-018).
@@ -31,11 +47,24 @@ class McpServer:
                 raise InvalidValue(f"The server {self.name.value!r} is of type {self.transport.value!r} and needs a url.")
         elif not isinstance(self.command, str) or not self.command.strip():
             raise InvalidValue(f"The server {self.name.value!r} is of type {self.transport.value!r} and needs a command.")
-        if not isinstance(self.args, (list, tuple)) or any(not isinstance(arg, str) for arg in self.args):
+        if not isinstance(
+            self.args,
+            (list, tuple),
+        ) or any(not isinstance(
+            arg,
+            str,
+        ) for arg in self.args):
             raise InvalidValue(f"The args of the server {self.name.value!r} must be a list of texts.")
-        object.__setattr__(self, "args", tuple(self.args))
+        object.__setattr__(
+            self,
+            "args",
+            tuple(self.args),
+        )
         if self.allowed_tools is not None:
-            tools = tuple(self.allowed_tools) if isinstance(self.allowed_tools, (list, tuple)) else ()
+            if isinstance(self.allowed_tools, (list, tuple)):
+                tools = tuple(self.allowed_tools)
+            else:
+                tools = ()
             if not tools or any(not isinstance(tool, str) or not tool.strip() for tool in tools):
                 raise InvalidValue(f"allowed_tools of the server {self.name.value!r} must be a list of tool names (or leave it out).")
             object.__setattr__(self, "allowed_tools", tools)
@@ -66,9 +95,12 @@ class McpServer:
         )
 
     @classmethod
-    def many_from_dict(cls, data: Mapping[str, Mapping[str, Any]]) -> List["McpServer"]:
+    def many_from_dict(cls, file_content: Mapping[str, Mapping[str, Any]]) -> List["McpServer"]:
         """Every server of a file: the file is `{ "<server name>": { ...config } }`."""
-        return [cls.from_dict(name, config) for name, config in data.items()]
+        servers: List["McpServer"] = []
+        for name, config in file_content.items():
+            servers.append(cls.from_dict(name, config))
+        return servers
 
     def to_dict(self) -> Dict[str, Any]:
         """The config as a file writes it (the name is the key of the file, not part of it): only what the server has."""

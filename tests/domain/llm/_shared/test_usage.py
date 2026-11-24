@@ -23,9 +23,10 @@ class TestTokenCount:
         assert count.to_dict() == {"prompt": 11, "completion": 7, "total": 18, "requests": 2}
 
     def test_two_counts_do_not_share_their_numbers(self):
-        a, b = TokenCount(), TokenCount()
-        a.add(1, 1, 2)
-        assert b.requests == 0
+        first_count = TokenCount()
+        second_count = TokenCount()
+        first_count.add(1, 1, 2)
+        assert second_count.requests == 0
 
 
 class TestCallDetails:
@@ -45,7 +46,10 @@ class TestCostUsd:
     def test_a_finite_amount_of_zero_or_more_is_accepted(self, amount):
         assert float(CostUsd(amount)) == float(amount)
 
-    @pytest.mark.parametrize("amount", [-0.0001, -1, float("nan"), float("inf"), float("-inf")])
+    @pytest.mark.parametrize(
+        "amount",
+        [-0.0001, -1, float("nan"), float("inf"), float("-inf")],
+    )
     def test_a_negative_or_not_finite_amount_is_refused(self, amount):
         with pytest.raises(InvalidValue):
             CostUsd(amount)
@@ -57,8 +61,15 @@ class TestCostUsd:
 
 
 def _record(**changes):
-    values = dict(request_id="r1", phase_id=1, phase_name="triage_specialist", model="gemini-3.1-flash-lite",
-                  prompt_tokens=100, completion_tokens=20, total_tokens=120)
+    values = dict(
+        request_id="r1",
+        phase_id=1,
+        phase_name="triage_specialist",
+        model="gemini-3.1-flash-lite",
+        prompt_tokens=100,
+        completion_tokens=20,
+        total_tokens=120,
+    )
     values.update(changes)
     return RequestRecord(**values)
 
@@ -66,8 +77,21 @@ def _record(**changes):
 class TestRequestRecord:
     def test_the_dictionary_has_the_keys_the_reports_read(self):
         assert set(_record().to_dict()) == {
-            "request_id", "phase_id", "phase_name", "model", "prompt_tokens", "completion_tokens", "total_tokens", "action_id",
-            "profile", "flow", "step", "client", "profile_hash", "cost_usd"}
+            "request_id",
+            "phase_id",
+            "phase_name",
+            "model",
+            "prompt_tokens",
+            "completion_tokens",
+            "total_tokens",
+            "action_id",
+            "profile",
+            "flow",
+            "step",
+            "client",
+            "profile_hash",
+            "cost_usd",
+        }
 
     def test_the_step_is_the_phase_name(self):
         assert _record(phase_name="draft_writer").to_dict()["step"] == "draft_writer"
@@ -82,8 +106,9 @@ class TestRequestRecord:
         assert record.duration_ms == 1234 and "duration_ms" not in record.to_dict()
 
     def test_the_run_fields_are_empty_by_default(self):
-        data = _record().to_dict()
-        assert data["profile"] == data["flow"] == data["client"] == data["profile_hash"] == "" and data["action_id"] is None
+        record_dictionary = _record().to_dict()
+        assert record_dictionary["profile"] == record_dictionary["flow"] == record_dictionary["client"]
+        assert record_dictionary["profile_hash"] == "" and record_dictionary["action_id"] is None
 
     def test_it_is_immutable(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
@@ -99,7 +124,10 @@ class TestTokensUsage:
         assert (usage.prompt_tokens, usage.completion_tokens, usage.total_tokens) == (10, 5, 15)
         assert TokensUsage(0, 0, 0).total_tokens == 0
 
-    @pytest.mark.parametrize("args", [(-1, 0, 0), (0, -1, 0), (0, 0, -1), (1.5, 0, 0), ("1", 0, 0), (None, 0, 0), (True, 0, 0)])
+    @pytest.mark.parametrize(
+        "args",
+        [(-1, 0, 0), (0, -1, 0), (0, 0, -1), (1.5, 0, 0), ("1", 0, 0), (None, 0, 0), (True, 0, 0)],
+    )
     def test_a_negative_or_not_whole_number_is_refused(self, args):
         with pytest.raises(InvalidValue):
             TokensUsage(*args)

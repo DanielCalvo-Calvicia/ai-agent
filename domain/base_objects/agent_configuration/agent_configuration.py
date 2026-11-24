@@ -12,6 +12,12 @@ from domain.base_objects.prompt.prompt import Prompt
 from domain.base_objects.step.step import Step
 
 
+# Used by: `AgentAssembler`, `AssemblyResult`, `FlowBuilder`, `ProfileGate`, `ProfileRunner`, `MessageService`, `ProfileRuns`; the tests also use it.
+# Path: application/engine/assembly/agent_assembler.py, application/engine/assembly/assembly_result.py, application/engine/flow/flow_builder.py,
+# application/engine/profile/profile_gate.py, application/engine/profile/profile_runner.py, application/engine/session/message_service.py,
+# scripts/run_profile.py
+# Used for: Everything the configured service is made of, assembled once at start and then only read: the profiles that are fine, the flow files, the step
+# declarations, the model sets, the text of each step's prompt, and the report of what ...
 @dataclass(frozen=True)
 class AgentConfiguration:
     """Everything the configured service is made of, assembled once at start and then only read: the profiles that are fine, the flow files, the step
@@ -28,16 +34,26 @@ class AgentConfiguration:
     report: AssemblyReport = field(default_factory=AssemblyReport)
 
     def __post_init__(self) -> None:
-        for label, items, name_of in (("profiles", self.profiles, lambda p: p.name.value), ("flows", self.flows, lambda f: f.name.value),
-                                      ("steps", self.steps, lambda s: s.name.value), ("model_sets", self.model_sets, lambda m: m.name.value)):
-            for key, item in items.items():
-                if key != name_of(item):
-                    raise InvalidValue(f"{label}: {key!r} holds {name_of(item)!r}; each one is kept under its own name")
+        named_maps = (
+            ("profiles", self.profiles),
+            ("flows", self.flows),
+            ("steps", self.steps),
+            ("model_sets", self.model_sets),
+        )
+        for label, kept_objects in named_maps:
+            for key, kept_object in kept_objects.items():
+                own_name = kept_object.name.value
+                if key != own_name:
+                    raise InvalidValue(f"{label}: {key!r} holds {own_name!r}; each one is kept under its own name")
         for key in self.step_prompts:
             if key not in self.steps:
                 raise InvalidValue(f"step_prompts: {key!r} is not one of the steps")
         for label in ("profiles", "flows", "steps", "model_sets", "step_prompts"):
-            object.__setattr__(self, label, dict(getattr(self, label)))
+            object.__setattr__(
+                self,
+                label,
+                dict(getattr(self, label)),
+            )
 
     def profile(self, name: str) -> Profile:
         """The profile of that name. Raises UnknownProfile when there is none or it was disabled."""
