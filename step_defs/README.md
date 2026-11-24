@@ -4,7 +4,7 @@ One JSON **declaration** per step: what a step is, which prompt it uses, what it
 
 **Adding an LLM step = one JSON file here + one prompt file in `prompts/`** (no Python), as long as its input and result fit what is described below. A step that needs real code (a new calculation, a new way to build the input) needs a Python function; see section 7.
 
-Read at start into a domain `Step` (`domain/base_objects/step/step.py`), built into what a flow runs by `application/engine/steps/step_builder.py` and checked by `application/engine/assembly/agent_assembler.py`; `python scripts/check_agent.py` checks every file (it reads files only: no model is called).
+Read at start into a domain `Step` (`engine/domain/base_objects/step/step.py`), built into what a flow runs by `application/engine/steps/step_builder.py` and checked by `engine/application/assembly/agent_assembler.py`; `python scripts/check_agent.py` checks every file (it reads files only: no model is called).
 
 ## 1. File rules
 

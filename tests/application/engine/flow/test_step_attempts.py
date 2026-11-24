@@ -2,7 +2,7 @@
 import pytest
 
 from application.engine.flow.step_attempts import StepAttempts
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.next_step import NextStep

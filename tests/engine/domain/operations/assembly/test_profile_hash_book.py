@@ -2,7 +2,7 @@
 import copy
 import re
 
-from application.gateways.files.config_loader import ConfigLoader
+from engine.application.services.files.config_loader import ConfigLoader
 from engine.domain.operations.assembly.profile_hash_book import ProfileHashBook
 from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride

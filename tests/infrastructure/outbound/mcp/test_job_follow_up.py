@@ -8,7 +8,7 @@ from typing import Any, Dict, List
 import anyio
 import pytest
 
-from application.dtos.outbound.tools import ToolAnswer, ToolOutcome
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolOutcome
 from infrastructure.outbound.mcp.execution import tool_executor
 from infrastructure.outbound.mcp.jobs import follow_up as job_follow_up, registry as job_registry
 from infrastructure.outbound.mcp.jobs.follow_up import JOB_CANCELLED, JOB_DONE, JOB_RUNNING, JOB_UNKNOWN_SHAPE, STILL_RUNNING_TEXT, follow_up

@@ -6,17 +6,17 @@ from application.dtos.inbound.message_received_request_dto import MessageReceive
 from application.dtos.inbound.message_received_response_dto import MessageReceivedResponseDTO
 from application.mappers.inbound.helpers.message_response_mapper import message_response_of
 from application.engine.messages.messages import INVALID_PROFILE, INVALID_REQUEST
-from application.dtos.outbound.usage import RequestRecord
+from engine.application.dtos.outbound.usage import RequestRecord
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.gateways.usage.usage_report import UsageReport
-from application.ports.outbound.ids_port import IdsPort
+from engine.application.services.usage.usage_report import UsageReport
+from engine.application.ports.outbound.ids_port import IdsPort
 from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.messages.helpers.failure_answers import failed_answer, refused_answer
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from application.engine.flow.helpers.resolve_waiting_question import resolve_waiting_question
 from application.engine.profile.profile_gate import ProfileGate
 from application.engine.session.session_registry import SessionRegistry
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.errors.inputs_error import InputsError

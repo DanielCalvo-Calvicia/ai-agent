@@ -6,27 +6,27 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 
 | Old file | New place |
 |---|---|
-| `assembly/assemble.py` | `application/engine/assembly/agent_assembler.py`, `build_config_objects.py`, `prompt_reader.py`, `file_existence_check.py`, `check_known_names.py`, `profile_hash_book.py`, `dependent_problems.py`; the checks over objects are `engine/domain/operations/assembly/` |
-| `assembly/config_snapshot.py` | `application/gateways/files/config_loader.py`, `schema_version_check.py`; the data is `engine/domain/base_objects/_shared/value_objects/config_snapshot.py` |
+| `assembly/assemble.py` | `engine/application/assembly/agent_assembler.py`, `build_config_objects.py`, `prompt_reader.py`, `file_existence_check.py`, `check_known_names.py`, `profile_hash_book.py`, `dependent_problems.py`; the checks over objects are `engine/domain/operations/assembly/` |
+| `assembly/config_snapshot.py` | `engine/application/services/files/config_loader.py`, `schema_version_check.py`; the data is `engine/domain/base_objects/_shared/value_objects/config_snapshot.py` |
 | `assembly/flow_file.py` | dropped: `Flow.from_dict` (`engine/domain/base_objects/flow/flow.py`) |
 | `dtos/inbound/base_request.py` | `application/dtos/inbound/base_request_dto.py`, `base_response_dto.py` |
 | `dtos/inbound/message.py` | dropped (D6): `TextRequestDTO` copied fields; the message DTOs are `application/dtos/inbound/message_received_request_dto.py` and `message_received_response_dto.py` |
 | `dtos/inbound/session.py` | `application/dtos/inbound/start_session_request_dto.py`, `start_session_response_dto.py`, `end_session_request_dto.py`, `end_session_response_dto.py` |
-| `dtos/outbound/config.py` | `application/dtos/outbound/config.py` |
-| `dtos/outbound/llm.py` | `application/dtos/outbound/llm.py` |
-| `dtos/outbound/tools.py` | `application/dtos/outbound/tools.py` |
-| `dtos/outbound/usage.py` | `application/dtos/outbound/usage.py` |
+| `dtos/outbound/config.py` | `engine/application/dtos/outbound/config.py` |
+| `dtos/outbound/llm.py` | `engine/application/dtos/outbound/llm.py` |
+| `dtos/outbound/tools.py` | `engine/application/dtos/outbound/tools.py` |
+| `dtos/outbound/usage.py` | `engine/application/dtos/outbound/usage.py` |
 | `mappers/inbound/message_mapper.py` | `application/mappers/inbound/helpers/message_response_mapper.py` |
 | `mappers/outbound/response_mapper.py` | `Response.from_model_json` and `from_sections` in `session_runtime/domain/base_objects/default_response/response.py` |
 | `ports/inbound/message_flow_ports.py` | dropped: `MessageFlowService` is `application/engine/session/message_service.py`, called only by `SessionService` |
 | `ports/inbound/session.py` | `application/ports/inbound/session_port.py` |
-| `ports/outbound/config_ports.py` | `application/ports/outbound/config_source_port.py` |
-| `ports/outbound/environment_ports.py` | `application/ports/outbound/resource_port.py`, `settings_port.py` |
-| `ports/outbound/llm_ports.py` | `application/ports/outbound/llm_port.py` |
-| `ports/outbound/mcp_ports.py` | `application/ports/outbound/mcp_tools_port.py` |
-| `ports/outbound/tool_failures.py` | `application/ports/inbound/tool_activity_port.py` and `application/gateways/tools/context_tool_activity.py`; the data is `engine/domain/base_objects/mcp/entities/tool_failures.py` |
-| `ports/outbound/tool_wait_budget.py` | `application/ports/inbound/tool_activity_port.py`, `application/gateways/tools/wait_budget_holder.py`, `tool_wait_limit.py`; `engine/domain/base_objects/mcp/value_objects/tool_wait_budget.py` |
-| `ports/outbound/usage_ports.py` | `application/ports/outbound/usage_reporter_port.py` |
+| `ports/outbound/config_ports.py` | `engine/application/ports/outbound/config_source_port.py` |
+| `ports/outbound/environment_ports.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py` |
+| `ports/outbound/llm_ports.py` | `engine/application/ports/outbound/llm_port.py` |
+| `ports/outbound/mcp_ports.py` | `engine/application/ports/outbound/mcp_tools_port.py` |
+| `ports/outbound/tool_failures.py` | `engine/application/ports/inbound/tool_activity_port.py` and `engine/application/services/tools/context_tool_activity.py`; the data is `engine/domain/base_objects/mcp/entities/tool_failures.py` |
+| `ports/outbound/tool_wait_budget.py` | `engine/application/ports/inbound/tool_activity_port.py`, `engine/application/services/tools/wait_budget_holder.py`, `tool_wait_limit.py`; `engine/domain/base_objects/mcp/value_objects/tool_wait_budget.py` |
+| `ports/outbound/usage_ports.py` | `engine/application/ports/outbound/usage_reporter_port.py` |
 | `runtime/flow/conditions.py` | `engine/domain/base_objects/flow/value_objects/pause_condition_name.py`; `application/engine/flow/pause_maker.py` |
 | `runtime/flow/flow.py` | `engine/domain/base_objects/flow/flow.py`; `session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py` |
 | `runtime/flow/hooks.py` | `engine/domain/base_objects/flow/value_objects/hook_name.py`; `session_runtime/domain/operations/flow/`, `application/engine/flow/flow_runner.py` (result and new state) |
@@ -62,16 +62,16 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `service/message_flow_service.py` | `application/engine/session/message_service.py`, `resolve_waiting_question.py`, `failure_answers.py` |
 | `service/session_service.py` | `application/engine/session/session_service.py`, `session_registry.py` |
 | `service/user_session.py` | `session_runtime/domain/base_objects/session_objects/session/session.py`, `session_runtime/domain/base_objects/session_objects/user/user.py` |
-| `support/clock.py` | `application/ports/outbound/clock_port.py`, `application/gateways/clock/current_date_text.py`; `infrastructure/outbound/clock/system_clock.py` |
-| `support/environment.py` | `application/ports/outbound/resource_port.py`, `settings_port.py`; `infrastructure/outbound/config/file_resources.py`, `environment_settings.py` |
-| `support/expression_settings.py` | `application/gateways/settings/agent_settings.py` |
+| `support/clock.py` | `engine/application/ports/outbound/clock_port.py`, `engine/application/services/clock/current_date_text.py`; `infrastructure/outbound/clock/system_clock.py` |
+| `support/environment.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py`; `infrastructure/outbound/config/file_resources.py`, `environment_settings.py` |
+| `support/expression_settings.py` | `engine/application/services/settings/agent_settings.py` |
 | `support/llm/failure.py` | `session_runtime/domain/operations/failure/`; `application/engine/messages/helpers/failure_answers.py` |
-| `support/llm/prompt_overrides.py` | `engine/domain/base_objects/prompt/value_objects/prompt_override.py`; `application/gateways/files/prompt_reader.py` |
-| `support/llm/schemas.py` | `application/gateways/files/schema_loader.py`, `answer_schema.py` |
+| `support/llm/prompt_overrides.py` | `engine/domain/base_objects/prompt/value_objects/prompt_override.py`; `engine/application/services/files/prompt_reader.py` |
+| `support/llm/schemas.py` | `engine/application/services/files/schema_loader.py`, `answer_schema.py` |
 | `support/tools/action_tree.py` | `application/engine/steps/code/action_executor.py`; `session_runtime/domain/base_objects/default_response/action/` |
 | `support/tools/direct_call.py` | `application/gateways/tools/direct_tool_call.py`; `session_runtime/domain/base_objects/session_objects/tool_call/value_objects/direct_call.py` |
-| `support/tools/mcp_servers.py` | `application/gateways/tools/tool_servers.py`, `tool_scopes.py`; `scripts/tables/profile_tables.py` |
-| `support/tools/scoped_tools.py` | `application/gateways/tools/scoped_tools.py` |
+| `support/tools/mcp_servers.py` | `engine/application/services/tools/tool_servers.py`, `tool_scopes.py`; `scripts/tables/profile_tables.py` |
+| `support/tools/scoped_tools.py` | `engine/application/services/tools/scoped_tools.py` |
 
 ## `old/tests` (67 files)
 

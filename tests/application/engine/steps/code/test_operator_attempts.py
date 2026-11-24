@@ -1,5 +1,5 @@
 """T-10.7: the operator asked again while it gives nothing (the cases of `old/tests/test_mcp_step_retry.py`)."""
-from application.dtos.outbound.tools import ToolCallRecord
+from engine.application.dtos.outbound.tools import ToolCallRecord
 from application.engine.steps.code.action_asker import ActionAsker
 from application.engine.steps.code.operator_attempts import OperatorAttempts
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText

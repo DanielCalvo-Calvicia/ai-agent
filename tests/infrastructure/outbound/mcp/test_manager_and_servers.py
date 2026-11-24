@@ -10,7 +10,7 @@ import pytest
 import uvicorn
 from mcp.server.fastmcp import FastMCP
 
-from application.dtos.outbound.tools import McpServer, ToolAnswer, ToolOutcome
+from engine.application.dtos.outbound.tools import McpServer, ToolAnswer, ToolOutcome
 from infrastructure.outbound.llm.shared.tools.resolver import resolve_tool_specs
 from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
 from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager

@@ -4,13 +4,13 @@ from shared_logging import get_logger
 
 from application.engine.messages.messages import MCP_CAP_REACHED
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.ports.outbound.mcp_tools_port import McpToolsPort
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.services.settings.agent_settings import AgentSettings
 from application.engine.steps.code.operator_attempts import OperatorAttempts
 from application.engine.steps.code.tool_result_cleaner import ToolResultCleaner
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from application.gateways.tools.direct_tool_call import DirectToolCall
-from application.gateways.tools.tool_servers import ToolServers
+from engine.application.services.tools.tool_servers import ToolServers
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION, Action
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall

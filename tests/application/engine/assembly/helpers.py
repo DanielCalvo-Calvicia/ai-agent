@@ -3,10 +3,10 @@ import copy
 import json
 import pathlib
 
-from application.engine.assembly.agent_assembler import AgentAssembler
-from application.gateways.files.config_loader import ConfigLoader
-from application.gateways.files.file_existence_check import FileExistenceCheck
-from application.gateways.files.prompt_reader import PromptReader
+from engine.application.assembly.agent_assembler import AgentAssembler
+from engine.application.services.files.config_loader import ConfigLoader
+from engine.application.services.files.file_existence_check import FileExistenceCheck
+from engine.application.services.files.prompt_reader import PromptReader
 from tests.application.fakes import FakeConfigSource, RepositoryConfigSource, RepositoryResources
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]

@@ -3,10 +3,10 @@ from typing import Callable, List
 
 from shared_logging import get_logger
 
-from application.dtos.outbound.tools import McpServer
-from application.ports.inbound.tool_activity_port import ToolActivityPort
-from application.ports.outbound.clock_port import ClockPort
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.dtos.outbound.tools import McpServer
+from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
+from engine.application.ports.outbound.clock_port import ClockPort
+from engine.application.ports.outbound.settings_port import SettingsPort
 from infrastructure.outbound.mcp.catalog.availability import McpAvailabilityCheck
 from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
 from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager

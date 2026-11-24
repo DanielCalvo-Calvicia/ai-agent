@@ -1,0 +1,73 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Iterator, Optional
+
+from engine.application.dtos.outbound.tools import ToolCallRecord
+from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
+from engine.application.services.tools.wait_budget_holder import WaitBudgetHolder
+from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
+
+
+# Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`, `ApplicationServices`, `create_app()`,
+# `ProfileRuns`; the tests also use it.
+# Path: application/engine/flow/flow_builder.py, application/engine/steps/code/action_executor.py, application/engine/steps/code/code_step_context.py,
+# application/engine/steps/code/mcp_action.py, application/engine/steps/code/operator_attempts.py, application/engine/steps/code/tool_caller.py,
+# composition_root/application_services.py, composition_root/create_app.py and 1 more files
+# Used for: What the MCP adapter tells the step that is running, kept in two context variables (D8).
+class ContextToolActivity(ToolActivityPort):
+    """What the MCP adapter tells the step that is running, kept in two context variables (D8). A step wraps one attempt in `watch_attempt()` and the run of
+    a message in `wait_budget(seconds)`; the adapter reports into them from the same context. A thread the executor starts must be started with
+    `contextvars.copy_context().run`: it then shares the same objects. Nothing happens when nobody is watching. It carries no argument and no answer of a tool.
+
+    The old module-level functions of `ports/outbound/tool_failures.py` and `tool_wait_budget.py` are this object's methods; one is built by the composition
+    root and given to both the adapter and the steps."""
+
+    _failures: ContextVar[Optional[ToolFailures]]
+    _budget: ContextVar[Optional[WaitBudgetHolder]]
+
+    def __init__(self) -> None:
+        self._failures = ContextVar("mcp_tool_failures", default=None)
+        self._budget = ContextVar("mcp_tool_wait_budget", default=None)
+
+    # -- what the steps use ---------------------------------------------------------------------------------------------
+
+    @contextmanager
+    def watch_attempt(self) -> Iterator[ToolFailures]:
+        """The step loop wraps one attempt in this; the adapter reports into it."""
+        failures = ToolFailures()
+        token = self._failures.set(failures)
+        try:
+            yield failures
+        finally:
+            self._failures.reset(token)
+
+    @contextmanager
+    def wait_budget(self, seconds: float) -> Iterator[WaitBudgetHolder]:
+        """The action loop wraps the run of one message in this; the adapter spends from it and never waits past it."""
+        holder = WaitBudgetHolder(seconds)
+        token = self._budget.set(holder)
+        try:
+            yield holder
+        finally:
+            self._budget.reset(token)
+
+    # -- what the adapter calls (ToolActivityPort) -----------------------------------------------------------------------------
+
+    def report_call(self, call: ToolCallRecord) -> None:
+        failures = self._failures.get()
+        if failures is not None:
+            failures.add_call(call)
+
+    def report_final_failure(self) -> None:
+        failures = self._failures.get()
+        if failures is not None:
+            failures.report_final()
+
+    def remaining_wait_seconds(self) -> Optional[float]:
+        holder = self._budget.get()
+        return None if holder is None else holder.remaining()
+
+    def spend_wait_seconds(self, seconds: float) -> None:
+        holder = self._budget.get()
+        if holder is not None:
+            holder.spend(seconds)

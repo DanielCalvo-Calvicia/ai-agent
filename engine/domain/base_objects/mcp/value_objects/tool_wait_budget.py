@@ -5,7 +5,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `WaitBudgetHolder`; the tests also use it.
-# Path: application/gateways/tools/wait_budget_holder.py
+# Path: engine/application/services/tools/wait_budget_holder.py
 # Used for: How long the tool calls of one message may wait in total (the sum of their durations), and how much of it is spent.
 @dataclass(frozen=True)
 class ToolWaitBudget:

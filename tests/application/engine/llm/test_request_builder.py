@@ -1,8 +1,8 @@
 """T-10.5: the one place a request is built (D10)."""
 import pytest
 
-from application.dtos.outbound.llm import SelectedModel
-from application.gateways.clock.current_date_text import CurrentDateText
+from engine.application.dtos.outbound.llm import SelectedModel
+from engine.application.services.clock.current_date_text import CurrentDateText
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.system_prompt_builder import CAPABILITIES_FILE, GENERIC_PROMPT_FILE, SystemPromptBuilder
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue

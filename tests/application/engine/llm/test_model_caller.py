@@ -2,7 +2,7 @@
 (the cases of `old/tests/test_failures.py`, `test_fallback.py` and `test_duration_ms.py` about `PhaseRunner.send`)."""
 import pytest
 
-from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
+from engine.application.dtos.outbound.llm import Message, Request, Role, SelectedModel
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model

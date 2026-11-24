@@ -2,7 +2,7 @@ import json
 import os
 from typing import Any
 
-from application.ports.outbound.resource_port import ResourcePort
+from engine.application.ports.outbound.resource_port import ResourcePort
 
 
 # Used by: `OutboundAdapters`; the tests also use it.

@@ -1,6 +1,6 @@
 """T-10.5: the wait before the next try (the sleep goes through the clock; the cases of `wait_before_retry` of the old `test_failures.py`)."""
 from application.gateways.model.retry_wait import RetryWait
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from tests.application.fakes import FakeClock, FakeSettings
 from tests.application.engine.llm.helpers import HttpError, Timeout
 

@@ -1,6 +1,6 @@
 from typing import Optional, Sequence
 
-from application.dtos.outbound.llm import Message, Request, Role, SelectedModel, ToolDefinition
+from engine.application.dtos.outbound.llm import Message, Request, Role, SelectedModel, ToolDefinition
 from application.engine.llm.system_prompt_builder import SystemPromptBuilder
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm.request.max_tokens.max_tokens import MaxTokens

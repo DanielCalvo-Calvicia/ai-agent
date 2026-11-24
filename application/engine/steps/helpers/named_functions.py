@@ -1,6 +1,6 @@
 from typing import Any, Callable, Dict, Tuple
 
-from application.gateways.tools.tool_servers import ToolServers
+from engine.application.services.tools.tool_servers import ToolServers
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
@@ -142,8 +142,8 @@ def named_function(slot: str, name: str) -> Callable:
     return table[name]
 
 
-# Used by: `check_known_names()`; the tests also use it.
-# Path: application/engine/assembly/helpers/check_known_names.py
+# Used by: no other production code; only the tests use it.
+# Path: application/engine/steps/helpers/named_functions.py (defined here, not used by another file)
 # Used for: The names a declaration may use in a slot.
 def named_function_names(slot: str) -> Tuple[str, ...]:
     """The names a declaration may use in a slot."""

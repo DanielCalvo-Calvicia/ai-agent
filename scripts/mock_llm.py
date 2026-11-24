@@ -1,8 +1,8 @@
 from typing import Optional
 
-from application.dtos.outbound.llm import Request, Response, TokensUsage
-from application.ports.outbound.llm_port import LLMOutboundPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import Request, Response, TokensUsage
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
 GOAL = {"summary": "s", "expected_outcome": "A scripted answer."}

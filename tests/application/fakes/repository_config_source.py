@@ -2,8 +2,8 @@ import json
 import pathlib
 from typing import Dict
 
-from application.dtos.outbound.config import ConfigError, Loaded
-from application.ports.outbound.config_source_port import ConfigSourcePort
+from engine.application.dtos.outbound.config import ConfigError, Loaded
+from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from tests.application.fakes.repository_resources import REPOSITORY
 
 

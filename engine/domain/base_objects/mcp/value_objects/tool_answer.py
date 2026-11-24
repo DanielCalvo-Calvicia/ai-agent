@@ -4,7 +4,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `ScopedTools`, `McpToolsPort`, `MCPToolExecutor`, `_refusal()`, `_give_up()`, `follow_up()`, `follow_up`; the tests also use it.
-# Path: application/gateways/tools/scoped_tools.py, application/ports/outbound/mcp_tools_port.py, infrastructure/outbound/mcp/execution/tool_executor.py,
+# Path: engine/application/services/tools/scoped_tools.py, engine/application/ports/outbound/mcp_tools_port.py, infrastructure/outbound/mcp/execution/tool_executor.py,
 # infrastructure/outbound/mcp/jobs/follow_up.py
 # Used for: What a tool call gave back: its text and whether it is an error.
 @dataclass(frozen=True)

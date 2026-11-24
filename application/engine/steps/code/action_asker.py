@@ -1,8 +1,8 @@
 from typing import Any, Dict, Optional, Sequence, Tuple
 
-from application.dtos.outbound.llm import ToolDefinition
+from engine.application.dtos.outbound.llm import ToolDefinition
 from application.engine.llm.step_caller import StepCaller
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.step.step import Step

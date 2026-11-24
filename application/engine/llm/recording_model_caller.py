@@ -1,9 +1,9 @@
 from typing import Optional, Sequence
 
-from application.dtos.outbound.llm import Request, Response, SelectedModel
+from engine.application.dtos.outbound.llm import Request, Response, SelectedModel
 from application.engine.llm.call_recorder import CallRecorder
 from application.gateways.model.model_caller import ModelCaller
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 # Used by: `Clarifier`, `FlowBuilder`, `StepCaller`; the tests also use it.

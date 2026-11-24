@@ -24,7 +24,7 @@ def test_a_file_with_a_function_a_class_or_a_value_is_found():
 
 def test_an_import_that_is_not_the_domain_is_found():
     assert any("holds more than" in line for line in _found("import json\n__all__ = []\n"))
-    assert any("holds more than" in line for line in _found("from application.ports.outbound.llm_port import X\n__all__ = ['X']\n"))
+    assert any("holds more than" in line for line in _found("from engine.application.ports.outbound.llm_port import X\n__all__ = ['X']\n"))
 
 
 def test_a_missing_all_is_found():

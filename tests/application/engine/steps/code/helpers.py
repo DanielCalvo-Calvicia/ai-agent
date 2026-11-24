@@ -1,19 +1,19 @@
 """What the tests of the code steps build: the context of a code step over fakes, plans of actions, and answers of a model for one action."""
 import json
 
-from application.dtos.outbound.llm import Response
-from application.gateways.clock.current_date_text import CurrentDateText
+from engine.application.dtos.outbound.llm import Response
+from engine.application.services.clock.current_date_text import CurrentDateText
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.schemas.answer_schema import AnswerSchema
-from application.gateways.files.schema_loader import SchemaLoader
+from engine.application.services.files.schema_loader import SchemaLoader
 from application.engine.llm.step_caller import StepCaller
 from application.engine.llm.system_prompt_builder import SystemPromptBuilder
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from application.engine.steps.code.code_step_context import CodeStepContext
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from application.gateways.tools.context_tool_activity import ContextToolActivity
-from application.gateways.tools.tool_servers import ToolServers
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.tool_servers import ToolServers
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.model_set.model_set import ModelSet
 from engine.domain.base_objects.profile.profile import Profile

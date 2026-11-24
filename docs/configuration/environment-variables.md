@@ -122,7 +122,7 @@ that are unreachable offer no tools (listing times out after 10 s). A successful
 ## 6. Langfuse (optional)
 
 With both keys set, every message is a trace and every LLM call a `generation` (model, tokens with the thinking tokens
-counted, cost from the price files of `config/` read by `application/gateways/files/price_list_loader.py`). **The generations also carry the payload sent and the answer
+counted, cost from the price files of `config/` read by `engine/application/services/files/price_list_loader.py`). **The generations also carry the payload sent and the answer
 received, so the user's text and the prompts reach Langfuse.** Use a project you trust with them, or leave the keys empty.
 A failure of the reporter never breaks a call. A chat can be named with `session_name` at `/session/start`: its messages
 are grouped under it.

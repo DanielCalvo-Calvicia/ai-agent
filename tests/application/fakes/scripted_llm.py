@@ -1,8 +1,8 @@
 from typing import List, Optional, Union
 
-from application.dtos.outbound.llm import Request, Response
-from application.ports.outbound.llm_port import LLMOutboundPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import Request, Response
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 class ScriptedLLM(LLMOutboundPort):

@@ -1,7 +1,7 @@
 from typing import List, Optional
 
-from application.dtos.outbound.tools import ToolCallRecord
-from application.ports.inbound.tool_activity_port import ToolActivityPort
+from engine.application.dtos.outbound.tools import ToolCallRecord
+from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
 
 
 class FakeToolActivity(ToolActivityPort):

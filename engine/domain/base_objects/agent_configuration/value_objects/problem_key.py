@@ -6,8 +6,8 @@ from engine.domain.base_objects.agent_configuration.value_objects.problem_kind i
 
 # Used by: `_keep_the_ones_without_problems()`, `_build_each()`, `_problem_key_of()`, `check_known_names()`, `FileExistenceCheck`, `PromptReader`,
 # `AssemblyReport`, `check_profile_references()`, `check_step_names()`, `DependentProblems`; the tests also use it.
-# Path: application/engine/assembly/agent_assembler.py, application/engine/assembly/helpers/build_config_objects.py,
-# application/engine/assembly/helpers/check_known_names.py, application/gateways/files/file_existence_check.py, application/gateways/files/prompt_reader.py,
+# Path: engine/application/assembly/agent_assembler.py, engine/application/assembly/helpers/build_config_objects.py,
+# engine/application/assembly/helpers/check_known_names.py, engine/application/services/files/file_existence_check.py, engine/application/services/files/prompt_reader.py,
 # engine/domain/base_objects/agent_configuration/value_objects/assembly_report.py, engine/domain/operations/assembly/check_profile_references.py,
 # engine/domain/operations/assembly/check_step_names.py and 1 more files
 # Used for: What a problem of the configuration is about: a kind of file and the name of the file, written `<kind>/<name>` (`profiles/special`, `flows/fast`).

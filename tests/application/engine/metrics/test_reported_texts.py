@@ -1,7 +1,7 @@
 """T-10.4: the texts of a call as the usage report shows them (the cases of `_input_text` and `_output_text` of the old runner)."""
 import json
 
-from application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
+from engine.application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
 from application.engine.metrics.helpers.reported_texts import MAX_REPORTED_CHARS, reported_input_text, reported_output_text
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels

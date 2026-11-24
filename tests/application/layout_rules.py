@@ -8,6 +8,7 @@ that each rule finds what it must. Nothing here imports or runs the code it chec
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
@@ -18,9 +19,98 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APPLICATION = PROJECT_ROOT / "application"
 
 
+LOGICAL_APPLICATION_RENAMES = (
+    ("services/", "gateways/"),
+    ("assembly/", "engine/assembly/"),
+)   # engine/application/<new> and the folder of the T-11 layout it came from (engine side)
+FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION: Tuple[str, ...] = ()   # grows with T-12.7 (selector, the folders of dtos/inbound, runtime/model)
+APPLICATION_MODULES = (
+    "engine/application",
+    "session_runtime/application",
+    "client_connection/application",
+)
+
+
+def _logical_application_path(new_path: str, new_to_old: Dict[str, str]) -> Optional[str]:
+    """The path relative to `application/` a file of the new modules had in the T-11 layout, or None when it was never part of `application/`."""
+    old_path = new_to_old.get(new_path)
+    if old_path is not None:
+        if old_path.startswith("application/"):
+            return old_path[len("application/"):]
+        return None
+    inside = new_path.split("/application/", 1)[1]
+    for prefix, replacement in LOGICAL_APPLICATION_RENAMES:
+        if inside.startswith(prefix):
+            return replacement + inside[len(prefix):]
+    return inside
+
+
+def _old_names_back(text: str, names: Dict[str, str]) -> str:
+    """The text with the new dotted module names put back to the T-11 names (longest first, never inside a longer name)."""
+    if not names:
+        return text
+    longest_first = sorted(
+        names,
+        key=len,
+        reverse=True,
+    )
+    pattern = re.compile(r"(?<![\w.])(?:" + "|".join(re.escape(name) for name in longest_first) + r")(?!\w)")
+
+    def old_name(match: "re.Match[str]") -> str:
+        return names[match.group(0)]
+
+    return pattern.sub(old_name, text)
+
+
 def real_tree() -> DomainTree:
-    """The files of `application/` as {path relative to application/: text}. (`DomainTree` is only a folder of files in memory.)"""
-    return DomainTree.load(APPLICATION)
+    """The application as the T-11 layout names it, wherever its files are during the move of T-12.
+
+    The files still in `application/` and the ones already in `engine/application`, `session_runtime/application` and `client_connection/application` are read as
+    one tree: each moved file at its old path (the table `old-to-new.md` gives it) and with the new module names put back to the old ones in its text, so the guard
+    tests that follow check the same layout until T-12.21 replaces them. When the same `__init__.py` is made of two (a package that split), their texts are joined.
+    """
+    from tests.architecture.layout_rules import table_pairs
+
+    pairs = table_pairs(PROJECT_ROOT)
+    new_to_old = {new_path: old_path for old_path, new_path in pairs}
+    names: Dict[str, str] = {}
+    for old_path, new_path in pairs:
+        if old_path.startswith("application/") and old_path.endswith(".py"):
+            names[new_path[: -len(".py")].replace(
+                "/",
+                ".",
+            )] = old_path[: -len(".py")].replace(
+                "/",
+                ".",
+            )
+    files: Dict[str, str] = {}
+    for key, text in DomainTree.load(APPLICATION).files.items():
+        files[key] = _old_names_back(text, names)
+    for module_root in APPLICATION_MODULES:
+        top = PROJECT_ROOT / module_root
+        if not top.is_dir():
+            continue
+        for path in sorted(top.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+                continue
+            relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            logical = _logical_application_path(relative_path, new_to_old)
+            if logical is None:
+                continue
+            text = ""
+            if path.suffix == ".py":
+                text = _old_names_back(
+                    path.read_text(encoding="utf-8"),
+                    names,
+                )
+            if logical in files and files[logical].strip() and text.strip():
+                files[logical] = files[logical].rstrip("\n") + "\n" + text
+            elif text.strip() or logical not in files:
+                files[logical] = text
+    for folder in FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION:
+        for path in [path for path in files if path.startswith(folder) and path.endswith("__init__.py")]:
+            del files[path]
+    return DomainTree(files)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -4,11 +4,11 @@ import pathlib
 
 import pytest
 
-from application.gateways.clock.current_date_text import CurrentDateText
+from engine.application.services.clock.current_date_text import CurrentDateText
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.schemas.answer_schema import AnswerSchema
-from application.gateways.files.schema_loader import SchemaLoader
+from engine.application.services.files.schema_loader import SchemaLoader
 from application.engine.llm.step_caller import StepCaller
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition

@@ -49,7 +49,7 @@ def test_every_profile_that_has_messages_is_in_the_repository():
 
 
 def test_what_the_triage_decided_is_one_line_of_classification_fields_only():
-    from application.dtos.outbound.llm import Response
+    from engine.application.dtos.outbound.llm import Response
     from tests.application.engine.flow.helpers import TRIAGE
     line = run_profile.classified_as(Response.from_model_json(
         TRIAGE,
@@ -80,7 +80,7 @@ def test_the_scripted_model_answers_every_format_the_steps_declare_except_the_on
 
 
 def test_the_scripted_model_never_makes_up_an_answer_for_a_format_it_does_not_know():
-    from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
+    from engine.application.dtos.outbound.llm import Message, Request, Role, SelectedModel
     from engine.domain.base_objects.llm._shared.intent.intent import Intent
     from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
     from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat

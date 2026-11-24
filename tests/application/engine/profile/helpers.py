@@ -1,15 +1,15 @@
 """What the tests of `profile_run` build: the REAL configuration assembled from the files of the repository (all nine profiles), and a profile runner over fakes."""
 import pytest
 
-from application.dtos.outbound.llm import Response
+from engine.application.dtos.outbound.llm import Response
 from application.engine.flow.flow_builder import FlowBuilder
 from application.engine.metrics.helpers.log_llm_call import log_llm_call
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.gateways.usage.usage_report import UsageReport
+from engine.application.services.usage.usage_report import UsageReport
 from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.profile.state_inputs import StateInputs
-from application.gateways.settings.agent_settings import AgentSettings
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.settings.agent_settings import AgentSettings
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from tests.application.engine.assembly.helpers import assembler
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM

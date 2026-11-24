@@ -1,7 +1,7 @@
 """T-10.12: the provider keys, which provider is configured and which route serves a model (the cases of `old/tests/test_units.py` about the routes)."""
 import pytest
 
-from application.dtos.outbound.llm import SelectedModel
+from engine.application.dtos.outbound.llm import SelectedModel
 from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
 from infrastructure.outbound.llm.shared.providers.availability import any_provider_configured
 from infrastructure.outbound.llm.shared.providers.config import LLMConfig

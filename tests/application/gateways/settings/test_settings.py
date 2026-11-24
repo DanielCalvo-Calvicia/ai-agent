@@ -2,7 +2,7 @@
 (`TestSetting`), `test_mcp_call_cap.py` and `test_expression.py` (the settings)."""
 import pytest
 
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from tests.application.fakes import FakeSettings
 
 

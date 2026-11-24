@@ -50,7 +50,7 @@ def test_the_model_is_told_the_action_and_what_the_step_adds_as_json_not_as_a_re
 
 
 def test_the_call_carries_the_action_id_the_tools_and_the_port_of_the_call():
-    from application.dtos.outbound.tools import ToolDefinition
+    from engine.application.dtos.outbound.tools import ToolDefinition
     tool, port = ToolDefinition.of("t", "d", {"type": "object"}), object()
     (
         _,

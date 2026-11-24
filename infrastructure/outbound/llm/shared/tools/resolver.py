@@ -1,7 +1,7 @@
 from typing import List, Optional, Sequence
 
-from application.dtos.outbound.llm import ToolDefinition
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import ToolDefinition
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from infrastructure.outbound.llm.shared.tools.handlers import handler_for
 from infrastructure.outbound.llm.shared.tools.spec import ToolSpec
 

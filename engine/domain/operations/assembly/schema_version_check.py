@@ -2,7 +2,7 @@ SUPPORTED_SCHEMA_VERSIONS = (1,)
 
 
 # Used by: `ConfigLoader`; the tests also use it.
-# Path: application/gateways/files/config_loader.py
+# Path: engine/application/services/files/config_loader.py
 # Used for: A file of the configuration says which version of its format it is written in (`schema_version`, a whole number), and only the supported ones are
 # read.
 class SchemaVersionCheck:

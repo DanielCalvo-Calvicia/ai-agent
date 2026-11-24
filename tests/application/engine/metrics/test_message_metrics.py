@@ -3,9 +3,9 @@ import threading
 
 import pytest
 
-from application.dtos.outbound.tools import ToolCallRecord
+from engine.application.dtos.outbound.tools import ToolCallRecord
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.gateways.usage.usage_report import UsageReport
+from engine.application.services.usage.usage_report import UsageReport
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from tests.application.fakes import FakeIds, RecordingUsageReporter

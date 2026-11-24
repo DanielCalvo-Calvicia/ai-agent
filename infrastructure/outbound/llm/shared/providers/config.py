@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.ports.outbound.settings_port import SettingsPort
 
 
 # Used by: `OutboundAdapters`, `any_provider_configured()`, `_cohere_credentials()`, `_google_credentials()`, `_groq_credentials()`, `_mistral_credentials()`,

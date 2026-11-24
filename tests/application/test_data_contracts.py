@@ -137,7 +137,7 @@ def _resolves(schema, ref):
 
 def test_every_reference_of_the_planner_and_the_action_calls_resolves_from_the_root_of_the_schema():
     from application.engine.llm.schemas.answer_schema import AnswerSchema
-    from application.gateways.files.schema_loader import SchemaLoader
+    from engine.application.services.files.schema_loader import SchemaLoader
     from tests.application.fakes import RepositoryResources
     loader = SchemaLoader(RepositoryResources())
     answer = AnswerSchema(loader)
@@ -183,7 +183,7 @@ def test_every_schema_piece_the_catalog_of_fields_names_exists_under_schema_resp
 
 
 def test_a_whole_plan_read_from_a_model_gives_back_the_same_data_when_written_and_read_again():
-    from application.dtos.outbound.llm import Response
+    from engine.application.dtos.outbound.llm import Response
     from tests.application.engine.flow.helpers import USAGE, goal
     leaf = {
         "id": "1.1",

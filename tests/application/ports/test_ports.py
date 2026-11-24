@@ -9,17 +9,20 @@ PORTS = {
         "SessionInboundPort",
         {"start_session", "end_session", "message_received", "is_available"},
     ),
-    "application.ports.inbound.tool_activity_port": (
+    "engine.application.ports.inbound.tool_activity_port": (
         "ToolActivityPort",
         {"report_call", "report_final_failure", "remaining_wait_seconds", "spend_wait_seconds"},
     ),
-    "application.ports.outbound.llm_port": ("LLMOutboundPort", {"ask", "is_available"}),
-    "application.ports.outbound.mcp_tools_port": ("McpToolsPort", {"list_tools", "call_tool"}),
-    "application.ports.outbound.usage_reporter_port": (
+    "engine.application.ports.outbound.llm_port": ("LLMOutboundPort", {"ask", "is_available"}),
+    "engine.application.ports.outbound.mcp_tools_port": (
+        "McpToolsPort",
+        {"list_tools", "call_tool"},
+    ),
+    "engine.application.ports.outbound.usage_reporter_port": (
         "UsageReporterPort",
         {"report", "report_tool_call"},
     ),
-    "application.ports.outbound.config_source_port": (
+    "engine.application.ports.outbound.config_source_port": (
         "ConfigSourcePort",
         {
             "load_profiles",
@@ -31,17 +34,17 @@ PORTS = {
             "load_prompt",
         },
     ),
-    "application.ports.outbound.resource_port": ("ResourcePort", {"read_text", "read_json"}),
-    "application.ports.outbound.settings_port": ("SettingsPort", {"get"}),
-    "application.ports.outbound.clock_port": (
+    "engine.application.ports.outbound.resource_port": ("ResourcePort", {"read_text", "read_json"}),
+    "engine.application.ports.outbound.settings_port": ("SettingsPort", {"get"}),
+    "engine.application.ports.outbound.clock_port": (
         "ClockPort",
         {"now", "monotonic", "time_ns", "sleep"},
     ),
-    "application.ports.outbound.ids_port": (
+    "engine.application.ports.outbound.ids_port": (
         "IdsPort",
         {"new_session_id", "new_pause_id", "new_trace_id", "new_request_id"},
     ),
-    "application.ports.outbound.random_port": ("RandomPort", {"generator"}),
+    "engine.application.ports.outbound.random_port": ("RandomPort", {"generator"}),
 }
 
 
@@ -61,15 +64,15 @@ def test_a_port_has_exactly_its_abstract_methods(module, expected):
 
 
 def test_the_llm_port_takes_the_tools_of_the_call_and_the_tools_port_returns_a_typed_answer():
-    from application.ports.outbound.llm_port import LLMOutboundPort
-    from application.ports.outbound.mcp_tools_port import McpToolsPort
+    from engine.application.ports.outbound.llm_port import LLMOutboundPort
+    from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
     assert list(inspect.signature(LLMOutboundPort.ask).parameters) == ["self", "request", "tools"]
     assert inspect.signature(LLMOutboundPort.ask).parameters["tools"].default is None
     assert inspect.signature(McpToolsPort.call_tool).return_annotation.__name__ == "ToolAnswer"
 
 
 def test_a_subclass_that_forgets_a_method_cannot_be_built():
-    from application.ports.outbound.settings_port import SettingsPort
+    from engine.application.ports.outbound.settings_port import SettingsPort
 
     class Half(SettingsPort):
         pass

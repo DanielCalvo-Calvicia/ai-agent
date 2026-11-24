@@ -4,7 +4,7 @@ from engine.domain.base_objects._shared.errors.domain_error import DomainError
 # Used by: `ProfileGate`, `StateInputs`, `SessionService`, `ConfigLoader`, `Flag`, `NonBlankText`, `Sha256Hex`, `TextList`, `ValueEnum`, `AgentConfiguration`
 # and 71 more; the tests also use it.
 # Path: application/engine/profile/profile_gate.py, application/engine/profile/state_inputs.py, application/engine/session/session_service.py,
-# application/gateways/files/config_loader.py, engine/domain/base_objects/_shared/value_objects/flag.py, engine/domain/base_objects/_shared/value_objects/non_blank_text.py,
+# engine/application/services/files/config_loader.py, engine/domain/base_objects/_shared/value_objects/flag.py, engine/domain/base_objects/_shared/value_objects/non_blank_text.py,
 # engine/domain/base_objects/_shared/value_objects/sha256_hex.py, engine/domain/base_objects/_shared/value_objects/text_list.py and 70 more files
 # Used for: A value object was given a value it does not accept.
 class InvalidValue(DomainError, ValueError):

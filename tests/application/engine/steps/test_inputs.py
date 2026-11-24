@@ -7,7 +7,7 @@ from application.engine.steps.helpers.named_functions import planner_input
 from application.engine.steps.helpers.named_functions import safety_input
 from application.engine.steps.helpers.named_functions import selector_input
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from application.dtos.outbound.tools import ToolDefinition
+from engine.application.dtos.outbound.tools import ToolDefinition
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.llm.request.message import Message

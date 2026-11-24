@@ -1,6 +1,6 @@
 from typing import Optional
 
-from application.dtos.outbound.llm import Request, Response, SelectedModel
+from engine.application.dtos.outbound.llm import Request, Response, SelectedModel
 from application.engine.metrics.message_metrics import MessageMetrics
 from application.engine.metrics.helpers.reported_texts import reported_input_text, reported_output_text
 

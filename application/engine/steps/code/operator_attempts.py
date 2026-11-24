@@ -2,12 +2,12 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 
 from shared_logging import get_logger
 
-from application.dtos.outbound.llm import ToolDefinition
+from engine.application.dtos.outbound.llm import ToolDefinition
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.ports.outbound.mcp_tools_port import McpToolsPort
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.services.settings.agent_settings import AgentSettings
 from application.engine.steps.code.action_asker import ActionAsker
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.step.step import Step
 

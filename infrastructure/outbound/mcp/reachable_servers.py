@@ -1,7 +1,7 @@
 import re
 from typing import Dict, List, Tuple
 
-from application.dtos.outbound.tools import McpServer
+from engine.application.dtos.outbound.tools import McpServer
 from infrastructure.outbound.mcp.jobs.registry import get_protocol
 
 # The transports the MCP client can speak. A server of another type (a program, `stdio`) is not used.

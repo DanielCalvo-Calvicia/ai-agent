@@ -6,7 +6,7 @@ from mcp.client.sse import sse_client
 from mcp.client.streamable_http import streamablehttp_client
 from shared_logging import inject_headers
 
-from application.dtos.outbound.tools import McpServer
+from engine.application.dtos.outbound.tools import McpServer
 from infrastructure.outbound.mcp.quiet_libraries import quiet_client_libraries
 
 quiet_client_libraries()

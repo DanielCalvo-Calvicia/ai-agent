@@ -4,15 +4,15 @@ from application.engine.messages.messages import INCOMPLETE_CALL, TOOL_NO_RESULT
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
 from application.engine.steps.code.code_step_context import CodeStepContext
 from application.gateways.tools.direct_tool_call import DirectToolCall
-from application.gateways.tools.tool_wait_limit import TOOL_WAIT_SECONDS
+from engine.application.services.tools.tool_wait_limit import TOOL_WAIT_SECONDS
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import MCP_ACTION_TYPE
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.gateways.tools.context_tool_activity import ContextToolActivity
-from application.gateways.tools.tool_servers import ToolServers
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.tool_servers import ToolServers
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 # Used by: `code_steps`; the tests also use it.

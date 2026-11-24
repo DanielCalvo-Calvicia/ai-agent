@@ -3,12 +3,12 @@ from typing import Mapping, Optional
 
 from application.engine.llm.step_caller import StepCaller
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.ports.outbound.mcp_tools_port import McpToolsPort
-from application.ports.outbound.random_port import RandomPort
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.random_port import RandomPort
+from engine.application.services.settings.agent_settings import AgentSettings
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from application.gateways.tools.context_tool_activity import ContextToolActivity
-from application.gateways.tools.tool_servers import ToolServers
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.tool_servers import ToolServers
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
 from engine.domain.base_objects.step.step import Step
 

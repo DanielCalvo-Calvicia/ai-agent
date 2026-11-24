@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import FastAPI
 from shared_logging import init_logging
 
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from composition_root.application_services import ApplicationServices
 from composition_root.inbound_adapters import InboundAdapters
 from composition_root.mcp_adapters import McpAdapters

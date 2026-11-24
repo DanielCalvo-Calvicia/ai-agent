@@ -3,7 +3,7 @@ from typing import Callable, Dict, List, Optional
 import anyio
 from shared_logging import get_logger
 
-from application.dtos.outbound.tools import McpServer, ToolDefinition
+from engine.application.dtos.outbound.tools import McpServer, ToolDefinition
 from infrastructure.outbound.mcp.connection.call_result import error_types
 from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
 from infrastructure.outbound.mcp.connection.mcp_limits import FAILED_LISTING_TTL_SECONDS, LIST_TIMEOUT_SECONDS

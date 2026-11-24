@@ -1,8 +1,8 @@
 from typing import Optional
 
-from application.dtos.outbound.llm import Message
-from application.gateways.clock.current_date_text import CurrentDateText
-from application.ports.outbound.resource_port import ResourcePort
+from engine.application.dtos.outbound.llm import Message
+from engine.application.services.clock.current_date_text import CurrentDateText
+from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from session_runtime.domain.operations.prompting.build_system_prompt import build_system_prompt
 

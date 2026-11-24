@@ -1,7 +1,7 @@
 """T-10.5: the next models of the list after a lack of capacity, and only then (ADR-014; the cases of `old/tests/test_fallback.py`)."""
 import pytest
 
-from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
+from engine.application.dtos.outbound.llm import Message, Request, Role, SelectedModel
 from application.gateways.model.fallback_caller import FallbackCaller
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent

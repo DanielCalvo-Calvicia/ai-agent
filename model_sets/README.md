@@ -1,6 +1,6 @@
 # model_sets/
 
-One JSON file per **model set**: a named table that says which LLM answers each step. A profile picks one by name (`"models": "claude_mixed"`) at any level (PR-005 section 5). Every entry is an **ordered list**: the first model answers, the next ones are tried **only when the first is out of capacity** (429, 503, daily quota; ADR-014). Read by `domain/operations/models/model_chooser.py`.
+One JSON file per **model set**: a named table that says which LLM answers each step. A profile picks one by name (`"models": "claude_mixed"`) at any level (PR-005 section 5). Every entry is an **ordered list**: the first model answers, the next ones are tried **only when the first is out of capacity** (429, 503, daily quota; ADR-014). Read by `session_runtime/domain/operations/models/model_chooser.py`.
 
 ## 1. File format
 
@@ -25,7 +25,7 @@ One JSON file per **model set**: a named table that says which LLM answers each 
 
 Rules checked by `scripts/check_agent.py` (and at start, where a set with a problem disables the profiles that use it):
 
-- Each list must be **non-empty** and every id must be in the **model catalog** (`domain/base_objects/llm/_shared/value_objects/known_models.py`, section 3). A typo is an error, never ignored.
+- Each list must be **non-empty** and every id must be in the **model catalog** (`engine/domain/base_objects/llm/_shared/value_objects/known_models.py`, section 3). A typo is an error, never ignored.
 - A step key that is not in the list of section 2 is an error. A set needs `default` or at least one step.
 - The **whole list is replaced**, never merged: a step entry does not inherit the `default` fallbacks. Repeat them if you want them.
 - A list can hold models of **different providers** (for example Claude first, Gemini as fallback); each needs its own API key in the environment, and a missing key only shows when that model is called.

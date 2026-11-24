@@ -3,11 +3,11 @@ import json
 
 import pytest
 
-from application.engine.assembly.agent_assembler import AgentAssembler
-from application.gateways.files.config_loader import ConfigLoader
-from application.gateways.files.file_existence_check import FileExistenceCheck
-from application.gateways.files.prompt_reader import PromptReader
-from application.dtos.outbound.config import ConfigError
+from engine.application.assembly.agent_assembler import AgentAssembler
+from engine.application.services.files.config_loader import ConfigLoader
+from engine.application.services.files.file_existence_check import FileExistenceCheck
+from engine.application.services.files.prompt_reader import PromptReader
+from engine.application.dtos.outbound.config import ConfigError
 from infrastructure.outbound.config.environment_settings import EnvironmentSettings
 from infrastructure.outbound.config.file_config_source import FileConfigSource
 from infrastructure.outbound.config.file_resources import FileResources

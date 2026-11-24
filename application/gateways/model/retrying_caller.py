@@ -2,11 +2,11 @@ from typing import Optional, Tuple
 
 from shared_logging import get_logger
 
-from application.dtos.outbound.llm import Request, Response
+from engine.application.dtos.outbound.llm import Request, Response
 from application.gateways.model.retry_wait import RetryWait
-from application.ports.outbound.llm_port import LLMOutboundPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.services.settings.agent_settings import AgentSettings
 from session_runtime.domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
 
 logger = get_logger(__name__)

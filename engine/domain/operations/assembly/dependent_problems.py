@@ -8,7 +8,7 @@ from engine.domain.base_objects.profile.profile import Profile
 
 
 # Used by: `AgentAssembler`; the tests also use it.
-# Path: application/engine/assembly/agent_assembler.py
+# Path: engine/application/assembly/agent_assembler.py
 # Used for: A file with a problem disables what uses it.
 class DependentProblems:
     """A file with a problem disables what uses it. A step with a problem disables every flow that lists it, a flow with a problem (or one with a step that has one) every

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from application.dtos.outbound.llm import Response
+from engine.application.dtos.outbound.llm import Response
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.check_verdict import CheckVerdict

@@ -1,7 +1,7 @@
 from typing import Any, Dict, List, Optional, Tuple
 
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 class FakeMcpTools(McpToolsPort):

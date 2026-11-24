@@ -124,7 +124,7 @@ def test_a_server_left_out_is_logged_by_name_and_reason_and_never_a_url(monkeypa
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
     out = adapters()
     assembly = ApplicationServices.assemble(out)
-    from application.gateways.tools.context_tool_activity import ContextToolActivity
+    from engine.application.services.tools.context_tool_activity import ContextToolActivity
     mcp_adapters.McpAdapters.build(
         assembly.mcp_servers,
         ContextToolActivity(),

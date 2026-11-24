@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence
 
-from application.dtos.outbound.tools import McpServer
+from engine.application.dtos.outbound.tools import McpServer
 from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
 from infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
 from tests.application.fakes import FakeClock, FakeSettings, FakeToolActivity

@@ -1,6 +1,6 @@
 from typing import Any, Dict, Mapping
 
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState

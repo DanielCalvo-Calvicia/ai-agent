@@ -22,7 +22,7 @@ KNOWN_KEYS = (
 
 # Used by: `_allowed_tools_by_server()`, `AssemblyResult`, `ConfigLoader`, `McpAdapters`, `MCPToolCatalog`, `MCPClientManager`, `MCPToolExecutor`,
 # `_protocol_of()`, `ReachableServers`; the tests also use it.
-# Path: application/engine/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, application/gateways/files/config_loader.py,
+# Path: engine/application/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, engine/application/services/files/config_loader.py,
 # composition_root/mcp_adapters.py, infrastructure/outbound/mcp/catalog/tool_catalog.py, infrastructure/outbound/mcp/connection/client_manager.py,
 # infrastructure/outbound/mcp/execution/tool_executor.py, infrastructure/outbound/mcp/reachable_servers.py
 # Used for: An MCP server of `mcps/*.json`: how to reach it, which of its tools may be used, and how its jobs are followed (ADR-011, ADR-018).

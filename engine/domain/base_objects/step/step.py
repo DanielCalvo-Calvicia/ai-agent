@@ -44,7 +44,7 @@ FOR_EACH_ACTIONS = "actions"      # the only thing a step can be run once for ea
 
 # Used by: `build_config_objects()`, `check_known_names()`, `StepCaller`, `ActionAsker`, `ActionExecutor`, `CodeStepContext`, `build_code_step()`,
 # `OperatorAttempts`, `ToolResultCleaner`, `StepBuilder` and 7 more; the tests also use it.
-# Path: application/engine/assembly/helpers/build_config_objects.py, application/engine/assembly/helpers/check_known_names.py,
+# Path: engine/application/assembly/helpers/build_config_objects.py, engine/application/assembly/helpers/check_known_names.py,
 # application/engine/llm/step_caller.py, application/engine/steps/code/action_asker.py, application/engine/steps/code/action_executor.py,
 # application/engine/steps/code/code_step_context.py, application/engine/steps/code/helpers/code_steps.py, application/engine/steps/code/operator_attempts.py
 # and 9 more files

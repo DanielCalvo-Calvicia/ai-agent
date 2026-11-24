@@ -16,9 +16,9 @@ import urllib.request
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord, billed_output_tokens
-from application.ports.outbound.settings_port import SettingsPort
-from application.ports.outbound.usage_reporter_port import UsageReporterPort
+from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord, billed_output_tokens
+from engine.application.ports.outbound.settings_port import SettingsPort
+from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 from shared_logging import get_logger
 
 logger = get_logger(__name__)

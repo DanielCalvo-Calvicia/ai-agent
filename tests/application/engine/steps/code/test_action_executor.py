@@ -1,10 +1,10 @@
 """T-10.7: the whole executor: order, dependencies, failures, the worker, the tools and the budget (the cases of the old executor tests)."""
 import json
 
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.engine.messages.messages import FAILED_DEPENDENCIES, NO_RESULT, UNKNOWN_DEPENDENCIES, UNRESOLVABLE
 from application.engine.steps.code.action_executor import ActionExecutor
-from application.gateways.tools.tool_wait_limit import TOOL_WAIT_SECONDS
+from engine.application.services.tools.tool_wait_limit import TOOL_WAIT_SECONDS
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION
 from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation

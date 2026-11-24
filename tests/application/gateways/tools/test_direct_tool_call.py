@@ -1,7 +1,7 @@
 """T-10.4: a tool call decided in the plan is made by code (ADR-019; the cases of `old/tests/test_direct_call.py` and `test_read_only_tools.py` about the call)."""
 import pytest
 
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.gateways.tools.direct_tool_call import DirectToolCall
 from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall

@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+from engine.application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels

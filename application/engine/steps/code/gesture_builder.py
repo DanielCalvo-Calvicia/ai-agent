@@ -7,8 +7,8 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 from session_runtime.domain.operations.gesture.build_gesture import build_gesture
 from session_runtime.domain.operations.movement.refuse_movements import refusal_for
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
-from application.gateways.settings.agent_settings import AgentSettings
-from application.ports.outbound.random_port import RandomPort
+from engine.application.services.settings.agent_settings import AgentSettings
+from engine.application.ports.outbound.random_port import RandomPort
 
 logger = get_logger(__name__)
 

@@ -2,8 +2,8 @@ from typing import Any, List, Optional, Sequence
 
 from ai_sdk.tool import Tool
 
-from application.dtos.outbound.llm import ToolDefinition
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import ToolDefinition
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from infrastructure.outbound.llm.shared.tools.resolver import resolve_tool_specs
 from infrastructure.outbound.llm.shared.tools.spec import ToolSpec
 

@@ -1,6 +1,6 @@
 """What a generation and a tool span carry besides their text (the cases of the old `test_parallel_actions.py` and `test_metrics_and_hash.py` about Langfuse; T-10.16): the real start and end of
 the call, and the profile, flow, step, client and hash of the run; nothing is invented for a message with no profile."""
-from application.dtos.outbound.tools import ToolCallRecord
+from engine.application.dtos.outbound.tools import ToolCallRecord
 from tests.infrastructure.outbound.usage.test_langfuse import _attrs, _details, _record, _reporter, _spans
 
 

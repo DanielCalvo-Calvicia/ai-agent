@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from application.dtos.outbound.tools import ToolAnswer, ToolOutcome, ToolScope
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolOutcome, ToolScope
 from infrastructure.outbound.mcp.execution import tool_executor
 from tests.infrastructure.outbound.mcp.harness import ScriptedManager, build
 

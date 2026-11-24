@@ -4,8 +4,8 @@ from datetime import timezone
 
 import pytest
 
-from application.dtos.outbound.config import ConfigError
-from application.dtos.outbound.tools import ToolAnswer, ToolCallRecord, ToolDefinition
+from engine.application.dtos.outbound.config import ConfigError
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolCallRecord, ToolDefinition
 from tests.application.fakes import (FakeClock, FakeConfigSource, FakeIds, FakeMcpTools, FakeRandom, FakeResources, FakeSettings, FakeToolActivity,
                                      RecordingUsageReporter, ScriptedLLM)
 
@@ -66,7 +66,7 @@ def test_the_resources_read_text_and_json():
 
 
 def test_the_scripted_model_answers_in_order_and_raises_what_it_is_told_to():
-    from application.dtos.outbound.llm import Response
+    from engine.application.dtos.outbound.llm import Response
     answer = Response(text="hi")
     llm = ScriptedLLM(
         RuntimeError("down"),

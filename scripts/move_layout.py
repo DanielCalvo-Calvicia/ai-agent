@@ -56,6 +56,7 @@ KEPT_AS_THEY_ARE = (
     "tests/domain/test_shape.py",
     "tests/domain/test_purity.py",
     "tests/domain/test_schema.py",
+    "tests/test_clean_architecture.py",
     "tests/application/layout_rules.py",
     "tests/application/test_layers.py",
     "tests/application/test_shape.py",
@@ -480,6 +481,20 @@ def document_files_to_rewrite(root: str) -> List[str]:
     for name in ("README.md", "CLAUDE.md", "docs/tasks/T-10_application-layer/old-to-new.md"):
         if os.path.isfile(os.path.join(root, name)):
             found.append(name)
+    for folder in (
+        "profiles",
+        "flows",
+        "step_defs",
+        "model_sets",
+        "mcps",
+        "prompts",
+        "schema",
+        "config",
+        "resources",
+    ):
+        readme = folder + "/README.md"
+        if os.path.isfile(os.path.join(root, readme)):
+            found.append(readme)
     docs = os.path.join(root, "docs")
     for current, directories, names in os.walk(docs):
         relative_folder = os.path.relpath(current, root).replace(os.sep, "/")
@@ -531,6 +546,34 @@ def move_file(root: str, old_path: str, new_path: str, use_git: bool) -> None:
         os.path.join(root, old_path),
         target,
     )
+
+
+PARENTS_INDEX = re.compile(r"\.parents\[(\d+)\]")
+
+
+def adjust_parent_depths(root: str, pairs: List[Tuple[str, str]]) -> List[str]:
+    """`Path(__file__).parents[N]` counts folders up from the file: a file that moved deeper needs a bigger N. Returns the files changed."""
+    changed: List[str] = []
+    for old_path, new_path in pairs:
+        if not new_path.endswith(".py"):
+            continue
+        depth_change = new_path.count("/") - old_path.count("/")
+        if depth_change == 0:
+            continue
+        full = os.path.join(root, new_path)
+        text = open(full, encoding="utf-8").read()
+        if "parents[" not in text:
+            continue
+
+        def deeper(match: "re.Match[str]") -> str:
+            return ".parents[" + str(int(match.group(1)) + depth_change) + "]"
+
+        new_text = PARENTS_INDEX.sub(deeper, text)
+        if new_text != text:
+            with open(full, "w", encoding="utf-8", newline="\n") as target:
+                target.write(new_text)
+            changed.append(new_path)
+    return changed
 
 
 def ensure_packages(root: str, new_paths: List[str]) -> List[str]:
@@ -627,6 +670,7 @@ def apply_step(root: str, step: str, apply: bool) -> Dict[str, object]:
     )
     report["created_inits"] = ensure_packages(root, new_paths)
     rewritten, unresolved = rewrite_project(root, pairs, extra_modules)
+    rewritten = rewritten + adjust_parent_depths(root, pairs)
     report["rewritten"] = rewritten
     report["unresolved"] = unresolved
     report["removed_folders"] = prune_empty_folders(root, [old_path for old_path, _ in pairs])

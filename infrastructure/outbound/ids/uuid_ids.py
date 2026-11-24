@@ -1,6 +1,6 @@
 import uuid
 
-from application.ports.outbound.ids_port import IdsPort
+from engine.application.ports.outbound.ids_port import IdsPort
 
 
 # Used by: `OutboundAdapters`; the tests also use it.

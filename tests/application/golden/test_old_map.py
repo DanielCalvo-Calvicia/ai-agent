@@ -21,8 +21,8 @@ def test_the_table_names_only_places_that_exist():
 
 
 def test_a_bare_name_is_looked_for_in_the_folders_of_the_other_paths_of_its_row_and_a_wrong_one_is_found():
-    assert old_map.missing_places("`application/engine/assembly/agent_assembler.py`, `assembly_result.py`") == []
-    assert old_map.missing_places("`application/engine/assembly/agent_assembler.py`, `nothing_here.py`") == ["nothing_here.py"]
+    assert old_map.missing_places("`engine/application/assembly/agent_assembler.py`, `assembly_result.py`") == []
+    assert old_map.missing_places("`engine/application/assembly/agent_assembler.py`, `nothing_here.py`") == ["nothing_here.py"]
     assert old_map.missing_places("`tests/does/not/exist.py`") == ["tests/does/not/exist.py"]
 
 

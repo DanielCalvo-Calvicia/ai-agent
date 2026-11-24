@@ -5,7 +5,7 @@ from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCa
 
 
 # Used by: `ContextToolActivity`; the tests also use it.
-# Path: application/gateways/tools/context_tool_activity.py
+# Path: engine/application/services/tools/context_tool_activity.py
 # Used for: What one attempt of a step learned about its tool calls: did one end in a failure that asking again cannot fix, and which calls were made.
 @dataclass
 class ToolFailures:

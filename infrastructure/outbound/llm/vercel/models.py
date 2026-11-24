@@ -4,7 +4,7 @@ from ai_sdk import anthropic as anthropic_provider
 from ai_sdk import openai as openai_provider
 from ai_sdk.providers.anthropic import AnthropicModel as OpenAICompatibleModel
 
-from application.dtos.outbound.llm import Request, SelectedModel
+from engine.application.dtos.outbound.llm import Request, SelectedModel
 from infrastructure.outbound.llm.shared.providers.config import LLMConfig
 from infrastructure.outbound.llm.shared.providers.routes import ErrProviderNotSupported, openai_compatible_credentials
 # ai_sdk's AnthropicModel is an OpenAI-client provider with a base_url, which is why it serves every OpenAI-compatible provider.

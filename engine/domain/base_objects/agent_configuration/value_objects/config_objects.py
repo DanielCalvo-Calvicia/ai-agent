@@ -8,7 +8,7 @@ from engine.domain.base_objects.step.step import Step
 
 
 # Used by: `build_config_objects()`.
-# Path: application/engine/assembly/helpers/build_config_objects.py
+# Path: engine/application/assembly/helpers/build_config_objects.py
 # Used for: The files of the configuration as domain objects, by name: the ones that could be built.
 @dataclass(frozen=True)
 class ConfigObjects:

@@ -2,12 +2,13 @@
 import inspect
 import os
 
-import application.ports.outbound as outbound_ports
+import engine.application.ports.outbound as outbound_ports
 import application.ports.inbound as inbound_ports
+import engine.application.ports.inbound as engine_inbound_ports
 from application.ports.inbound.session_port import SessionInboundPort
-from application.ports.inbound.tool_activity_port import ToolActivityPort
+from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
 from application.engine.session.session_service import SessionService
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from composition_root.application_services import ApplicationServices
 from composition_root.create_app import create_app
 from composition_root.mcp_adapters import McpAdapters
@@ -65,7 +66,7 @@ def test_every_outbound_port_has_an_adapter_that_implements_it():
             continue                      # it is optional: only when the LANGFUSE keys are set (below)
         assert any(issubclass(adapter, port) for adapter in implemented), port.__name__
     from infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
-    from application.ports.outbound.usage_reporter_port import UsageReporterPort
+    from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
     assert issubclass(LangfuseUsageReporter, UsageReporterPort)
 
 
@@ -78,8 +79,9 @@ def test_the_two_inbound_ports_are_served_by_the_service_and_the_context_activit
         ToolActivityPort,
     )
     port_names = set()
-    for port in _ports(inbound_ports):
-        port_names.add(port.__name__)
+    for package in (inbound_ports, engine_inbound_ports):
+        for port in _ports(package):
+            port_names.add(port.__name__)
     assert port_names == {"SessionInboundPort", "ToolActivityPort"}
 
 

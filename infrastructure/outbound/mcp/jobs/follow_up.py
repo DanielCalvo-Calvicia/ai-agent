@@ -12,7 +12,7 @@ still running are cancelled and no table is given.
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
-from application.dtos.outbound.tools import ToolAnswer
+from engine.application.dtos.outbound.tools import ToolAnswer
 
 from infrastructure.outbound.mcp.jobs.protocol import DONE, UNKNOWN, JobProtocol, JobRef
 

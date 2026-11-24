@@ -1,7 +1,7 @@
 import json
 from typing import Any, Dict, List, Optional
 
-from application.ports.outbound.resource_port import ResourcePort
+from engine.application.ports.outbound.resource_port import ResourcePort
 
 
 class FakeResources(ResourcePort):

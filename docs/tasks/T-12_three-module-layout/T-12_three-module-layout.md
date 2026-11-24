@@ -36,7 +36,7 @@ Sizes: S = under half a day, M = about a day, L = more than a day. Every task ke
 | 3 | [T-12.3](T-12.3_layout-tools.md) | The tools: `check_layout.py` and `move_layout.py` | code | todo | T-12.2 | M |
 | 4 | [T-12.4](T-12.4_engine-domain.md) | Move: `engine/domain` | code | done | T-12.3 | L |
 | 5 | [T-12.5](T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | done | T-12.4 | L |
-| 6 | [T-12.6](T-12.6_engine-application.md) | Move: `engine/application` | code | todo | T-12.5 | M |
+| 6 | [T-12.6](T-12.6_engine-application.md) | Move: `engine/application` | code | done | T-12.5 | M |
 | 7 | [T-12.7](T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | todo | T-12.6 | L |
 | 8 | [T-12.8](T-12.8_infrastructure-moves.md) | Move: the adapters | code | todo | T-12.7 | M |
 | 9 | [T-12.9](T-12.9_resources-to-root.md) | `resources/` at the root | code | todo | T-12.8 | M |

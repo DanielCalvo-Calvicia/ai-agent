@@ -403,7 +403,7 @@ def test_a_no_to_a_question_for_information_is_not_an_answer():
 # ---- the movement and expression flows ----------------------------------------------------------------------------------------------------
 
 def _motion(raw):
-    from application.dtos.outbound.llm import Response
+    from engine.application.dtos.outbound.llm import Response
     from tests.application.engine.flow.helpers import USAGE
     return Response.from_model_json(raw, USAGE)
 
@@ -526,7 +526,7 @@ def test_the_fast_flow_selects_a_read_only_tool_calls_it_in_code_and_writes_the_
 
 
 def test_the_fast_flow_never_runs_a_tool_that_changes_data():
-    from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+    from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
     write = ToolDefinition.of("change_customer", "changes", {"type": "object"})
     tools = FakeMcpTools(
         {SERVER: [write]},

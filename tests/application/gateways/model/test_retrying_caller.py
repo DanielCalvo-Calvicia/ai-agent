@@ -1,8 +1,8 @@
 """T-10.5: one model, tried again while it can get better (the cases of `old/tests/test_failures.py` about the retries of a call)."""
-from application.dtos.outbound.llm import Message, Request, Role, SelectedModel
+from engine.application.dtos.outbound.llm import Message, Request, Role, SelectedModel
 from application.gateways.model.retry_wait import RetryWait
 from application.gateways.model.retrying_caller import RetryingCaller
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels

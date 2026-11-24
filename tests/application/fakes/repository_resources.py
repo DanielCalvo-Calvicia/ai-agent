@@ -2,7 +2,7 @@ import json
 import pathlib
 from typing import Any
 
-from application.ports.outbound.resource_port import ResourcePort
+from engine.application.ports.outbound.resource_port import ResourcePort
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[3]
 

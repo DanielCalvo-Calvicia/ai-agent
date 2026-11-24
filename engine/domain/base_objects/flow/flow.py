@@ -25,7 +25,7 @@ KNOWN_KEYS = (
 
 # Used by: `build_config_objects()`, `BuiltFlow`, `PauseMaker`, `ResumeHandler`, `ToolScopes`, `AgentConfiguration`, `ConfigObjects`, `Profile`,
 # `check_data_flow()`, `check_profile_references()` and 2 more; the tests also use it.
-# Path: application/engine/assembly/helpers/build_config_objects.py, session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, application/engine/flow/pause_maker.py,
+# Path: engine/application/assembly/helpers/build_config_objects.py, session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py, application/engine/flow/pause_maker.py,
 # application/engine/flow/resume_handler.py, application/gateways/tools/tool_scopes.py, engine/domain/base_objects/agent_configuration/agent_configuration.py,
 # engine/domain/base_objects/agent_configuration/value_objects/config_objects.py, engine/domain/base_objects/profile/profile.py and 4 more files
 # Used for: The DECLARATION of a flow (a `flows/<name>.json`): the steps it runs in order, the rules of each place, the hooks for a run that asks the user, the

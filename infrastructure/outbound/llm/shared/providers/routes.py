@@ -7,7 +7,7 @@
 
 from typing import Callable, List, Optional, Tuple
 
-from application.dtos.outbound.llm import SelectedModel
+from engine.application.dtos.outbound.llm import SelectedModel
 from infrastructure.outbound.llm.shared.providers.config import LLMConfig
 
 ErrProviderNotSupported = ValueError(

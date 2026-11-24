@@ -6,7 +6,7 @@ from engine.domain.base_objects.prompt.value_objects.prompt_override import Prom
 
 
 # Used by: `AgentAssembler`, `AssemblyResult`; the tests also use it.
-# Path: application/engine/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py
+# Path: engine/application/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py
 # Used for: The hash of each profile, worked out ONCE at start: the SHA-256 of what the profile is made of (its file without the token hash and the `tested`
 # note, the flow file it runs, the model set it names and the text of its prompt ...
 class ProfileHashBook:

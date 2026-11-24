@@ -1,7 +1,7 @@
 from typing import Dict, Optional
 
-from application.dtos.outbound.config import ConfigError, Loaded
-from application.ports.outbound.config_source_port import ConfigSourcePort
+from engine.application.dtos.outbound.config import ConfigError, Loaded
+from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 
 KINDS = ("profiles", "flows", "step_defs", "model_sets", "mcp_servers", "state_fields")
 

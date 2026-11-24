@@ -3,11 +3,11 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 import anyio
 from shared_logging import get_logger
 
-from application.dtos.outbound.tools import McpServer, ToolAnswer, ToolCallRecord, ToolDefinition, ToolOutcome, ToolScope
-from application.ports.inbound.tool_activity_port import ToolActivityPort
-from application.ports.outbound.clock_port import ClockPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.dtos.outbound.tools import McpServer, ToolAnswer, ToolCallRecord, ToolDefinition, ToolOutcome, ToolScope
+from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
+from engine.application.ports.outbound.clock_port import ClockPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.settings_port import SettingsPort
 from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
 from infrastructure.outbound.mcp.connection.call_result import RETRYABLE_KINDS, TOOL_ERROR_KINDS, content_as_text, error_kind, is_timeout
 from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager

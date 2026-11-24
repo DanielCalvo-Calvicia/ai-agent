@@ -1,6 +1,6 @@
 from typing import Any, Dict, Optional
 
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 def handler_for(tools: Optional[McpToolsPort], name: str):

@@ -3,15 +3,15 @@ import json
 import pathlib
 from typing import Optional
 
-from application.dtos.outbound.llm import Response, TokensUsage
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+from engine.application.dtos.outbound.llm import Response, TokensUsage
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.engine.flow.flow_builder import FlowBuilder
 from application.engine.flow.flow_runner import FlowRunner
 from application.engine.metrics.helpers.log_llm_call import log_llm_call
 from application.engine.metrics.message_metrics import MessageMetrics
-from application.gateways.usage.usage_report import UsageReport
-from application.gateways.settings.agent_settings import AgentSettings
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.usage.usage_report import UsageReport
+from engine.application.services.settings.agent_settings import AgentSettings
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.flow.flow import Flow
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList

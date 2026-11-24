@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from application.dtos.outbound.tools import ToolDefinition
+from engine.application.dtos.outbound.tools import ToolDefinition
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
@@ -14,7 +14,7 @@ from session_runtime.domain.base_objects.session_objects.movement import Movemen
 from tests.application.fakes import FakeMcpTools, ScriptedLLM
 from tests.application.engine.llm.helpers import FAST
 from tests.application.engine.steps.helpers import ANSWER, USAGE, builder, full_state, response, sent, servers, step
-from application.dtos.outbound.llm import Response
+from engine.application.dtos.outbound.llm import Response
 
 
 def _run(name, llm, state, tools=None):

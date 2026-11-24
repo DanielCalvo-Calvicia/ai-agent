@@ -9,7 +9,7 @@ import os
 
 import pytest
 
-from application.dtos.outbound.tools import McpServer, ToolAnswer
+from engine.application.dtos.outbound.tools import McpServer, ToolAnswer
 from infrastructure.outbound.mcp.jobs.follow_up import STILL_RUNNING_TEXT
 from infrastructure.outbound.mcp.jobs.protocol import DONE, RUNNING, UNKNOWN, JobRef
 from infrastructure.outbound.mcp.jobs.registry import get_protocol, known_protocols

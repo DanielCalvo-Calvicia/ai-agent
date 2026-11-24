@@ -3,7 +3,7 @@ from typing import Dict, Optional
 
 
 # Used by: `build_config_objects()`, `ConfigLoader`, `ProfileHashBook`; the tests also use it.
-# Path: application/engine/assembly/helpers/build_config_objects.py, application/gateways/files/config_loader.py,
+# Path: engine/application/assembly/helpers/build_config_objects.py, engine/application/services/files/config_loader.py,
 # engine/domain/operations/assembly/profile_hash_book.py
 # Used for: Everything the agent is made of, read once at start: one dictionary per kind of file, as the files are (raw on purpose).
 @dataclass(frozen=True)

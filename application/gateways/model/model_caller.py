@@ -2,12 +2,12 @@ from typing import Optional, Sequence
 
 from shared_logging import get_logger
 
-from application.dtos.outbound.llm import Request, SelectedModel
+from engine.application.dtos.outbound.llm import Request, SelectedModel
 from application.gateways.model.fallback_caller import FallbackCaller
 from application.gateways.model.model_answer import ModelAnswer
 from application.gateways.model.retrying_caller import RetryingCaller
-from application.ports.outbound.clock_port import ClockPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.clock_port import ClockPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.classify_failure import classify_failure
 

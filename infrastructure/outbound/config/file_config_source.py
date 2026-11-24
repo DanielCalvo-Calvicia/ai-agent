@@ -3,9 +3,9 @@ import os
 import re
 from typing import Any
 
-from application.dtos.outbound.config import ConfigError, Loaded
-from application.ports.outbound.config_source_port import ConfigSourcePort
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.dtos.outbound.config import ConfigError, Loaded
+from engine.application.ports.outbound.config_source_port import ConfigSourcePort
+from engine.application.ports.outbound.settings_port import SettingsPort
 
 _ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from application.dtos.outbound.llm import Response, SelectedModel
+from engine.application.dtos.outbound.llm import Response, SelectedModel
 
 
 # Used by: `ModelCaller`.

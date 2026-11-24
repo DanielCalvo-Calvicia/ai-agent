@@ -1,7 +1,7 @@
 """T-10.7: the fast flow's tool caller (the cases of `old/tests/test_fast_flow.py`, `test_read_only_tools.py` and `test_fast_module_is_generic.py`)."""
 import pathlib
 
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.engine.messages.messages import INCOMPLETE_CALL, TOOL_NO_RESULT, NO_TOOLS, ONE_CALL_ONLY
 from application.engine.steps.code.tool_caller import ToolCaller
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState

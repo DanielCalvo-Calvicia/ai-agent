@@ -1,7 +1,7 @@
 from typing import List, Optional, Tuple
 
-from application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
-from application.ports.outbound.usage_reporter_port import UsageReporterPort
+from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
+from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 
 
 class RecordingUsageReporter(UsageReporterPort):

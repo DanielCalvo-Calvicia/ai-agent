@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from shared_logging import continue_trace
 from shared_logging.testing import capture
 
-from application.dtos.outbound.tools import McpServer
+from engine.application.dtos.outbound.tools import McpServer
 from composition_root.create_app import create_app
 from infrastructure.outbound.mcp.connection import client_manager
 from tests.application.engine.assembly.helpers import ROOT

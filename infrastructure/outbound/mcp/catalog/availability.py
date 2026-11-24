@@ -9,7 +9,7 @@ from typing import Iterable, List
 
 from shared_logging import get_logger
 
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.ports.outbound.settings_port import SettingsPort
 from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
 
 logger = get_logger(__name__)

@@ -8,8 +8,8 @@ from application.dtos.inbound.start_session_request_dto import StartSessionReque
 from application.dtos.inbound.start_session_response_dto import StartSessionResponseDTO
 from application.engine.messages.messages import INVALID_REQUEST, REFUSALS
 from application.ports.inbound.session_port import SessionInboundPort
-from application.ports.outbound.ids_port import IdsPort
-from application.ports.outbound.llm_port import LLMOutboundPort
+from engine.application.ports.outbound.ids_port import IdsPort
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from application.engine.session.message_service import MessageService
 from application.engine.session.session_registry import SessionRegistry
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue

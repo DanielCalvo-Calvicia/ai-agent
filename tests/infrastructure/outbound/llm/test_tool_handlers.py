@@ -1,6 +1,6 @@
 """T-10.12: what runs a tool when the model asks for it: the tools port of the call (D7), and the scope of the step."""
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
-from application.gateways.tools.scoped_tools import ScopedTools
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
+from engine.application.services.tools.scoped_tools import ScopedTools
 from infrastructure.outbound.llm.shared.tools.handlers import handler_for
 from infrastructure.outbound.llm.shared.tools.resolver import resolve_tool_specs
 from tests.application.fakes import FakeMcpTools

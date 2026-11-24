@@ -2,7 +2,7 @@
 (the cases of `old/tests/test_mcp_call_cap.py`, `test_direct_call.py` and `test_mcp_dynamics_flow.py` about one action)."""
 import pytest
 
-from application.dtos.outbound.tools import ToolAnswer, ToolDefinition
+from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from application.engine.messages.messages import MCP_CAP_REACHED
 from application.engine.steps.code.action_asker import ActionAsker
 from application.engine.steps.code.mcp_action import McpAction
@@ -89,7 +89,7 @@ def test_an_independent_action_with_a_complete_plan_is_called_by_code_and_no_mod
 
 
 def test_the_tool_calls_of_a_direct_call_are_recorded_from_the_report_of_the_adapter():
-    from application.dtos.outbound.tools import ToolCallRecord
+    from engine.application.dtos.outbound.tools import ToolCallRecord
 
     class _Tools(FakeMcpTools):
         activity = None

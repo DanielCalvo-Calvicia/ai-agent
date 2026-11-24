@@ -2,7 +2,7 @@ from typing import Any, List
 
 from ai_sdk.types import CoreSystemMessage, CoreUserMessage
 
-from application.dtos.outbound.llm import Request
+from engine.application.dtos.outbound.llm import Request
 
 
 def build_messages(request: Request) -> List[Any]:

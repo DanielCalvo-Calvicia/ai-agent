@@ -1,7 +1,7 @@
 from typing import Any, Dict, Optional
 
-from application.dtos.outbound.llm import Request
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import Request
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from infrastructure.outbound.llm.shared.schemas.anthropic_schema import anthropic_response_format
 from infrastructure.outbound.llm.vercel.tool_adapter import resolve_tools
 

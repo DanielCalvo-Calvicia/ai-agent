@@ -25,7 +25,7 @@
 
 Active when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set (`LANGFUSE_HOST` empty means the EU cloud).
 
-- Each message is a trace and each LLM call a `generation` named after its step: model, tokens (thinking tokens included) and cost (`application/gateways/files/price_list_loader.py`).
+- Each message is a trace and each LLM call a `generation` named after its step: model, tokens (thinking tokens included) and cost (`engine/application/services/files/price_list_loader.py`).
 - **Tags and metadata (T-05.15):** the trace is tagged `profile:<name>`, `flow:<name>`, `client:<name>` and `hash:<first 12 characters of the profile hash>` (only the ones that are set); every generation and tool span carries `profile`, `flow`, `client` and `profile_hash` as metadata, and every generation also the `step`. The token of a client and the `inputs` are never sent as tags or metadata.
 - **The generations also carry the payload sent and the answer received, so the user's text and the prompts reach Langfuse.** Use a project you trust with them, or leave the keys empty.
 - Each MCP tool call is a `span` named after the tool, child of the message's root span, with the outcome, the duration (ms) and the tries as metadata, **no input and no output**, and level `ERROR` when the outcome is not `ok`.

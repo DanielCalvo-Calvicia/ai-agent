@@ -6,7 +6,7 @@ from application.dtos.inbound.message_received_request_dto import MessageReceive
 from application.dtos.inbound.start_session_request_dto import StartSessionRequestDTO
 from application.engine.flow.flow_builder import FlowBuilder
 from application.engine.metrics.helpers.log_llm_call import log_llm_call
-from application.gateways.usage.usage_report import UsageReport
+from engine.application.services.usage.usage_report import UsageReport
 from application.engine.profile.profile_runner import ProfileRunner
 from application.engine.profile.state_inputs import StateInputs
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
@@ -15,8 +15,8 @@ from application.engine.flow.helpers.resolve_waiting_question import resolve_wai
 from application.engine.profile.profile_gate import ProfileGate
 from application.engine.session.session_registry import SessionRegistry
 from application.engine.session.session_service import SessionService
-from application.gateways.settings.agent_settings import AgentSettings
-from application.gateways.tools.context_tool_activity import ContextToolActivity
+from engine.application.services.settings.agent_settings import AgentSettings
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM

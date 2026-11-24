@@ -10,7 +10,7 @@ DEFAULT_PROFILE = "default"       # what a request with no profile gets: it need
 
 
 # Used by: `AgentAssembler`, `ApplicationServices`, `StartupReport`, `CheckAgent`, `ProfileRuns`, `confirm()`, `ProfileTables`; the tests also use it.
-# Path: application/engine/assembly/agent_assembler.py, composition_root/application_services.py, composition_root/startup_report.py, scripts/check_agent.py,
+# Path: engine/application/assembly/agent_assembler.py, composition_root/application_services.py, composition_root/startup_report.py, scripts/check_agent.py,
 # scripts/run_profile.py, scripts/tables/profile_tables.py
 # Used for: What assembling the agent gives: the configuration (with the report of what was wrong), the hash of each profile, what each profile does to the
 # prompts, the MCP servers that could be used and why the others were left out.

@@ -1,6 +1,6 @@
 """A sentence inside a tool answer is DATA: it changes neither the plan nor the steps, and the table of one message is not in the history of the next (the cases of the old
 `test_mcp_dynamics_flow.py`; T-10.16)."""
-from application.dtos.outbound.tools import ToolAnswer
+from engine.application.dtos.outbound.tools import ToolAnswer
 from tests.application.fakes import FakeMcpTools
 from tests.application.engine.flow.helpers import EDITED, READ_TOOL, SAFE, SERVER, TOOL_PLAN, TRIAGE, goal, ok
 from tests.application.engine.profile.helpers import Harness

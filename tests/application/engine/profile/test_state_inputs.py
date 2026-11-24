@@ -4,7 +4,7 @@ import dataclasses
 import pytest
 
 from application.engine.profile.state_inputs import StateInputs
-from application.gateways.settings.agent_settings import AgentSettings
+from engine.application.services.settings.agent_settings import AgentSettings
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState

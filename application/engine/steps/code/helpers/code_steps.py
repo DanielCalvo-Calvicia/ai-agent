@@ -21,8 +21,8 @@ CODE_STEP_CLASSES: Dict[str, type] = {
 }
 
 
-# Used by: `check_known_names()`; the tests also use it.
-# Path: application/engine/assembly/helpers/check_known_names.py
+# Used by: no other production code; only the tests use it.
+# Path: application/engine/steps/code/helpers/code_steps.py (defined here, not used by another file)
 # Used for: The names a `kind: code` declaration may give as its `function`.
 def code_step_names() -> Tuple[str, ...]:
     """The names a `kind: code` declaration may give as its `function`."""

@@ -5,7 +5,7 @@ import logging
 import httpx
 import pytest
 
-from application.dtos.outbound.tools import McpServer
+from engine.application.dtos.outbound.tools import McpServer
 from infrastructure.outbound.mcp.connection import call_result
 from infrastructure.outbound.mcp.connection.mcp_limits import CALL_TIMEOUT_VARIABLE, DEFAULT_CALL_TIMEOUT_SECONDS, FAILED_LISTING_TTL_SECONDS, LIST_TIMEOUT_SECONDS, McpLimits
 from infrastructure.outbound.mcp.execution.masking import HIDDEN, mask_personal_columns, masking_enabled

@@ -6,7 +6,7 @@ DEFAULT_HISTORY_TURNS = 6        # the default of AI_AGENT_HISTORY_TURNS, which 
 
 
 # Used by: `AgentSettings`, `History`, `Session`; the tests also use it.
-# Path: application/gateways/settings/agent_settings.py, session_runtime/domain/base_objects/session_objects/session/entities/history.py, session_runtime/domain/base_objects/session_objects/session/session.py
+# Path: engine/application/services/settings/agent_settings.py, session_runtime/domain/base_objects/session_objects/session/entities/history.py, session_runtime/domain/base_objects/session_objects/session/session.py
 # Used for: How many REQUESTS a session remembers (not messages: a request with no reply is still one).
 @dataclass(frozen=True)
 class HistoryLimit:

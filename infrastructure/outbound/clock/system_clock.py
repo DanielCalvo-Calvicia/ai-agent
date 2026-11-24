@@ -1,7 +1,7 @@
 import time
 from datetime import datetime
 
-from application.ports.outbound.clock_port import ClockPort
+from engine.application.ports.outbound.clock_port import ClockPort
 
 
 # Used by: `OutboundAdapters`; the tests also use it.

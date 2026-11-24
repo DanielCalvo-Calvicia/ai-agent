@@ -1,7 +1,7 @@
 """The multi-provider table and the monthly budget (ported from `old/tests/test_budget_table.py`, T-10.15)."""
 import pytest
 
-from application.gateways.files.price_list_loader import PriceListLoader
+from engine.application.services.files.price_list_loader import PriceListLoader
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from scripts.tables.budget_table import (DOC_PATH, MEASURED_PATH, OTHER_PATH, WORKS_TEXT, budget_usd_per_message, combined, eur,
                                          load_budget, markdown, measured_cost, profile_choice, read)

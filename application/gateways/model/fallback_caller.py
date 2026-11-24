@@ -3,9 +3,9 @@ from typing import Optional, Sequence, Tuple
 
 from shared_logging import get_logger
 
-from application.dtos.outbound.llm import Request, Response, SelectedModel
-from application.ports.outbound.llm_port import LLMOutboundPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import Request, Response, SelectedModel
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.failure.retry_rules import capacity_problem
 
 logger = get_logger(__name__)

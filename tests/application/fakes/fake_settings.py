@@ -1,6 +1,6 @@
 from typing import Dict, Optional
 
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.ports.outbound.settings_port import SettingsPort
 
 
 class FakeSettings(SettingsPort):

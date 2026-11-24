@@ -1,0 +1,44 @@
+from abc import ABC, abstractmethod
+
+from engine.application.dtos.outbound.config import Loaded
+
+
+# Used by: `ConfigLoader`, `PromptReader`, `OutboundAdapters`, `FileConfigSource`; the tests also use it.
+# Path: engine/application/services/files/config_loader.py, engine/application/services/files/prompt_reader.py, composition_root/outbound_adapters.py,
+# infrastructure/outbound/config/file_config_source.py
+# Used for: What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts.
+class ConfigSourcePort(ABC):
+    """What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts. They are read once at start. The data is
+    plain (no Python inside a file); today they are files, later they may come from another source. A file that cannot be read is named in `Loaded.errors`."""
+
+    @abstractmethod
+    def load_profiles(self) -> Loaded:
+        raise NotImplementedError
+
+    @abstractmethod
+    def load_flows(self) -> Loaded:
+        raise NotImplementedError
+
+    @abstractmethod
+    def load_step_defs(self) -> Loaded:
+        raise NotImplementedError
+
+    @abstractmethod
+    def load_model_sets(self) -> Loaded:
+        raise NotImplementedError
+
+    @abstractmethod
+    def load_mcp_servers(self) -> Loaded:
+        """ALL the MCP servers, as plain data with their `${NAME}` placeholders already expanded, whatever their type or address: the assembly checks the names of the servers and tools a
+        profile uses against them, and a server that is down or unset must not disable the profiles that name it. Which ones can be reached is the MCP adapter's business."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def load_state_fields(self) -> Loaded:
+        """The catalog of the fields a step may read and write: one item per field (config/state_fields.json)."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def load_prompt(self, name: str) -> str:
+        """The text of a prompt, by the name a step or a profile gives it (for example `prompts/7_drawf_writter.txt`)."""
+        raise NotImplementedError

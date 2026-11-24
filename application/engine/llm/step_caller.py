@@ -1,12 +1,12 @@
 from typing import Dict, List, Mapping, Optional, Sequence
 
-from application.dtos.outbound.llm import ToolDefinition
-from application.dtos.outbound.llm import Response
+from engine.application.dtos.outbound.llm import ToolDefinition
+from engine.application.dtos.outbound.llm import Response
 from application.engine.llm.recording_model_caller import RecordingModelCaller
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from application.engine.llm.request_builder import RequestBuilder
 from application.engine.llm.schemas.answer_schema import AnswerSchema
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat

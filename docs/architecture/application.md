@@ -15,7 +15,7 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 1. **Dependencies go one way**, from `engine/session` (the front door) down to the DTOs (the layers below); `gateways/*` never imports `engine/*`; the engine may name a port only as an abstract type handed to it (a constructor argument), and `composition_root -> infrastructure -> application -> domain` outside. `application/` imports `domain/` (`domain.base_objects.*`, `session_runtime.domain.operations.*`), the standard library, `shared_logging` and, in `dtos/inbound` only, `pydantic`. It never imports `infrastructure/`, `composition_root/` or `old/`; **`infrastructure/` never imports `domain/`**: an adapter gets the domain classes it needs from `application/dtos/outbound/*.py` (the domain's own classes re-exported, not copies) and the ports.
 2. **Everything outside the process is a port** (`ports/outbound/`): files (`ResourcePort`), variables (`SettingsPort`), the clock and the wait (`ClockPort`), ids (`IdsPort`), randomness (`RandomPort`), the configuration files (`ConfigSourcePort`), the model (`LLMOutboundPort`), the MCP tools (`McpToolsPort`) and the usage report (`UsageReporterPort`). `application/` imports no `os`, `time`, `uuid`, `random`, `datetime` (but the DTO of the request) or `pathlib`, opens no file, reads no variable and does not sleep: `tests/application/test_purity.py` keeps it so.
 3. **No module singletons and no import-time side effects**; nothing registers itself when imported. A step is built from the domain `Step` declaration and two tables of names written in Python (`engine/steps/helpers/named_functions.py`, `engine/steps/code/helpers/code_steps.py`).
-4. **The tools of a call are passed to the model port explicitly**: `LLMOutboundPort.ask(request, tools)`, where `tools` is the `ScopedTools` of the step (`McpToolsPort`): a tool outside the scope of the step is refused and no server is called. The signals of a tool call (a failure that asking again cannot fix, the time the message may still wait) go through `ToolActivityPort`, implemented by `gateways/tools/context_tool_activity.py` (two context variables).
+4. **The tools of a call are passed to the model port explicitly**: `LLMOutboundPort.ask(request, tools)`, where `tools` is the `ScopedTools` of the step (`McpToolsPort`): a tool outside the scope of the step is refused and no server is called. The signals of a tool call (a failure that asking again cannot fix, the time the message may still wait) go through `ToolActivityPort`, implemented by `engine/application/services/tools/context_tool_activity.py` (two context variables).
 5. **One class per file, final names, one `Request` builder** (`engine/llm/request_builder.py`), the input and extra functions of the step declarations are in one file (`engine/steps/helpers/named_functions.py`, since T-11.3) and the `apply` functions and the other pure rules are in `domain/operations/flow` (since T-11.2).
 6. **No log line holds a tool argument, a tool answer, a token, an `inputs` value or the user's words**: a guard test (`tests/application/test_logging.py`) checks every log call (a constant message and keyword names from an allow-list).
 7. **Sync code**: FastAPI runs the message in a worker thread and the MCP adapter calls `anyio.run` inside it.
@@ -69,17 +69,7 @@ application/
             message_received_response_dto.py
             start_session_request_dto.py
             start_session_response_dto.py
-        outbound/
-            config.py                        What an adapter that reads the configuration exchanges with the application.
-            llm.py                           What an LLM adapter exchanges with the application.
-            tools.py                         What an MCP adapter exchanges with the application.
-            usage.py                         What a usage reporter receives from the application.
     engine/
-        assembly/
-            agent_assembler.py               Builds the whole agent from the files, once, at start, and refuses what cannot work: every file into its object, the checks over objects of `operat...
-            helpers/
-                build_config_objects.py
-                check_known_names.py
         flow/
             answer_checker.py                The user replied to a question of the assistant.
             clarifier.py                     When a flow must pause, turns what the user must give (`FlowState.items_to_ask`) into one short, clear message for them.
@@ -134,32 +124,15 @@ application/
             runtime_prompts/
                 answer_checker_prompt.py     The prompt the runtime runs itself when the user replied to a question of the assistant: was it the answer, a yes or a no, a reply that does not an...
     gateways/
-        clock/
-            current_date_text.py             The current date and time as the system prompt says it, for example `Monday, 2026-09-21, 14:03 (UTC+02:00)` (it was `now_text` of `support/clock.py`).
-        files/
-            config_loader.py                 Reads everything the agent is made of, once, through the configuration source: the profiles, flows, step declarations and model sets, and the catal...
-            file_existence_check.py          Every file of `schema/response/` a step names exists, is JSON, and has the key the step takes from it (the pieces of an answer, and the actions sch...
-            price_list_loader.py             What every model the service knows costs (USD per 1M tokens), read from the price files of `config/` through the resource port.
-            prompt_reader.py                 Reads the prompt texts at start, through the configuration source: the prompt of each step that calls a model (`step_defs/<name>.json` names a file...
-            schema_loader.py                 A file of `schema/response/` through the resource port, read once.
         model/
             fallback_caller.py               The next models of the list of a step, once each and in order, ONLY after the chosen model was out of capacity (429, any 5xx, a timeout, no connect...
             model_answer.py                  What a call to a model came to: the response, the model that really answered (the chosen one, or a fallback model) and when the call started and en...
             model_caller.py                  The call of ONE step to a model with everything around it: the retries of the chosen model, then the fallback models after a lack of capacity, and...
             retry_wait.py                    Waits before the next try of an LLM call.
             retrying_caller.py               Asks ONE model, again after a failure that can get better: up to `AI_AGENT_MAX_ATTEMPTS` tries in all, waiting a little after a lack of capacity.
-        settings/
-            agent_settings.py                Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),...
         tools/
-            context_tool_activity.py         What the MCP adapter tells the step that is running, kept in two context variables (D8).
             direct_tool_call.py              A tool call whose tool and arguments are already decided is made by code, not by a model that rewrites the answer (ADR-019, T-08.3).
-            scoped_tools.py                  The tools port a step sees: only the tools its scope allows.
             tool_scopes.py                   The tools a step of a flow may use for one profile (PR-005 section 5, T-05.13): those that EVERY level that is set allows.
-            tool_servers.py                  The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
-            tool_wait_limit.py
-            wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
-        usage/
-            usage_report.py                  Hands every call to the usage reporter, when there is one.
     mappers/
         inbound/
             helpers/
@@ -167,6 +140,20 @@ application/
     ports/
         inbound/
             session_port.py                  What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
+engine/application/
+    assembly/
+        agent_assembler.py                   Builds the whole agent from the files, once, at start, and refuses what cannot work: every file into its object, the checks over objects of `operat...
+        helpers/
+            build_config_objects.py
+            check_known_names.py
+    dtos/
+        outbound/
+            config.py                        What an adapter that reads the configuration exchanges with the application.
+            llm.py                           What an LLM adapter exchanges with the application.
+            tools.py                         What an MCP adapter exchanges with the application.
+            usage.py                         What a usage reporter receives from the application.
+    ports/
+        inbound/
             tool_activity_port.py            What the MCP adapter tells the step that is running while a tool is called, and what it asks it: the calls made, a failure that asking again cannot...
         outbound/
             clock_port.py                    Time, and the wait.
@@ -178,5 +165,24 @@ application/
             resource_port.py                 The files that ship with the project (prompts, JSON schemas, price files), read by a path relative to the project root, written with `/`.
             settings_port.py                 The settings of a run (today environment variables).
             usage_reporter_port.py           Receives every LLM call and every tool call of a message.
+    services/
+        clock/
+            current_date_text.py             The current date and time as the system prompt says it, for example `Monday, 2026-09-21, 14:03 (UTC+02:00)` (it was `now_text` of `support/clock.py`).
+        files/
+            config_loader.py                 Reads everything the agent is made of, once, through the configuration source: the profiles, flows, step declarations and model sets, and the catal...
+            file_existence_check.py          Every file of `schema/response/` a step names exists, is JSON, and has the key the step takes from it (the pieces of an answer, and the actions sch...
+            price_list_loader.py             What every model the service knows costs (USD per 1M tokens), read from the price files of `config/` through the resource port.
+            prompt_reader.py                 Reads the prompt texts at start, through the configuration source: the prompt of each step that calls a model (`step_defs/<name>.json` names a file...
+            schema_loader.py                 A file of `schema/response/` through the resource port, read once.
+        settings/
+            agent_settings.py                Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),...
+        tools/
+            context_tool_activity.py         What the MCP adapter tells the step that is running, kept in two context variables (D8).
+            scoped_tools.py                  The tools port a step sees: only the tools its scope allows.
+            tool_servers.py                  The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
+            tool_wait_limit.py
+            wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
+        usage/
+            usage_report.py                  Hands every call to the usage reporter, when there is one.
 ```
 <!-- layers:end application -->

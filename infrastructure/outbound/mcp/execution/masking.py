@@ -10,7 +10,7 @@ never reaches the provider's logs or Langfuse. The codes (customer and order num
 import re
 from typing import List
 
-from application.ports.outbound.settings_port import SettingsPort
+from engine.application.ports.outbound.settings_port import SettingsPort
 
 VARIABLE = "AI_AGENT_MASK_PERSONAL_DATA"
 HIDDEN = "[hidden]"

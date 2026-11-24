@@ -367,3 +367,30 @@ def test_a_taken_name_leaves_the_all_list_of_the_package_it_leaves():
     kept = move_layout.without_names_in_all(lines, ["Flow"])
     assert kept[-1] == '__all__ = ["Other"]'
     assert move_layout.without_names_in_all(['__all__ = ["Flow"]'], ["Flow"]) == []
+
+
+def test_a_test_that_moves_deeper_gets_a_bigger_parents_index(tmp_path):
+    source = """import pathlib
+root = pathlib.Path(__file__).resolve().parents[2]
+"""
+    _write(tmp_path, "tests/engine/application/test_x.py", source)
+    pairs = [("tests/application/test_x.py", "tests/engine/application/test_x.py")]
+    changed = move_layout.adjust_parent_depths(
+        str(tmp_path),
+        pairs,
+    )
+    assert changed == ["tests/engine/application/test_x.py"]
+    assert "parents[3]" in _read(tmp_path, "tests/engine/application/test_x.py")
+
+
+def test_a_test_that_keeps_its_depth_keeps_its_parents_index(tmp_path):
+    source = """import pathlib
+root = pathlib.Path(__file__).resolve().parents[2]
+"""
+    _write(tmp_path, "tests/application/test_x.py", source)
+    pairs = [("tests/application/test_x.py", "tests/application/test_x.py")]
+    assert move_layout.adjust_parent_depths(
+        str(tmp_path),
+        pairs,
+    ) == []
+    assert "parents[2]" in _read(tmp_path, "tests/application/test_x.py")

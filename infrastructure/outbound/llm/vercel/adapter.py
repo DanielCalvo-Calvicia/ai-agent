@@ -4,9 +4,9 @@ from typing import Optional
 from ai_sdk import generate_text
 from shared_logging import get_logger
 
-from application.dtos.outbound.llm import Request, Response
-from application.ports.outbound.llm_port import LLMOutboundPort
-from application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.application.dtos.outbound.llm import Request, Response
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from infrastructure.outbound.llm.shared.providers.availability import any_provider_configured
 from infrastructure.outbound.llm.shared.providers.config import LLMConfig
 from infrastructure.outbound.llm.vercel.messages import build_messages
