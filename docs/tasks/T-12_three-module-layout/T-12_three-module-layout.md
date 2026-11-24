@@ -62,6 +62,7 @@ Sizes: S = under half a day, M = about a day, L = more than a day. Every task ke
 - A move changes no behaviour: if the golden file differs, stop and find out why.
 - When a task is done and verified it is committed on its own (`T-12.n: <name>`, with the attribution lines of the session), never pushed (Q14-14 B).
 - Do not run anything on the real models or the real service without asking (Q14-15 A: ask again at T-12.24).
+- After a move step run `python scripts/check_docs.py` and fix the document lines it prints (`move_layout.py` rewrites dotted names and file paths, not folder names).
 - The Go project is read-only.
 
 ## Exit criteria
