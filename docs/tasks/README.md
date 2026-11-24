@@ -247,7 +247,7 @@ Verified on 2026-10-27 against both projects.
 | [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | done (2026-11-24) |
 | [T-12.6](T-12_three-module-layout/T-12.6_engine-application.md) | Move: `engine/application` | code | done (2026-11-24) |
 | [T-12.7](T-12_three-module-layout/T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | done (2026-11-24) |
-| [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | todo |
+| [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | done (2026-11-24) |
 | [T-12.9](T-12_three-module-layout/T-12.9_resources-to-root.md) | `resources/` at the root | code | todo |
 | [T-12.10](T-12_three-module-layout/T-12.10_composition-root.md) | `composition_root` in the layout of the Go project | code | todo |
 | [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | todo |

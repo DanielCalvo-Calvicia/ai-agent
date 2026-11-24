@@ -16,7 +16,7 @@ PATHS = ProjectPaths().install()
 import uvicorn  # noqa: E402
 
 from composition_root.create_app import create_app  # noqa: E402
-from infrastructure.inbound.http.http_address import HttpAddress  # noqa: E402
+from client_connection.infrastructure.inbound.http.http_address import HttpAddress  # noqa: E402
 
 app = create_app(PATHS.root)
 

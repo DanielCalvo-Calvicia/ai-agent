@@ -7,12 +7,12 @@ from engine.application.dtos.outbound.tools import McpServer
 from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
 from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.settings_port import SettingsPort
-from infrastructure.outbound.mcp.catalog.availability import McpAvailabilityCheck
-from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
-from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
-from infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
-from infrastructure.outbound.mcp.quiet_libraries import quiet_client_libraries
-from infrastructure.outbound.mcp.reachable_servers import ReachableServers
+from engine.infrastructure.outbound.mcp.catalog.availability import McpAvailabilityCheck
+from engine.infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
+from engine.infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
+from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
+from engine.infrastructure.outbound.mcp.quiet_libraries import quiet_client_libraries
+from engine.infrastructure.outbound.mcp.reachable_servers import ReachableServers
 
 logger = get_logger(__name__)
 

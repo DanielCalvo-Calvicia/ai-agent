@@ -19,7 +19,7 @@ Every request carries a `user_id` (3 to 128 characters) and may carry a `correla
 
 ## Envelope
 
-Every answer uses the same envelope, built in `infrastructure/inbound/http/envelope.py`:
+Every answer uses the same envelope, built in `client_connection/infrastructure/inbound/http/envelope.py`:
 
 ```text
 action / status / status_code / message / data / timestamp

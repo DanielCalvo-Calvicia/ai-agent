@@ -2,9 +2,9 @@
 from engine.application.dtos.outbound.llm import SelectedModel
 from engine.domain.base_objects.llm._shared.value_objects import known_models
 from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
-from infrastructure.outbound.llm.shared.providers.config import LLMConfig
-from infrastructure.outbound.llm.shared.providers.routes import openai_compatible_credentials
-from infrastructure.outbound.llm.vercel.models import resolve_provider_model
+from engine.infrastructure.outbound.llm.shared.providers.config import LLMConfig
+from engine.infrastructure.outbound.llm.shared.providers.routes import openai_compatible_credentials
+from engine.infrastructure.outbound.llm.vercel.models import resolve_provider_model
 from tests.application.fakes import FakeSettings
 
 CONFIG = LLMConfig.from_settings(FakeSettings({

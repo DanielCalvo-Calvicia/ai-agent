@@ -22,7 +22,7 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 
 ## The layers
 
-`tests/application/layout_rules.py` is the table the guard tests (`test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`, `test_dtos_outbound.py` and `tests/test_clean_architecture.py`) read. A unit (`engine/steps`, `gateways/model`...) imports only the ones listed (the layer number is the table of `layout_rules.py`; units of the same layer never import each other):
+`tests/application/layout_rules.py` is the table the guard tests (`test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`, `test_dtos_outbound.py` and `tests/architecture/test_clean_architecture.py`) read. A unit (`engine/steps`, `gateways/model`...) imports only the ones listed (the layer number is the table of `layout_rules.py`; units of the same layer never import each other):
 
 | Layer | Unit | Imports | What it holds |
 |---|---|---|---|
@@ -188,5 +188,9 @@ session_runtime/application/
         state_inputs.py                      What a new run starts with besides the user's message: the fields the profile fills itself (`initial_state` of its file, Q13-7 A: it was checked an...
         step_builder.py                      A domain `Step` turned into what a flow runs.
         tool_scopes.py                       The tools a step of a flow may use for one profile (PR-005 section 5, T-05.13): those that EVERY level that is set allows.
+client_connection/application/
+    mappers/
+        outbound/
+            message_answer.py                The `data` of the answer of /session/message: the reply, the movements to run (the ones asked for, or the gesture of the reply) and which flow answ...
 ```
 <!-- layers:end application -->

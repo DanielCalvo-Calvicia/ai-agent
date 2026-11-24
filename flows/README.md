@@ -2,7 +2,7 @@
 
 One JSON file per **flow**: an ordered list of steps with named pause and retry rules (PR-005 section 3.3; ADR-015). A profile names one flow (`"flow": "special"`). A flow says **what runs and in what order**; it does not say which models (profile), which tools at the profile level (profile), or what a step does (`step_defs/`). **No branches and no sub-flows**: the steps run top to bottom.
 
-Read at start by `infrastructure/outbound/config/file_config_source.py`, built into a `Flow` (`engine/domain/base_objects/flow/flow.py`) and checked by `engine/application/assembly/agent_assembler.py`. `python scripts/check_agent.py` checks every file.
+Read at start by `engine/infrastructure/outbound/config/file_config_source.py`, built into a `Flow` (`engine/domain/base_objects/flow/flow.py`) and checked by `engine/application/assembly/agent_assembler.py`. `python scripts/check_agent.py` checks every file.
 
 ## 1. File rules
 

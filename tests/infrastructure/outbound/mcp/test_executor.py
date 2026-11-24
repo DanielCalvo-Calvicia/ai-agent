@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolOutcome, ToolScope
-from infrastructure.outbound.mcp.execution import tool_executor
+from engine.infrastructure.outbound.mcp.execution import tool_executor
 from tests.infrastructure.outbound.mcp.harness import ScriptedManager, build
 
 SECRET = "CUSTOMER-PLACEHOLDER-123"

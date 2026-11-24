@@ -9,10 +9,10 @@ import anyio
 import pytest
 
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolOutcome
-from infrastructure.outbound.mcp.execution import tool_executor
-from infrastructure.outbound.mcp.jobs import follow_up as job_follow_up, registry as job_registry
-from infrastructure.outbound.mcp.jobs.follow_up import JOB_CANCELLED, JOB_DONE, JOB_RUNNING, JOB_UNKNOWN_SHAPE, STILL_RUNNING_TEXT, follow_up
-from infrastructure.outbound.mcp.jobs.protocol import DONE, RUNNING, UNKNOWN, JobProtocol, JobRef
+from engine.infrastructure.outbound.mcp.execution import tool_executor
+from engine.infrastructure.outbound.mcp.jobs import follow_up as job_follow_up, registry as job_registry
+from engine.infrastructure.outbound.mcp.jobs.follow_up import JOB_CANCELLED, JOB_DONE, JOB_RUNNING, JOB_UNKNOWN_SHAPE, STILL_RUNNING_TEXT, follow_up
+from engine.infrastructure.outbound.mcp.jobs.protocol import DONE, RUNNING, UNKNOWN, JobProtocol, JobRef
 from tests.infrastructure.outbound.mcp.harness import ScriptedManager, build
 
 SECRET = "SECRET-CUSTOMER-VALUE"

@@ -6,11 +6,11 @@ import httpx
 import pytest
 
 from engine.application.dtos.outbound.tools import McpServer
-from infrastructure.outbound.mcp.connection import call_result
-from infrastructure.outbound.mcp.connection.mcp_limits import CALL_TIMEOUT_VARIABLE, DEFAULT_CALL_TIMEOUT_SECONDS, FAILED_LISTING_TTL_SECONDS, LIST_TIMEOUT_SECONDS, McpLimits
-from infrastructure.outbound.mcp.execution.masking import HIDDEN, mask_personal_columns, masking_enabled
-from infrastructure.outbound.mcp.quiet_libraries import CHATTY_LIBRARIES, quiet_client_libraries
-from infrastructure.outbound.mcp.reachable_servers import ReachableServers
+from engine.infrastructure.outbound.mcp.connection import call_result
+from engine.infrastructure.outbound.mcp.connection.mcp_limits import CALL_TIMEOUT_VARIABLE, DEFAULT_CALL_TIMEOUT_SECONDS, FAILED_LISTING_TTL_SECONDS, LIST_TIMEOUT_SECONDS, McpLimits
+from engine.infrastructure.outbound.mcp.execution.masking import HIDDEN, mask_personal_columns, masking_enabled
+from engine.infrastructure.outbound.mcp.quiet_libraries import CHATTY_LIBRARIES, quiet_client_libraries
+from engine.infrastructure.outbound.mcp.reachable_servers import ReachableServers
 from tests.application.fakes import FakeSettings
 from tests.infrastructure.outbound.mcp.harness import server_of
 
@@ -191,7 +191,7 @@ def test_a_url_with_a_variable_in_the_middle_that_is_not_set_is_also_left_out():
 
 
 def test_the_shipped_dynamics_server_is_offered_when_its_url_is_set_and_left_out_when_it_is_not():
-    from infrastructure.outbound.config.file_config_source import FileConfigSource
+    from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
     from tests.application.engine.assembly.helpers import ROOT
     for settings, offered in (({"DYNAMICS_MCP_URL": "http://placeholder/mcp"}, True), ({}, False)):
         loaded = FileConfigSource(
@@ -224,7 +224,7 @@ def test_the_libraries_under_the_client_are_kept_at_warning_whatever_the_log_lev
 
 def test_the_client_manager_quiets_them_when_it_is_imported():
     import importlib
-    from infrastructure.outbound.mcp.connection import client_manager
+    from engine.infrastructure.outbound.mcp.connection import client_manager
     logging.getLogger("httpx").setLevel(logging.DEBUG)
     importlib.reload(client_manager)
     assert logging.getLogger("httpx").level == logging.WARNING

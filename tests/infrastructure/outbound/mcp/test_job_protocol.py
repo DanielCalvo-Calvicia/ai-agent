@@ -7,10 +7,10 @@ import pytest
 
 from engine.application.dtos.outbound.tools import McpServer, ToolAnswer
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
-from infrastructure.outbound.mcp.jobs import registry as job_registry
-from infrastructure.outbound.mcp.jobs.protocol import DONE, NO_JOBS, JobProtocol, JobRef, NoJobs
-from infrastructure.outbound.mcp.jobs.registry import get_protocol, known_protocols
-from infrastructure.outbound.mcp.reachable_servers import ReachableServers
+from engine.infrastructure.outbound.mcp.jobs import registry as job_registry
+from engine.infrastructure.outbound.mcp.jobs.protocol import DONE, NO_JOBS, JobProtocol, JobRef, NoJobs
+from engine.infrastructure.outbound.mcp.jobs.registry import get_protocol, known_protocols
+from engine.infrastructure.outbound.mcp.reachable_servers import ReachableServers
 from tests.infrastructure.outbound.mcp.harness import ScriptedManager, build, server_of
 
 ANSWER = "returned: 1\njob_id: abc\nstatus: running\n\nNo.|Status\nPV-1|Open"   # looks like a job, and the server has none

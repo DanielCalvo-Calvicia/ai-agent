@@ -62,8 +62,8 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `service/message_flow_service.py` | `session_runtime/application/runtime/session/message_service.py`, `resolve_waiting_question.py`, `failure_answers.py` |
 | `service/session_service.py` | `session_runtime/application/runtime/session/session_service.py`, `session_registry.py` |
 | `service/user_session.py` | `session_runtime/domain/base_objects/session_objects/session/session.py`, `session_runtime/domain/base_objects/session_objects/user/user.py` |
-| `support/clock.py` | `engine/application/ports/outbound/clock_port.py`, `engine/application/services/clock/current_date_text.py`; `infrastructure/outbound/clock/system_clock.py` |
-| `support/environment.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py`; `infrastructure/outbound/config/file_resources.py`, `environment_settings.py` |
+| `support/clock.py` | `engine/application/ports/outbound/clock_port.py`, `engine/application/services/clock/current_date_text.py`; `engine/infrastructure/outbound/clock/system_clock.py` |
+| `support/environment.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py`; `engine/infrastructure/outbound/config/file_resources.py`, `environment_settings.py` |
 | `support/expression_settings.py` | `engine/application/services/settings/agent_settings.py` |
 | `support/llm/failure.py` | `session_runtime/domain/operations/failure/`; `session_runtime/application/runtime/messages/helpers/failure_answers.py` |
 | `support/llm/prompt_overrides.py` | `engine/domain/base_objects/prompt/value_objects/prompt_override.py`; `engine/application/services/files/prompt_reader.py` |
@@ -77,12 +77,12 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 
 | Old file | New place |
 |---|---|
-| `test_agent_behavior.py` | `tests/application/engine/session/test_conversation_memory.py`, `tests/application/engine/llm/`, `tests/infrastructure/inbound/test_routes.py`, `test_threads.py`, `tests/infrastructure/outbound/llm/` |
-| `test_anthropic_schema.py` | `tests/infrastructure/outbound/llm/test_anthropic_schema.py` |
+| `test_agent_behavior.py` | `tests/application/engine/session/test_conversation_memory.py`, `tests/application/engine/llm/`, `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py`, `test_threads.py`, `tests/infrastructure/outbound/llm/` |
+| `test_anthropic_schema.py` | `tests/engine/infrastructure/outbound/llm/shared/schemas/test_anthropic_schema.py` |
 | `test_assemble.py` | `tests/application/engine/assembly/`; `tests/scripts/test_check_agent.py` |
 | `test_budget_table.py` | `tests/scripts/test_budget_table.py` |
-| `test_clean_architecture.py` | `tests/test_clean_architecture.py`, `tests/application/test_layers.py` |
-| `test_config_source.py` | `tests/infrastructure/outbound/config/test_file_config_source.py`, `tests/application/engine/assembly/` |
+| `test_clean_architecture.py` | `tests/architecture/test_clean_architecture.py`, `tests/application/test_layers.py` |
+| `test_config_source.py` | `tests/engine/infrastructure/outbound/config/test_file_config_source.py`, `tests/application/engine/assembly/` |
 | `test_cost_estimate.py` | `tests/scripts/test_cost_estimate.py` |
 | `test_direct_call.py` | `tests/engine/application/services/tools/`, `tests/domain/mcp/` |
 | `test_duration_ms.py` | `tests/session_runtime/application/runtime/metrics/`, `tests/scripts/test_model_table_helpers.py` |
@@ -96,11 +96,11 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_flow_objects.py` | `tests/application/engine/flow/`, `tests/domain/flow/` (the debug tool it tested is not ported) |
 | `test_flows.py` | `tests/engine/domain/base_objects/flow/test_flow.py` |
 | `test_history.py` | `tests/session_runtime/domain/base_objects/session_objects/session/` |
-| `test_http_addr.py` | `tests/infrastructure/inbound/test_http_address.py` |
-| `test_llm_layout.py` | `tests/test_clean_architecture.py` |
+| `test_http_addr.py` | `tests/client_connection/infrastructure/inbound/http/test_http_address.py` |
+| `test_llm_layout.py` | `tests/architecture/test_clean_architecture.py` |
 | `test_mcp_availability.py` | `tests/infrastructure/outbound/mcp/test_catalog.py` |
 | `test_mcp_call_cap.py` | `tests/application/gateways/settings/`, `tests/application/engine/steps/code/` |
-| `test_mcp_config.py` | `tests/infrastructure/outbound/config/test_file_config_source.py`, `tests/infrastructure/outbound/mcp/test_support.py` |
+| `test_mcp_config.py` | `tests/engine/infrastructure/outbound/config/test_file_config_source.py`, `tests/infrastructure/outbound/mcp/test_support.py` |
 | `test_mcp_dynamics_flow.py` | `tests/application/engine/profile/test_every_profile.py`, `test_tool_answer_is_data.py`, `tests/application/engine/steps/test_prompt_wording.py`, `tests/infrastructure/outbound/mcp/test_dynamics_contract.py` |
 | `test_mcp_job_follow_up.py` | `tests/infrastructure/outbound/mcp/test_job_follow_up.py` |
 | `test_mcp_job_protocol.py` | `tests/infrastructure/outbound/mcp/test_job_protocol.py` |
@@ -117,7 +117,7 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_parallel_actions.py` | `tests/application/engine/steps/code/`, `tests/infrastructure/outbound/usage/test_langfuse_metadata.py` |
 | `test_phase_structure.py` | `tests/domain/step/`, `tests/application/engine/steps/code/` |
 | `test_plug_and_play.py` | `tests/application/engine/profile/test_plug_and_play.py` |
-| `test_profile_api.py` | `tests/application/engine/session/`, `tests/infrastructure/inbound/test_routes.py` |
+| `test_profile_api.py` | `tests/application/engine/session/`, `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py` |
 | `test_profile_own_steps.py` | `tests/application/engine/profile/test_every_profile.py`, `test_fast_pause.py` |
 | `test_profile_tools.py` | `tests/scripts/test_profile_tables.py`, `tests/engine/application/services/tools/` |
 | `test_profiles.py` | `tests/application/engine/profile/test_every_profile.py`, `tests/domain/profile/` |
@@ -127,14 +127,14 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_resume.py` | `tests/application/engine/flow/`, `tests/application/engine/session/test_conversation_memory.py` |
 | `test_router.py` | `tests/application/golden/scenarios.py`, `tests/application/engine/steps/test_prompt_rules.py` (the router is gone) |
 | `test_schema_tree.py` | `tests/scripts/test_schema_tree.py`, `tests/application/test_data_contracts.py` |
-| `test_session_fastapi.py` | `tests/infrastructure/inbound/test_routes.py` |
+| `test_session_fastapi.py` | `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py` |
 | `test_step_declarations.py` | `tests/domain/step/`, `tests/application/engine/profile/test_plug_and_play.py` |
 | `test_strip_markup.py` | `tests/domain/llm/response/` |
-| `test_tool_parameters_as_text.py` | `tests/infrastructure/outbound/llm/test_anthropic_schema.py`, `tests/domain/llm/response/` |
+| `test_tool_parameters_as_text.py` | `tests/engine/infrastructure/outbound/llm/shared/schemas/test_anthropic_schema.py`, `tests/domain/llm/response/` |
 | `test_tool_scoping.py` | `tests/engine/application/services/tools/`, `tests/infrastructure/outbound/mcp/test_executor.py` |
 | `test_tracing.py` | `tests/composition_root/test_tracing.py` |
 | `test_units.py` | `tests/infrastructure/outbound/llm/test_provider_models.py`, `tests/application/test_data_contracts.py`, `tests/domain/` |
-| `test_usage_report.py` | `tests/infrastructure/outbound/usage/test_langfuse.py`, `tests/session_runtime/application/runtime/metrics/` |
+| `test_usage_report.py` | `tests/engine/infrastructure/outbound/usage/test_langfuse.py`, `tests/session_runtime/application/runtime/metrics/` |
 | `brain_chain.py` | `tests/application/golden/scenarios.py` and `golden_run.py` (the client's chain) |
 | `budget_table.py` | `scripts/tables/budget_table.py` |
 | `conftest.py` | `tests/conftest.py` |

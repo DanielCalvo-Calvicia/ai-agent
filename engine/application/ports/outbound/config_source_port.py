@@ -5,7 +5,7 @@ from engine.application.dtos.outbound.config import Loaded
 
 # Used by: `ConfigLoader`, `PromptReader`, `OutboundAdapters`, `FileConfigSource`; the tests also use it.
 # Path: engine/application/services/files/config_loader.py, engine/application/services/files/prompt_reader.py, composition_root/outbound_adapters.py,
-# infrastructure/outbound/config/file_config_source.py
+# engine/infrastructure/outbound/config/file_config_source.py
 # Used for: What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts.
 class ConfigSourcePort(ABC):
     """What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts. They are read once at start. The data is

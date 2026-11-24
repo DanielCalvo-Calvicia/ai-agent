@@ -9,15 +9,15 @@ from engine.application.ports.outbound.random_port import RandomPort
 from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
-from infrastructure.outbound.clock.system_clock import SystemClock
-from infrastructure.outbound.config.environment_settings import EnvironmentSettings
-from infrastructure.outbound.config.file_config_source import FileConfigSource
-from infrastructure.outbound.config.file_resources import FileResources
-from infrastructure.outbound.ids.uuid_ids import UuidIds
-from infrastructure.outbound.llm.shared.providers.config import LLMConfig
-from infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
-from infrastructure.outbound.random.system_random import SystemRandom
-from infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
+from engine.infrastructure.outbound.clock.system_clock import SystemClock
+from engine.infrastructure.outbound.config.environment_settings import EnvironmentSettings
+from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
+from engine.infrastructure.outbound.config.file_resources import FileResources
+from engine.infrastructure.outbound.ids.uuid_ids import UuidIds
+from engine.infrastructure.outbound.llm.shared.providers.config import LLMConfig
+from engine.infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
+from engine.infrastructure.outbound.random.system_random import SystemRandom
+from engine.infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
 
 
 # Used by: `ApplicationServices`, `create_app()`, `CheckAgent`, `load_tables()`, `ProfileRuns`, `main()`; the tests also use it.

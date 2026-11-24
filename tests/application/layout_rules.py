@@ -33,6 +33,7 @@ FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION: Tuple[str, ...] = (
     "dtos/inbound/end_session/",
     "dtos/inbound/message/",
     "dtos/inbound/start_session/",
+    "mappers/outbound/",
 )   # folders with no counterpart in the T-11 layout: their files map to their old folders through the table, their `__init__.py` files do not
 APPLICATION_MODULES = (
     "engine/application",
@@ -70,6 +71,66 @@ def _old_names_back(text: str, names: Dict[str, str]) -> str:
         return names[match.group(0)]
 
     return pattern.sub(old_name, text)
+
+
+INFRASTRUCTURE_MODULES = (
+    "engine/infrastructure",
+    "client_connection/infrastructure",
+)
+
+
+def real_infrastructure_tree() -> DomainTree:
+    """The adapters as the T-11 layout names them (`infrastructure/...`), wherever their files are during the move of T-12.
+
+    A file that moved has its old path in the table (the message answer of the HTTP layer is now a mapper of `client_connection/application`); the new module names in
+    its text are put back to the old ones, so the layer guards see the same imports they always saw.
+    """
+    from tests.architecture.layout_rules import table_pairs
+
+    pairs = table_pairs(PROJECT_ROOT)
+    names: Dict[str, str] = {}
+    old_of_new: Dict[str, str] = {}
+    for old_path, new_path in pairs:
+        if old_path.startswith(("application/", "infrastructure/")) and old_path.endswith(".py"):
+            names[new_path[: -len(".py")].replace(
+                "/",
+                ".",
+            )] = old_path[: -len(".py")].replace(
+                "/",
+                ".",
+            )
+        if old_path.startswith("infrastructure/"):
+            old_of_new[new_path] = old_path
+    files: Dict[str, str] = {}
+    for new_path, old_path in old_of_new.items():
+        full = PROJECT_ROOT / new_path
+        if full.is_file():
+            files[old_path[len("infrastructure/"):]] = _old_names_back(
+                full.read_text(encoding="utf-8"),
+                names,
+            )
+    for module_root in INFRASTRUCTURE_MODULES:
+        top = PROJECT_ROOT / module_root
+        if not top.is_dir():
+            continue
+        for path in sorted(top.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+                continue
+            relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            if relative_path in old_of_new:
+                continue
+            logical = relative_path.split("/infrastructure/", 1)[1]
+            text = ""
+            if path.suffix == ".py":
+                text = _old_names_back(
+                    path.read_text(encoding="utf-8"),
+                    names,
+                )
+            if logical in files and files[logical].strip() and text.strip():
+                files[logical] = files[logical].rstrip("\n") + "\n" + text
+            elif text.strip() or logical not in files:
+                files[logical] = text
+    return DomainTree(files)
 
 
 def real_tree() -> DomainTree:

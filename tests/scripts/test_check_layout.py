@@ -1,6 +1,6 @@
 """`scripts/check_layout.py` (T-12.3): it prints the plan of the three-module layout, writes `old-to-new.md` and fails when the plan is broken.
 
-The tests on the real files are skipped once `domain/`, `application/` and `infrastructure/` are gone (T-12.8): after that the command reads the real tree.
+The plan is read from the files still in the old folders and, for the files that already moved, from `old-to-new.md`, so these tests keep their meaning when the move is done.
 """
 import pytest
 
@@ -9,15 +9,7 @@ from scripts import layout_steps
 from tests.architecture.layout_rules import (
     HARD,
     KNOWN_HARD_IMPORTS,
-    LEGACY_FOLDERS,
-    PROJECT_ROOT,
     plan_findings,
-)
-
-THE_OLD_FOLDERS_EXIST = any((PROJECT_ROOT / folder).is_dir() for folder in LEGACY_FOLDERS)
-THE_OLD_FOLDERS_ARE_THERE = pytest.mark.skipif(
-    not THE_OLD_FOLDERS_EXIST,
-    reason="the old folders are gone: the command reads the real tree now",
 )
 
 PLANNED_FILES_PER_STEP = {
@@ -34,13 +26,11 @@ def plan():
     return plan_findings()
 
 
-@THE_OLD_FOLDERS_ARE_THERE
 def test_the_files_each_step_moves_are_the_ones_the_tasks_promise(plan):
     places, uncovered, shared, findings = plan
     assert check_layout.counts_per_step(places) == PLANNED_FILES_PER_STEP
 
 
-@THE_OLD_FOLDERS_ARE_THERE
 def test_the_counts_per_module_and_layer_add_up_to_the_files_that_move(plan):
     places, uncovered, shared, findings = plan
     counts = check_layout.counts_per_layer(places)
@@ -52,7 +42,6 @@ def test_the_counts_per_module_and_layer_add_up_to_the_files_that_move(plan):
     assert counts["engine/infrastructure"] == 34
 
 
-@THE_OLD_FOLDERS_ARE_THERE
 def test_the_table_has_one_row_per_file_and_agrees_with_the_one_in_the_task_folder(plan):
     places, uncovered, shared, findings = plan
     rows = check_layout.table_rows(places)
@@ -63,7 +52,6 @@ def test_the_table_has_one_row_per_file_and_agrees_with_the_one_in_the_task_fold
     assert rows == written_rows
 
 
-@THE_OLD_FOLDERS_ARE_THERE
 def test_the_report_names_the_hard_imports_and_the_imports_to_rewire(plan):
     places, uncovered, shared, findings = plan
     lines = check_layout.report_lines(places, uncovered, shared, findings)
@@ -75,10 +63,9 @@ def test_the_report_names_the_hard_imports_and_the_imports_to_rewire(plan):
     assert "files that would share a place: 0" in text
 
 
-@THE_OLD_FOLDERS_ARE_THERE
 def test_the_command_succeeds_while_the_hard_imports_are_the_expected_ones(plan):
     places, uncovered, shared, findings = plan
-    assert check_layout.exit_code(uncovered, shared, findings, old_folders_exist=True) == 0
+    assert check_layout.exit_code(uncovered, shared, findings) == 0
 
 
 def test_a_file_no_rule_covers_makes_the_command_fail():
@@ -86,7 +73,6 @@ def test_a_file_no_rule_covers_makes_the_command_fail():
         ["nowhere/else.py"],
         {},
         set(),
-        old_folders_exist=True,
     ) == 1
 
 
@@ -96,7 +82,6 @@ def test_an_init_file_no_rule_covers_does_not_make_the_command_fail():
         ["application/__init__.py"],
         {},
         findings,
-        old_folders_exist=True,
     ) == 0
 
 
@@ -105,24 +90,21 @@ def test_two_files_that_share_a_place_make_the_command_fail():
         [],
         {"engine/x.py": ["a.py", "b.py"]},
         set(),
-        old_folders_exist=True,
     ) == 1
 
 
 def test_a_hard_import_that_is_not_expected_makes_the_command_fail():
     findings = {(HARD, "engine imports session_runtime", "engine/a.py", "session_runtime/b.py")}
-    assert check_layout.exit_code([], {}, findings, old_folders_exist=True) == 1
+    assert check_layout.exit_code([], {}, findings) == 1
 
 
-def test_once_the_old_folders_are_gone_any_hard_import_makes_the_command_fail():
-    findings = {(HARD, "engine imports session_runtime", "engine/a.py", "session_runtime/b.py")}
-    assert check_layout.exit_code([], {}, findings, old_folders_exist=False) == 1
+def test_a_hard_import_that_was_expected_and_is_gone_also_makes_the_command_fail():
+    """The expected set (`KNOWN_HARD_IMPORTS`) must be emptied by the task that removes the import, so a stale expectation is found."""
     assert check_layout.exit_code(
         [],
         {},
         set(),
-        old_folders_exist=False,
-    ) == 0
+    ) == 1
 
 
 def test_every_step_of_the_move_has_a_prefix_and_the_resource_step_is_the_last():

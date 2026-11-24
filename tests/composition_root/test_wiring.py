@@ -14,14 +14,14 @@ from composition_root.create_app import create_app
 from composition_root.mcp_adapters import McpAdapters
 from composition_root.outbound_adapters import OutboundAdapters
 from composition_root.paths import ProjectPaths
-from infrastructure.outbound.clock.system_clock import SystemClock
-from infrastructure.outbound.config.environment_settings import EnvironmentSettings
-from infrastructure.outbound.config.file_config_source import FileConfigSource
-from infrastructure.outbound.config.file_resources import FileResources
-from infrastructure.outbound.ids.uuid_ids import UuidIds
-from infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
-from infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
-from infrastructure.outbound.random.system_random import SystemRandom
+from engine.infrastructure.outbound.clock.system_clock import SystemClock
+from engine.infrastructure.outbound.config.environment_settings import EnvironmentSettings
+from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
+from engine.infrastructure.outbound.config.file_resources import FileResources
+from engine.infrastructure.outbound.ids.uuid_ids import UuidIds
+from engine.infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
+from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
+from engine.infrastructure.outbound.random.system_random import SystemRandom
 from tests.application.engine.assembly.helpers import ROOT
 from tests.composition_root.helpers import adapters, client
 from tests.application.fakes import FakeSettings
@@ -65,7 +65,7 @@ def test_every_outbound_port_has_an_adapter_that_implements_it():
         if port.__name__ == "UsageReporterPort":
             continue                      # it is optional: only when the LANGFUSE keys are set (below)
         assert any(issubclass(adapter, port) for adapter in implemented), port.__name__
-    from infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
+    from engine.infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
     from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
     assert issubclass(LangfuseUsageReporter, UsageReporterPort)
 

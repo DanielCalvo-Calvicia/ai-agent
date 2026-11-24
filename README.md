@@ -129,7 +129,7 @@ All run without keys, network or cost (about 3,500 tests; the whole suite takes 
 | `tests/infrastructure/` | the adapters: the files and settings, the AI SDK adapter with no network, Langfuse, the MCP adapter against local SSE and Streamable HTTP servers, the HTTP routes |
 | `tests/composition_root/` | the wiring with a fake for every port, the start rule, tracing, importing `main` |
 | `tests/scripts/` | the scripts, the generated documents and the paths the documents name |
-| `tests/test_clean_architecture.py` | `composition_root -> infrastructure -> application -> domain`, and `infrastructure` never imports `domain` |
+| `tests/architecture/test_clean_architecture.py` | `composition_root -> infrastructure -> application -> domain`, and `infrastructure` never imports `domain` |
 
 `tests/manual/` holds the fixed messages of `scripts/run_profile.py`; pytest does not collect it. The cross-service tests (a real ai-agent process, Brain's real composition root) are in `contracts/tests/e2e/` at the workspace root.
 

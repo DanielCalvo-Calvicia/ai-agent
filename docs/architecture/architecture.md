@@ -10,7 +10,7 @@ ai-agent is the "mind" of OBLIVION. It receives what the user said (text), decid
 
 ```text
 POST /session/message
-   -> SessionRoutes                  infrastructure/inbound/http/session_routes.py   (HTTP <-> DTOs, runs the flow in a worker thread, puts the correlation id in the request)
+   -> SessionRoutes                  client_connection/infrastructure/inbound/http/session_routes.py   (HTTP <-> DTOs, runs the flow in a worker thread, puts the correlation id in the request)
    -> SessionService                 session_runtime/application/runtime/session/session_service.py          (start and end a session; hands a message on)
    -> MessageService.handle()        session_runtime/application/runtime/session/message_service.py          (the request, the session, the profile and its token, the question that waits, the inputs, the metrics)
    -> ProfileRunner.run()            session_runtime/application/runtime/profile/profile_runner.py       (ONE profile: its flow, its models, its tools)
@@ -42,7 +42,7 @@ docs/                    this documentation
 old/                     the code and tests of before epic T-10: a read-only reference until T-10.19 deletes it
 ```
 
-Dependencies point inward (`composition_root -> infrastructure -> application -> domain`): `domain` imports only the standard library; `application` never imports `infrastructure`; **`infrastructure` never imports `domain`** (it uses `application/dtos` and `application/ports`); `composition_root` is the only place that knows every layer. `tests/test_clean_architecture.py` keeps it so, and the guard tests of `tests/application/` and `tests/domain/` keep the layers inside each one.
+Dependencies point inward (`composition_root -> infrastructure -> application -> domain`): `domain` imports only the standard library; `application` never imports `infrastructure`; **`infrastructure` never imports `domain`** (it uses `application/dtos` and `application/ports`); `composition_root` is the only place that knows every layer. `tests/architecture/test_clean_architecture.py` keeps it so, and the guard tests of `tests/application/` and `tests/domain/` keep the layers inside each one.
 
 ## 3. `application/`
 
@@ -223,7 +223,7 @@ The objects, the rules and the layers of the domain are in [domain.md](domain.md
 
 | Test | Guards |
 |---|---|
-| `tests/test_clean_architecture.py` | `composition_root -> infrastructure -> application -> domain`, and `infrastructure` never imports `domain` |
+| `tests/architecture/test_clean_architecture.py` | `composition_root -> infrastructure -> application -> domain`, and `infrastructure` never imports `domain` |
 | `tests/application/test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`, `test_dtos_outbound.py` | the layers of `application/`, one class per file, the ports, no file/variable/clock in `application/`, no value in a log line |
 | `tests/domain/` (four guard tests) | the layers, shape, schema and purity of `domain/` |
 | `tests/application/golden/` | every LLM call of the new application (model, prompts, messages, schema, sampling, intent, tools) against `flow_golden.json`, for the client's chain and for each profile; `compare_with_old.py` lists how it differs from the old one |
@@ -238,6 +238,6 @@ The objects, the rules and the layers of the domain are in [domain.md](domain.md
 - **A new flow:** a file in `flows/` (its steps in order, `pause_if` and `retry_on_status`, `on_pause` and `on_resume` if a step can ask, `result_from`) and a profile in `profiles/` that names it; no Python while it uses the steps, conditions and hooks that exist (`scripts/check_agent.py` says what is wrong).
 - **A new domain value:** `schema/response/general/full.schema.json` (then `python scripts/split_schemas.py --write`), the value object under `session_runtime/domain/base_objects/default_response/`, the triage prompt, and the client's table from domain to profile (`docs/api/api.md`).
 - **A new field in an answer:** the full schema, the prompt and the domain object, together (`rules/schemas-and-prompts.md`, section 4).
-- **A new provider:** a row in `infrastructure/outbound/llm/shared/providers/routes.py`, its key and URL in `LLMConfig`, its models in `engine/domain/base_objects/llm/_shared/value_objects/known_models.py`. A provider with limits of its own on the schema (Claude) gets its own copy of it inside the adapter (`shared/schemas/anthropic_schema.py`), never a change of the schemas of the steps.
+- **A new provider:** a row in `engine/infrastructure/outbound/llm/shared/providers/routes.py`, its key and URL in `LLMConfig`, its models in `engine/domain/base_objects/llm/_shared/value_objects/known_models.py`. A provider with limits of its own on the schema (Claude) gets its own copy of it inside the adapter (`shared/schemas/anthropic_schema.py`), never a change of the schemas of the steps.
 
 If a change alters a prompt, a schema, a model (a model set or a profile too: a profile block pins the models of its profile) or a message format, regenerate the golden file on purpose (`UPDATE_GOLDEN=1 python -m pytest tests/application/golden`) and read the diff first.

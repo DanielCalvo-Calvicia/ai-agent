@@ -6,7 +6,7 @@ from datetime import datetime
 # it.
 # Path: session_runtime/application/selector/flow_builder.py, engine/application/services/clock/current_date_text.py, session_runtime/application/runtime/model/model_caller.py,
 # session_runtime/application/runtime/model/retry_wait.py, composition_root/mcp_adapters.py, composition_root/outbound_adapters.py,
-# infrastructure/outbound/clock/system_clock.py, infrastructure/outbound/mcp/execution/tool_executor.py
+# engine/infrastructure/outbound/clock/system_clock.py, engine/infrastructure/outbound/mcp/execution/tool_executor.py
 # Used for: Time, and the wait.
 class ClockPort(ABC):
     """Time, and the wait. The application never reads the system clock or sleeps itself, so a test can run a retry with no real time."""

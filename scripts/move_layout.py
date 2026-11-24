@@ -56,7 +56,6 @@ KEPT_AS_THEY_ARE = (
     "tests/domain/test_shape.py",
     "tests/domain/test_purity.py",
     "tests/domain/test_schema.py",
-    "tests/test_clean_architecture.py",
     "tests/application/layout_rules.py",
     "tests/application/test_layers.py",
     "tests/application/test_shape.py",

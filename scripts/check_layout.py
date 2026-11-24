@@ -24,12 +24,10 @@ from scripts.script_paths import ScriptPaths  # noqa: E402
 from tests.architecture.layout_rules import (  # noqa: E402
     HARD,
     KNOWN_HARD_IMPORTS,
-    LEGACY_FOLDERS,
     REWIRE,
     findings_of_kind,
     hard_pairs,
     plan_findings,
-    real_tree_findings,
     without_init_files,
 )
 
@@ -128,31 +126,24 @@ def exit_code(
     uncovered: List[str],
     shared: Dict[str, List[str]],
     findings: Set[Tuple[str, str, str, str]],
-    old_folders_exist: bool,
 ) -> int:
+    """1 when a file has no place, two files share one, or the hard imports are not exactly the expected ones (`KNOWN_HARD_IMPORTS`, which T-12.11 and T-12.12 empty)."""
     if without_init_files(uncovered) or shared:
         return 1
-    if old_folders_exist and hard_pairs(findings) != KNOWN_HARD_IMPORTS:
-        return 1
-    if not old_folders_exist and findings_of_kind(findings, HARD):
+    if hard_pairs(findings) != KNOWN_HARD_IMPORTS:
         return 1
     return 0
 
 
 def main(argv: List[str]) -> int:
-    old_folders_exist = any(os.path.isdir(os.path.join(ROOT, folder)) for folder in LEGACY_FOLDERS)
-    if old_folders_exist:
-        places, uncovered, shared, findings = plan_findings()
-    else:
-        places, uncovered, shared = {}, [], {}
-        findings = real_tree_findings()
+    places, uncovered, shared, findings = plan_findings()
     for line in report_lines(places, uncovered, shared, findings):
         print(line)
     if "--write-table" in argv:
         with open(TABLE_PATH, "w", encoding="utf-8", newline="\n") as table_file:
             table_file.write(render_table(places))
         print(f"wrote {TABLE_PATH}")
-    return exit_code(uncovered, shared, findings, old_folders_exist)
+    return exit_code(uncovered, shared, findings)
 
 
 if __name__ == "__main__":

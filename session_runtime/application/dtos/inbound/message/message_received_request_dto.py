@@ -9,7 +9,7 @@ from session_runtime.application.dtos.inbound.base.base_request_dto import BaseR
 # tests also use it.
 # Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/selector/profile_gate.py, session_runtime/application/runtime/session/message_service.py,
 # session_runtime/application/runtime/session/session_service.py, session_runtime/application/mappers/inbound/message/message_response_mapper.py, session_runtime/application/ports/inbound/session_port.py,
-# infrastructure/inbound/http/session_routes.py
+# client_connection/infrastructure/inbound/http/session_routes.py
 # Used for: the body of `POST /session/message`: the session, the user's message and the optional profile fields.
 class MessageReceivedRequestDTO(BaseRequestDTO):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)

@@ -6,9 +6,9 @@ from shared_logging import continue_trace
 
 from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
 from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
-from infrastructure.inbound.http.correlation_id import CorrelationId
-from infrastructure.inbound.http.envelope import Envelope
-from infrastructure.inbound.http.message_answer import MessageAnswer
+from client_connection.infrastructure.inbound.http.correlation_id import CorrelationId
+from client_connection.infrastructure.inbound.http.envelope import Envelope
+from client_connection.application.mappers.outbound.message_answer import MessageAnswer
 from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
 
 TRACE_ID = "0af7651916cd43dd8448eb211c80319c"

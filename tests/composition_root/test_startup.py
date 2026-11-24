@@ -6,7 +6,7 @@ from composition_root.startup_error import StartupError
 from composition_root.startup_report import StartupReport
 from composition_root import startup_report, mcp_adapters
 from composition_root.application_services import ApplicationServices
-from infrastructure.outbound.config.file_config_source import FileConfigSource
+from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from tests.application.engine.assembly.helpers import ROOT
 from tests.composition_root.helpers import WithoutDefault, adapters
 from tests.infrastructure.outbound.mcp.test_executor import Recorder

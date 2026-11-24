@@ -3,7 +3,7 @@ from typing import Dict
 
 
 # Used by: `ConfigSourcePort`, `FileConfigSource`; the tests also use it.
-# Path: engine/application/ports/outbound/config_source_port.py, infrastructure/outbound/config/file_config_source.py
+# Path: engine/application/ports/outbound/config_source_port.py, engine/infrastructure/outbound/config/file_config_source.py
 # Used for: What one source gave for one kind of file: the files that could be read, and why the others could not.
 @dataclass
 class Loaded:

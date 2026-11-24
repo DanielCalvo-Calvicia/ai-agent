@@ -78,6 +78,7 @@ def _new_names() -> set:
             os.path.join("tests", "engine"),
             os.path.join("tests", "session_runtime"),
             os.path.join("tests", "client_connection"),
+            os.path.join("tests", "infrastructure"),
         ):
             for _, _, names in os.walk(os.path.join(ROOT, top)):
                 _NAMES.extend(names)

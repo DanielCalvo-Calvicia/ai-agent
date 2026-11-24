@@ -5,8 +5,8 @@ from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence
 
 from engine.application.dtos.outbound.tools import McpServer
-from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
-from infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
+from engine.infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
+from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
 from tests.application.fakes import FakeClock, FakeSettings, FakeToolActivity
 
 FIXTURES = os.path.join(

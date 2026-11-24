@@ -9,13 +9,13 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
-from infrastructure.outbound.llm.shared.providers.config import LLMConfig
-from infrastructure.outbound.llm.shared.providers.routes import ErrProviderNotSupported
-from infrastructure.outbound.llm.vercel import adapter as adapter_module
-from infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
-from infrastructure.outbound.llm.vercel.messages import build_messages
-from infrastructure.outbound.llm.vercel.models import create_model
-from infrastructure.outbound.llm.vercel.options import build_options
+from engine.infrastructure.outbound.llm.shared.providers.config import LLMConfig
+from engine.infrastructure.outbound.llm.shared.providers.routes import ErrProviderNotSupported
+from engine.infrastructure.outbound.llm.vercel import adapter as adapter_module
+from engine.infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
+from engine.infrastructure.outbound.llm.vercel.messages import build_messages
+from engine.infrastructure.outbound.llm.vercel.models import create_model
+from engine.infrastructure.outbound.llm.vercel.options import build_options
 from tests.application.fakes import FakeMcpTools, FakeSettings
 
 CONFIG = LLMConfig.from_settings(FakeSettings({
@@ -170,7 +170,7 @@ def test_a_provider_with_no_route_is_not_supported():
         def is_ollama(self):
             return False
 
-    from infrastructure.outbound.llm.vercel.models import resolve_provider_model
+    from engine.infrastructure.outbound.llm.vercel.models import resolve_provider_model
     with pytest.raises(ValueError, match="not supported"):
         resolve_provider_model(
             _Odd(),

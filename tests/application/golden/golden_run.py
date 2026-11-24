@@ -14,8 +14,8 @@ from composition_root.application_services import ApplicationServices
 from composition_root.outbound_adapters import OutboundAdapters
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.profile import Profile
-from infrastructure.outbound.config.file_config_source import FileConfigSource
-from infrastructure.outbound.config.file_resources import FileResources
+from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
+from engine.infrastructure.outbound.config.file_resources import FileResources
 from tests.application.engine.assembly.helpers import ROOT
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings
 from tests.application.golden.golden_llm import GoldenLLM

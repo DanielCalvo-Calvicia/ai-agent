@@ -6,12 +6,12 @@ from fastapi.testclient import TestClient
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from composition_root.create_app import create_app
 from composition_root.outbound_adapters import OutboundAdapters
-from infrastructure.outbound.config.file_config_source import FileConfigSource
+from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from tests.application.engine.assembly.helpers import ROOT
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, ScriptedLLM
 from tests.application.engine.flow.helpers import EDITED, SAFE, TRIAGE, goal, ok
 from tests.application.engine.profile.helpers import NO_ACTIONS
-from infrastructure.outbound.config.file_resources import FileResources
+from engine.infrastructure.outbound.config.file_resources import FileResources
 
 PLAIN = [
     ok(**TRIAGE),

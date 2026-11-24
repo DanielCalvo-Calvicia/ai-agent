@@ -5,7 +5,7 @@ from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, T
 
 
 # Used by: `UsageReport`, `OutboundAdapters`, `LangfuseUsageReporter`; the tests also use it.
-# Path: engine/application/services/usage/usage_report.py, composition_root/outbound_adapters.py, infrastructure/outbound/usage/langfuse.py
+# Path: engine/application/services/usage/usage_report.py, composition_root/outbound_adapters.py, engine/infrastructure/outbound/usage/langfuse.py
 # Used for: Receives every LLM call and every tool call of a message.
 class UsageReporterPort(ABC):
     """Receives every LLM call and every tool call of a message. It must never raise."""

@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from infrastructure.outbound.mcp.catalog import availability, tool_catalog
-from infrastructure.outbound.mcp.catalog.availability import McpAvailabilityCheck, check_variable
-from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
-from infrastructure.outbound.mcp.connection.mcp_limits import FAILED_LISTING_TTL_SECONDS
+from engine.infrastructure.outbound.mcp.catalog import availability, tool_catalog
+from engine.infrastructure.outbound.mcp.catalog.availability import McpAvailabilityCheck, check_variable
+from engine.infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
+from engine.infrastructure.outbound.mcp.connection.mcp_limits import FAILED_LISTING_TTL_SECONDS
 from tests.application.fakes import FakeSettings
 from tests.infrastructure.outbound.mcp.harness import Clock, server_of
 from tests.infrastructure.outbound.mcp.test_executor import Recorder

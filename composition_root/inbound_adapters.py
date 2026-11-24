@@ -4,8 +4,8 @@ from fastapi import FastAPI
 from shared_logging import TracingMiddleware
 
 from session_runtime.application.ports.inbound.session_port import SessionInboundPort
-from infrastructure.inbound.http.health_routes import HealthRoutes
-from infrastructure.inbound.http.session_routes import SessionRoutes
+from client_connection.infrastructure.inbound.http.health_routes import HealthRoutes
+from client_connection.infrastructure.inbound.http.session_routes import SessionRoutes
 
 DESCRIPTION = (
     "Hexagonal-architecture AI Agent service.\n\n"

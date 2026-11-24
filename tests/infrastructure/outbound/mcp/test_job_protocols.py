@@ -10,13 +10,13 @@ import os
 import pytest
 
 from engine.application.dtos.outbound.tools import McpServer, ToolAnswer
-from infrastructure.outbound.mcp.jobs.follow_up import STILL_RUNNING_TEXT
-from infrastructure.outbound.mcp.jobs.protocol import DONE, RUNNING, UNKNOWN, JobRef
-from infrastructure.outbound.mcp.jobs.registry import get_protocol, known_protocols
-from infrastructure.outbound.mcp.reachable_servers import ReachableServers
+from engine.infrastructure.outbound.mcp.jobs.follow_up import STILL_RUNNING_TEXT
+from engine.infrastructure.outbound.mcp.jobs.protocol import DONE, RUNNING, UNKNOWN, JobRef
+from engine.infrastructure.outbound.mcp.jobs.registry import get_protocol, known_protocols
+from engine.infrastructure.outbound.mcp.reachable_servers import ReachableServers
 from tests.infrastructure.outbound.mcp.harness import FIXTURES, ScriptedManager, build, fixture
 from tests.application.fakes import FakeSettings
-from infrastructure.outbound.config.file_config_source import FileConfigSource
+from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from tests.application.engine.assembly.helpers import ROOT
 
 PENDING_ONE = (

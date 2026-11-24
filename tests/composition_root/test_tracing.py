@@ -7,7 +7,7 @@ from shared_logging.testing import capture
 
 from engine.application.dtos.outbound.tools import McpServer
 from composition_root.create_app import create_app
-from infrastructure.outbound.mcp.connection import client_manager
+from engine.infrastructure.outbound.mcp.connection import client_manager
 from tests.application.engine.assembly.helpers import ROOT
 from tests.composition_root.helpers import adapters
 

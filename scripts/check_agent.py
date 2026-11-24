@@ -26,7 +26,7 @@ ScriptPaths.install()
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult  # noqa: E402
 from composition_root.application_services import ApplicationServices  # noqa: E402
 from composition_root.outbound_adapters import OutboundAdapters  # noqa: E402
-from infrastructure.outbound.mcp.reachable_servers import SUPPORTED_TRANSPORTS  # noqa: E402
+from engine.infrastructure.outbound.mcp.reachable_servers import SUPPORTED_TRANSPORTS  # noqa: E402
 from scripts.tables.profile_tables import ProfileTables  # noqa: E402
 
 

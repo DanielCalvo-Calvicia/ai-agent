@@ -223,7 +223,7 @@ Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree 
 | 138 | [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | Done | 97 files moved, golden identical | T-12.4 | 2026-11-24 |
 | 139 | [T-12.6](T-12_three-module-layout/T-12.6_engine-application.md) | Move: `engine/application` | code | Done | 30 files moved, suite 3,633 passed, golden identical | T-12.5 | 2026-11-24 |
 | 140 | [T-12.7](T-12_three-module-layout/T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | Done | 55 files moved, suite 3,633 passed, golden identical | T-12.6 | 2026-11-24 |
-| 141 | [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | Todo | planned | T-12.7 | 2026-11-24 |
+| 141 | [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | Done | 40 files moved, old folders gone, suite 3,631 passed, golden identical | T-12.7 | 2026-11-24 |
 | 142 | [T-12.9](T-12_three-module-layout/T-12.9_resources-to-root.md) | `resources/` at the root | code | Todo | planned | T-12.8 | 2026-11-24 |
 | 143 | [T-12.10](T-12_three-module-layout/T-12.10_composition-root.md) | `composition_root` in the layout of the Go project | code | Todo | planned | T-12.9 | 2026-11-24 |
 | 144 | [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | Todo | planned | T-12.10 | 2026-11-24 |

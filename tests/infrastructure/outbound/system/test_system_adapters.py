@@ -3,9 +3,9 @@ import re
 import time
 from datetime import datetime
 
-from infrastructure.outbound.clock.system_clock import SystemClock
-from infrastructure.outbound.ids.uuid_ids import UuidIds
-from infrastructure.outbound.random.system_random import SystemRandom
+from engine.infrastructure.outbound.clock.system_clock import SystemClock
+from engine.infrastructure.outbound.ids.uuid_ids import UuidIds
+from engine.infrastructure.outbound.random.system_random import SystemRandom
 
 
 def test_the_clock_gives_a_date_with_its_zone_a_clock_that_never_goes_back_and_nanoseconds():

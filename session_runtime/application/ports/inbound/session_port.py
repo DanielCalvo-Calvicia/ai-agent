@@ -9,8 +9,8 @@ from session_runtime.application.dtos.inbound.start_session.start_session_respon
 
 
 # Used by: `SessionService`, `InboundAdapters`, `HealthRoutes`, `SessionRoutes`; the tests also use it.
-# Path: session_runtime/application/runtime/session/session_service.py, composition_root/inbound_adapters.py, infrastructure/inbound/http/health_routes.py,
-# infrastructure/inbound/http/session_routes.py
+# Path: session_runtime/application/runtime/session/session_service.py, composition_root/inbound_adapters.py, client_connection/infrastructure/inbound/http/health_routes.py,
+# client_connection/infrastructure/inbound/http/session_routes.py
 # Used for: What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
 class SessionInboundPort(ABC):
     """What the HTTP layer calls: the three operations of a session and whether the service can attempt a message."""

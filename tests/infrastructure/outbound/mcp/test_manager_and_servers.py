@@ -11,11 +11,11 @@ import uvicorn
 from mcp.server.fastmcp import FastMCP
 
 from engine.application.dtos.outbound.tools import McpServer, ToolAnswer, ToolOutcome
-from infrastructure.outbound.llm.shared.tools.resolver import resolve_tool_specs
-from infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
-from infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
-from infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
-from infrastructure.outbound.clock.system_clock import SystemClock
+from engine.infrastructure.outbound.llm.shared.tools.resolver import resolve_tool_specs
+from engine.infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
+from engine.infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
+from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
+from engine.infrastructure.outbound.clock.system_clock import SystemClock
 from tests.application.fakes import FakeSettings, FakeToolActivity
 
 SECRET = "CUSTOMER-PLACEHOLDER-123"
