@@ -31,6 +31,7 @@ PORTS = {
             "load_model_sets",
             "load_mcp_servers",
             "load_state_fields",
+            "fingerprint",
             "load_prompt",
         },
     ),

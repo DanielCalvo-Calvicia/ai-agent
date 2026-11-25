@@ -27,6 +27,7 @@ LOGICAL_APPLICATION_RENAMES = (
     ("runtime/", "engine/"),
     ("mappers/inbound/message/", "mappers/inbound/helpers/"),
     ("mappers/outbound/model/", "mappers/inbound/helpers/"),
+    ("catalog/", "engine/assembly/"),
 )   # <module>/application/<new> and the folder of the T-11 layout it came from (the longest first)
 FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION: Tuple[str, ...] = (
     "selector/",
@@ -80,7 +81,12 @@ NEW_MODULES_IN_THE_OLD_LAYOUT = {
     "engine.application.mappers.outbound.model.provider_answer_mapper": "application.mappers.inbound.helpers.provider_answer_mapper",
     "engine.application.services.model.model_call_service": "application.gateways.model.model_call_service",
     "engine.application.services.model.model_call_failed": "application.gateways.model.model_call_failed",
-}   # T-12.12: modules that were never in `application/`, with the name the T-11 layout would give them (T-12.21 replaces these guards)
+    "engine.application.catalog.configuration_catalog": "application.engine.assembly.configuration_catalog",
+    "engine.application.catalog.configuration_reloader": "application.engine.assembly.configuration_reloader",
+    "engine.application.catalog.configuration_service": "application.engine.assembly.configuration_service",
+    "engine.application.catalog.reload_outcome": "application.engine.assembly.reload_outcome",
+    "engine.application.catalog.reload_status": "application.engine.assembly.reload_status",
+}   # T-12.12 and T-12.13: modules that were never in `application/`, with the name the T-11 layout would give them (T-12.21 replaces these guards)
 
 
 INFRASTRUCTURE_MODULES = (
@@ -433,6 +439,7 @@ ALLOWED_LOG_KEYS = {
     "session_id",
     "request_id",
     "pause_id",
+    "version",
     "action_id",
     "phase_id",
     "cap",

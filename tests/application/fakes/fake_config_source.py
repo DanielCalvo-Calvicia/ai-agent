@@ -1,3 +1,4 @@
+import json
 from typing import Dict, Optional
 
 from engine.application.dtos.outbound.config import ConfigError, Loaded
@@ -44,6 +45,13 @@ class FakeConfigSource(ConfigSourcePort):
 
     def load_state_fields(self) -> Loaded:
         return self._loaded("state_fields")
+
+    def fingerprint(self) -> str:
+        return json.dumps(
+            [self.items, self.errors, self.prompts],
+            sort_keys=True,
+            default=str,
+        )
 
     def load_prompt(self, name: str) -> str:
         if name not in self.prompts:

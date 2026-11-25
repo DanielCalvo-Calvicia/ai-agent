@@ -1,0 +1,42 @@
+from dataclasses import dataclass
+from typing import Tuple
+
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+
+
+@dataclass(frozen=True)
+class ConfigurationChange:
+    """What a new configuration changed against the one it replaces, by name: for the profiles, the flows and the steps, the ones added, removed and changed. A name is in one list
+    only. It says nothing of why: it is the difference of two assemblies."""
+    profiles_added: Tuple[str, ...] = ()
+    profiles_removed: Tuple[str, ...] = ()
+    profiles_changed: Tuple[str, ...] = ()
+    flows_added: Tuple[str, ...] = ()
+    flows_removed: Tuple[str, ...] = ()
+    flows_changed: Tuple[str, ...] = ()
+    steps_added: Tuple[str, ...] = ()
+    steps_removed: Tuple[str, ...] = ()
+    steps_changed: Tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        for field_name in self.__dataclass_fields__:
+            names = getattr(self, field_name)
+            if isinstance(names, str) or not hasattr(names, "__iter__"):
+                raise InvalidValue(f"{field_name} must be a list of names.")
+            kept = []
+            for name in names:
+                if not isinstance(name, str) or not name.strip():
+                    raise InvalidValue(f"{field_name} must hold names that are not blank, not {name!r}.")
+                kept.append(name)
+            object.__setattr__(
+                self,
+                field_name,
+                tuple(kept),
+            )
+
+    def is_empty(self) -> bool:
+        """True when nothing was added, removed or changed."""
+        for field_name in self.__dataclass_fields__:
+            if getattr(self, field_name):
+                return False
+        return True

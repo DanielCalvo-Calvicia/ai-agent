@@ -228,7 +228,7 @@ Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree 
 | 143 | [T-12.10](T-12_three-module-layout/T-12.10_composition-root.md) | `composition_root` in the layout of the Go project | code | Done | composition_root reshaped, root main.py, suite 3,631 passed, golden identical; Dockerfile not built | T-12.9 | 2026-11-24 |
 | 144 | [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | Done | KnownNames and the pause rule, 1 hard import left, suite 3,647 passed, golden identical | T-12.10 | 2026-11-24 |
 | 145 | [T-12.12](T-12_three-module-layout/T-12.12_generic-response.md) | `GenericResponse` and the default response | code | Done | GenericResponse, one-call service, default response mapper, 0 hard imports, golden identical | T-12.11 | 2026-11-25 |
-| 146 | [T-12.13](T-12_three-module-layout/T-12.13_engine-catalog-and-reload.md) | Engine: the catalog and the reload | code | Todo | planned | T-12.12 | 2026-11-24 |
+| 146 | [T-12.13](T-12_three-module-layout/T-12.13_engine-catalog-and-reload.md) | Engine: the catalog and the reload | code | Done | catalog, reloader, service, watcher (off by default); the runtime does not use it yet | T-12.12 | 2026-11-25 |
 | 147 | [T-12.14](T-12_three-module-layout/T-12.14_engine-inbound-doors.md) | Engine: the inbound doors | code | Todo | planned | T-12.13 | 2026-11-24 |
 | 148 | [T-12.15](T-12_three-module-layout/T-12.15_runtime-outbound-platform.md) | Runtime: the platform ports | code | Todo | planned | T-12.14 | 2026-11-24 |
 | 149 | [T-12.16](T-12_three-module-layout/T-12.16_runtime-outbound-model.md) | Runtime: the model port | code | Todo | planned | T-12.15 | 2026-11-24 |

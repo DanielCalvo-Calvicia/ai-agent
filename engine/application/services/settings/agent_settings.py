@@ -27,6 +27,9 @@ DEFAULT_MAX_MCP_CALLS = 5
 MAX_MCP_CALLS_VARIABLE = "AI_AGENT_MAX_MCP_CALLS_PER_MESSAGE"
 PARALLEL_VARIABLE = "AI_AGENT_PARALLEL_ACTIONS"
 
+# ---- the configuration watcher (off unless asked for)
+WATCH_CONFIG_VARIABLE = "AI_AGENT_WATCH_CONFIG"
+
 
 # Used by: `FlowBuilder`, `StepAttempts`, `StateInputs`, `MessageService`, `ActionExecutor`, `CodeStepContext`, `GestureBuilder`, `McpAction`,
 # `OperatorAttempts`, `RetryWait` and 2 more; the tests also use it.
@@ -130,6 +133,10 @@ class AgentSettings:
             )
             return DEFAULT_MAX_MCP_CALLS
         return call_limit
+
+    def watch_config(self) -> bool:
+        """Whether the files of the configuration are watched and reloaded when they change (`AI_AGENT_WATCH_CONFIG=1`; off when unset)."""
+        return (self._settings.get(WATCH_CONFIG_VARIABLE) or "").strip() == "1"
 
     def parallel_actions(self) -> int:
         """How many independent actions may run at the same time (1 = one after another)."""

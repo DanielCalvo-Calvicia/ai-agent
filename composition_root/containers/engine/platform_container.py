@@ -15,8 +15,8 @@ from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
 
 
-# Used by: `CapabilitiesContainer`, `assemble_configuration()`, `create_app()`, `profile_runner()`, `session_service()`, `CheckAgent`, `load_tables()`,
-# `ProfileRuns`, `main()`; the tests also use it.
+# Used by: `CapabilitiesContainer`, `assemble_configuration()`, `config_watcher()`, `configuration_service()`, `create_app()`, `profile_runner()`,
+# `session_service()`, `CheckAgent`, `load_tables()`, `ProfileRuns` and 1 more; the tests also use it.
 # Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/engine/configuration_container.py,
 # composition_root/containers/service_container.py, composition_root/containers/session_runtime/services_container.py, scripts/check_agent.py,
 # scripts/model_tables.py, scripts/run_profile.py

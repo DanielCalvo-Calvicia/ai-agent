@@ -64,6 +64,12 @@ engine/application/
         helpers/
             build_config_objects.py
             check_known_names.py
+    catalog/
+        configuration_catalog.py             Holds the current configuration snapshot behind a lock; `swap` is atomic.
+        configuration_reloader.py            Loads and assembles the files again and, when the result can serve, swaps it in as the next snapshot.
+        configuration_service.py             The first version of the engine's configuration door: the current snapshot, its version and the reload.
+        reload_outcome.py                    What a reload came to: its status, the version that is current after it, what changed (when it swapped), why it was refused (the names of the files...
+        reload_status.py                     How a reload ended: `SWAPPED` (a new snapshot is current), `UNCHANGED` (the files gave the same agent: nothing swapped) or `REFUSED` (the files can...
     dtos/
         outbound/
             config.py                        What an adapter that reads the configuration exchanges with the application.

@@ -6,7 +6,7 @@ from shared_logging import init_logging
 from composition_root.config.project_paths import ProjectPaths
 from composition_root.containers.client_connection.http_container import http_app
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
-from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.containers.engine.configuration_container import assemble_configuration, config_watcher, configuration_service
 from composition_root.containers.engine.platform_container import PlatformContainer
 from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.session_runtime.services_container import session_service
@@ -36,11 +36,20 @@ def create_app(
     platform = platform or PlatformContainer.real(paths.root)
     capabilities = capabilities or CapabilitiesContainer.real(platform.settings)
 
+    names = known_names()
     assembly = assemble_configuration(
         platform,
-        known_names(),
+        names,
     )
-    report = StartupReport(assembly)
+    configuration = configuration_service(
+        platform,
+        names,
+        assembly,
+    )
+    report = StartupReport(
+        assembly,
+        configuration.version(),
+    )
     report.log()
     report.require_default()
 
@@ -53,4 +62,10 @@ def create_app(
         activity,
         mcp,
     )
-    return http_app(service, mcp.availability_check)
+    app = http_app(service, mcp.availability_check)
+    app.state.configuration_service = configuration
+    watcher = config_watcher(platform, configuration)
+    if watcher is not None:
+        app.add_event_handler("startup", watcher.start)
+        app.add_event_handler("shutdown", watcher.stop)
+    return app

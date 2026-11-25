@@ -1,3 +1,4 @@
+import hashlib
 import json
 import pathlib
 from typing import Dict
@@ -51,6 +52,14 @@ class RepositoryConfigSource(ConfigSourcePort):
         catalog_path = self._root / "config" / "state_fields.json"
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
         return Loaded(items=dict(catalog["fields"]))
+
+    def fingerprint(self) -> str:
+        digest = hashlib.sha256()
+        for path in sorted(self._root.rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                status = path.stat()
+                digest.update(f"{path.relative_to(self._root).as_posix()}|{status.st_size}|{status.st_mtime_ns}".encode("utf-8"))
+        return digest.hexdigest()
 
     def load_prompt(self, name: str) -> str:
         try:

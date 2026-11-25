@@ -39,6 +39,12 @@ class ConfigSourcePort(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def fingerprint(self) -> str:
+        """A short text that changes when anything the agent is made of changes (a profile, a flow, a step, a model set, a server file, the catalog of fields or a prompt) and
+        stays the same when nothing does. It reads no content into a log and makes no network call."""
+        raise NotImplementedError
+
+    @abstractmethod
     def load_prompt(self, name: str) -> str:
         """The text of a prompt, by the name a step or a profile gives it (for example `prompts/7_drawf_writter.txt`)."""
         raise NotImplementedError

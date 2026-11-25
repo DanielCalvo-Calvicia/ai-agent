@@ -1,0 +1,16 @@
+from typing import Optional
+
+from engine.application.catalog.configuration_service import ConfigurationService
+from engine.application.ports.outbound.config_source_port import ConfigSourcePort
+from engine.application.services.settings.agent_settings import AgentSettings
+from engine.infrastructure.inbound.config_watch.config_watcher import ConfigWatcher
+
+
+def new_config_watcher(source: ConfigSourcePort, service: ConfigurationService, settings: AgentSettings) -> Optional[ConfigWatcher]:
+    """The watcher of the configuration files, or None unless `AI_AGENT_WATCH_CONFIG=1` (off by default, D6)."""
+    if not settings.watch_config():
+        return None
+    return ConfigWatcher(
+        source,
+        service,
+    )

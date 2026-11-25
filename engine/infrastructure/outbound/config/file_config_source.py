@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -7,6 +8,7 @@ from engine.application.dtos.outbound.config import ConfigError, Loaded
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
 
+WATCHED_FOLDERS = ("profiles", "flows", "step_defs", "model_sets", "mcps", "prompts")
 _ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
@@ -68,6 +70,35 @@ class FileConfigSource(ConfigSourcePort):
         except ConfigError as error:
             loaded.errors["state_fields"] = str(error)
         return loaded
+
+    def fingerprint(self) -> str:
+        """The SHA-256 of the name, size and modification time of every file the agent is made of (the six folders of declarations, `config/state_fields.json` and `prompts/`),
+        so a file that is added, removed or saved again changes it. The content is not read."""
+        digest = hashlib.sha256()
+        places = []
+        for folder in WATCHED_FOLDERS:
+            places.append(os.path.join(self.root, folder))
+        places.append(os.path.join(self.root, "config", "state_fields.json"))
+        for place in places:
+            for path in self._files_under(place):
+                try:
+                    status = os.stat(path)
+                except OSError:
+                    continue
+                relative = os.path.relpath(path, self.root).replace(os.sep, "/")
+                entry = f"{relative}|{status.st_size}|{status.st_mtime_ns};"
+                digest.update(entry.encode("utf-8"))
+        return digest.hexdigest()
+
+    @staticmethod
+    def _files_under(place: str) -> list:
+        if os.path.isfile(place):
+            return [place]
+        found = []
+        for folder, _, names in os.walk(place):
+            for name in names:
+                found.append(os.path.join(folder, name))
+        return sorted(found)
 
     def load_prompt(self, name: str) -> str:
         path = self._inside_root(name)

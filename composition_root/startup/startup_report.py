@@ -15,9 +15,11 @@ class StartupReport:
     disabled, and what was loaded. The service stops when `default` cannot run (Q13-2 C): a request with no profile gets it."""
 
     _assembly: AssemblyResult
+    _version: int
 
-    def __init__(self, assembly: AssemblyResult) -> None:
+    def __init__(self, assembly: AssemblyResult, version: int = 1) -> None:
         self._assembly = assembly
+        self._version = version
 
     def log(self) -> None:
         configuration = self._assembly.configuration
@@ -33,6 +35,7 @@ class StartupReport:
             logger.error("MCP server file has a problem", file=name)
         logger.info(
             "Configuration loaded",
+            version=self._version,
             profiles_ready=len(configuration.profiles),
             flows=len(configuration.flows),
             step_defs=len(configuration.steps),

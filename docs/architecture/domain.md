@@ -154,6 +154,8 @@ engine/domain/
                 assembly_report.py           What was wrong when the agent was assembled: every problem found, by the file it is about (`ProblemKey`).
                 assembly_result.py           What assembling the agent gives: the configuration (with the report of what was wrong), the hash of each profile, what each profile does to the pro...
                 config_objects.py            The files of the configuration as domain objects, by name: the ones that could be built.
+                configuration_change.py      What a new configuration changed against the one it replaces, by name: for the profiles, the flows and the steps, the ones added, removed and changed.
+                configuration_snapshot.py    One configuration of the agent as the engine holds it: the number of its version (the first is 1; every swap gives a higher one), what assembling t...
                 known_names.py               The names a step declaration may use that only the runtime can run: the code steps (`kind: code`) and, for each slot of an LLM step (`input`, `appl...
                 problem_key.py               What a problem of the configuration is about: a kind of file and the name of the file, written `<kind>/<name>` (`profiles/special`, `flows/fast`).
                 problem_kind.py              The kinds of file the configuration of the agent is made of; a problem is always about one of them.
@@ -293,6 +295,7 @@ engine/domain/
             check_profile_references.py
             check_step_names.py
             check_tool_names.py
+            configuration_changes.py
             dependent_problems.py            A file with a problem disables what uses it.
             profile_hash_book.py             The hash of each profile, worked out ONCE at start: the SHA-256 of what the profile is made of (its file without the token hash and the `tested` no...
             raise_on_errors.py
