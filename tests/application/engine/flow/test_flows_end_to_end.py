@@ -403,7 +403,7 @@ def test_a_no_to_a_question_for_information_is_not_an_answer():
 # ---- the movement and expression flows ----------------------------------------------------------------------------------------------------
 
 def _motion(raw):
-    from engine.application.dtos.outbound.llm import Response
+    from session_runtime.domain.base_objects.default_response.response import Response
     from tests.application.engine.flow.helpers import USAGE
     return Response.from_model_json(raw, USAGE)
 

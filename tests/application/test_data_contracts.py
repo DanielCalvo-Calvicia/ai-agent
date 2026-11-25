@@ -183,7 +183,7 @@ def test_every_schema_piece_the_catalog_of_fields_names_exists_under_schema_resp
 
 
 def test_a_whole_plan_read_from_a_model_gives_back_the_same_data_when_written_and_read_again():
-    from engine.application.dtos.outbound.llm import Response
+    from session_runtime.domain.base_objects.default_response.response import Response
     from tests.application.engine.flow.helpers import USAGE, goal
     leaf = {
         "id": "1.1",

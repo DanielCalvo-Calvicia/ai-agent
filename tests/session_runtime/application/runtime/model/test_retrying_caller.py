@@ -34,7 +34,7 @@ def test_a_good_answer_is_one_call_and_no_wait():
     llm = ScriptedLLM(answer("fine"))
     caller, clock = _caller(llm)
     model_response, failure = caller.ask(REQUEST, None, "step", 1)
-    assert model_response.text == "fine" and failure is None and len(llm.requests) == 1 and clock.sleeps == []
+    assert model_response.response.text == "fine" and failure is None and len(llm.requests) == 1 and clock.sleeps == []
 
 
 def test_the_request_and_the_tools_of_the_call_reach_the_model():
@@ -52,7 +52,7 @@ def test_a_failure_that_can_get_better_is_tried_again_up_to_the_attempts_and_wai
     )
     caller, clock = _caller(llm)
     model_response, failure = caller.ask(REQUEST, None, "step", 1)
-    assert model_response.text == "third time" and failure is None and len(llm.requests) == 3 and clock.sleeps == [
+    assert model_response.response.text == "third time" and failure is None and len(llm.requests) == 3 and clock.sleeps == [
         1.0,
         2.0,
     ]
@@ -94,7 +94,7 @@ def test_a_quota_of_the_minute_is_waited_for_and_tried_again():
         answer("ok"),
     )
     model_response, _ = _caller(llm)[0].ask(REQUEST, None, "step", 1)
-    assert model_response.text == "ok"
+    assert model_response.response.text == "ok"
 
 
 def test_an_answer_the_domain_refuses_is_retried_like_any_other_and_then_fails_with_no_wait():
@@ -110,7 +110,7 @@ def test_an_answer_the_domain_refuses_and_then_a_good_one_is_the_good_one():
         InvalidValue("bad"),
         answer("good"),
     )
-    assert _caller(llm)[0].ask(REQUEST, None, "step", 1)[0].text == "good"
+    assert _caller(llm)[0].ask(REQUEST, None, "step", 1)[0].response.text == "good"
 
 
 def test_a_model_that_answers_something_that_is_not_a_response_is_a_failure_that_is_retried():
@@ -119,7 +119,7 @@ def test_a_model_that_answers_something_that_is_not_a_response_is_a_failure_that
         answer("fine"),
     )
     model_response, _ = _caller(llm)[0].ask(REQUEST, None, "step", 1)
-    assert model_response.text == "fine" and len(llm.requests) == 2
+    assert model_response.response.text == "fine" and len(llm.requests) == 2
 
 
 def test_the_number_of_attempts_is_the_setting_and_one_means_no_retry():

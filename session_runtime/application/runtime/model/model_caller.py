@@ -59,11 +59,12 @@ class ModelCaller:
                 answer, answered_by = fallen_back
         if answer is not None:
             return ModelAnswer(
-                answer,
+                answer.response,
                 answered_by,
                 started_ns,
                 self._clock.time_ns(),
                 self._ms(began),
+                answer.generic,
             )
 
         # a step that fails has its time in the log too: how long it waited and tried before it gave up (no text, no value)

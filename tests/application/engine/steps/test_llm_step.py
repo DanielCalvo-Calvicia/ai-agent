@@ -14,7 +14,7 @@ from session_runtime.domain.base_objects.session_objects.movement import Movemen
 from tests.application.fakes import FakeMcpTools, ScriptedLLM
 from tests.application.engine.llm.helpers import FAST
 from tests.application.engine.steps.helpers import ANSWER, USAGE, builder, full_state, response, sent, servers, step
-from engine.application.dtos.outbound.llm import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 
 
 def _run(name, llm, state, tools=None):

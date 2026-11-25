@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-from engine.application.dtos.outbound.llm import Request, Response
+from engine.application.dtos.outbound.llm import GenericResponse, Request
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
@@ -11,7 +11,7 @@ from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 # Used for: the port through which the application asks a language model for an answer and checks that a provider is configured.
 class LLMOutboundPort(ABC):
     @abstractmethod
-    def ask(self, request: Request, tools: Optional[McpToolsPort] = None) -> Response:
+    def ask(self, request: Request, tools: Optional[McpToolsPort] = None) -> GenericResponse:
         """One stateless call. `request.tools` are the tools the model is told about; `tools` is what runs them when the model asks (the scoped tools of
         the step), so no tool outside the scope can run."""
         raise NotImplementedError

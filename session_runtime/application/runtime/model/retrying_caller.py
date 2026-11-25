@@ -2,7 +2,9 @@ from typing import Optional, Tuple
 
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.llm import Request, Response
+from engine.application.dtos.outbound.llm import GenericResponse, Request
+from session_runtime.application.mappers.outbound.model.default_response_mapper import default_response_of
+from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from session_runtime.application.runtime.model.retry_wait import RetryWait
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
@@ -29,15 +31,19 @@ class RetryingCaller:
         self._settings = settings
         self._wait = retry_wait
 
-    def ask(self, request: Request, tools: Optional[McpToolsPort], step_name: str, phase_id: int) -> Tuple[Optional[Response], Optional[BaseException]]:
-        """`(the answer, None)` or `(None, the last error)`."""
+    def ask(self, request: Request, tools: Optional[McpToolsPort], step_name: str, phase_id: int) -> Tuple[Optional[ParsedAnswer], Optional[BaseException]]:
+        """`(the answer, None)` or `(None, the last error)`. The answer is read INSIDE the attempt: one the domain refuses is retried on this same model."""
         attempts = self._settings.max_attempts()
         failure: Optional[BaseException] = None
         for attempt in range(1, attempts + 1):
             try:
-                answer = self._llm.ask(request, tools)
-                if not isinstance(answer, Response):
+                generic = self._llm.ask(request, tools)
+                if not isinstance(generic, GenericResponse):
                     raise TypeError("Invalid response type")
+                answer = ParsedAnswer(
+                    default_response_of(generic),
+                    generic,
+                )
             except Exception as error:
                 failure = error
                 if attempt == attempts or not worth_retrying(error) or daily_quota_used_up(error):

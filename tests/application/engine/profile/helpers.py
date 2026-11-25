@@ -1,7 +1,7 @@
 """What the tests of `profile_run` build: the REAL configuration assembled from the files of the repository (all nine profiles), and a profile runner over fakes."""
 import pytest
 
-from engine.application.dtos.outbound.llm import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from session_runtime.application.selector.flow_builder import FlowBuilder
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics

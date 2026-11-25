@@ -5,7 +5,7 @@ from session_runtime.application.runtime.metrics.helpers.reported_texts import r
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from tests.application.engine.llm.helpers import FAST, Chain, answer
-from engine.application.dtos.outbound.llm import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from tests.application.fakes import ScriptedLLM
 
 MODEL = get_selected_model(FAST)

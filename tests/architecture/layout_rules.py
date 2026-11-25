@@ -58,15 +58,8 @@ RUNTIME_DOORS_FOR_THE_CLIENT = (
 
 # What the plan expects today (2026-11-24). A change here is a change of the plan: run `scripts/check_layout.py` (T-12.3) and update the tasks.
 EXPECTED_FILES_WITHOUT_INIT = 339
-EXPECTED_REWIRE_IMPORTS = 80
-KNOWN_HARD_IMPORTS = frozenset(
-    {
-        (
-            "engine/application/dtos/outbound/llm.py",
-            "session_runtime/domain/base_objects/default_response/response.py",
-        ),
-    },
-)
+EXPECTED_REWIRE_IMPORTS = 82
+KNOWN_HARD_IMPORTS: frozenset = frozenset()   # emptied by T-12.12: the engine imports nothing of the runtime
 
 FILE_RULES: Dict[str, str] = {
     # Q14-6 C: the runtime decides retries and fallbacks; the engine makes ONE call to ONE model

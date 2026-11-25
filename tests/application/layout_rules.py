@@ -26,6 +26,7 @@ LOGICAL_APPLICATION_RENAMES = (
     ("runtime/tools/", "gateways/tools/"),
     ("runtime/", "engine/"),
     ("mappers/inbound/message/", "mappers/inbound/helpers/"),
+    ("mappers/outbound/model/", "mappers/inbound/helpers/"),
 )   # <module>/application/<new> and the folder of the T-11 layout it came from (the longest first)
 FOLDERS_OF_THE_NEW_LAYOUT_ONLY_APPLICATION: Tuple[str, ...] = (
     "selector/",
@@ -71,6 +72,15 @@ def _old_names_back(text: str, names: Dict[str, str]) -> str:
         return names[match.group(0)]
 
     return pattern.sub(old_name, text)
+
+
+NEW_MODULES_IN_THE_OLD_LAYOUT = {
+    "session_runtime.application.runtime.model.parsed_answer": "application.gateways.model.parsed_answer",
+    "session_runtime.application.mappers.outbound.model.default_response_mapper": "application.mappers.inbound.helpers.default_response_mapper",
+    "engine.application.mappers.outbound.model.provider_answer_mapper": "application.mappers.inbound.helpers.provider_answer_mapper",
+    "engine.application.services.model.model_call_service": "application.gateways.model.model_call_service",
+    "engine.application.services.model.model_call_failed": "application.gateways.model.model_call_failed",
+}   # T-12.12: modules that were never in `application/`, with the name the T-11 layout would give them (T-12.21 replaces these guards)
 
 
 INFRASTRUCTURE_MODULES = (
@@ -144,7 +154,7 @@ def real_tree() -> DomainTree:
 
     pairs = table_pairs(PROJECT_ROOT)
     new_to_old = {new_path: old_path for old_path, new_path in pairs}
-    names: Dict[str, str] = {}
+    names: Dict[str, str] = dict(NEW_MODULES_IN_THE_OLD_LAYOUT)
     for old_path, new_path in pairs:
         if old_path.startswith("application/") and old_path.endswith(".py"):
             names[new_path[: -len(".py")].replace(
@@ -222,7 +232,7 @@ ALLOWED_IMPORTS: Dict[str, Set[str]] = {
     "gateways/tools": {"ports", "dtos"},
     "gateways/usage": {"ports", "dtos"},
     "engine/messages": {"dtos"},
-    "gateways/model": {"gateways/settings", "ports", "dtos"},
+    "gateways/model": {"gateways/settings", "mappers", "ports", "dtos"},
     "engine/metrics": {"gateways/usage", "gateways/settings", "ports", "dtos"},
     "engine/llm": {
         "engine/metrics",

@@ -3,7 +3,8 @@ import json
 import re
 from typing import Any, Callable, Dict, List, Optional
 
-from engine.application.dtos.outbound.llm import Request, Response, TokensUsage
+from engine.application.dtos.outbound.llm import GenericResponse, Request, TokensUsage
+from engine.application.mappers.outbound.model.provider_answer_mapper import generic_response_of
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
@@ -37,13 +38,13 @@ class GoldenLLM(LLMOutboundPort):
     def is_available(self) -> bool:
         return True
 
-    def ask(self, request: Request, tools: Optional[McpToolsPort] = None) -> Response:
+    def ask(self, request: Request, tools: Optional[McpToolsPort] = None) -> GenericResponse:
         name = "<text>"
         if request.response_format:
             name = request.response_format.name.value
         self.calls.append(self.record(request, name))
         if name == "<text>":
-            return Response(
+            return GenericResponse(
                 text="Please tell me the missing details.",
                 tokens_usage=TokensUsage(10, 5, 15),
             )
@@ -52,7 +53,12 @@ class GoldenLLM(LLMOutboundPort):
             canned_answer = canned_answer(request)
         if canned_answer is None:
             canned_answer = self.default(name, request)
-        return Response.from_model_json(canned_answer, USAGE)
+        return generic_response_of(
+            canned_answer,
+            USAGE,
+            request.model.id,
+            request.model.provider,
+        )
 
     @staticmethod
     def record(request: Request, name: str) -> Dict[str, Any]:

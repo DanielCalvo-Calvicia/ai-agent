@@ -1,7 +1,8 @@
 import json
 from typing import Optional
 
-from engine.application.dtos.outbound.llm import Request, Response
+from engine.application.dtos.outbound.llm import Request
+from session_runtime.domain.base_objects.default_response.response import Response
 
 MAX_REPORTED_CHARS = 100_000
 

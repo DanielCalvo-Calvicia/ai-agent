@@ -3,7 +3,9 @@ from typing import Optional, Sequence, Tuple
 
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.llm import Request, Response, SelectedModel
+from engine.application.dtos.outbound.llm import GenericResponse, Request, SelectedModel
+from session_runtime.application.mappers.outbound.model.default_response_mapper import default_response_of
+from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.failure.retry_rules import capacity_problem
@@ -26,7 +28,7 @@ class FallbackCaller:
         self._llm = llm
 
     def ask(self, request: Request, tools: Optional[McpToolsPort], chosen: SelectedModel, fallbacks: Sequence[SelectedModel],
-            failure: Optional[BaseException], step_name: str, phase_id: int) -> Optional[Tuple[Response, SelectedModel]]:
+            failure: Optional[BaseException], step_name: str, phase_id: int) -> Optional[Tuple[ParsedAnswer, SelectedModel]]:
         """`(the answer, the model that gave it)` of the first fallback that answers, or None."""
         if failure is None or not capacity_problem(failure):
             return None
@@ -34,12 +36,16 @@ class FallbackCaller:
             if other.id == chosen.id:
                 continue
             try:
-                answer = self._llm.ask(
+                generic = self._llm.ask(
                     dataclasses.replace(request, model=other),
                     tools,
                 )
-                if not isinstance(answer, Response):
+                if not isinstance(generic, GenericResponse):
                     raise TypeError("Invalid response type")
+                answer = ParsedAnswer(
+                    default_response_of(generic),
+                    generic,
+                )
             except Exception as error:
                 logger.warning(
                     "Fallback model failed too",

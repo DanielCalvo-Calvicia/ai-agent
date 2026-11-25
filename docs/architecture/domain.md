@@ -177,9 +177,11 @@ engine/domain/
                 value_objects/
                     call_details.py          What went in and out of one LLM call, and what the user asked in the message it belongs to.
                     cost.py                  An amount in US dollars: a finite number, zero or more.
+                    generic_response.py      What ONE call to a model gave back, with no meaning given to it: the plain `text` of a call with no structure, or the JSON object the model answere...
                     known_models.py          The model ids the code knows, one enum per provider (the one file of the domain that holds several classes: test_shape).
                     provider.py              The providers whose models the code knows.
                     request_record.py        Immutable snapshot of a single LLM call: who asked, which step and model, the tokens, the cost.
+                    response_metadata.py     What the engine knows about the call that gave a response: the model that answered, its provider, how long the call took and why the model stopped.
                     selected_model.py        One selected LLM model: immutable, comparable by value, hashable and aware of its provider.
                     supported_model.py       The registry of supported providers and their model enums, by provider name.
                     token_count.py           Accumulated token counts plus a request counter.

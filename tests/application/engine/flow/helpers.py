@@ -3,7 +3,8 @@ import json
 import pathlib
 from typing import Optional
 
-from engine.application.dtos.outbound.llm import Response, TokensUsage
+from engine.application.dtos.outbound.llm import TokensUsage
+from session_runtime.domain.base_objects.default_response.response import Response
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from session_runtime.application.selector.flow_builder import FlowBuilder
 from session_runtime.application.runtime.flow.flow_runner import FlowRunner

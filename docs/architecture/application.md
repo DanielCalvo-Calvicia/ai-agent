@@ -70,6 +70,10 @@ engine/application/
             llm.py                           What an LLM adapter exchanges with the application.
             tools.py                         What an MCP adapter exchanges with the application.
             usage.py                         What a usage reporter receives from the application.
+    mappers/
+        outbound/
+            model/
+                provider_answer_mapper.py    The generic response of what a provider answered.
     ports/
         inbound/
             tool_activity_port.py            What the MCP adapter tells the step that is running while a tool is called, and what it asks it: the calls made, a failure that asking again cannot...
@@ -92,6 +96,9 @@ engine/application/
             price_list_loader.py             What every model the service knows costs (USD per 1M tokens), read from the price files of `config/` through the resource port.
             prompt_reader.py                 Reads the prompt texts at start, through the configuration source: the prompt of each step that calls a model (`step_defs/<name>.json` names a file...
             schema_loader.py                 A file of `schema/response/` through the resource port, read once.
+        model/
+            model_call_failed.py             The error of ONE call to a model, with its kind (`FailureKind`).
+            model_call_service.py            ONE call to ONE model (the one the request names).
         settings/
             agent_settings.py                Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),...
         tools/
@@ -121,6 +128,9 @@ session_runtime/application/
         inbound/
             message/
                 message_response_mapper.py
+        outbound/
+            model/
+                default_response_mapper.py   The default `Response` of the runtime from the generic response of the engine.
     ports/
         inbound/
             session_port.py                  What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
@@ -155,6 +165,7 @@ session_runtime/application/
             fallback_caller.py               The next models of the list of a step, once each and in order, ONLY after the chosen model was out of capacity (429, any 5xx, a timeout, no connect...
             model_answer.py                  What a call to a model came to: the response, the model that really answered (the chosen one, or a fallback model) and when the call started and en...
             model_caller.py                  The call of ONE step to a model with everything around it: the retries of the chosen model, then the fallback models after a lack of capacity, and...
+            parsed_answer.py                 What one successful attempt gave: the default `Response` the runtime read and the generic response of the engine it was read from.
             retry_wait.py                    Waits before the next try of an LLM call.
             retrying_caller.py               Asks ONE model, again after a failure that can get better: up to `AI_AGENT_MAX_ATTEMPTS` tries in all, waiting a little after a lack of capacity.
         profile/

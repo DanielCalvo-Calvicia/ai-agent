@@ -1,6 +1,8 @@
 from dataclasses import dataclass
+from typing import Optional
 
-from engine.application.dtos.outbound.llm import Response, SelectedModel
+from engine.application.dtos.outbound.llm import GenericResponse, SelectedModel
+from session_runtime.domain.base_objects.default_response.response import Response
 
 
 # Used by: `ModelCaller`.
@@ -16,3 +18,4 @@ class ModelAnswer:
     started_ns: int
     ended_ns: int
     duration_ms: int
+    generic: Optional[GenericResponse] = None

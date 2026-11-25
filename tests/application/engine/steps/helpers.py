@@ -10,7 +10,7 @@ from session_runtime.application.runtime.llm.schemas.answer_schema import Answer
 from engine.application.services.files.schema_loader import SchemaLoader
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.llm.system_prompt_builder import SystemPromptBuilder
-from engine.application.dtos.outbound.llm import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from session_runtime.application.selector.step_builder import StepBuilder
 from engine.application.services.tools.tool_servers import ToolServers

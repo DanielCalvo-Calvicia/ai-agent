@@ -1,7 +1,7 @@
 from typing import Dict, List, Mapping, Optional, Sequence
 
 from engine.application.dtos.outbound.llm import ToolDefinition
-from engine.application.dtos.outbound.llm import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from session_runtime.application.runtime.llm.recording_model_caller import RecordingModelCaller
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from session_runtime.application.runtime.llm.request_builder import RequestBuilder

@@ -33,7 +33,7 @@ def test_after_a_lack_of_capacity_the_first_fallback_that_answers_is_used(failur
         "step",
         1,
     )
-    assert fallback_outcome[0].text == "from the second" and fallback_outcome[1] == SECOND and [sent_request.model for sent_request in llm.requests] == [SECOND]
+    assert fallback_outcome[0].response.text == "from the second" and fallback_outcome[1] == SECOND and [sent_request.model for sent_request in llm.requests] == [SECOND]
 
 
 @pytest.mark.parametrize(
@@ -75,7 +75,7 @@ def test_each_fallback_is_tried_once_in_order_and_the_first_that_answers_ends_it
         "step",
         1,
     )
-    assert fallback_outcome[0].text == "third" and fallback_outcome[1] == THIRD_MODEL and [sent_request.model for sent_request in llm.requests] == [
+    assert fallback_outcome[0].response.text == "third" and fallback_outcome[1] == THIRD_MODEL and [sent_request.model for sent_request in llm.requests] == [
         SECOND,
         THIRD_MODEL,
     ]
@@ -96,7 +96,7 @@ def test_a_fallback_that_is_not_a_response_or_fails_with_anything_is_skipped():
         "step",
         1,
     )
-    assert fallback_outcome[0].text == "last" and len(llm.requests) == 3
+    assert fallback_outcome[0].response.text == "last" and len(llm.requests) == 3
 
 
 def test_when_every_fallback_fails_there_is_no_answer():

@@ -1,5 +1,6 @@
 """What the tests of `llm_call` build over and over: errors with a status code, responses with tokens, and the whole chain of callers on fakes."""
-from engine.application.dtos.outbound.llm import Response, TokensUsage
+from engine.application.dtos.outbound.llm import TokensUsage
+from session_runtime.domain.base_objects.default_response.response import Response
 from session_runtime.application.runtime.llm.call_recorder import CallRecorder
 from session_runtime.application.runtime.model.fallback_caller import FallbackCaller
 from session_runtime.application.runtime.model.model_caller import ModelCaller

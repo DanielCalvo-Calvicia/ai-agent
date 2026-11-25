@@ -3,9 +3,8 @@ import json
 
 import pytest
 
-from engine.application.dtos.outbound.llm import Message, Request, Response, Role, SelectedModel
+from engine.application.dtos.outbound.llm import GenericResponse, Message, Request, Role, SelectedModel
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
-from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import AnthropicModels, GoogleModels
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
@@ -193,7 +192,7 @@ def test_a_plain_answer_is_the_text_of_a_response_with_its_tokens(monkeypatch):
     response = VercelAIAdapter(CONFIG).ask(_request())
     assert isinstance(
         response,
-        Response,
+        GenericResponse,
     ) and response.text == "hello there" and (
         response.tokens_usage.prompt_tokens,
         response.tokens_usage.total_tokens,
@@ -220,7 +219,8 @@ def test_a_structured_answer_is_read_as_a_response_with_its_raw_object(monkeypat
         ),
     )
     response = VercelAIAdapter(CONFIG).ask(_request(response_format=FORMAT))
-    assert response.user_goal.summary.value == "s" and response.raw == answer and response.text is None
+    assert response.raw == answer and response.text is None
+    assert response.metadata.model and response.metadata.provider and response.metadata.duration_ms >= 0
 
 
 def test_an_answer_with_no_usage_has_zero_tokens(monkeypatch):
@@ -248,7 +248,7 @@ def test_the_options_and_the_tools_reach_the_sdk_and_the_tools_port_of_the_call_
     assert calls[0]["seed"] == 3 and calls[0]["tools"][0].handler()["result"] == "ran" and tools.calls[0][0] == "t"
 
 
-def test_an_answer_the_domain_refuses_raises_here_so_the_application_retries_it(monkeypatch):
+def test_the_adapter_gives_no_meaning_to_the_answer_so_one_the_domain_would_refuse_goes_through(monkeypatch):
     bad = {"intent": {"primary": "not-an-intent", "secondary": [], "confidence": 0.5}}
     _fake_sdk(
         monkeypatch,
@@ -257,8 +257,8 @@ def test_an_answer_the_domain_refuses_raises_here_so_the_application_retries_it(
             None,
         ),
     )
-    with pytest.raises(InvalidValue):
-        VercelAIAdapter(CONFIG).ask(_request(response_format=FORMAT))
+    response = VercelAIAdapter(CONFIG).ask(_request(response_format=FORMAT))
+    assert response.raw == bad
 
 
 def test_text_that_is_not_json_for_a_structured_request_raises_a_value_error(monkeypatch):

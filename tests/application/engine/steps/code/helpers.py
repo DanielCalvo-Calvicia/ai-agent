@@ -1,7 +1,7 @@
 """What the tests of the code steps build: the context of a code step over fakes, plans of actions, and answers of a model for one action."""
 import json
 
-from engine.application.dtos.outbound.llm import Response
+from session_runtime.domain.base_objects.default_response.response import Response
 from engine.application.services.clock.current_date_text import CurrentDateText
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from session_runtime.application.runtime.llm.request_builder import RequestBuilder

@@ -66,8 +66,8 @@ def test_the_resources_read_text_and_json():
 
 
 def test_the_scripted_model_answers_in_order_and_raises_what_it_is_told_to():
-    from engine.application.dtos.outbound.llm import Response
-    answer = Response(text="hi")
+    from engine.application.dtos.outbound.llm import GenericResponse
+    answer = GenericResponse(text="hi")
     llm = ScriptedLLM(
         RuntimeError("down"),
         answer,
