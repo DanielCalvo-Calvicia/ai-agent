@@ -10,8 +10,10 @@ from session_runtime.application.runtime.metrics.message_metrics import MessageM
 from engine.application.services.usage.usage_report import UsageReport
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
-from composition_root.application_services import ApplicationServices
-from composition_root.outbound_adapters import OutboundAdapters
+from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
+from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.containers.engine.platform_container import PlatformContainer
+from composition_root.containers.session_runtime.services_container import profile_runner
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.profile import Profile
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
@@ -68,7 +70,7 @@ class GoldenRun:
         self.llm = GoldenLLM(**scenario["llm"])
         settings = FakeSettings({"AI_AGENT_RETRY_WAIT_SECONDS": "0"})
         self.ids = FakeIds()
-        outbound = OutboundAdapters(
+        platform = PlatformContainer(
             settings=settings,
             resources=FileResources(str(ROOT / "resources")),
             config_source=FileConfigSource(
@@ -78,9 +80,9 @@ class GoldenRun:
             clock=FakeClock(FIXED_START),
             ids=self.ids,
             random=FakeRandom(1),
-            llm=self.llm,
         )
-        assembly = ApplicationServices.assemble(outbound)
+        capabilities = CapabilitiesContainer(llm=self.llm)
+        assembly = assemble_configuration(platform)
         self.assembly = assembly
         if not real_models:
             self.assembly = assembly_with_default_models(assembly)
@@ -88,8 +90,9 @@ class GoldenRun:
             tools=None,
             server_names=SERVERS,
         )          # no tools port, as the old test: every configured server is named, and the operator is the model
-        self.runner = ApplicationServices.profile_runner(
-            outbound,
+        self.runner = profile_runner(
+            platform,
+            capabilities,
             self.assembly,
             ContextToolActivity(),
             mcp,

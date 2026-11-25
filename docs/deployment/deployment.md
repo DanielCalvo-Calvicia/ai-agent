@@ -7,17 +7,17 @@ The service is delivered by **GitHub Actions to a K3s cluster** (Rancher) as a c
 ```powershell
 # from the ai-agent folder; the venv is `windows` (Python 3.14 on Windows; 3.12+ elsewhere, see requirements.txt)
 copy .env.example .env          # fill in at least one provider key and its URL; never commit .env
-& windows\Scripts\python.exe composition_root\main.py
+& windows\Scripts\python.exe main.py
 ```
 
-- Entry point: `composition_root/main.py` (`composition_root.main:app`; it puts the project on the path and reads `.env`, and the files are opened from the project root by `FileResources`, so it works from any folder; nothing changes the working directory). **It does not start when the `default` profile is unusable** (`StartupError` with the advice to run `scripts/check_agent.py`); a server whose URL is unset is left out and logged, not an error.
+- Entry point: `main.py` at the root (it only re-exports `app` and `run()` of `composition_root/main.py`, `composition_root.main:app`, which also runs on its own as `python composition_root/main.py`; it puts the project on the path and reads `.env`, and the files of `resources/` are opened from `ProjectPaths.resources_root` by `FileResources`, so it works from any folder; nothing changes the working directory). **It does not start when the `default` profile is unusable** (`StartupError` with the advice to run `scripts/check_agent.py`); a server whose URL is unset is left out and logged, not an error.
 - Bind: `HTTP_ADDR` (`host:port` or `:port`, default `:7998`: the name and the format `dynamics_microservice` reads; it replaced `AI_AGENT_HOST` and `AI_AGENT_PORT`, so an old `.env` that sets those is ignored).
 - `AI_AGENT_RELOAD` defaults to `1` (uvicorn auto-reload, for development). Use `0` for a stable run; the image and the deploy set `0`.
 - Check it with `GET /health`; open `/docs` for Swagger.
 
 ## Image
 
-`Dockerfile`, two stages, built with `target: production`: `builder` installs `requirements.txt` (with the two wheels of `vendor/`) into `/opt/venv`; `production` is `python:<PYTHON_VERSION>-slim` (default `3.14`, the Python of the venv the pins were taken from) with that venv and only what the service reads: `application`, `composition_root`, `domain`, `infrastructure`, `config`, `flows`, `mcps`, `model_sets`, `profiles`, `prompts`, `schema` and `step_defs`. No tests, docs, scripts, `.env` or `.env.*` (`.dockerignore`). It runs as uid `65534` with `AI_AGENT_RELOAD=0` and no `.pyc` files (the root filesystem is read-only in the cluster), and starts `python composition_root/main.py`.
+`Dockerfile`, two stages, built with `target: production`: `builder` installs `requirements.txt` (with the two wheels of `vendor/`) into `/opt/venv`; `production` is `python:<PYTHON_VERSION>-slim` (default `3.14`, the Python of the venv the pins were taken from) with that venv and only what the service reads: `main.py`, `engine`, `session_runtime`, `client_connection`, `composition_root` and `resources` (the eight data folders). The `ENTRYPOINT` is `python main.py`. **This image was last built before the layout of T-12 and has not been built since (2026-11-25: Docker's engine was not running); build it before a deploy.** No tests, docs, scripts, `.env` or `.env.*` (`.dockerignore`). It runs as uid `65534` with `AI_AGENT_RELOAD=0` and no `.pyc` files (the root filesystem is read-only in the cluster), and starts `python composition_root/main.py`.
 
 ```bash
 docker build --target production -t ai-agent .

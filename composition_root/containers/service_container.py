@@ -1,0 +1,52 @@
+from typing import Optional
+
+from fastapi import FastAPI
+from shared_logging import init_logging
+
+from composition_root.config.project_paths import ProjectPaths
+from composition_root.containers.client_connection.http_container import http_app
+from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
+from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.containers.engine.platform_container import PlatformContainer
+from composition_root.containers.session_runtime.services_container import session_service
+from composition_root.startup.startup_report import StartupReport
+from engine.application.services.tools.context_tool_activity import ContextToolActivity
+
+
+def create_app(
+    root: str = "",
+    platform: Optional[PlatformContainer] = None,
+    capabilities: Optional[CapabilitiesContainer] = None,
+    init_logs: bool = True,
+) -> FastAPI:
+    """
+    Wires the three modules and returns the configured FastAPI application.
+
+    Dependency graph:
+        platform and capabilities (engine) -> assembly of the configuration -> MCP adapter (engine) -> SessionService (session_runtime) -> routes (client_connection)
+    Every message runs ONE profile and its flow (`resources/flows/<name>.json`; the client chains the profiles). Routes: /session/*, /health, /available.
+
+    `platform` and `capabilities` let a test give a fake for every port; the service gives none. A profile with a problem is disabled and logged and the others serve; the
+    service does not start when `default` cannot run (`StartupError`).
+    """
+    paths = ProjectPaths(root)
+    if init_logs:
+        init_logging("ai-agent")
+    platform = platform or PlatformContainer.real(paths.root)
+    capabilities = capabilities or CapabilitiesContainer.real(platform.settings)
+
+    assembly = assemble_configuration(platform)
+    report = StartupReport(assembly)
+    report.log()
+    report.require_default()
+
+    activity = ContextToolActivity()
+    mcp = capabilities.mcp(assembly.mcp_servers, activity, platform)
+    service = session_service(
+        platform,
+        capabilities,
+        assembly,
+        activity,
+        mcp,
+    )
+    return http_app(service, mcp.availability_check)

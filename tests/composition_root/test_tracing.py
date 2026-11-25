@@ -6,21 +6,16 @@ from shared_logging import continue_trace
 from shared_logging.testing import capture
 
 from engine.application.dtos.outbound.tools import McpServer
-from composition_root.create_app import create_app
 from engine.infrastructure.outbound.mcp.connection import client_manager
 from tests.application.engine.assembly.helpers import ROOT
-from tests.composition_root.helpers import adapters
+from tests.composition_root.helpers import adapters, app_of
 
 TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
 TRACEPARENT = f"00-{TRACE_ID}-b7ad6b7169203331-01"
 
 
 def test_app_continues_the_incoming_trace_and_logs_the_service_name():
-    app = create_app(
-        str(ROOT),
-        adapters(),
-        init_logs=False,
-    )
+    app = app_of(adapters())
     with capture("ai-agent") as logs:
         response = TestClient(app).get("/openapi.json", headers={"traceparent": TRACEPARENT})
     assert response.status_code == 200 and response.headers["x-trace-id"] == TRACE_ID
@@ -35,11 +30,7 @@ def test_app_continues_the_incoming_trace_and_logs_the_service_name():
 
 
 def test_the_correlation_id_of_a_request_is_the_trace_when_the_client_sent_none():
-    app = create_app(
-        str(ROOT),
-        adapters(),
-        init_logs=False,
-    )
+    app = app_of(adapters())
     out = TestClient(app).post(
         "/session/start",
         json={"user_id": "user-1", "username": "ann"},

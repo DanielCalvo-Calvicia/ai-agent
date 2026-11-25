@@ -50,7 +50,7 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 - The `settings` of a profile (`history_turns`, `max_mcp_calls_per_message`) and its `initial_state` are **applied** (the old code checked them and never used them); the number of a profile wins over the variable.
 - The text the models are told is JSON written from `to_dict()` (`session_runtime/domain/operations/prompting/model_input_text.py`), not the Python `repr` of the objects (Q13-4 A).
 - A tool the domain refuses (a blank name, parameters that are not an object) is skipped and counted, never shown; a blank action output is no result.
-- The service does not start when `default` cannot run; any other profile with a problem is disabled and logged by file and count (`composition_root/startup_report.py`).
+- The service does not start when `default` cannot run; any other profile with a problem is disabled and logged by file and count (`composition_root/startup/startup_report.py`).
 
 ## The tree
 

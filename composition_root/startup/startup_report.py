@@ -1,13 +1,13 @@
 from shared_logging import get_logger
 
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import DEFAULT_PROFILE, AssemblyResult
-from composition_root.startup_error import StartupError
+from composition_root.startup.startup_errors import StartupError
 
 logger = get_logger(__name__)
 
 
 # Used by: `create_app()`; the tests also use it.
-# Path: composition_root/create_app.py
+# Path: composition_root/containers/service_container.py
 # Used for: What the assembly found, said at start: every file with a problem (with a count, never the text: `scripts/check_agent.py` shows the details), every
 # profile that is disabled, and what was loaded.
 class StartupReport:

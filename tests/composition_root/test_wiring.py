@@ -9,11 +9,11 @@ from session_runtime.application.ports.inbound.session_port import SessionInboun
 from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
 from session_runtime.application.runtime.session.session_service import SessionService
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
-from composition_root.application_services import ApplicationServices
-from composition_root.create_app import create_app
-from composition_root.mcp_adapters import McpAdapters
-from composition_root.outbound_adapters import OutboundAdapters
-from composition_root.paths import ProjectPaths
+from composition_root.config.project_paths import ProjectPaths
+from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
+from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.containers.engine.mcp_adapters import McpAdapters
+from composition_root.containers.engine.platform_container import PlatformContainer
 from engine.infrastructure.outbound.clock.system_clock import SystemClock
 from engine.infrastructure.outbound.config.environment_settings import EnvironmentSettings
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
@@ -23,7 +23,7 @@ from engine.infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
 from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
 from engine.infrastructure.outbound.random.system_random import SystemRandom
 from tests.application.engine.assembly.helpers import ROOT
-from tests.composition_root.helpers import adapters, client
+from tests.composition_root.helpers import adapters, app_of, client
 from tests.application.fakes import FakeSettings
 
 
@@ -41,21 +41,22 @@ def _ports(package):
 
 
 def test_every_outbound_port_has_an_adapter_that_implements_it():
-    real = OutboundAdapters.real(str(ROOT))
+    platform = PlatformContainer.real(str(ROOT))
+    capabilities = CapabilitiesContainer.real(platform.settings)
     mcp = McpAdapters.build(
         [],
         ContextToolActivity(),
-        real.settings,
-        real.clock,
+        platform.settings,
+        platform.clock,
     )
     adapter_objects = (
-        real.settings,
-        real.resources,
-        real.config_source,
-        real.clock,
-        real.ids,
-        real.random,
-        real.llm,
+        platform.settings,
+        platform.resources,
+        platform.config_source,
+        platform.clock,
+        platform.ids,
+        platform.random,
+        capabilities.llm,
         mcp.tools,
     )
     implemented = set()
@@ -86,28 +87,29 @@ def test_the_two_inbound_ports_are_served_by_the_service_and_the_context_activit
 
 
 def test_the_real_adapters_are_the_ones_the_service_runs_with():
-    real = OutboundAdapters.real(str(ROOT))
+    platform = PlatformContainer.real(str(ROOT))
+    capabilities = CapabilitiesContainer.real(platform.settings)
     assert isinstance(
-        real.settings,
+        platform.settings,
         EnvironmentSettings,
     ) and isinstance(
-        real.resources,
+        platform.resources,
         FileResources,
     ) and isinstance(
-        real.config_source,
+        platform.config_source,
         FileConfigSource,
     )
     assert isinstance(
-        real.clock,
+        platform.clock,
         SystemClock,
     ) and isinstance(
-        real.ids,
+        platform.ids,
         UuidIds,
     ) and isinstance(
-        real.random,
+        platform.random,
         SystemRandom,
     ) and isinstance(
-        real.llm,
+        capabilities.llm,
         VercelAIAdapter,
     )
 
@@ -115,7 +117,8 @@ def test_the_real_adapters_are_the_ones_the_service_runs_with():
 def test_the_usage_reporter_exists_only_when_the_langfuse_keys_are_set(monkeypatch):
     monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
     monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
-    assert OutboundAdapters.real(str(ROOT)).usage_reporter is None
+    platform = PlatformContainer.real(str(ROOT))
+    assert CapabilitiesContainer.real(platform.settings).usage_reporter is None
 
 
 def test_the_app_is_built_from_the_real_files_and_answers_on_all_five_routes():
@@ -130,7 +133,7 @@ def test_the_app_is_built_from_the_real_files_and_answers_on_all_five_routes():
 def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_url_leaves_it_out(monkeypatch):
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
     out = adapters()
-    assembly = ApplicationServices.assemble(out)
+    assembly = assemble_configuration(out.platform)
     mcp = McpAdapters.build(
         assembly.mcp_servers,
         ContextToolActivity(),
@@ -147,7 +150,7 @@ def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_
 def test_a_server_with_its_url_set_is_used():
     out = adapters(settings={"DYNAMICS_MCP_URL": "http://placeholder.invalid/mcp"})
     mcp = McpAdapters.build(
-        ApplicationServices.assemble(out).mcp_servers,
+        assemble_configuration(out.platform).mcp_servers,
         ContextToolActivity(),
         out.settings,
         out.clock,
@@ -180,11 +183,7 @@ def test_the_settings_are_read_from_the_adapter_given_not_from_the_environment(m
         out.settings,
         FakeSettings,
     )
-    assert create_app(
-        str(ROOT),
-        out,
-        init_logs=False,
-    ) is not None
+    assert app_of(out) is not None
 
 
 def test_the_project_root_is_found_from_the_folder_of_the_file_and_nothing_is_changed():

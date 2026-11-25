@@ -38,6 +38,6 @@ class ScriptPaths:
     @staticmethod
     def load_env(root: str) -> None:
         """Reads `.env` (never overriding what the environment already says): the keys of the providers, for the scripts that call a real model."""
-        from composition_root.paths import ProjectPaths
+        from composition_root.config.project_paths import ProjectPaths
         ProjectPaths(root).install()
         os.environ.setdefault("PYTHONIOENCODING", "utf-8")

@@ -1,14 +1,15 @@
 """The start: a profile with a problem is disabled and the others serve; `default` unusable stops the service; the report says files and counts, never text."""
 import pytest
 
-from composition_root.create_app import create_app
-from composition_root.startup_error import StartupError
-from composition_root.startup_report import StartupReport
-from composition_root import startup_report, mcp_adapters
-from composition_root.application_services import ApplicationServices
+from composition_root.containers.engine import mcp_adapters
+from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.dependencies.engine import mcp_dependencies
+from composition_root.startup import startup_report
+from composition_root.startup.startup_errors import StartupError
+from composition_root.startup.startup_report import StartupReport
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from tests.application.engine.assembly.helpers import ROOT
-from tests.composition_root.helpers import WithoutDefault, adapters
+from tests.composition_root.helpers import WithoutDefault, adapters, app_of
 from tests.infrastructure.outbound.mcp.test_executor import Recorder
 
 
@@ -27,11 +28,7 @@ def test_without_the_default_profile_the_service_does_not_start_and_says_why():
         adapters().settings,
     ))
     with pytest.raises(StartupError, match="'default' profile is not usable.*check_agent"):
-        create_app(
-            str(ROOT),
-            out,
-            init_logs=False,
-        )
+        app_of(out)
 
 
 def test_a_broken_default_stops_the_start_too():
@@ -42,14 +39,10 @@ def test_a_broken_default_stops_the_start_too():
             return loaded
 
     with pytest.raises(StartupError):
-        create_app(
-            str(ROOT),
-            adapters(config_source=BrokenDefault(
-                str(ROOT / "resources"),
-                adapters().settings,
-            )),
-            init_logs=False,
-        )
+        app_of(adapters(config_source=BrokenDefault(
+            str(ROOT / "resources"),
+            adapters().settings,
+        )))
 
 
 def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_others(monkeypatch):
@@ -59,15 +52,11 @@ def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_o
         str(ROOT / "resources"),
         adapters().settings,
     ))
-    assembly = ApplicationServices.assemble(out)
+    assembly = assemble_configuration(out.platform)
     assert "chat" in assembly.configuration.disabled() and assembly.default_usable()
     StartupReport(assembly).log()
     StartupReport(assembly).require_default()
-    assert create_app(
-        str(ROOT),
-        out,
-        init_logs=False,
-    ) is not None
+    assert app_of(out) is not None
     assert (
         "error",
         "Profile disabled",
@@ -82,10 +71,10 @@ def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_o
 def test_the_log_says_the_file_and_a_count_and_never_the_text_of_a_problem(monkeypatch):
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
-    assembly = ApplicationServices.assemble(adapters(config_source=BrokenProfile(
+    assembly = assemble_configuration(adapters(config_source=BrokenProfile(
         str(ROOT / "resources"),
         adapters().settings,
-    )))
+    )).platform)
     StartupReport(assembly).log()
     problems = []
     loaded = []
@@ -111,7 +100,7 @@ def test_the_log_says_the_file_and_a_count_and_never_the_text_of_a_problem(monke
 def test_a_clean_configuration_logs_no_problem(monkeypatch):
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
-    StartupReport(ApplicationServices.assemble(adapters())).log()
+    StartupReport(assemble_configuration(adapters().platform)).log()
     messages = []
     for _, message, _ in log.records:
         messages.append(message)
@@ -120,10 +109,10 @@ def test_a_clean_configuration_logs_no_problem(monkeypatch):
 
 def test_a_server_left_out_is_logged_by_name_and_reason_and_never_a_url(monkeypatch):
     log = Recorder()
-    monkeypatch.setattr(mcp_adapters, "logger", log)
+    monkeypatch.setattr(mcp_dependencies, "logger", log)
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
     out = adapters()
-    assembly = ApplicationServices.assemble(out)
+    assembly = assemble_configuration(out.platform)
     from engine.application.services.tools.context_tool_activity import ContextToolActivity
     mcp_adapters.McpAdapters.build(
         assembly.mcp_servers,

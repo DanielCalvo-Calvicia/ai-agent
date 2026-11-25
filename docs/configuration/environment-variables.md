@@ -6,7 +6,7 @@ into docs or tests); this file names variables and never shows a value.
 ## 1. Where settings come from
 
 1. The process environment (what the Kubernetes Secret of the deploy or your shell exports) always wins.
-2. `.env` in the ai-agent folder, loaded at startup by `composition_root/paths.py` (`python-dotenv`, `override=False`). Copy `.env.example` to `.env`. **The application never reads a variable itself**: `engine/infrastructure/outbound/config/environment_settings.py` (`EnvironmentSettings`) gives them through `SettingsPort`, read each time they are needed, so a test gives its own.
+2. `.env` in the ai-agent folder, loaded at startup by `composition_root/config/project_paths.py` (`python-dotenv`, `override=False`). Copy `.env.example` to `.env`. **The application never reads a variable itself**: `engine/infrastructure/outbound/config/environment_settings.py` (`EnvironmentSettings`) gives them through `SettingsPort`, read each time they are needed, so a test gives its own.
 3. The code defaults listed below.
 4. Files under `config/` (models, prices, budget) and `mcps/` (MCP servers).
 

@@ -9,19 +9,20 @@ sys.path.insert(
         "..",
     )),
 )
-from composition_root.paths import ProjectPaths  # noqa: E402
+from composition_root.config.project_paths import ProjectPaths  # noqa: E402
 
 PATHS = ProjectPaths().install()
 
 import uvicorn  # noqa: E402
 
-from composition_root.create_app import create_app  # noqa: E402
 from client_connection.infrastructure.inbound.http.http_address import HttpAddress  # noqa: E402
+from composition_root.containers.service_container import create_app  # noqa: E402
 
 app = create_app(PATHS.root)
 
-if __name__ == "__main__":
-    # HTTP_ADDR is `host:port` or `:port` (the name and the format of dynamics_microservice; the deploy sets it)
+
+def run() -> None:
+    """Serves the app: HTTP_ADDR is `host:port` or `:port` (the name and the format of dynamics_microservice; the deploy sets it), AI_AGENT_RELOAD is 1 for development."""
     address = HttpAddress.parse(os.environ.get("HTTP_ADDR", ""))
     uvicorn.run(
         "composition_root.main:app",
@@ -30,3 +31,7 @@ if __name__ == "__main__":
         reload=os.environ.get("AI_AGENT_RELOAD", "1") == "1",
         log_config=None,
     )
+
+
+if __name__ == "__main__":
+    run()

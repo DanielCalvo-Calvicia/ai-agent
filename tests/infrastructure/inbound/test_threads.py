@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
 from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
 from session_runtime.application.ports.inbound.session_port import SessionInboundPort
-from composition_root.inbound_adapters import InboundAdapters
+from composition_root.containers.client_connection.http_container import http_app
 
 
 def _on_the_loop() -> bool:
@@ -43,7 +43,7 @@ class Recorder(SessionInboundPort):
 
 def test_the_message_flow_runs_off_the_event_loop_thread():
     port = Recorder()
-    client = TestClient(InboundAdapters.attach(port))
+    client = TestClient(http_app(port))
     assert client.post(
         "/session/message",
         json={"user_id": "user-1", "session_id": "s", "message": "hello"},
@@ -53,7 +53,7 @@ def test_the_message_flow_runs_off_the_event_loop_thread():
 
 def test_starting_a_session_is_quick_and_stays_on_the_loop():
     port = Recorder()
-    TestClient(InboundAdapters.attach(port)).post(
+    TestClient(http_app(port)).post(
         "/session/start",
         json={"user_id": "user-1", "username": "ann"},
     )
@@ -67,7 +67,7 @@ def test_the_availability_check_runs_off_the_event_loop_thread_and_a_failure_of_
         seen.append(_on_the_loop())
         raise RuntimeError("the check failed")
 
-    body = TestClient(InboundAdapters.attach(
+    body = TestClient(http_app(
         Recorder(),
         check,
     )).get("/available").json()

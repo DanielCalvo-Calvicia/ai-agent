@@ -8,8 +8,8 @@
 # target: production (.github/workflows/~step-4-build.yml).
 #
 # What the service needs at run time (docs/deployment/deployment.md): the code
-# (engine, session_runtime, client_connection, composition_root) and the files it
-# reads when it starts or answers (resources). Not tests, docs, scripts, the local
+# (main.py, engine, session_runtime, client_connection, composition_root) and the
+# files it reads when it starts or answers (resources). Not tests, docs, scripts, the local
 # venv or any .env.
 #
 # The two wheels in vendor/ (contracts and shared-logging) are installed from
@@ -52,6 +52,7 @@ COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /app
 
+COPY main.py ./main.py
 COPY engine ./engine
 COPY session_runtime ./session_runtime
 COPY client_connection ./client_connection
@@ -64,4 +65,4 @@ USER 65534:65534
 # Documentation only: the real address is HTTP_ADDR (the deploy sets it).
 EXPOSE 7998
 
-ENTRYPOINT ["python", "composition_root/main.py"]
+ENTRYPOINT ["python", "main.py"]

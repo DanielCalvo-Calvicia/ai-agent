@@ -41,9 +41,11 @@ from engine.application.services.files.price_list_loader import PriceListLoader 
 from engine.application.services.usage.usage_report import UsageReport  # noqa: E402
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader  # noqa: E402
 from engine.application.services.tools.context_tool_activity import ContextToolActivity  # noqa: E402
-from composition_root.application_services import ApplicationServices  # noqa: E402
-from composition_root.mcp_adapters import McpAdapters  # noqa: E402
-from composition_root.outbound_adapters import OutboundAdapters  # noqa: E402
+from composition_root.containers.engine.capabilities_container import CapabilitiesContainer  # noqa: E402
+from composition_root.containers.engine.configuration_container import assemble_configuration  # noqa: E402
+from composition_root.containers.engine.mcp_adapters import McpAdapters  # noqa: E402
+from composition_root.containers.engine.platform_container import PlatformContainer  # noqa: E402
+from composition_root.containers.session_runtime.services_container import profile_runner  # noqa: E402
 from scripts.check_agent import CheckAgent  # noqa: E402
 from scripts.mock_llm import MockLLM  # noqa: E402
 from scripts.tables.profile_tables import ProfileTables  # noqa: E402
@@ -101,30 +103,33 @@ class ProfileRuns:
 
     assembly: AssemblyResult
     config: AgentConfiguration
-    outbound: OutboundAdapters
+    platform: PlatformContainer
+    capabilities: CapabilitiesContainer
     mcp: McpAdapters
     runner: ProfileRunner
     prices: PriceList
     inputs: InputsReader
 
-    def __init__(self, outbound: OutboundAdapters, assembly: AssemblyResult) -> None:
+    def __init__(self, platform: PlatformContainer, capabilities: CapabilitiesContainer, assembly: AssemblyResult) -> None:
         self.assembly = assembly
         self.config = assembly.configuration
-        self.outbound = outbound
+        self.platform = platform
+        self.capabilities = capabilities
         activity = ContextToolActivity()
-        self.mcp = McpAdapters.build(
-            assembly.mcp_servers,
+        self.mcp = capabilities.mcp(assembly.mcp_servers, activity, platform)
+        self.runner = profile_runner(
+            platform,
+            capabilities,
+            assembly,
             activity,
-            outbound.settings,
-            outbound.clock,
+            self.mcp,
         )
-        self.runner = ApplicationServices.profile_runner(outbound, assembly, activity, self.mcp)
-        self.prices = PriceListLoader(outbound.resources).load()
+        self.prices = PriceListLoader(platform.resources).load()
         self.inputs = InputsReader()
 
     def metrics_for(self, profile_name: str, message: str) -> MessageMetrics:
         metrics = MessageMetrics(
-            self.outbound.ids,
+            self.platform.ids,
             self.prices,
             log_llm_call,
             UsageReport(None),
@@ -411,13 +416,14 @@ def main(argv: List[str]) -> int:
     mock = "--mock" in argv
     if not mock:
         ScriptPaths.load_env(root)           # the keys of the providers (never printed); a mock run needs none
-    outbound = OutboundAdapters.real(root)
-    outbound = dataclasses.replace(
-        outbound,
+    platform = PlatformContainer.real(root)
+    capabilities = CapabilitiesContainer.real(platform.settings)
+    capabilities = dataclasses.replace(
+        capabilities,
         usage_reporter=None,
         **({"llm": MockLLM()} if mock else {}),
     )          # nothing is reported from a script
-    assembly = ApplicationServices.assemble(outbound)
+    assembly = assemble_configuration(platform)
     problems = CheckAgent.problems(assembly)
     if problems:
         for file, message in problems:
@@ -441,7 +447,7 @@ def main(argv: List[str]) -> int:
         print("Nothing was run.")
         return 2
 
-    results = ProfileRuns(outbound, assembly).run_all(profile_name, messages)
+    results = ProfileRuns(platform, capabilities, assembly).run_all(profile_name, messages)
     models = ProfileTables(assembly).explain(profile_name)["models"]
     path = write_report(
         root,

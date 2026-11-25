@@ -24,8 +24,8 @@ from scripts.script_paths import ScriptPaths  # noqa: E402
 ScriptPaths.install()
 
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult  # noqa: E402
-from composition_root.application_services import ApplicationServices  # noqa: E402
-from composition_root.outbound_adapters import OutboundAdapters  # noqa: E402
+from composition_root.containers.engine.configuration_container import assemble_configuration  # noqa: E402
+from composition_root.containers.engine.platform_container import PlatformContainer  # noqa: E402
 from engine.infrastructure.outbound.mcp.reachable_servers import SUPPORTED_TRANSPORTS  # noqa: E402
 from scripts.tables.profile_tables import ProfileTables  # noqa: E402
 
@@ -40,7 +40,7 @@ class CheckAgent:
         self.root = root
 
     def assemble(self) -> AssemblyResult:
-        return ApplicationServices.assemble(OutboundAdapters.real(self.root))
+        return assemble_configuration(PlatformContainer.real(self.root))
 
     @staticmethod
     def problems(assembly: AssemblyResult):

@@ -4,8 +4,8 @@ import sys
 from dotenv import load_dotenv
 
 
-# Used by: `create_app()`, `main`, `OutboundAdapters`; the tests also use it.
-# Path: composition_root/create_app.py, composition_root/main.py, composition_root/outbound_adapters.py
+# Used by: `PlatformContainer`, `create_app()`, `main`; the tests also use it.
+# Path: composition_root/containers/engine/platform_container.py, composition_root/containers/service_container.py, composition_root/main.py
 # Used for: Where the project is, its `.env` and its `resources/` (profiles, flows, step declarations, model sets, MCP files, prompts, schemas and config).
 class ProjectPaths:
     """Where the project is, its `.env` and its `resources/` (profiles, flows, step declarations, model sets, MCP files, prompts, schemas and config). The files of `resources/`
@@ -20,6 +20,7 @@ class ProjectPaths:
         else:
             self.root = os.path.abspath(os.path.join(
                 os.path.dirname(__file__),
+                "..",
                 "..",
             ))
         self.resources_root = os.path.join(self.root, "resources")
