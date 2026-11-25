@@ -128,8 +128,7 @@ def test_a_number_a_profile_sets_for_itself_wins_over_the_variable():
     )
     config = dataclasses.replace(CONFIG, profiles={**CONFIG.profiles, "identification": profile})
     stack = _stack(*[ok(**TRIAGE)] * 3)
-    for part in (stack.messages, stack.messages._profiles, stack.messages._runner):
-        part._config = config
+    stack.swap_configuration(config)
     for number in range(3):
         stack.send(f"message {number}", profile="identification")
     assert [entry.message for entry in stack.session().history.entries] == ["message 2"]

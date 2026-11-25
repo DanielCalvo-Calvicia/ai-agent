@@ -416,6 +416,7 @@ session_runtime/domain/
                     pause_id.py              The id of a question the service is waiting an answer to: the answer must carry it back, so a late or foreign answer is not taken for the right one.
                     pause_refusal.py         Why a message that carries a `pause_id` cannot answer the waiting question.
                     pause_resolution.py      What a message does to the question that is waiting: it answers it (`run` is the run to resume), it throws it away (`discarded`), it is refused (`r...
+                    selection.py             What a message was given: the profile it runs and the version of the configuration snapshot that profile (with its flow, steps, models and tools) c...
                     session_id.py            The id of a started session, as the client holds it.
                     session_name.py          The name of the chat a session belongs to: it groups the messages of one chat in the cost tracker.
             tool_call/

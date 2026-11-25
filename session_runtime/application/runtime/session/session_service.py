@@ -66,6 +66,9 @@ class SessionService(SessionInboundPort):
             )
 
     def end_session(self, request: EndSessionRequestDTO) -> EndSessionResponseDTO:
+        ending = self._registry.get(request.session_id)
+        if ending is not None:
+            self._messages.release_session(ending)
         if not self._registry.remove(request.session_id):
             return EndSessionResponseDTO(
                 success=False,

@@ -2,6 +2,7 @@
 from typing import Optional, Tuple
 
 from engine.application.dtos.inbound.configuration.configuration_description_dto import ConfigurationDescriptionDTO
+from engine.application.dtos.inbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
 from engine.application.dtos.inbound.configuration.reload_result_dto import ReloadResultDTO
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_change import ConfigurationChange
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
@@ -37,4 +38,19 @@ def reload_result_of(status: str, version: int, reason: str, change: Optional[Co
         profiles_removed=profiles_removed,
         profiles_changed=profiles_changed,
         dropped_versions=dropped_versions,
+    )
+
+
+def snapshot_dto_of(snapshot: ConfigurationSnapshot) -> ConfigurationSnapshotDTO:
+    """What the runtime reads of a snapshot to serve a message: the configuration, the hash of each profile that can run and what each does to the prompts."""
+    assembly = snapshot.assembly
+    hashes = {}
+    for name in assembly.configuration.profiles:
+        hashes[name] = assembly.hashes.hash_of(name)
+    return ConfigurationSnapshotDTO(
+        version=snapshot.version,
+        fingerprint=snapshot.fingerprint,
+        configuration=assembly.configuration,
+        profile_hashes=hashes,
+        prompt_overrides=assembly.prompt_overrides,
     )

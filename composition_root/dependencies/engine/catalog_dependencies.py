@@ -18,6 +18,17 @@ def new_catalog(first_assembly: AssemblyResult, fingerprint: str) -> Configurati
     )
 
 
+def new_fixed_configuration_service(assembly: AssemblyResult) -> ConfigurationService:
+    """A configuration door over ONE assembly that never changes (it cannot reload): what a caller with no files to watch gets."""
+    return ConfigurationService(
+        new_catalog(
+            assembly,
+            "",
+        ),
+        None,
+    )
+
+
 def new_configuration_service(assembler: AgentAssembler, source: ConfigSourcePort, catalog: ConfigurationCatalog) -> ConfigurationService:
     """The configuration door of the engine: the catalog and the reloader that feeds it."""
     return ConfigurationService(

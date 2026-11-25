@@ -74,6 +74,7 @@ engine/application/
         inbound/
             configuration/
                 configuration_description_dto.py  What the engine says about its current configuration: the version, the fingerprint of the files it was read from and the names of what can run, plu...
+                configuration_snapshot_dto.py  One configuration of the agent as the runtime reads it to serve a message: its version, the fingerprint of the files it came from, the configuratio...
                 reload_result_dto.py         How a reload came out: `status` is `swapped`, `unchanged` or `refused`, `version` the one that is current after it, `reason` why it was refused (na...
             model_call/
                 model_call_request_dto.py    ONE call to ONE named model, as plain data: the id of the model, the message and the system prompt, the intent the call serves, the name and schema...
@@ -157,6 +158,8 @@ session_runtime/application/
                 start_session_request_dto.py
                 start_session_response_dto.py
         outbound/
+            configuration/
+                configuration_snapshot_dto.py  One configuration of the agent as the runtime holds it to serve a message: its version, the configuration (profiles, flows, steps, model sets and p...
             model/
                 model_answer_dto.py          What one call gave back, as the runtime receives it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call.
                 model_request_dto.py         ONE call to ONE named model, as the runtime sends it: the id of the model, the message and the system prompt, the intent the call serves, the name...
@@ -168,6 +171,8 @@ session_runtime/application/
             message/
                 message_response_mapper.py
         outbound/
+            configuration/
+                configuration_snapshot_mapper.py  The snapshot of the engine as the runtime holds it.
             model/
                 default_response_mapper.py   The default `Response` of the runtime from the generic response of the engine.
                 model_link_mappers.py        The two ends of the model link: the runtime's request as the engine's call, and the engine's answer as the runtime's own.
@@ -181,6 +186,7 @@ session_runtime/application/
             session_port.py                  What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
         outbound/
             clock_port.py                    Time, and the wait, as the runtime needs them.
+            configuration_port.py            What the runtime asks the engine for the configuration of the agent: the current snapshot, and a way to keep one while a run or a pause refers to it.
             ids_port.py                      Makes the ids the runtime hands out, so a test can know them.
             model_port.py                    What the runtime asks of the engine to call a model: ONE call to ONE named model.
             random_port.py                   Where the randomness of the runtime comes from (the arm gestures).
@@ -256,6 +262,7 @@ session_runtime/application/
             tool_wait_limit.py
             wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
     selector/
+        configuration_selector.py            Gives a message what it needs from a configuration snapshot of the engine: which profile it may run (`ProfileGate`) and the runner of that profile'...
         flow_builder.py                      Builds, for ONE message, the runner of the flow a profile runs: the models of the profile for each step, the tools each step may use (every level t...
         profile_gate.py                      Which profile a request may run: the one it names, or `default` when it names none (no token needed), if its token is right (`decide_access` of the...
         state_inputs.py                      What a new run starts with besides the user's message: the fields the profile fills itself (`initial_state` of its file, Q13-7 A: it was checked an...

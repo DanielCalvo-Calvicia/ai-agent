@@ -1,4 +1,7 @@
+from typing import Optional
+
 from engine.application.dtos.inbound.configuration.configuration_description_dto import ConfigurationDescriptionDTO
+from engine.application.dtos.inbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
 from engine.application.dtos.inbound.configuration.reload_result_dto import ReloadResultDTO
 from engine.application.ports.inbound.configuration_port import ConfigurationPort
 
@@ -16,3 +19,15 @@ class ConfigurationAdapter:
 
     def reload(self) -> ReloadResultDTO:
         return self._port.reload_configuration()
+
+    def current_snapshot(self) -> ConfigurationSnapshotDTO:
+        return self._port.current_snapshot()
+
+    def pin_snapshot(self, version: Optional[int] = None) -> ConfigurationSnapshotDTO:
+        return self._port.pin_snapshot(version)
+
+    def unpin_snapshot(self, version: int) -> None:
+        self._port.unpin_snapshot(version)
+
+    def snapshot_of_version(self, version: int) -> Optional[ConfigurationSnapshotDTO]:
+        return self._port.snapshot_of_version(version)

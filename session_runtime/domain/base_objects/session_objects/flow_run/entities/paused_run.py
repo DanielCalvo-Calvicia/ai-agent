@@ -22,3 +22,4 @@ class PausedRun:
     question: str                                        # what the user was told
     requested_items: List[str] = field(default_factory=list)
     flow: str = ""                                       # the flow that stopped
+    snapshot_version: int = 0                            # the configuration snapshot its run began with, kept until the question is answered (0: not set)

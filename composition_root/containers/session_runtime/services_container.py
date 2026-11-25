@@ -1,13 +1,17 @@
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.mcp_adapters import McpAdapters
 from composition_root.containers.engine.platform_container import PlatformContainer
-from composition_root.containers.session_runtime.engine_link_container import engine_link, model_link, tools_link, usage_link
+from composition_root.containers.session_runtime.engine_link_container import configuration_link, engine_link, model_link, tools_link, usage_link
+from composition_root.dependencies.engine.catalog_dependencies import new_fixed_configuration_service
 from composition_root.dependencies.session_runtime.profile_dependencies import new_profile_runner
 from composition_root.dependencies.session_runtime.session_dependencies import new_session_service
 from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.session_service import SessionService
+from session_runtime.application.selector.configuration_selector import ConfigurationSelector
+from engine.application.catalog.configuration_service import ConfigurationService
+from typing import Optional
 
 
 def profile_runner(
@@ -39,21 +43,29 @@ def session_service(
     assembly: AssemblyResult,
     activity: ContextToolActivity,
     mcp: McpAdapters,
+    configuration: Optional[ConfigurationService] = None,
 ) -> SessionService:
-    """The application, wired: the `SessionService` that serves the assembled configuration. Nothing here is a singleton: one `ContextToolActivity` is made and given both to
-    the MCP adapter (which reports into it) and to the flows (which read it)."""
-    runner = profile_runner(
-        platform,
-        capabilities,
-        assembly,
-        activity,
-        mcp,
-    )
+    """The application, wired: the `SessionService` that serves the CURRENT configuration snapshot of the engine (`configuration`; when none is given, the assembly it is given as a
+    snapshot that never changes). Nothing here is a singleton: one `ContextToolActivity` is made and given both to the MCP adapter (which reports into it) and to the flows (which read
+    it)."""
     link = engine_link(platform)
+    model = model_link(capabilities.llm)
+    if configuration is None:
+        configuration = new_fixed_configuration_service(assembly)
+    selector = ConfigurationSelector(
+        configuration_link(configuration),
+        model,
+        tools_link(mcp),
+        mcp.server_names,
+        link.resources,
+        link.clock,
+        activity,
+        link.settings,
+        link.random,
+    )
     return new_session_service(
-        assembly,
-        runner,
-        model_link(capabilities.llm),
+        selector,
+        model,
         link.settings,
         platform.resources,
         link.ids,

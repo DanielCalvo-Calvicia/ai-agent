@@ -1,46 +1,36 @@
 from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.services.files.price_list_loader import PriceListLoader
-from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
-from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.message_service import MessageService
-from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from session_runtime.application.runtime.session.session_service import SessionService
-from session_runtime.application.selector.profile_gate import ProfileGate
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
+from session_runtime.application.selector.configuration_selector import ConfigurationSelector
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 
 
 def new_session_service(
-    assembly: AssemblyResult,
-    runner: ProfileRunner,
+    selector: ConfigurationSelector,
     model: ModelPort,
     settings: RuntimeSettings,
     resources: ResourcePort,
     ids: IdsPort,
     usage: UsagePort,
 ) -> SessionService:
-    """What the HTTP layer calls: the sessions in memory, the gates in front of the profile runner (profile, token, inputs) and the metrics of each message."""
-    configuration = assembly.configuration
+    """What the HTTP layer calls: the sessions in memory and the messages, which read the current configuration snapshot (through the selector) once each and keep it to the end of
+    their run."""
     registry = SessionRegistry()
-
-    def hash_of_profile(name: str) -> str:
-        return assembly.hashes.hash_of(name) or "0" * 64
-
     messages = MessageService(
-        configuration,
         registry,
-        ProfileGate(configuration),
+        selector,
         InputsReader(),
-        runner,
         settings,
         ids,
         PriceListLoader(resources).load(),
         log_llm_call,
         usage,
-        hash_of_profile,
     )
     return SessionService(model, registry, messages, ids)

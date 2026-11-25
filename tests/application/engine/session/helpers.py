@@ -4,15 +4,16 @@ import hashlib
 
 from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
 from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
-from session_runtime.application.selector.flow_builder import FlowBuilder
+from composition_root.containers.session_runtime.engine_link_container import configuration_link
+from composition_root.dependencies.engine.catalog_dependencies import new_catalog
+from engine.application.catalog.configuration_service import ConfigurationService
+from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
+from session_runtime.application.selector.configuration_selector import ConfigurationSelector
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from engine.application.services.usage.usage_report import UsageReport
-from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
-from session_runtime.application.selector.state_inputs import StateInputs
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from session_runtime.application.runtime.session.message_service import MessageService
 from session_runtime.application.runtime.flow.helpers.resolve_waiting_question import resolve_waiting_question
-from session_runtime.application.selector.profile_gate import ProfileGate
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from session_runtime.application.runtime.session.session_service import SessionService
 from engine.application.services.settings.agent_settings import AgentSettings
@@ -55,10 +56,6 @@ CONFIG = dataclasses.replace(
 )
 
 
-def _hash_or_placeholder(name):
-    return ASSEMBLED.hashes.hash_of(name) or "h" * 64
-
-
 class Stack:
     """The service with every fake kept for the test to read."""
 
@@ -69,6 +66,9 @@ class Stack:
     registry: SessionRegistry
     messages: MessageService
     service: SessionService
+    assembly: object
+    catalog: object
+    selector: object
 
     def __init__(self, *script, tools=None, settings=None, available=True):
         self.llm = ScriptedLLM(*script, available=available)
@@ -76,8 +76,16 @@ class Stack:
         self.ids = FakeIds()
         self.reporter = RecordingUsageReporter()
         self.registry = SessionRegistry()
-        builder = FlowBuilder(
-            CONFIG,
+        self.assembly = dataclasses.replace(
+            ASSEMBLED,
+            configuration=CONFIG,
+        )
+        self.catalog = new_catalog(
+            self.assembly,
+            "files-1",
+        )
+        self.selector = ConfigurationSelector(
+            configuration_link(ConfigurationService(self.catalog, None)),
             model_over(self.llm),
             tools,
             ASSEMBLED.server_names,
@@ -86,31 +94,33 @@ class Stack:
             ContextToolActivity(),
             AgentSettings(self.settings),
             FakeRandom(1),
-            ASSEMBLED.prompt_overrides,
-        )
-        runner = ProfileRunner(
-            CONFIG,
-            builder,
-            StateInputs(AgentSettings(self.settings)),
         )
         self.messages = MessageService(
-            CONFIG,
             self.registry,
-            ProfileGate(CONFIG),
+            self.selector,
             InputsReader(),
-            runner,
             AgentSettings(self.settings),
             self.ids,
             PriceList(),
             log_llm_call,
             UsageReport(self.reporter),
-            _hash_or_placeholder,
         )
         self.service = SessionService(
             model_over(self.llm),
             self.registry,
             self.messages,
             self.ids,
+        )
+
+    def swap_configuration(self, configuration):
+        """A reload of the engine: the next snapshot (the version after the current one) holds that configuration. A message that starts after it is served by it."""
+        current = self.catalog.current()
+        return self.catalog.swap(
+            ConfigurationSnapshot(
+                current.version + 1,
+                dataclasses.replace(current.assembly, configuration=configuration),
+                f"files-{current.version + 1}",
+            ),
         )
 
     def start(self, username="ann", email=None, name=None):

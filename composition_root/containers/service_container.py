@@ -68,6 +68,7 @@ def create_app(
         assembly,
         activity,
         mcp,
+        configuration,
     )
     app = http_app(service, mcp.availability_check)
     app.state.configuration_service = configuration

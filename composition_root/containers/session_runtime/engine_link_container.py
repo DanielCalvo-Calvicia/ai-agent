@@ -10,10 +10,13 @@ from composition_root.dependencies.engine.session_runtime_link_dependencies impo
     new_tools_adapter,
     new_usage_adapter,
 )
+from engine.application.catalog.configuration_service import ConfigurationService
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from engine.infrastructure.inbound.session_runtime_link.configuration_adapter import ConfigurationAdapter
 from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.infrastructure.outbound.engine_link.clock_adapter import ClockLinkAdapter
+from session_runtime.infrastructure.outbound.engine_link.configuration_adapter import ConfigurationLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.ids_adapter import IdsLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.model_adapter import ModelLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.random_adapter import RandomLinkAdapter
@@ -82,3 +85,8 @@ def tools_link(mcp: McpAdapters) -> Optional[ToolsLinkAdapter]:
 def usage_link(capabilities: CapabilitiesContainer) -> UsageLinkAdapter:
     """The runtime's usage port: the reporter of the engine (none unless the Langfuse keys are set), answered by the engine's usage door."""
     return UsageLinkAdapter(new_usage_adapter(capabilities.usage_reporter))
+
+
+def configuration_link(service: ConfigurationService) -> ConfigurationLinkAdapter:
+    """The runtime's configuration port: the current snapshot of the engine, answered by the engine's configuration door."""
+    return ConfigurationLinkAdapter(ConfigurationAdapter(service))
