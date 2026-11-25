@@ -68,6 +68,10 @@ To switch the deploy off or on, in GitHub: Settings > Secrets and variables > Ac
 
 Sessions are in process memory only. A restart loses every session; Brain handles it by opening a new session and resending the message once (`SESSION_NOT_FOUND`, see [api](../api/api.md)). With more than one instance a session is only known to the one that created it.
 
+## Definitions changed while the service runs (T-12.20)
+
+The admin routes (`AI_AGENT_ADMIN_TOKEN`, [api](../api/api.md)) write a changed definition to its FILE in `resources/` inside the container. **On K3s the files of a container are lost when the pod restarts or is replaced**: the service then starts again with the files of the image, and every change made through the admin routes is gone. Mounting `resources/` as a volume would keep them; that is LATER and not part of the three-module epic (Q14-11 A). Until then treat the admin routes as a way to try a change and read what the service holds, and commit what must stay to the repository. With more than one instance a change is made in the one that received it only.
+
 ## Tests before a release
 
 The Verify flow runs them on every pull request (Step 3 above); by hand:

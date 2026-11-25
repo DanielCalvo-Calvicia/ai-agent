@@ -1,5 +1,5 @@
 import json
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from engine.application.dtos.outbound.config import ConfigError, Loaded
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
@@ -45,6 +45,47 @@ class FakeConfigSource(ConfigSourcePort):
 
     def load_state_fields(self) -> Loaded:
         return self._loaded("state_fields")
+
+    _KIND_TO_ITEMS = {
+        "profile": "profiles",
+        "flow": "flows",
+        "step": "step_defs",
+        "model_set": "model_sets",
+        "mcp_server": "mcp_servers",
+    }
+
+    def read_definition(self, kind: str, name: str) -> Any:
+        if kind == "prompt":
+            return self.prompts.get(name)
+        if kind == "state_fields":
+            if self.items["state_fields"]:
+                return {"fields": dict(self.items["state_fields"])}
+            return None
+        return self.items[self._KIND_TO_ITEMS[kind]].get(name)
+
+    def list_definitions(self, kind: str) -> List[str]:
+        if kind == "prompt":
+            return sorted(self.prompts)
+        if kind == "state_fields":
+            return ["state_fields"] if self.items["state_fields"] else []
+        return sorted(self.items[self._KIND_TO_ITEMS[kind]])
+
+    def write_definition(self, kind: str, name: str, content: Any) -> None:
+        if kind == "prompt":
+            self.prompts[name] = content
+        elif kind == "state_fields":
+            self.items["state_fields"] = dict(content["fields"])
+        else:
+            self.items[self._KIND_TO_ITEMS[kind]][name] = content
+
+    def remove_definition(self, kind: str, name: str) -> bool:
+        if kind == "prompt":
+            return self.prompts.pop(name, None) is not None
+        if kind == "state_fields":
+            existed = bool(self.items["state_fields"])
+            self.items["state_fields"] = {}
+            return existed
+        return self.items[self._KIND_TO_ITEMS[kind]].pop(name, None) is not None
 
     def fingerprint(self) -> str:
         return json.dumps(

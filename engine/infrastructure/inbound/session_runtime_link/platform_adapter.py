@@ -4,6 +4,7 @@ from typing import Any, Optional
 
 from engine.application.dtos.inbound.platform.platform_values_dto import PlatformValuesDTO
 from engine.application.ports.inbound.platform_port import PlatformPort
+from engine.application.dtos.outbound.prices import PriceList
 
 
 class PlatformAdapter:
@@ -31,6 +32,9 @@ class PlatformAdapter:
 
     def platform_values(self) -> PlatformValuesDTO:
         return self._port.platform_values()
+
+    def price_list(self) -> PriceList:
+        return self._port.price_list()
 
     def new_session_id(self) -> str:
         return self._port.new_session_id()

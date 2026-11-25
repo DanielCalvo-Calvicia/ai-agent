@@ -2,7 +2,9 @@ from typing import Optional
 
 from engine.infrastructure.inbound.session_runtime_link.configuration_adapter import ConfigurationAdapter
 from session_runtime.application.dtos.outbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
+from session_runtime.application.dtos.outbound.configuration.reload_result_dto import ReloadResultDTO
 from session_runtime.application.mappers.outbound.configuration.configuration_snapshot_mapper import snapshot_of
+from session_runtime.application.mappers.outbound.configuration.reload_result_mapper import reload_result_of
 from session_runtime.application.ports.outbound.configuration_port import ConfigurationPort
 
 
@@ -28,3 +30,6 @@ class ConfigurationLinkAdapter(ConfigurationPort):
         if engine_snapshot is None:
             return None
         return snapshot_of(engine_snapshot)
+
+    def reload(self) -> ReloadResultDTO:
+        return reload_result_of(self._door.reload())

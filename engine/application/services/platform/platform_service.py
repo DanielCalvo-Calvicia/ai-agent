@@ -10,6 +10,8 @@ from engine.application.ports.outbound.random_port import RandomPort
 from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.application.services.clock.current_date_text import CurrentDateText
+from engine.application.services.files.price_list_loader import PriceListLoader
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.application.services.settings.agent_settings import AgentSettings
 
 
@@ -23,6 +25,7 @@ class PlatformService(PlatformPort):
     _resources: ResourcePort
     _date_text: CurrentDateText
     _agent_settings: AgentSettings
+    _prices: PriceListLoader
 
     def __init__(self, clock: ClockPort, ids: IdsPort, random_source: RandomPort, settings: SettingsPort, resources: ResourcePort) -> None:
         self._clock = clock
@@ -32,6 +35,7 @@ class PlatformService(PlatformPort):
         self._resources = resources
         self._date_text = CurrentDateText(clock)
         self._agent_settings = AgentSettings(settings)
+        self._prices = PriceListLoader(resources)
 
     def now(self) -> datetime:
         return self._clock.now()
@@ -59,6 +63,9 @@ class PlatformService(PlatformPort):
             max_mcp_calls=settings.max_mcp_calls(),
             parallel_actions=settings.parallel_actions(),
         )
+
+    def price_list(self) -> PriceList:
+        return self._prices.load()
 
     def new_session_id(self) -> str:
         return self._ids.new_session_id()

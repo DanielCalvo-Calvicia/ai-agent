@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import Any, List, Optional
 
 from engine.application.dtos.outbound.config import Loaded
 
@@ -47,4 +48,25 @@ class ConfigSourcePort(ABC):
     @abstractmethod
     def load_prompt(self, name: str) -> str:
         """The text of a prompt, by the name a step or a profile gives it (for example `prompts/7_drawf_writter.txt`)."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def read_definition(self, kind: str, name: str) -> Optional[Any]:
+        """One definition as it is stored (a JSON object, or the text of a prompt), or None when there is none of that name. `kind` is a `DefinitionKind` value. Raises
+        `ConfigError` for a name the kind does not allow."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def list_definitions(self, kind: str) -> List[str]:
+        """The names of the definitions of a kind that exist."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def write_definition(self, kind: str, name: str, content: Any) -> None:
+        """Adds a definition or replaces it. Raises `ConfigError` for a name or a content the kind does not allow."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def remove_definition(self, kind: str, name: str) -> bool:
+        """Removes a definition; False when there was none."""
         raise NotImplementedError

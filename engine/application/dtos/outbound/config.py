@@ -2,5 +2,6 @@
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects._shared.value_objects.loaded import Loaded
 from engine.domain.base_objects._shared.value_objects.config_snapshot import ConfigSnapshot
+from engine.domain.base_objects.agent_configuration.value_objects.definition_kind import DefinitionKind
 
-__all__ = ["ConfigError", "Loaded", "ConfigSnapshot"]
+__all__ = ["ConfigError", "Loaded", "ConfigSnapshot", "DefinitionKind"]

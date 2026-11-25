@@ -14,6 +14,7 @@ The service **decides and answers**; it never controls hardware (see [ADR-002](.
 | `GET /health` | Liveness; calls no LLM | Built |
 | `GET /available` | Whether a provider key or `OLLAMA_URL` is configured; calls no LLM, so it cannot tell if a key is valid. Its answer does not depend on the MCP servers; `AI_AGENT_CHECK_MCP_<NAME>=1` only makes it log (see [monitoring](../operations/monitoring.md)) | Built |
 | `GET /docs` | Swagger UI | Built |
+| `PUT`, `GET`, `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}`, `POST /admin/reload` | The admin door (T-12.20): add, replace, read and remove a definition of the agent while it runs, list a kind, load the files again. **They exist only when `AI_AGENT_ADMIN_TOKEN` is set**; see [Admin routes](#admin-routes) | Built |
 
 Every request carries a `user_id` (3 to 128 characters) and may carry a `correlation_id`: when it has none, the service uses the id of the trace the request belongs to (`traceparent`). A body with a field the request does not have, or without a required one, is a `422` of FastAPI before the service sees it.
 
@@ -112,6 +113,24 @@ ai-agent is a **client** of the MCP endpoint of `dynamics_microservice` (Go, rea
 
 The names and parameters are pinned by a snapshot, `tests/fixtures/dynamics_tools_snapshot.json`, taken from those documents; a test (`tests/infrastructure/outbound/mcp/test_dynamics_contract.py`) checks that every allowed tool is in it and that no file names a host. **Refresh it by hand** from the real `tools/list` when the Go project changes or at the first real run (T-01.9).
 
+## Admin routes
+
+Registered **only when `AI_AGENT_ADMIN_TOKEN` is set** (T-12.20); without it these paths answer `404` and are not in `/openapi.json`. Every call needs `Authorization: Bearer <token>`; a missing or wrong token (or another scheme) is a `401` with an error envelope. The token is compared in constant time and is never logged or answered. The admin routes use the same envelope as the others (`status` is `success` or `error`; both answer HTTP `200` except `401` and an internal failure `500`).
+
+`{kind}` is one of `profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields`, `price_list`. A definition is a file: a JSON object (a prompt is a text). `{name}` is the name of the file without `.json` (letters, digits, `_`, `-`, up to 64, not starting with `_` or `-`), the name of the server for `mcp_server`, the path under `prompts/` for a prompt (`prompts/7_drawf_writter.txt`), `state_fields` for the catalog of the fields and `gemini_models` or `other_models` for a price list.
+
+| Call | Does | `data` |
+|---|---|---|
+| `PUT /admin/definitions/{kind}/{name}` with `{"content": ...}` | Adds or replaces a definition | `success`, `message`, `error_code`, `version` (the configuration after it), `problems` |
+| `DELETE /admin/definitions/{kind}/{name}` | Removes it | the same |
+| `GET /admin/definitions/{kind}/{name}` | Reads it as it is stored | the same, with `content` |
+| `GET /admin/definitions/{kind}` | Lists the names of a kind | the same, with `names` |
+| `POST /admin/reload` | Loads the files again | `success`, `status` (`swapped`, `unchanged` or `refused`), `version`, `error_code` |
+
+A change is **assembled in memory with the same checks as the start before any file is written**: it is accepted only if it brings no problem the current configuration does not have, the definition itself has none and `default` can still run. One that does not validate changes nothing and answers `status: error`, `error_code: INVALID_DEFINITION` and `problems` (what is wrong, by file). So a profile cannot be removed while it is `default`, a flow while a profile runs it, a step while a flow lists it, a model set while a profile uses it, a prompt while a step reads it, an MCP server while a profile names its tools. The next message that starts after a change is served by the new configuration; a message that is running, and a question that waits for the user, keep the one they began with. The price list is checked as a price list and is read again on every message.
+
+Error codes of the admin routes: `INVALID_DEFINITION` (it does not validate, or the name or the body is not allowed), `DEFINITION_NOT_FOUND` (no such definition to read or remove), `UNKNOWN_KIND`, `RELOAD_REFUSED` (the files cannot be used: the current configuration stays). A definition lives in its file: see the limit on a restart in [deployment](../deployment/deployment.md).
+
 ## Authentication
 
-There is none in this service: it is called inside the OBLIVION workspace by Brain only. See [security](../security/security.md).
+The session routes have none in this service: it is called inside the OBLIVION workspace by Brain only. The admin routes, when they exist, need the admin token above. See [security](../security/security.md).

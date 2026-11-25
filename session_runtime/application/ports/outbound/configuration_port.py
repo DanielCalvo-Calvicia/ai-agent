@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Optional
 
 from session_runtime.application.dtos.outbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
+from session_runtime.application.dtos.outbound.configuration.reload_result_dto import ReloadResultDTO
 
 
 class ConfigurationPort(ABC):
@@ -26,4 +27,9 @@ class ConfigurationPort(ABC):
     @abstractmethod
     def snapshot(self, version: int) -> Optional[ConfigurationSnapshotDTO]:
         """The snapshot of that version while the engine still keeps it, else None."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def reload(self) -> ReloadResultDTO:
+        """Asks the engine to load and assemble the files again; a result that can serve becomes the current snapshot, anything else is refused and the current one stays."""
         raise NotImplementedError

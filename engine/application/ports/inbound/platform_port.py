@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Any, Optional
 
 from engine.application.dtos.inbound.platform.platform_values_dto import PlatformValuesDTO
+from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 
 
 class PlatformPort(ABC):
@@ -34,6 +35,11 @@ class PlatformPort(ABC):
     @abstractmethod
     def platform_values(self) -> PlatformValuesDTO:
         """The settings the runtime reads, read again on every call (a setting may change while the service runs)."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def price_list(self) -> PriceList:
+        """What every model the service knows costs, read from the price files on every call (a price list can change while the service runs)."""
         raise NotImplementedError
 
     @abstractmethod

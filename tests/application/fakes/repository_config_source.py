@@ -53,6 +53,18 @@ class RepositoryConfigSource(ConfigSourcePort):
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
         return Loaded(items=dict(catalog["fields"]))
 
+    def read_definition(self, kind: str, name: str):
+        raise NotImplementedError("the repository is only read")
+
+    def list_definitions(self, kind: str):
+        raise NotImplementedError("the repository is only read")
+
+    def write_definition(self, kind: str, name: str, content) -> None:
+        raise NotImplementedError("the repository is only read")
+
+    def remove_definition(self, kind: str, name: str) -> bool:
+        raise NotImplementedError("the repository is only read")
+
     def fingerprint(self) -> str:
         digest = hashlib.sha256()
         for path in sorted(self._root.rglob("*")):

@@ -4,7 +4,7 @@ import importlib
 import pytest
 
 SURFACE = {
-    "config": {"ConfigError", "Loaded", "ConfigSnapshot"},
+    "config": {"ConfigError", "Loaded", "ConfigSnapshot", "DefinitionKind"},
     "llm": {
         "Request",
         "Message",
@@ -23,6 +23,7 @@ SURFACE = {
         "ToolAnswer",
         "ToolDefinition",
     },
+    "prices": {"PriceList"},
     "usage": {"RequestRecord", "CallDetails", "ToolCallRecord", "billed_output_tokens"},
 }
 

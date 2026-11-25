@@ -7,6 +7,7 @@ from typing import Any
 from engine.application.dtos.outbound.config import ConfigError, Loaded
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
+from engine.infrastructure.outbound.config.definition_files import DefinitionFiles
 
 WATCHED_FOLDERS = ("profiles", "flows", "step_defs", "model_sets", "mcps", "prompts")
 _ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
@@ -27,10 +28,12 @@ class FileConfigSource(ConfigSourcePort):
 
     root: str
     _settings: SettingsPort
+    _definitions: DefinitionFiles
 
     def __init__(self, root: str, settings: SettingsPort) -> None:
         self.root = os.path.abspath(root)
         self._settings = settings
+        self._definitions = DefinitionFiles(self.root)
 
     def load_profiles(self) -> Loaded:
         return self._load("profiles", check_name=True)
@@ -70,6 +73,18 @@ class FileConfigSource(ConfigSourcePort):
         except ConfigError as error:
             loaded.errors["state_fields"] = str(error)
         return loaded
+
+    def read_definition(self, kind: str, name: str) -> Any:
+        return self._definitions.read(kind, name)
+
+    def list_definitions(self, kind: str) -> list:
+        return self._definitions.names(kind)
+
+    def write_definition(self, kind: str, name: str, content: Any) -> None:
+        self._definitions.write(kind, name, content)
+
+    def remove_definition(self, kind: str, name: str) -> bool:
+        return self._definitions.remove(kind, name)
 
     def fingerprint(self) -> str:
         """The SHA-256 of the name, size and modification time of every file the agent is made of (the six folders of declarations, `config/state_fields.json` and `prompts/`),

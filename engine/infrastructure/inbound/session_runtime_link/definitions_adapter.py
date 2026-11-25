@@ -1,0 +1,27 @@
+from engine.application.dtos.inbound.definitions.definition_dto import DefinitionDTO
+from engine.application.dtos.inbound.definitions.definition_result_dto import DefinitionResultDTO
+from engine.application.ports.inbound.definitions_port import DefinitionsPort
+
+
+class DefinitionsAdapter:
+    """The door the runtime calls to add, change, remove, read and list the definitions of the agent. It checks that it was given a definition where one is needed and passes the
+    call to the port; it holds no logic."""
+
+    _port: DefinitionsPort
+
+    def __init__(self, port: DefinitionsPort) -> None:
+        self._port = port
+
+    def upsert(self, definition: DefinitionDTO) -> DefinitionResultDTO:
+        if not isinstance(definition, DefinitionDTO):
+            raise TypeError("A definition is a DefinitionDTO.")
+        return self._port.upsert_definition(definition)
+
+    def remove(self, kind: str, name: str) -> DefinitionResultDTO:
+        return self._port.remove_definition(kind, name)
+
+    def read(self, kind: str, name: str) -> DefinitionResultDTO:
+        return self._port.read_definition(kind, name)
+
+    def names(self, kind: str) -> DefinitionResultDTO:
+        return self._port.list_definitions(kind)

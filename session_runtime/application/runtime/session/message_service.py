@@ -17,7 +17,7 @@ from session_runtime.application.selector.configuration_selector import Configur
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.dtos.outbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
-from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
+from session_runtime.application.ports.outbound.prices_port import PricesPort
 from engine.domain.base_objects.profile.errors.inputs_error import InputsError
 from session_runtime.domain.base_objects.session_objects.session.session import Session
 from session_runtime.domain.base_objects.session_objects.session.value_objects.pause import Pause
@@ -50,11 +50,11 @@ class MessageService:
     _inputs: InputsReader
     _history: RuntimeSettings
     _ids: IdsPort
-    _prices: PriceList
+    _prices: PricesPort
     _call_log: Callable[[RequestRecord], None]
     _usage_report: UsagePort
 
-    def __init__(self, registry: SessionRegistry, selector: ConfigurationSelector, inputs: InputsReader, history: RuntimeSettings, ids: IdsPort, prices: PriceList,
+    def __init__(self, registry: SessionRegistry, selector: ConfigurationSelector, inputs: InputsReader, history: RuntimeSettings, ids: IdsPort, prices: PricesPort,
                  call_log: Callable[[RequestRecord], None], usage_report: UsagePort) -> None:
         self._registry = registry
         self._selector = selector
@@ -206,7 +206,12 @@ class MessageService:
     def _metrics_for(self, request: MessageReceivedRequestDTO, session_name: str, profile_name: str, snapshot: ConfigurationSnapshotDTO) -> MessageMetrics:
         configuration = snapshot.configuration
         profile = configuration.profiles[profile_name]
-        metrics = MessageMetrics(self._ids, self._prices, self._call_log, self._usage_report)
+        metrics = MessageMetrics(
+            self._ids,
+            self._prices.price_list(),
+            self._call_log,
+            self._usage_report,
+        )
         metrics.begin_message(
             str(request.request_id) if request.request_id else None,
             session_name,

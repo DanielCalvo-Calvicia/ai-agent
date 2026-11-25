@@ -22,6 +22,10 @@ APPLICATION = PROJECT_ROOT / "application"
 LOGICAL_APPLICATION_RENAMES = (
     ("services/platform/", "engine/llm/"),
     ("runtime/settings/", "gateways/settings/"),
+    ("runtime/configuration/", "engine/session/"),
+    ("mappers/outbound/definitions/", "mappers/inbound/helpers/"),
+    ("dtos/inbound/definitions/", "dtos/inbound/"),
+    ("dtos/outbound/definitions/", "dtos/outbound/"),
     ("mappers/inbound/http_request_mapper.py", "mappers/inbound/helpers/http_request_mapper.py"),
     ("selector/configuration_selector.py", "engine/session/configuration_selector.py"),
     ("dtos/outbound/configuration/", "dtos/outbound/"),

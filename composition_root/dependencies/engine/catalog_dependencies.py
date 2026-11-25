@@ -1,7 +1,11 @@
 from engine.application.assembly.agent_assembler import AgentAssembler
 from engine.application.catalog.configuration_catalog import ConfigurationCatalog
 from engine.application.catalog.configuration_reloader import ConfigurationReloader
+from engine.application.catalog.candidate_assembly import CandidateAssembly
 from engine.application.catalog.configuration_service import ConfigurationService
+from engine.application.catalog.definitions_service import DefinitionsService
+from engine.application.ports.outbound.resource_port import ResourcePort
+from engine.domain.base_objects.agent_configuration.value_objects.known_names import KnownNames
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
@@ -38,4 +42,17 @@ def new_configuration_service(assembler: AgentAssembler, source: ConfigSourcePor
             source,
             catalog,
         ),
+    )
+
+
+def new_definitions_service(source: ConfigSourcePort, resources: ResourcePort, known_names: KnownNames, configuration: ConfigurationService) -> DefinitionsService:
+    """The service that adds, changes and removes definitions while the service runs: it checks a change with the same assembly as the start, over the catalog of the configuration."""
+    return DefinitionsService(
+        source,
+        CandidateAssembly(
+            resources,
+            known_names,
+        ),
+        configuration.catalog,
+        configuration.reloader,
     )

@@ -1,7 +1,6 @@
-from engine.application.ports.outbound.resource_port import ResourcePort
-from engine.application.services.files.price_list_loader import PriceListLoader
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
+from session_runtime.application.ports.outbound.prices_port import PricesPort
 from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from session_runtime.application.runtime.session.message_service import MessageService
@@ -16,7 +15,7 @@ def new_session_service(
     selector: ConfigurationSelector,
     model: ModelPort,
     settings: RuntimeSettings,
-    resources: ResourcePort,
+    prices: PricesPort,
     ids: IdsPort,
     usage: UsagePort,
 ) -> SessionService:
@@ -29,7 +28,7 @@ def new_session_service(
         InputsReader(),
         settings,
         ids,
-        PriceListLoader(resources).load(),
+        prices,
         log_llm_call,
         usage,
     )

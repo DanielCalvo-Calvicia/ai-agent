@@ -1,0 +1,28 @@
+from abc import ABC, abstractmethod
+
+from session_runtime.application.dtos.inbound.configuration.admin_answer_dto import AdminAnswerDTO
+
+
+class ConfigurationAdminPort(ABC):
+    """What the client calls to change what the agent is made of while it runs (the admin door): add or replace a definition, remove one, read one, list a kind, and ask for a
+    reload of the files. A definition that does not validate changes nothing and the answer says why."""
+
+    @abstractmethod
+    def upsert_definition(self, kind: str, name: str, content: object) -> AdminAnswerDTO:
+        raise NotImplementedError
+
+    @abstractmethod
+    def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
+        raise NotImplementedError
+
+    @abstractmethod
+    def read_definition(self, kind: str, name: str) -> AdminAnswerDTO:
+        raise NotImplementedError
+
+    @abstractmethod
+    def list_definitions(self, kind: str) -> AdminAnswerDTO:
+        raise NotImplementedError
+
+    @abstractmethod
+    def reload_configuration(self) -> AdminAnswerDTO:
+        raise NotImplementedError

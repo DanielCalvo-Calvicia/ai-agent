@@ -22,6 +22,7 @@ from engine.domain.base_objects.model_set.value_objects.price_list import PriceL
 from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 from tests.application.engine.profile.helpers import ASSEMBLED
+from tests.application.fakes.fixed_prices import FixedPrices
 from tests.application.fakes.model_over import model_over
 
 TOKEN = "the-secret-token-123"
@@ -101,7 +102,7 @@ class Stack:
             InputsReader(),
             AgentSettings(self.settings),
             self.ids,
-            PriceList(),
+            FixedPrices(PriceList()),
             log_llm_call,
             UsageReport(self.reporter),
         )

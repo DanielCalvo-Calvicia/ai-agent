@@ -67,7 +67,7 @@ def session_service(
         selector,
         model,
         link.settings,
-        platform.resources,
+        link.prices,
         link.ids,
         usage_link(capabilities),
     )

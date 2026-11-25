@@ -39,6 +39,21 @@ def configuration_change_between(old: AssemblyResult, new: AssemblyResult) -> Co
         old.configuration.steps,
         new.configuration.steps,
     )
+    model_sets_added, model_sets_removed, model_sets_changed = _names_that_differ(
+        old.configuration.model_sets,
+        new.configuration.model_sets,
+    )
+    prompts_added, prompts_removed, prompts_edited = _names_that_differ(
+        old.configuration.step_prompts,
+        new.configuration.step_prompts,
+    )
+    old_servers = {}
+    for server in old.mcp_servers:
+        old_servers[server.name.value] = server
+    new_servers = {}
+    for server in new.mcp_servers:
+        new_servers[server.name.value] = server
+    servers_added, servers_removed, servers_changed = _names_that_differ(old_servers, new_servers)
     return ConfigurationChange(
         profiles_added=profiles_added,
         profiles_removed=profiles_removed,
@@ -49,4 +64,11 @@ def configuration_change_between(old: AssemblyResult, new: AssemblyResult) -> Co
         steps_added=steps_added,
         steps_removed=steps_removed,
         steps_changed=steps_changed,
+        model_sets_added=model_sets_added,
+        model_sets_removed=model_sets_removed,
+        model_sets_changed=model_sets_changed,
+        prompts_changed=tuple(sorted(set(prompts_added) | set(prompts_removed) | set(prompts_edited))),
+        servers_added=servers_added,
+        servers_removed=servers_removed,
+        servers_changed=servers_changed,
     )

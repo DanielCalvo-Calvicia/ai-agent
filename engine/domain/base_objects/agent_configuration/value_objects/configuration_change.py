@@ -6,7 +6,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 @dataclass(frozen=True)
 class ConfigurationChange:
-    """What a new configuration changed against the one it replaces, by name: for the profiles, the flows and the steps, the ones added, removed and changed. A name is in one list
+    """What a new configuration changed against the one it replaces, by name: for the profiles, the flows, the steps, the model sets and the MCP servers, the ones added, removed and changed, and the steps whose prompt changed. A name is in one list
     only. It says nothing of why: it is the difference of two assemblies."""
     profiles_added: Tuple[str, ...] = ()
     profiles_removed: Tuple[str, ...] = ()
@@ -17,6 +17,13 @@ class ConfigurationChange:
     steps_added: Tuple[str, ...] = ()
     steps_removed: Tuple[str, ...] = ()
     steps_changed: Tuple[str, ...] = ()
+    model_sets_added: Tuple[str, ...] = ()
+    model_sets_removed: Tuple[str, ...] = ()
+    model_sets_changed: Tuple[str, ...] = ()
+    prompts_changed: Tuple[str, ...] = ()
+    servers_added: Tuple[str, ...] = ()
+    servers_removed: Tuple[str, ...] = ()
+    servers_changed: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in self.__dataclass_fields__:

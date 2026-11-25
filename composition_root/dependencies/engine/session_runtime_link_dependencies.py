@@ -14,6 +14,8 @@ from engine.application.services.platform.platform_service import PlatformServic
 from engine.application.services.tools.tools_service import ToolsService
 from engine.application.services.usage.usage_report import UsageReport
 from engine.infrastructure.inbound.session_runtime_link.configuration_adapter import ConfigurationAdapter
+from engine.infrastructure.inbound.session_runtime_link.definitions_adapter import DefinitionsAdapter
+from engine.application.catalog.definitions_service import DefinitionsService
 from engine.infrastructure.inbound.session_runtime_link.model_call_adapter import ModelCallAdapter
 from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
 from engine.infrastructure.inbound.session_runtime_link.tools_adapter import ToolsAdapter
@@ -51,3 +53,7 @@ def new_platform_adapter(clock: ClockPort, ids: IdsPort, random_source: RandomPo
             resources,
         ),
     )
+
+
+def new_definitions_adapter(service: DefinitionsService) -> DefinitionsAdapter:
+    return DefinitionsAdapter(service)

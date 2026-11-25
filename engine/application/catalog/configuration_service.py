@@ -22,6 +22,14 @@ class ConfigurationService(ConfigurationPort):
         self._catalog = catalog
         self._reloader = reloader
 
+    @property
+    def catalog(self) -> ConfigurationCatalog:
+        return self._catalog
+
+    @property
+    def reloader(self) -> ConfigurationReloader:
+        return self._reloader
+
     def current(self) -> ConfigurationSnapshot:
         return self._catalog.current()
 
