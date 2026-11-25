@@ -8,7 +8,7 @@ from engine.application.services.clock.current_date_text import CurrentDateText
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from session_runtime.application.runtime.llm.request_builder import RequestBuilder
 from session_runtime.application.runtime.llm.schemas.answer_schema import AnswerSchema
-from engine.application.services.files.schema_loader import SchemaLoader
+from session_runtime.application.runtime.llm.schemas.schema_loader import SchemaLoader
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition

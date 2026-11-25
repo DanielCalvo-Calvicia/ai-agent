@@ -6,18 +6,18 @@ from concurrent.futures import ThreadPoolExecutor
 
 from engine.application.dtos.outbound.tools import ToolCallRecord
 from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 
 
 def _call(name="t"):
     return ToolCallRecord.of(name, "ok", 3)
 
 
-def test_it_is_a_tool_activity_port():
-    assert isinstance(
-        ContextToolActivity(),
-        ToolActivityPort,
-    )
+def test_it_answers_every_call_of_the_engines_tool_activity_port():
+    """The runtime does not import the engine's port: it has the same calls, and the composition root gives it to the engine's MCP adapter as an argument."""
+    activity = ContextToolActivity()
+    for name in sorted(ToolActivityPort.__abstractmethods__):
+        assert callable(getattr(activity, name)), name
 
 
 def test_nothing_happens_when_nobody_is_watching():

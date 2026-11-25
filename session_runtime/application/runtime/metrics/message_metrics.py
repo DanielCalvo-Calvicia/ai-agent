@@ -1,8 +1,10 @@
 import threading
 from typing import Callable, List, Optional
 
-from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
-from engine.application.services.usage.usage_report import UsageReport
+from engine.domain.base_objects.llm._shared.value_objects.call_details import CallDetails
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
+from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
+from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 from engine.domain.base_objects.llm._shared.value_objects.token_count import TokenCount
@@ -30,7 +32,7 @@ class MessageMetrics:
     _ids: IdsPort
     _prices: PriceList
     _call_log: Callable[[RequestRecord], None]
-    _usage_report: UsageReport
+    _usage_report: UsagePort
     _lock: threading.Lock
     _data: SessionMetrics
     trace_id: str
@@ -41,7 +43,7 @@ class MessageMetrics:
     client: str
     profile_hash: str
 
-    def __init__(self, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None], usage_report: UsageReport) -> None:
+    def __init__(self, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None], usage_report: UsagePort) -> None:
         self._ids = ids
         self._prices = prices
         self._call_log = call_log

@@ -5,7 +5,7 @@ from engine.domain.base_objects.llm._shared.value_objects.selected_model import 
 from session_runtime.domain.base_objects.default_response.response import Response
 from session_runtime.application.runtime.llm.call_recorder import CallRecorder
 from session_runtime.application.runtime.model.model_caller import ModelCaller
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
 # Used by: `Clarifier`, `FlowBuilder`, `StepCaller`; the tests also use it.
@@ -24,7 +24,7 @@ class RecordingModelCaller:
         self._recorder = recorder
 
     def send(self, request: Request, step_name: str, phase_id: int, model: SelectedModel, fallbacks: Sequence[SelectedModel] = (),
-             action_id: Optional[str] = None, tools: Optional[McpToolsPort] = None) -> Response:
+             action_id: Optional[str] = None, tools: Optional[ToolsPort] = None) -> Response:
         answer = self._caller.send(request, step_name, phase_id, model, fallbacks, tools)
         self._recorder.record(
             answer.response,

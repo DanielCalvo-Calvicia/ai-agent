@@ -3,12 +3,12 @@ from typing import Mapping, Optional
 
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.ports.outbound.random_port import RandomPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
 from engine.domain.base_objects.step.step import Step
 
@@ -26,7 +26,7 @@ class CodeStepContext:
     variable decides, Q13-7), the generator of the gestures, and the limits of a movement. A step takes what it needs and nothing else."""
     caller: StepCaller
     servers: ToolServers
-    tools: Optional[McpToolsPort]
+    tools: Optional[ToolsPort]
     activity: ContextToolActivity
     metrics: MessageMetrics
     settings: RuntimeSettings

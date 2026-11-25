@@ -4,13 +4,13 @@ from shared_logging import get_logger
 
 from session_runtime.application.runtime.messages.messages import MCP_CAP_REACHED
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.runtime.steps.code.operator_attempts import OperatorAttempts
 from session_runtime.application.runtime.steps.code.tool_result_cleaner import ToolResultCleaner
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from session_runtime.application.runtime.tools.direct_tool_call import DirectToolCall
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION, Action
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
@@ -27,7 +27,7 @@ class McpAction:
     called by CODE, so no model rewrites the answer (ADR-019); the others go to the MCP operator; the result is cleaned. Tool actions run one by one, so the count needs no
     lock. It was `_run_mcp` and `_run_direct`."""
 
-    _tools: Optional[McpToolsPort]
+    _tools: Optional[ToolsPort]
     _servers: ToolServers
     _settings: RuntimeSettings
     _profile_cap: Optional[int]
@@ -39,7 +39,7 @@ class McpAction:
     _cap: int
     _started: int
 
-    def __init__(self, tools: Optional[McpToolsPort], servers: ToolServers, settings: RuntimeSettings, max_mcp_calls: Optional[int], attempts: OperatorAttempts,
+    def __init__(self, tools: Optional[ToolsPort], servers: ToolServers, settings: RuntimeSettings, max_mcp_calls: Optional[int], attempts: OperatorAttempts,
                  cleaner: ToolResultCleaner, activity: ContextToolActivity, metrics: MessageMetrics, operator_extra: Callable) -> None:
         self._tools = tools
         self._servers = servers

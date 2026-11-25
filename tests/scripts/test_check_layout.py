@@ -15,8 +15,8 @@ from tests.architecture.layout_rules import (
 PLANNED_FILES_PER_STEP = {
     "T-12.4": 117,
     "T-12.5": 97,
-    "T-12.6": 30,
-    "T-12.7": 55,
+    "T-12.6": 24,
+    "T-12.7": 61,
     "T-12.8": 40,
 }
 
@@ -37,8 +37,8 @@ def test_the_counts_per_module_and_layer_add_up_to_the_files_that_move(plan):
     assert sum(counts.values()) == sum(PLANNED_FILES_PER_STEP.values())
     assert counts["engine/domain"] == 117
     assert counts["session_runtime/domain"] == 97
-    assert counts["engine/application"] == 30
-    assert counts["session_runtime/application"] == 55
+    assert counts["engine/application"] == 24
+    assert counts["session_runtime/application"] == 61
     assert counts["engine/infrastructure"] == 34
 
 
@@ -58,7 +58,7 @@ def test_the_report_names_the_hard_imports_and_the_imports_to_rewire(plan):
     text = "\n".join(lines)
     assert "files that move (without __init__.py): 339" in text
     assert "hard imports: 0" in text
-    assert "imports to rewire through a door: 42 in 24 files" in text
+    assert "imports to rewire through a door: 2 in 2 files" in text
     assert "files no rule covers: 0" in text
     assert "files that would share a place: 0" in text
 

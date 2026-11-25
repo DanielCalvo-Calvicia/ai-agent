@@ -1,6 +1,6 @@
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.usage import RequestRecord
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 
 logger = get_logger(__name__)
 

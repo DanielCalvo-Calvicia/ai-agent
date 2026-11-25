@@ -1,7 +1,7 @@
 from typing import Optional, Sequence, Tuple
 
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from engine.domain.base_objects.mcp.helpers.read_only_check import read_only_refusal
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 
@@ -14,9 +14,9 @@ class DirectToolCall:
     executor uses it for every independent tool action and the fast flow for its one. It names no server and no tool: it works on what an action says and on
     what a tool answers. It was `call_directly` of `support/tools/direct_call.py`."""
 
-    _tools: McpToolsPort
+    _tools: ToolsPort
 
-    def __init__(self, tools: McpToolsPort) -> None:
+    def __init__(self, tools: ToolsPort) -> None:
         self._tools = tools
 
     def call(self, call: DirectCall, server_names: Optional[Sequence[str]] = None, read_only_only: bool = False) -> Tuple[str, str]:

@@ -2,7 +2,7 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from session_runtime.application.runtime.llm.step_caller import StepCaller
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.step.step import Step
@@ -25,7 +25,7 @@ class ActionAsker:
         self._text = text
 
     def ask(self, action: Action, step: Step, extra: Dict[str, Any], tool_definitions: Sequence[ToolDefinition] = (),
-            tools: Optional[McpToolsPort] = None) -> Tuple[str, str]:
+            tools: Optional[ToolsPort] = None) -> Tuple[str, str]:
         """`(output, error)` as the model wrote them, empty when it wrote none."""
         message = self._text.of({"action": action, **extra})
         response = self._caller.call_action(step, message, tool_definitions, tools, action.id.value)

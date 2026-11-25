@@ -4,15 +4,15 @@ from session_runtime.application.runtime.messages.messages import INCOMPLETE_CAL
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
 from session_runtime.application.runtime.steps.code.code_step_context import CodeStepContext
 from session_runtime.application.runtime.tools.direct_tool_call import DirectToolCall
-from engine.application.services.tools.tool_wait_limit import TOOL_WAIT_SECONDS
+from session_runtime.application.runtime.tools.tool_wait_limit import TOOL_WAIT_SECONDS
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import MCP_ACTION_TYPE
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
-from engine.application.services.tools.tool_servers import ToolServers
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
 # Used by: `code_steps`; the tests also use it.
@@ -23,7 +23,7 @@ class ToolCaller:
     answer is not rewritten. It runs at most ONE tool call and only a read-only tool: the fast path has no safety gate step, so the check is here. Whatever the selector
     wrote that is not a tool call (a `generation` action: small talk, a refusal) is left for the writer. This file names no server and no tool."""
 
-    _tools: Optional[McpToolsPort]
+    _tools: Optional[ToolsPort]
     _servers: ToolServers
     _activity: ContextToolActivity
     _metrics: MessageMetrics

@@ -17,13 +17,13 @@ from session_runtime.application.runtime.llm.request_builder import RequestBuild
 from session_runtime.application.runtime.model.retry_wait import RetryWait
 from session_runtime.application.runtime.model.retrying_caller import RetryingCaller
 from session_runtime.application.runtime.llm.schemas.answer_schema import AnswerSchema
-from engine.application.services.files.schema_loader import SchemaLoader
+from session_runtime.application.runtime.llm.schemas.schema_loader import SchemaLoader
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.llm.system_prompt_builder import SystemPromptBuilder
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from session_runtime.application.ports.outbound.clock_port import ClockPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.ports.outbound.random_port import RandomPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
@@ -32,9 +32,9 @@ from session_runtime.application.runtime.steps.code.helpers.code_steps import bu
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from session_runtime.application.runtime.steps.runtime_prompts.answer_checker_prompt import AnswerCheckerPrompt
 from session_runtime.application.selector.step_builder import StepBuilder
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from session_runtime.application.selector.tool_scopes import ToolScopes
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
 from engine.domain.base_objects.profile.profile import Profile
@@ -54,7 +54,7 @@ class FlowBuilder:
 
     _config: AgentConfiguration
     _model: ModelPort
-    _tools: Optional[McpToolsPort]
+    _tools: Optional[ToolsPort]
     _server_names: List[str]
     _resources: ResourcePort
     _clock: ClockPort
@@ -65,7 +65,7 @@ class FlowBuilder:
     _limits: MovementLimits
     _loader: SchemaLoader
 
-    def __init__(self, config: AgentConfiguration, model: ModelPort, mcp_tools: Optional[McpToolsPort], server_names: Sequence[str], resources: ResourcePort,
+    def __init__(self, config: AgentConfiguration, model: ModelPort, mcp_tools: Optional[ToolsPort], server_names: Sequence[str], resources: ResourcePort,
                  clock: ClockPort, activity: ContextToolActivity, settings: RuntimeSettings,
                  random: RandomPort, prompt_overrides: Optional[Mapping[str, Mapping[str, PromptOverride]]] = None,
                  limits: MovementLimits = DEFAULT_MOVEMENT_LIMITS) -> None:

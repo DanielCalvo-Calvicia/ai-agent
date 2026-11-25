@@ -9,7 +9,7 @@ from session_runtime.application.runtime.metrics.helpers.log_llm_call import log
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.services.usage.usage_report import UsageReport
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.configuration_container import assemble_configuration
 from composition_root.containers.engine.platform_container import PlatformContainer

@@ -1,20 +1,22 @@
 from typing import Any, Dict, List, Optional
 
-from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.domain.base_objects.mcp.value_objects.tool_answer import ToolAnswer
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
+from engine.domain.base_objects.mcp.value_objects.tool_scope import ToolScope
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
 # Used by: `ToolScopes`; the tests also use it.
 # Path: session_runtime/application/selector/tool_scopes.py
 # Used for: The tools port a step sees: only the tools its scope allows.
-class ScopedTools(McpToolsPort):
+class ScopedTools(ToolsPort):
     """The tools port a step sees: only the tools its scope allows. A call goes through the scope of the step, so a tool it does not allow is refused by the
     adapter and no server is called; the `scope` a caller passes is ignored on purpose (the step's own scope always applies)."""
 
-    _inner: McpToolsPort
+    _inner: ToolsPort
     _scope: ToolScope
 
-    def __init__(self, inner: McpToolsPort, scope: ToolScope) -> None:
+    def __init__(self, inner: ToolsPort, scope: ToolScope) -> None:
         self._inner = inner
         self._scope = scope
 

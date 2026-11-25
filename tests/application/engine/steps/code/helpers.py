@@ -6,14 +6,14 @@ from engine.application.services.clock.current_date_text import CurrentDateText
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from session_runtime.application.runtime.llm.request_builder import RequestBuilder
 from session_runtime.application.runtime.llm.schemas.answer_schema import AnswerSchema
-from engine.application.services.files.schema_loader import SchemaLoader
+from session_runtime.application.runtime.llm.schemas.schema_loader import SchemaLoader
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.llm.system_prompt_builder import SystemPromptBuilder
 from engine.application.services.settings.agent_settings import AgentSettings
 from session_runtime.application.runtime.steps.code.code_step_context import CodeStepContext
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.model_set.model_set import ModelSet
 from engine.domain.base_objects.profile.profile import Profile

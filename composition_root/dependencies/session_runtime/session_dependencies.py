@@ -1,12 +1,9 @@
-from typing import Optional
-
 from engine.application.ports.outbound.resource_port import ResourcePort
-from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 from engine.application.services.files.price_list_loader import PriceListLoader
-from engine.application.services.usage.usage_report import UsageReport
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
+from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.message_service import MessageService
@@ -24,7 +21,7 @@ def new_session_service(
     settings: RuntimeSettings,
     resources: ResourcePort,
     ids: IdsPort,
-    usage_reporter: Optional[UsageReporterPort],
+    usage: UsagePort,
 ) -> SessionService:
     """What the HTTP layer calls: the sessions in memory, the gates in front of the profile runner (profile, token, inputs) and the metrics of each message."""
     configuration = assembly.configuration
@@ -43,7 +40,7 @@ def new_session_service(
         ids,
         PriceListLoader(resources).load(),
         log_llm_call,
-        UsageReport(usage_reporter),
+        usage,
         hash_of_profile,
     )
     return SessionService(model, registry, messages, ids)

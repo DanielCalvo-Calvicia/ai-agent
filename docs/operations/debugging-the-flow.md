@@ -44,7 +44,7 @@ Run any of those tests under the debugger of the IDE, or `python -m pytest <test
 | the `Response` is built from the JSON | `session_runtime/domain/base_objects/default_response/response.py`, `Response.from_model_json` |
 | the answer was loaded into the state | the `apply` of the step (`session_runtime/domain/operations/flow/plain_apply.py`, or the function its declaration names in `steps/applies/`) |
 | an action got its result | `session_runtime/domain/base_objects/session_objects/flow_run/entities/action_results.py` and `action_executor.py` |
-| a tool is called | `engine/application/services/tools/scoped_tools.py` (the scope check) and `engine/infrastructure/outbound/mcp/execution/tool_executor.py` |
+| a tool is called | `session_runtime/application/runtime/tools/scoped_tools.py` (the scope check) and `engine/infrastructure/outbound/mcp/execution/tool_executor.py` |
 | a run pauses or resumes after a question | `session_runtime/application/runtime/flow/pause_maker.py` and `resume_handler.py` |
 | a call fails and is retried or replaced | `session_runtime/application/runtime/model/retrying_caller.py` and `fallback_caller.py` |
 

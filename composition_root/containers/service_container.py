@@ -12,7 +12,7 @@ from composition_root.containers.engine.session_runtime_link_container import se
 from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.session_runtime.services_container import session_service
 from composition_root.startup.startup_report import StartupReport
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 
 
 def create_app(

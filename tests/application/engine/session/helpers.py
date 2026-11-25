@@ -16,7 +16,7 @@ from session_runtime.application.selector.profile_gate import ProfileGate
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from session_runtime.application.runtime.session.session_service import SessionService
 from engine.application.services.settings.agent_settings import AgentSettings
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM

@@ -137,7 +137,7 @@ def _resolves(schema, ref):
 
 def test_every_reference_of_the_planner_and_the_action_calls_resolves_from_the_root_of_the_schema():
     from session_runtime.application.runtime.llm.schemas.answer_schema import AnswerSchema
-    from engine.application.services.files.schema_loader import SchemaLoader
+    from session_runtime.application.runtime.llm.schemas.schema_loader import SchemaLoader
     from tests.application.fakes import RepositoryResources
     loader = SchemaLoader(RepositoryResources())
     answer = AnswerSchema(loader)

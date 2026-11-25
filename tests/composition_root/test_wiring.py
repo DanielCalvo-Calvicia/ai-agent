@@ -8,7 +8,7 @@ import engine.application.ports.inbound as engine_inbound_ports
 from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
 from session_runtime.application.runtime.session.session_service import SessionService
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from composition_root.config.project_paths import ProjectPaths
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.configuration_container import assemble_configuration
@@ -73,13 +73,12 @@ def test_every_outbound_port_has_an_adapter_that_implements_it():
 
 
 def test_the_two_inbound_ports_are_served_by_the_service_and_the_context_activity():
-    assert issubclass(
-        SessionService,
-        SessionInboundPort,
-    ) and issubclass(
-        ContextToolActivity,
-        ToolActivityPort,
-    )
+    assert issubclass(SessionService, SessionInboundPort)
+    for name in sorted(ToolActivityPort.__abstractmethods__):
+        assert callable(getattr(
+            ContextToolActivity(),
+            name,
+        )), name
     port_names = set()
     for package in (inbound_ports, engine_inbound_ports):
         for port in _ports(package):

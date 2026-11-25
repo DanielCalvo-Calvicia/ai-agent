@@ -1,6 +1,6 @@
 """T-10.4: the tools a step sees are only the ones its scope allows, and the call goes through the scope (the cases of `old/tests/test_tool_scoping.py` that are about the port)."""
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
-from engine.application.services.tools.scoped_tools import ScopedTools
+from session_runtime.application.runtime.tools.scoped_tools import ScopedTools
 from tests.application.fakes import FakeMcpTools
 
 

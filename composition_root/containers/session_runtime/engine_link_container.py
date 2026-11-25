@@ -1,7 +1,15 @@
+from typing import Optional
 from dataclasses import dataclass
 
 from composition_root.containers.engine.platform_container import PlatformContainer
-from composition_root.dependencies.engine.session_runtime_link_dependencies import new_model_call_adapter, new_platform_adapter
+from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
+from composition_root.containers.engine.mcp_adapters import McpAdapters
+from composition_root.dependencies.engine.session_runtime_link_dependencies import (
+    new_model_call_adapter,
+    new_platform_adapter,
+    new_tools_adapter,
+    new_usage_adapter,
+)
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
@@ -11,6 +19,8 @@ from session_runtime.infrastructure.outbound.engine_link.model_adapter import Mo
 from session_runtime.infrastructure.outbound.engine_link.random_adapter import RandomLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.resource_adapter import ResourceLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.settings_adapter import SettingsLinkAdapter
+from session_runtime.infrastructure.outbound.engine_link.tools_adapter import ToolsLinkAdapter
+from session_runtime.infrastructure.outbound.engine_link.usage_adapter import UsageLinkAdapter
 
 
 # Used by: `engine_link()`, `engine_link_of()`.
@@ -60,3 +70,15 @@ def model_link(llm: LLMOutboundPort) -> ModelLinkAdapter:
             None,
         ),
     )
+
+
+def tools_link(mcp: McpAdapters) -> Optional[ToolsLinkAdapter]:
+    """The runtime's tools port: the tools of the servers the engine can use, answered by the engine's tools door. None when the engine has no tools (a test with no MCP)."""
+    if mcp.tools is None:
+        return None
+    return ToolsLinkAdapter(new_tools_adapter(mcp.tools))
+
+
+def usage_link(capabilities: CapabilitiesContainer) -> UsageLinkAdapter:
+    """The runtime's usage port: the reporter of the engine (none unless the Langfuse keys are set), answered by the engine's usage door."""
+    return UsageLinkAdapter(new_usage_adapter(capabilities.usage_reporter))

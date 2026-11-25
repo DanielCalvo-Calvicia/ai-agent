@@ -1,10 +1,10 @@
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.mcp_adapters import McpAdapters
 from composition_root.containers.engine.platform_container import PlatformContainer
-from composition_root.containers.session_runtime.engine_link_container import engine_link, model_link
+from composition_root.containers.session_runtime.engine_link_container import engine_link, model_link, tools_link, usage_link
 from composition_root.dependencies.session_runtime.profile_dependencies import new_profile_runner
 from composition_root.dependencies.session_runtime.session_dependencies import new_session_service
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.session_service import SessionService
@@ -22,7 +22,7 @@ def profile_runner(
     return new_profile_runner(
         assembly.configuration,
         model_link(capabilities.llm),
-        mcp.tools,
+        tools_link(mcp),
         mcp.server_names,
         link.resources,
         link.clock,
@@ -57,5 +57,5 @@ def session_service(
         link.settings,
         platform.resources,
         link.ids,
-        capabilities.usage_reporter,
+        usage_link(capabilities),
     )

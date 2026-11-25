@@ -24,8 +24,8 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `ports/outbound/environment_ports.py` | `engine/application/ports/outbound/resource_port.py`, `settings_port.py` |
 | `ports/outbound/llm_ports.py` | `engine/application/ports/outbound/llm_port.py` |
 | `ports/outbound/mcp_ports.py` | `engine/application/ports/outbound/mcp_tools_port.py` |
-| `ports/outbound/tool_failures.py` | `engine/application/ports/inbound/tool_activity_port.py` and `engine/application/services/tools/context_tool_activity.py`; the data is `engine/domain/base_objects/mcp/entities/tool_failures.py` |
-| `ports/outbound/tool_wait_budget.py` | `engine/application/ports/inbound/tool_activity_port.py`, `engine/application/services/tools/wait_budget_holder.py`, `tool_wait_limit.py`; `engine/domain/base_objects/mcp/value_objects/tool_wait_budget.py` |
+| `ports/outbound/tool_failures.py` | `engine/application/ports/inbound/tool_activity_port.py` and `session_runtime/application/runtime/tools/context_tool_activity.py`; the data is `engine/domain/base_objects/mcp/entities/tool_failures.py` |
+| `ports/outbound/tool_wait_budget.py` | `engine/application/ports/inbound/tool_activity_port.py`, `session_runtime/application/runtime/tools/wait_budget_holder.py`, `tool_wait_limit.py`; `engine/domain/base_objects/mcp/value_objects/tool_wait_budget.py` |
 | `ports/outbound/usage_ports.py` | `engine/application/ports/outbound/usage_reporter_port.py` |
 | `runtime/flow/conditions.py` | `engine/domain/base_objects/flow/value_objects/pause_condition_name.py`; `session_runtime/application/runtime/flow/pause_maker.py` |
 | `runtime/flow/flow.py` | `engine/domain/base_objects/flow/flow.py`; `session_runtime/domain/base_objects/session_objects/flow_run/value_objects/built_flow.py` |
@@ -67,11 +67,11 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `support/expression_settings.py` | `engine/application/services/settings/agent_settings.py` |
 | `support/llm/failure.py` | `session_runtime/domain/operations/failure/`; `session_runtime/application/runtime/messages/helpers/failure_answers.py` |
 | `support/llm/prompt_overrides.py` | `engine/domain/base_objects/prompt/value_objects/prompt_override.py`; `engine/application/services/files/prompt_reader.py` |
-| `support/llm/schemas.py` | `engine/application/services/files/schema_loader.py`, `answer_schema.py` |
+| `support/llm/schemas.py` | `session_runtime/application/runtime/llm/schemas/schema_loader.py`, `answer_schema.py` |
 | `support/tools/action_tree.py` | `session_runtime/application/runtime/steps/code/action_executor.py`; `session_runtime/domain/base_objects/default_response/action/` |
 | `support/tools/direct_call.py` | `session_runtime/application/runtime/tools/direct_tool_call.py`; `session_runtime/domain/base_objects/session_objects/tool_call/value_objects/direct_call.py` |
-| `support/tools/mcp_servers.py` | `engine/application/services/tools/tool_servers.py`, `tool_scopes.py`; `scripts/tables/profile_tables.py` |
-| `support/tools/scoped_tools.py` | `engine/application/services/tools/scoped_tools.py` |
+| `support/tools/mcp_servers.py` | `session_runtime/application/runtime/tools/tool_servers.py`, `tool_scopes.py`; `scripts/tables/profile_tables.py` |
+| `support/tools/scoped_tools.py` | `session_runtime/application/runtime/tools/scoped_tools.py` |
 
 ## `old/tests` (67 files)
 

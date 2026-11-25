@@ -9,7 +9,7 @@ from engine.application.services.usage.usage_report import UsageReport
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.selector.state_inputs import StateInputs
 from engine.application.services.settings.agent_settings import AgentSettings
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from tests.application.engine.assembly.helpers import assembler
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM

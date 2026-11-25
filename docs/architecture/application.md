@@ -15,7 +15,7 @@ It decides nothing about **how** the outside world is reached: that is a port, `
 1. **Dependencies go one way**, from `engine/session` (the front door) down to the DTOs (the layers below); `gateways/*` never imports `engine/*`; the engine may name a port only as an abstract type handed to it (a constructor argument), and `composition_root -> infrastructure -> application -> domain` outside. `application/` imports `domain/` (`domain.base_objects.*`, `session_runtime.domain.operations.*`), the standard library, `shared_logging` and, in `dtos/inbound` only, `pydantic`. It never imports `infrastructure/`, `composition_root/` or `old/`; **`infrastructure/` never imports `domain/`**: an adapter gets the domain classes it needs from `application/dtos/outbound/*.py` (the domain's own classes re-exported, not copies) and the ports.
 2. **Everything outside the process is a port** (`ports/outbound/`): files (`ResourcePort`), variables (`SettingsPort`), the clock and the wait (`ClockPort`), ids (`IdsPort`), randomness (`RandomPort`), the configuration files (`ConfigSourcePort`), the model (`LLMOutboundPort`), the MCP tools (`McpToolsPort`) and the usage report (`UsageReporterPort`). `application/` imports no `os`, `time`, `uuid`, `random`, `datetime` (but the DTO of the request) or `pathlib`, opens no file, reads no variable and does not sleep: `tests/application/test_purity.py` keeps it so.
 3. **No module singletons and no import-time side effects**; nothing registers itself when imported. A step is built from the domain `Step` declaration and two tables of names written in Python (`session_runtime/application/runtime/steps/helpers/named_functions.py`, `session_runtime/application/runtime/steps/code/helpers/code_steps.py`).
-4. **The tools of a call are passed to the model port explicitly**: `LLMOutboundPort.ask(request, tools)`, where `tools` is the `ScopedTools` of the step (`McpToolsPort`): a tool outside the scope of the step is refused and no server is called. The signals of a tool call (a failure that asking again cannot fix, the time the message may still wait) go through `ToolActivityPort`, implemented by `engine/application/services/tools/context_tool_activity.py` (two context variables).
+4. **The tools of a call are passed to the model port explicitly**: `LLMOutboundPort.ask(request, tools)`, where `tools` is the `ScopedTools` of the step (`McpToolsPort`): a tool outside the scope of the step is refused and no server is called. The signals of a tool call (a failure that asking again cannot fix, the time the message may still wait) go through `ToolActivityPort`, implemented by `session_runtime/application/runtime/tools/context_tool_activity.py` (two context variables).
 5. **One class per file, final names, one `Request` builder** (`session_runtime/application/runtime/llm/request_builder.py`), the input and extra functions of the step declarations are in one file (`session_runtime/application/runtime/steps/helpers/named_functions.py`, since T-11.3) and the `apply` functions and the other pure rules are in `domain/operations/flow` (since T-11.2).
 6. **No log line holds a tool argument, a tool answer, a token, an `inputs` value or the user's words**: a guard test (`tests/application/test_logging.py`) checks every log call (a constant message and keyword names from an allow-list).
 7. **Sync code**: FastAPI runs the message in a worker thread and the MCP adapter calls `anyio.run` inside it.
@@ -83,8 +83,9 @@ engine/application/
                 platform_values_dto.py       The settings the runtime reads, already read and checked by the engine (a value that was missing or wrong is the default): how many requests a sess...
             tools/
                 tool_answer_dto.py           What a tool call gave back: its text and whether it is an error.
-                tool_call_request_dto.py     ONE tool call: the tool, its arguments and the scope it may be called in (`allowed_servers`: the servers it may use, empty = no limit; `allowed_too...
+                tool_call_request_dto.py     ONE tool call: the tool, its arguments and the scope it may be called in (`limits`: one for each level that sets one, a tool is allowed when every...
                 tool_definition_dto.py       A tool a server offers: its name, what it does, the JSON schema of its parameters and whether the server marks it read-only.
+                tool_limit_dto.py            Which tools ONE level allows (a profile, a flow, a step): whole servers and/or single tools (`server.tool` or a bare tool name).
         outbound/
             config.py                        What an adapter that reads the configuration exchanges with the application.
             llm.py                           What an LLM adapter exchanges with the application.
@@ -129,7 +130,6 @@ engine/application/
             file_existence_check.py          Every file of `schema/response/` a step names exists, is JSON, and has the key the step takes from it (the pieces of an answer, and the actions sch...
             price_list_loader.py             What every model the service knows costs (USD per 1M tokens), read from the price files of `config/` through the resource port.
             prompt_reader.py                 Reads the prompt texts at start, through the configuration source: the prompt of each step that calls a model (`step_defs/<name>.json` names a file...
-            schema_loader.py                 A file of `schema/response/` through the resource port, read once.
         model/
             model_call_failed.py             The error of ONE call to a model, with its kind (`FailureKind`).
             model_call_service.py            ONE call to ONE model (the one the request names).
@@ -138,12 +138,7 @@ engine/application/
         settings/
             agent_settings.py                Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),...
         tools/
-            context_tool_activity.py         What the MCP adapter tells the step that is running, kept in two context variables (D8).
-            scoped_tools.py                  The tools port a step sees: only the tools its scope allows.
-            tool_servers.py                  The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
-            tool_wait_limit.py
             tools_service.py                 The tools door: lists the tools of a server and calls one inside the scope the request names.
-            wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
         usage/
             usage_report.py                  Hands every call to the usage reporter, when there is one.
 session_runtime/application/
@@ -179,6 +174,8 @@ session_runtime/application/
                 model_request_mapper.py      The call of a step as plain data, from the request the runtime built.
             platform/
                 platform_values_mapper.py    The settings of the platform as the runtime holds them, from what the engine's door says.
+            tools/
+                tool_link_mappers.py         The two ends of the tools link: a call of the runtime as the engine's plain data, and what the engine answers as the shared kernel.
     ports/
         inbound/
             session_port.py                  What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
@@ -189,6 +186,8 @@ session_runtime/application/
             random_port.py                   Where the randomness of the runtime comes from (the arm gestures).
             resource_port.py                 The files that ship with the project that the runtime reads (the system prompt files), by a path relative to the project root written with `/`.
             settings_port.py                 The settings the runtime reads.
+            tools_port.py                    What the runtime asks of the engine about tools: which tools each server offers and a way to call one inside a scope.
+            usage_port.py                    What the runtime hands to the engine to record usage: one LLM call and one tool call of a message.
     runtime/
         flow/
             answer_checker.py                The user replied to a question of the assistant.
@@ -207,6 +206,7 @@ session_runtime/application/
             system_prompt_builder.py         The SYSTEM message of a step: the generic rules, what the robot can do, the current date and time, then the prompt of the step (replaced or added t...
             schemas/
                 answer_schema.py             The JSON schema of the whole answer a step must give, built from the pieces of `schema/response/` its declaration names (or from the actions schema).
+                schema_loader.py             A file of `schema/response/` through the resource port, read once.
         messages/
             messages.py                      The fixed sentences the user, a model or a client hears from the application.
             helpers/
@@ -249,7 +249,12 @@ session_runtime/application/
             runtime_prompts/
                 answer_checker_prompt.py     The prompt the runtime runs itself when the user replied to a question of the assistant: was it the answer, a yes or a no, a reply that does not an...
         tools/
+            context_tool_activity.py         What the MCP adapter tells the step that is running, kept in two context variables (D8).
             direct_tool_call.py              A tool call whose tool and arguments are already decided is made by code, not by a model that rewrites the answer (ADR-019, T-08.3).
+            scoped_tools.py                  The tools port a step sees: only the tools its scope allows.
+            tool_servers.py                  The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
+            tool_wait_limit.py
+            wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
     selector/
         flow_builder.py                      Builds, for ONE message, the runner of the flow a profile runs: the models of the profile for each step, the tools each step may use (every level t...
         profile_gate.py                      Which profile a request may run: the one it names, or `default` when it names none (no token needed), if its token is right (`decide_access` of the...

@@ -58,7 +58,7 @@ RUNTIME_DOORS_FOR_THE_CLIENT = (
 
 # What the plan expects today (2026-11-24). A change here is a change of the plan: run `scripts/check_layout.py` (T-12.3) and update the tasks.
 EXPECTED_FILES_WITHOUT_INIT = 339
-EXPECTED_REWIRE_IMPORTS = 42
+EXPECTED_REWIRE_IMPORTS = 2
 KNOWN_HARD_IMPORTS: frozenset = frozenset()   # emptied by T-12.12: the engine imports nothing of the runtime
 
 FILE_RULES: Dict[str, str] = {
@@ -92,6 +92,12 @@ FILE_RULES: Dict[str, str] = {
     # objects that change side
     "domain/base_objects/mcp/value_objects/direct_call.py": SESSION_OBJECTS + "/tool_call/value_objects/direct_call.py",
     "application/gateways/tools/direct_tool_call.py": "session_runtime/application/runtime/tools/direct_tool_call.py",
+    "application/gateways/tools/context_tool_activity.py": "session_runtime/application/runtime/tools/context_tool_activity.py",
+    "application/gateways/tools/scoped_tools.py": "session_runtime/application/runtime/tools/scoped_tools.py",
+    "application/gateways/tools/tool_servers.py": "session_runtime/application/runtime/tools/tool_servers.py",
+    "application/gateways/tools/tool_wait_limit.py": "session_runtime/application/runtime/tools/tool_wait_limit.py",
+    "application/gateways/tools/wait_budget_holder.py": "session_runtime/application/runtime/tools/wait_budget_holder.py",
+    "application/gateways/files/schema_loader.py": "session_runtime/application/runtime/llm/schemas/schema_loader.py",
     "application/engine/assembly/assembly_result.py": "engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py",
     "application/engine/flow/built_flow.py": SESSION_OBJECTS + "/flow_run/value_objects/built_flow.py",
     "application/engine/steps/step_builder.py": "session_runtime/application/selector/step_builder.py",

@@ -4,10 +4,10 @@ from shared_logging import get_logger
 
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.runtime.steps.code.action_asker import ActionAsker
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from engine.domain.base_objects.step.step import Step
 
@@ -35,7 +35,7 @@ class OperatorAttempts:
         self._metrics = metrics
         self._settings = settings
 
-    def run(self, action: Action, extra: Dict[str, Any], tool_definitions: Sequence[ToolDefinition], tools: Optional[McpToolsPort]) -> Tuple[str, str]:
+    def run(self, action: Action, extra: Dict[str, Any], tool_definitions: Sequence[ToolDefinition], tools: Optional[ToolsPort]) -> Tuple[str, str]:
         output, error = "", ""
         for attempt in range(self._settings.max_attempts()):
             with self._activity.watch_attempt() as tool_failures:

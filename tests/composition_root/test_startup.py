@@ -126,7 +126,7 @@ def test_a_server_left_out_is_logged_by_name_and_reason_and_never_a_url(monkeypa
         out.platform,
         known_names(),
     )
-    from engine.application.services.tools.context_tool_activity import ContextToolActivity
+    from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
     mcp_adapters.McpAdapters.build(
         assembly.mcp_servers,
         ContextToolActivity(),

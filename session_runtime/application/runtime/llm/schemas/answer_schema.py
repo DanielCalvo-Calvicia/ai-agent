@@ -1,6 +1,6 @@
 from typing import Any, Dict, Sequence
 
-from engine.application.services.files.schema_loader import SchemaLoader
+from session_runtime.application.runtime.llm.schemas.schema_loader import SchemaLoader
 from engine.domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
 
 

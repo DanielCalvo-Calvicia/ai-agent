@@ -6,7 +6,7 @@ from session_runtime.application.runtime.llm.recording_model_caller import Recor
 from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from session_runtime.application.runtime.llm.request_builder import RequestBuilder
 from session_runtime.application.runtime.llm.schemas.answer_schema import AnswerSchema
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
@@ -46,7 +46,7 @@ class StepCaller:
         self._server_names = list(server_names)
 
     def call(self, step_name: str, step_id: int, prompt_file: Optional[str], default_models: Optional[FallbackList], intent: Intent, user_message: str,
-             response_format: Optional[ResponseFormat] = None, tool_definitions: Sequence[ToolDefinition] = (), tools: Optional[McpToolsPort] = None,
+             response_format: Optional[ResponseFormat] = None, tool_definitions: Sequence[ToolDefinition] = (), tools: Optional[ToolsPort] = None,
              action_id: Optional[str] = None) -> Response:
         """One call for a step that is not a declared `Step` (the answer check of the runtime), or the general form of the two below. `tool_definitions` are the
         tools the model is told about and `tools` is what runs them when it asks (the scoped tools of the step)."""
@@ -82,7 +82,7 @@ class StepCaller:
         )
         return self._call_declared(step, user_message, format_)
 
-    def call_action(self, step: Step, user_message: str, tool_definitions: Sequence[ToolDefinition] = (), tools: Optional[McpToolsPort] = None,
+    def call_action(self, step: Step, user_message: str, tool_definitions: Sequence[ToolDefinition] = (), tools: Optional[ToolsPort] = None,
                     action_id: Optional[str] = None) -> Response:
         """One call that processes ONE action (the worker, the operator, the data engineer): the answer is the actions schema."""
         answer = self._answer_of(step)
@@ -103,7 +103,7 @@ class StepCaller:
         return step.answer
 
     def _call_declared(self, step: Step, user_message: str, response_format: ResponseFormat, tool_definitions: Sequence[ToolDefinition] = (),
-                       tools: Optional[McpToolsPort] = None, action_id: Optional[str] = None) -> Response:
+                       tools: Optional[ToolsPort] = None, action_id: Optional[str] = None) -> Response:
         return self.call(
             step.name.value,
             step.id.value,

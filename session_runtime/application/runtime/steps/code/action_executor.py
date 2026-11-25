@@ -9,16 +9,16 @@ from session_runtime.application.runtime.steps.code.mcp_action import McpAction
 from session_runtime.application.runtime.steps.helpers.named_functions import named_function
 from session_runtime.application.runtime.steps.code.operator_attempts import OperatorAttempts
 from session_runtime.application.runtime.steps.code.tool_result_cleaner import ToolResultCleaner
-from engine.application.services.tools.tool_wait_limit import TOOL_WAIT_SECONDS
+from session_runtime.application.runtime.tools.tool_wait_limit import TOOL_WAIT_SECONDS
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import Action
 from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import MCP_ACTION_TYPE
 from engine.domain.base_objects.step.step import Step
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 
 
 def inputs_needed_by(action: Action) -> List[str]:

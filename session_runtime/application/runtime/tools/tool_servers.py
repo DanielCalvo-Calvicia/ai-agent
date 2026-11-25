@@ -1,7 +1,7 @@
 from typing import Any, Dict, List, Optional, Sequence
 
-from engine.application.dtos.outbound.tools import ToolDefinition
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
 # Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `ToolCaller`, `exchange_text()`, `message_with_history()`, `operator_extra()`,
@@ -19,9 +19,9 @@ class ToolServers:
     """
 
     _names: List[str]
-    _tools: Optional[McpToolsPort]
+    _tools: Optional[ToolsPort]
 
-    def __init__(self, server_names: Sequence[str], tools: Optional[McpToolsPort] = None) -> None:
+    def __init__(self, server_names: Sequence[str], tools: Optional[ToolsPort] = None) -> None:
         self._names = list(server_names)
         self._tools = tools
 

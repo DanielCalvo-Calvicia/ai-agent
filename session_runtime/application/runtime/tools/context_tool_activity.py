@@ -2,9 +2,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Iterator, Optional
 
-from engine.application.dtos.outbound.tools import ToolCallRecord
-from engine.application.ports.inbound.tool_activity_port import ToolActivityPort
-from engine.application.services.tools.wait_budget_holder import WaitBudgetHolder
+from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
+from session_runtime.application.runtime.tools.wait_budget_holder import WaitBudgetHolder
 from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 
 
@@ -14,7 +13,7 @@ from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 # session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py,
 # composition_root/application_services.py, composition_root/create_app.py and 1 more files
 # Used for: What the MCP adapter tells the step that is running, kept in two context variables (D8).
-class ContextToolActivity(ToolActivityPort):
+class ContextToolActivity:
     """What the MCP adapter tells the step that is running, kept in two context variables (D8). A step wraps one attempt in `watch_attempt()` and the run of
     a message in `wait_budget(seconds)`; the adapter reports into them from the same context. A thread the executor starts must be started with
     `contextvars.copy_context().run`: it then shares the same objects. Nothing happens when nobody is watching. It carries no argument and no answer of a tool.
@@ -51,7 +50,7 @@ class ContextToolActivity(ToolActivityPort):
         finally:
             self._budget.reset(token)
 
-    # -- what the adapter calls (ToolActivityPort) -----------------------------------------------------------------------------
+    # -- what the engine's MCP adapter calls (the engine's `ToolActivityPort`, given to it as an argument by the composition root) -----------------------------------------------------------------------------
 
     def report_call(self, call: ToolCallRecord) -> None:
         failures = self._failures.get()

@@ -9,9 +9,10 @@ from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
 
 
-# Used by: `CapabilitiesContainer`, `session_runtime_link()`, `profile_runner()`, `session_service()`, `ProfileRuns`; the tests also use it.
+# Used by: `CapabilitiesContainer`, `session_runtime_link()`, `tools_link()`, `profile_runner()`, `session_service()`, `ProfileRuns`; the tests also use it.
 # Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/engine/session_runtime_link_container.py,
-# composition_root/containers/session_runtime/services_container.py, scripts/run_profile.py
+# composition_root/containers/session_runtime/engine_link_container.py, composition_root/containers/session_runtime/services_container.py,
+# scripts/run_profile.py
 # Used for: The MCP side: the executor (the tools port), the servers it can use and the optional availability check.
 @dataclass(frozen=True)
 class McpAdapters:

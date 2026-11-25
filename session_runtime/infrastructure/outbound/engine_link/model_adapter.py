@@ -1,6 +1,6 @@
 from typing import Optional
 
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from engine.infrastructure.inbound.session_runtime_link.model_call_adapter import ModelCallAdapter
 from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.dtos.outbound.model.model_request_dto import ModelRequestDTO
@@ -17,7 +17,7 @@ class ModelLinkAdapter(ModelPort):
     def __init__(self, door: ModelCallAdapter) -> None:
         self._door = door
 
-    def ask(self, request: ModelRequestDTO, tools: Optional[McpToolsPort] = None) -> ModelAnswerDTO:
+    def ask(self, request: ModelRequestDTO, tools: Optional[ToolsPort] = None) -> ModelAnswerDTO:
         try:
             engine_answer = self._door.call(
                 engine_call_of(request),

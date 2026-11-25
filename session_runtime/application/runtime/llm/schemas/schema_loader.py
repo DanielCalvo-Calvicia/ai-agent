@@ -1,7 +1,7 @@
 import copy
 from typing import Any, Dict
 
-from engine.application.ports.outbound.resource_port import ResourcePort
+from session_runtime.application.ports.outbound.resource_port import ResourcePort
 
 SCHEMAS_ROOT = "schema/response"      # relative to the project root, read through the resource port
 

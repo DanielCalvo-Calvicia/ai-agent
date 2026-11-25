@@ -1,10 +1,10 @@
 from typing import Any, List, Mapping
 
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.services.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from session_runtime.application.ports.outbound.clock_port import ClockPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.ports.outbound.random_port import RandomPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
@@ -16,7 +16,7 @@ from session_runtime.application.selector.state_inputs import StateInputs
 def new_profile_runner(
     configuration: AgentConfiguration,
     model: ModelPort,
-    tools: McpToolsPort,
+    tools: ToolsPort,
     server_names: List[str],
     resources: ResourcePort,
     clock: ClockPort,

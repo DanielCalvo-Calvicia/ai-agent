@@ -1,8 +1,8 @@
 from typing import List, Optional, Sequence
 
-from engine.application.dtos.outbound.tools import ToolScope
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.services.tools.scoped_tools import ScopedTools
+from engine.domain.base_objects.mcp.value_objects.tool_scope import ToolScope
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
+from session_runtime.application.runtime.tools.scoped_tools import ScopedTools
 from engine.domain.base_objects.flow.flow import Flow
 from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 from engine.domain.base_objects.profile.profile import Profile
@@ -45,7 +45,7 @@ class ToolScopes:
         scope = self.scope_of(step)
         return [name for name in names if scope.may_use(name)]
 
-    def tools_for(self, inner: Optional[McpToolsPort], step: Optional[str] = None) -> Optional[McpToolsPort]:
+    def tools_for(self, inner: Optional[ToolsPort], step: Optional[str] = None) -> Optional[ToolsPort]:
         """The tools port a step is built with: the one it was given when the scope sets no limit, else a `ScopedTools` over it. None without a port."""
         if inner is None:
             return None

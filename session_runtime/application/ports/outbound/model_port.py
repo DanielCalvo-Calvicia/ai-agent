@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.dtos.outbound.model.model_request_dto import ModelRequestDTO
 
@@ -11,7 +11,7 @@ class ModelPort(ABC):
     raised as the error of the provider, as it came."""
 
     @abstractmethod
-    def ask(self, request: ModelRequestDTO, tools: Optional[McpToolsPort] = None) -> ModelAnswerDTO:
+    def ask(self, request: ModelRequestDTO, tools: Optional[ToolsPort] = None) -> ModelAnswerDTO:
         """One call. `tools` is what runs the tools the model asks for (the scoped tools of the step; it becomes the runtime's own tools port in T-12.17)."""
         raise NotImplementedError
 

@@ -4,6 +4,7 @@ import pytest
 from engine.application.dtos.inbound.model_call.model_call_request_dto import ModelCallRequestDTO
 from engine.application.dtos.inbound.model_call.model_call_tool_dto import ModelCallToolDTO
 from engine.application.dtos.inbound.tools.tool_call_request_dto import ToolCallRequestDTO
+from engine.application.dtos.inbound.tools.tool_limit_dto import ToolLimitDTO
 from engine.application.dtos.outbound.llm import GenericResponse, ResponseMetadata, TokensUsage
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolOutcome
 from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
@@ -151,12 +152,18 @@ def test_the_tools_door_calls_a_tool_inside_the_scope_of_the_request():
         ToolCallRequestDTO(
             tool_name="customer_card",
             arguments={"customer": "C1"},
-            allowed_servers=("dynamics",),
+            limits=(ToolLimitDTO(servers=("dynamics",)), ToolLimitDTO(tools=("customer_card",))),
         ),
     )
     assert answer.text == "the card text" and answer.is_error is False
     name, arguments, scope = fake.calls[0]
-    assert name == "customer_card" and arguments == {"customer": "C1"} and scope.may_use("dynamics") and not scope.may_use("other")
+    assert name == "customer_card" and arguments == {"customer": "C1"} and scope.may_use("dynamics") and not scope.may_use("other") and len(scope.limits) == 2 and scope.allows(
+        "dynamics",
+        "customer_card",
+    ) and not scope.allows(
+        "dynamics",
+        "x",
+    )
 
 
 def test_a_tool_call_with_no_scope_has_no_limit():

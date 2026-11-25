@@ -10,7 +10,7 @@ from session_runtime.application.mappers.outbound.model.default_response_mapper 
 from session_runtime.application.mappers.outbound.model.model_request_mapper import model_request_of
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.domain.operations.failure.retry_rules import capacity_problem
 
 logger = get_logger(__name__)
@@ -30,7 +30,7 @@ class FallbackCaller:
     def __init__(self, model: ModelPort) -> None:
         self._model = model
 
-    def ask(self, request: Request, tools: Optional[McpToolsPort], chosen: SelectedModel, fallbacks: Sequence[SelectedModel],
+    def ask(self, request: Request, tools: Optional[ToolsPort], chosen: SelectedModel, fallbacks: Sequence[SelectedModel],
             failure: Optional[BaseException], step_name: str, phase_id: int) -> Optional[Tuple[ParsedAnswer, SelectedModel]]:
         """`(the answer, the model that gave it)` of the first fallback that answers, or None."""
         if failure is None or not capacity_problem(failure):

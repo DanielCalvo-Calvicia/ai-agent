@@ -1,6 +1,6 @@
 """T-10.4: how the servers a step may use are named and shown to the model (the cases of `old/application/support/tools/mcp_servers.py`)."""
 from engine.application.dtos.outbound.tools import ToolDefinition
-from engine.application.services.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.tools.tool_servers import ToolServers
 from tests.application.fakes import FakeMcpTools
 
 READ = ToolDefinition.of(

@@ -12,9 +12,10 @@ from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 
 
-# Used by: `session_runtime_link()`, `create_app()`, `profile_runner()`, `session_service()`, `ProfileRuns`, `main()`; the tests also use it.
+# Used by: `session_runtime_link()`, `create_app()`, `usage_link()`, `profile_runner()`, `session_service()`, `ProfileRuns`, `main()`; the tests also use it.
 # Path: composition_root/containers/engine/session_runtime_link_container.py, composition_root/containers/service_container.py,
-# composition_root/containers/session_runtime/services_container.py, scripts/run_profile.py
+# composition_root/containers/session_runtime/engine_link_container.py, composition_root/containers/session_runtime/services_container.py,
+# scripts/run_profile.py
 # Used for: What the engine can do: ask a model and report the usage.
 @dataclass(frozen=True)
 class CapabilitiesContainer:

@@ -6,9 +6,9 @@ from session_runtime.application.dtos.inbound.message.message_received_request_d
 from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
 from session_runtime.application.mappers.inbound.message.message_response_mapper import message_response_of
 from session_runtime.application.runtime.messages.messages import INVALID_PROFILE, INVALID_REQUEST
-from engine.application.dtos.outbound.usage import RequestRecord
+from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
-from engine.application.services.usage.usage_report import UsageReport
+from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.messages.helpers.failure_answers import failed_answer, refused_answer
@@ -54,12 +54,12 @@ class MessageService:
     _ids: IdsPort
     _prices: PriceList
     _call_log: Callable[[RequestRecord], None]
-    _usage_report: UsageReport
+    _usage_report: UsagePort
     _hash_of: Callable[[str], str]
 
     def __init__(self, config: AgentConfiguration, registry: SessionRegistry, profile_gate: ProfileGate, inputs: InputsReader,
                  runner: ProfileRunner, history: RuntimeSettings, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None],
-                 usage_report: UsageReport, hash_of: Callable[[str], str]) -> None:
+                 usage_report: UsagePort, hash_of: Callable[[str], str]) -> None:
         self._config = config
         self._registry = registry
         self._profiles = profile_gate

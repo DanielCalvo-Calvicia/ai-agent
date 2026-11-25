@@ -40,7 +40,7 @@ from session_runtime.application.runtime.metrics.message_metrics import MessageM
 from engine.application.services.files.price_list_loader import PriceListLoader  # noqa: E402
 from engine.application.services.usage.usage_report import UsageReport  # noqa: E402
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader  # noqa: E402
-from engine.application.services.tools.context_tool_activity import ContextToolActivity  # noqa: E402
+from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity  # noqa: E402
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer  # noqa: E402
 from composition_root.containers.engine.configuration_container import assemble_configuration  # noqa: E402
 from composition_root.containers.engine.mcp_adapters import McpAdapters  # noqa: E402

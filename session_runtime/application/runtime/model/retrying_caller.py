@@ -9,7 +9,7 @@ from session_runtime.application.mappers.outbound.model.model_request_mapper imp
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from session_runtime.application.runtime.model.retry_wait import RetryWait
-from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
+from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
 
@@ -33,7 +33,7 @@ class RetryingCaller:
         self._settings = settings
         self._wait = retry_wait
 
-    def ask(self, request: Request, tools: Optional[McpToolsPort], step_name: str, phase_id: int) -> Tuple[Optional[ParsedAnswer], Optional[BaseException]]:
+    def ask(self, request: Request, tools: Optional[ToolsPort], step_name: str, phase_id: int) -> Tuple[Optional[ParsedAnswer], Optional[BaseException]]:
         """`(the answer, None)` or `(None, the last error)`. The answer is read INSIDE the attempt: one the domain refuses is retried on this same model."""
         attempts = self._settings.max_attempts()
         failure: Optional[BaseException] = None
