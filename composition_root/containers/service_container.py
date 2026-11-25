@@ -8,6 +8,7 @@ from composition_root.containers.client_connection.http_container import http_ap
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.configuration_container import assemble_configuration
 from composition_root.containers.engine.platform_container import PlatformContainer
+from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.session_runtime.services_container import session_service
 from composition_root.startup.startup_report import StartupReport
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
@@ -35,7 +36,10 @@ def create_app(
     platform = platform or PlatformContainer.real(paths.root)
     capabilities = capabilities or CapabilitiesContainer.real(platform.settings)
 
-    assembly = assemble_configuration(platform)
+    assembly = assemble_configuration(
+        platform,
+        known_names(),
+    )
     report = StartupReport(assembly)
     report.log()
     report.require_default()

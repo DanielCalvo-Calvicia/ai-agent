@@ -8,6 +8,7 @@ from engine.application.services.files.file_existence_check import FileExistence
 from engine.application.services.files.prompt_reader import PromptReader
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_report import AssemblyReport
+from engine.domain.base_objects.agent_configuration.value_objects.known_names import KnownNames
 from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
 from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
 from engine.domain.base_objects.mcp.mcp import McpServer
@@ -28,17 +29,19 @@ class AgentAssembler:
     names only the application knows, the files of `prompts/` and `schema/response/`. Every problem names its file and what is wrong. **A file with a problem disables only what
     uses it** (a profile with a problem is not served, the others are); strict callers (the tests, `check_agent.py`) stop on the first problem with `raise_on_errors`. It was
     `assemble()` and `_Assembly`. The check of the schema of Claude of the old assembly is gone: the domain refuses a custom answer schema in an LLM step, and the schemas of the
-    steps (their action recursion) are cut by the adapter on purpose (ADR-013). It keeps only the three readers it is given; the steps that need no memory are functions
+    steps (their action recursion) are cut by the adapter on purpose (ADR-013). It keeps only the three readers and the names the runtime can run that it is given; the steps that need no memory are functions
     (`build_config_objects`, `check_known_names`)."""
 
     _loader: ConfigLoader
     _prompts: PromptReader
     _files: FileExistenceCheck
+    _known_names: KnownNames
 
-    def __init__(self, loader: ConfigLoader, prompts: PromptReader, files: FileExistenceCheck) -> None:
+    def __init__(self, loader: ConfigLoader, prompts: PromptReader, files: FileExistenceCheck, known_names: KnownNames) -> None:
         self._loader = loader
         self._prompts = prompts
         self._files = files
+        self._known_names = known_names
 
     def assemble(self, check_tools: bool = True) -> AssemblyResult:
         """`check_tools`: also check that the servers and tools a profile, flow or step names exist in `mcps/` (the allowed tools of each server)."""
@@ -50,7 +53,7 @@ class AgentAssembler:
         if check_tools:
             allowed_tools_by_server = _allowed_tools_by_server(servers)
 
-        report = report.merged_with(check_known_names(objects.steps))
+        report = report.merged_with(check_known_names(objects.steps, self._known_names))
         report = report.merged_with(self._files.check(objects.steps))
         step_prompts, step_prompt_report = self._prompts.of_steps(objects.steps)
         report = report.merged_with(step_prompt_report)

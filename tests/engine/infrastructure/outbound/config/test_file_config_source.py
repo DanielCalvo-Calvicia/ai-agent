@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from composition_root.dependencies.session_runtime.known_names_dependencies import new_known_names
 from engine.application.assembly.agent_assembler import AgentAssembler
 from engine.application.services.files.config_loader import ConfigLoader
 from engine.application.services.files.file_existence_check import FileExistenceCheck
@@ -222,5 +223,6 @@ def test_the_real_adapters_assemble_the_whole_agent_with_no_problem_and_a_server
         ConfigLoader(source),
         PromptReader(source),
         FileExistenceCheck(FileResources(str(ROOT / "resources"))),
+        new_known_names(),
     ).assemble()
     assert not assembly.configuration.report.has_problems and len(assembly.configuration.profiles) == 9 and "dynamics_microservice" in assembly.server_names

@@ -57,7 +57,7 @@ def test_the_report_names_the_hard_imports_and_the_imports_to_rewire(plan):
     lines = check_layout.report_lines(places, uncovered, shared, findings)
     text = "\n".join(lines)
     assert "files that move (without __init__.py): 339" in text
-    assert "hard imports: 4" in text
+    assert "hard imports: 1" in text
     assert "imports to rewire through a door: 80 in 32 files" in text
     assert "files no rule covers: 0" in text
     assert "files that would share a place: 0" in text

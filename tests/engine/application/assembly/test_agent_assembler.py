@@ -1,5 +1,6 @@
 """T-10.9: the whole agent from the files (the cases of `old/tests/test_assemble.py`): the real repository assembles with no problem, and each class of mistake is reported
 against the right file and disables only what uses it."""
+from composition_root.dependencies.session_runtime.known_names_dependencies import new_known_names
 import pytest
 
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
@@ -272,6 +273,7 @@ def test_the_catalog_of_fields_that_cannot_be_read_is_reported_and_nothing_can_b
         ConfigLoader(source),
         PromptReader(source),
         FileExistenceCheck(RepositoryResources()),
+        new_known_names(),
     ).assemble()
     assert problems_of(
         assembly_result,

@@ -8,6 +8,7 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from engine.domain.base_objects.llm.request.message.message import Message
+from session_runtime.domain.operations.flow.pause_conditions import pause_condition_holds
 
 
 # Used by: `FlowBuilder`; the tests also use it.
@@ -62,7 +63,7 @@ class FlowRunner:
         ):
             step = steps[index]
             self._attempts.run(step, state)
-            if step.should_pause(state):
+            if step.pause_if is not None and pause_condition_holds(step.pause_if, state):
                 return self._tag(
                     self._pause_maker.make(state, index, step.name),
                     state,

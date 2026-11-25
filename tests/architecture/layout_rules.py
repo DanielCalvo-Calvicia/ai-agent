@@ -62,20 +62,8 @@ EXPECTED_REWIRE_IMPORTS = 80
 KNOWN_HARD_IMPORTS = frozenset(
     {
         (
-            "engine/application/assembly/helpers/check_known_names.py",
-            "session_runtime/application/runtime/steps/code/helpers/code_steps.py",
-        ),
-        (
-            "engine/application/assembly/helpers/check_known_names.py",
-            "session_runtime/application/runtime/steps/helpers/named_functions.py",
-        ),
-        (
             "engine/application/dtos/outbound/llm.py",
             "session_runtime/domain/base_objects/default_response/response.py",
-        ),
-        (
-            "engine/domain/base_objects/flow/value_objects/pause_condition_name.py",
-            "session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py",
         ),
     },
 )

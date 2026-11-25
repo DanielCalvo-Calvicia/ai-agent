@@ -45,6 +45,7 @@ from composition_root.containers.engine.capabilities_container import Capabiliti
 from composition_root.containers.engine.configuration_container import assemble_configuration  # noqa: E402
 from composition_root.containers.engine.mcp_adapters import McpAdapters  # noqa: E402
 from composition_root.containers.engine.platform_container import PlatformContainer  # noqa: E402
+from composition_root.containers.session_runtime.known_names_container import known_names  # noqa: E402
 from composition_root.containers.session_runtime.services_container import profile_runner  # noqa: E402
 from scripts.check_agent import CheckAgent  # noqa: E402
 from scripts.mock_llm import MockLLM  # noqa: E402
@@ -423,7 +424,10 @@ def main(argv: List[str]) -> int:
         usage_reporter=None,
         **({"llm": MockLLM()} if mock else {}),
     )          # nothing is reported from a script
-    assembly = assemble_configuration(platform)
+    assembly = assemble_configuration(
+        platform,
+        known_names(),
+    )
     problems = CheckAgent.problems(assembly)
     if problems:
         for file, message in problems:

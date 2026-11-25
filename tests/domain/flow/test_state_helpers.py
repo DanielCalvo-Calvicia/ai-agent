@@ -11,6 +11,7 @@ from session_runtime.domain.base_objects.session_objects.flow_run.helpers.new_st
 from session_runtime.domain.base_objects.session_objects.flow_run.helpers.result_builders import (RESULT_BUILDERS, gesture_of_the_state, movements_of_the_state, nothing_to_say,
                                                               reply_of_the_state, result_builder)
 from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
+from session_runtime.domain.operations.flow.pause_conditions import pause_condition_holds
 from engine.domain.base_objects.llm.request.message import Message
 from session_runtime.domain.base_objects.default_response import Response
 from session_runtime.domain.base_objects.default_response.next_step import NextStep
@@ -137,11 +138,20 @@ class TestConditions:
     def test_the_only_condition_is_needs_user_input_and_it_is_that_rule(self):
         assert list(PauseConditionName) == [PauseConditionName.NEEDS_USER_INPUT]
         state = _state_with("awaiting_confirmation")
-        assert PauseConditionName.NEEDS_USER_INPUT.holds(state) is state.needs_user_input()
+        assert pause_condition_holds(
+            PauseConditionName.NEEDS_USER_INPUT,
+            state,
+        ) is state.needs_user_input()
 
     def test_a_flow_pauses_when_the_condition_holds(self):
-        assert PauseConditionName.NEEDS_USER_INPUT.holds(_state_with("awaiting_user_input"))
-        assert not PauseConditionName.NEEDS_USER_INPUT.holds(_state_with("proceed"))
+        assert pause_condition_holds(
+            PauseConditionName.NEEDS_USER_INPUT,
+            _state_with("awaiting_user_input"),
+        )
+        assert not pause_condition_holds(
+            PauseConditionName.NEEDS_USER_INPUT,
+            _state_with("proceed"),
+        )
 
 
 class TestThePromptText:

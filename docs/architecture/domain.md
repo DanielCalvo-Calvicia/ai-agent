@@ -154,6 +154,7 @@ engine/domain/
                 assembly_report.py           What was wrong when the agent was assembled: every problem found, by the file it is about (`ProblemKey`).
                 assembly_result.py           What assembling the agent gives: the configuration (with the report of what was wrong), the hash of each profile, what each profile does to the pro...
                 config_objects.py            The files of the configuration as domain objects, by name: the ones that could be built.
+                known_names.py               The names a step declaration may use that only the runtime can run: the code steps (`kind: code`) and, for each slot of an LLM step (`input`, `appl...
                 problem_key.py               What a problem of the configuration is about: a kind of file and the name of the file, written `<kind>/<name>` (`profiles/special`, `flows/fast`).
                 problem_kind.py              The kinds of file the configuration of the agent is made of; a problem is always about one of them.
         flow/
@@ -161,7 +162,7 @@ engine/domain/
             value_objects/
                 flow_name.py                 The name of a flow: the name of its `flows/<name>.json` and the `flow` field of an answer (`identification`, `conversation`, `special`, `movement`,...
                 hook_name.py                 The fixed list of names a flow file may use for what is not a step: `on_pause` (turn the missing inputs into a question) and `on_resume` (decide wh...
-                pause_condition_name.py      The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `holds`; a flow cannot invent one.
+                pause_condition_name.py      The fixed list of named conditions a flow file may use in `pause_if` (Q07-2): a developer adds one here and in `pause_condition_holds` (the runtime...
                 pause_kind.py                What a run that stopped asked the user: for information (`input`), or for a yes or a no before it runs something (`confirmation`).
                 step_ref.py                  One entry of the `steps` of a flow file: which step runs at this place, and the rules of the place.
         llm/
@@ -429,6 +430,7 @@ session_runtime/domain/
             emotion_result.py
             load_from_response.py
             motion_plan_result.py
+            pause_conditions.py
             plain_apply.py                   What a step does with its answer when its declaration lists the fields it writes and names no `apply` function: each field is copied from the answe...
             plain_input.py                   What a step is told when its declaration lists the fields it reads and names no `input` function: each field of the state, under the key the declar...
         gesture/

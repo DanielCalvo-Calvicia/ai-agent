@@ -1,7 +1,7 @@
 """T-12.2: the plan of the three-module layout runs over the CURRENT files, before anything moves.
 
 Every file of `domain/`, `application/` and `infrastructure/` has one new place and no two share one; the imports of the engine into the runtime are exactly the
-four that T-12.11 and T-12.12 remove; the imports of the runtime and of the client that must go through a door are counted (80, T-12.15 to T-12.19). If a test
+expected ones (four at the start; T-12.11 removed two, T-12.12 removes the last); the imports of the runtime and of the client that must go through a door are counted (80, T-12.15 to T-12.19). If a test
 here fails after a change of code, the plan drifted: place the new file in `FILE_RULES` or `PREFIX_RULES`, run `scripts/check_layout.py` (T-12.3) and update the
 tasks. The rules themselves are tried on small invented trees at the end.
 """
@@ -55,7 +55,7 @@ def test_the_number_of_files_that_move_is_the_one_of_the_plan(plan):
     assert len(without_init_files(places)) == EXPECTED_FILES_WITHOUT_INIT
 
 
-def test_the_hard_imports_are_exactly_the_four_known_ones(plan):
+def test_the_hard_imports_are_exactly_the_known_ones(plan):
     places, uncovered, shared, findings = plan
     found = hard_pairs(findings)
     assert found == KNOWN_HARD_IMPORTS, sentences_of(findings_of_kind(findings, HARD))

@@ -19,7 +19,3 @@ class RunnableStep:
     pause_if: Optional[PauseConditionName] = None
     retry_on_status: bool = False
     step_id: Optional[int] = None                  # the number it has in failures and metrics (`legacy_id`)
-
-    def should_pause(self, state: FlowState) -> bool:
-        """Whether the flow must stop after this step and ask the user."""
-        return self.pause_if is not None and self.pause_if.holds(state)

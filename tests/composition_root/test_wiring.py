@@ -12,6 +12,7 @@ from engine.application.services.tools.context_tool_activity import ContextToolA
 from composition_root.config.project_paths import ProjectPaths
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.engine.mcp_adapters import McpAdapters
 from composition_root.containers.engine.platform_container import PlatformContainer
 from engine.infrastructure.outbound.clock.system_clock import SystemClock
@@ -133,7 +134,10 @@ def test_the_app_is_built_from_the_real_files_and_answers_on_all_five_routes():
 def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_url_leaves_it_out(monkeypatch):
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
     out = adapters()
-    assembly = assemble_configuration(out.platform)
+    assembly = assemble_configuration(
+        out.platform,
+        known_names(),
+    )
     mcp = McpAdapters.build(
         assembly.mcp_servers,
         ContextToolActivity(),
@@ -150,7 +154,10 @@ def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_
 def test_a_server_with_its_url_set_is_used():
     out = adapters(settings={"DYNAMICS_MCP_URL": "http://placeholder.invalid/mcp"})
     mcp = McpAdapters.build(
-        assemble_configuration(out.platform).mcp_servers,
+        assemble_configuration(
+            out.platform,
+            known_names(),
+        ).mcp_servers,
         ContextToolActivity(),
         out.settings,
         out.clock,

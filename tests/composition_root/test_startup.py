@@ -3,6 +3,7 @@ import pytest
 
 from composition_root.containers.engine import mcp_adapters
 from composition_root.containers.engine.configuration_container import assemble_configuration
+from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.dependencies.engine import mcp_dependencies
 from composition_root.startup import startup_report
 from composition_root.startup.startup_errors import StartupError
@@ -52,7 +53,10 @@ def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_o
         str(ROOT / "resources"),
         adapters().settings,
     ))
-    assembly = assemble_configuration(out.platform)
+    assembly = assemble_configuration(
+        out.platform,
+        known_names(),
+    )
     assert "chat" in assembly.configuration.disabled() and assembly.default_usable()
     StartupReport(assembly).log()
     StartupReport(assembly).require_default()
@@ -71,10 +75,13 @@ def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_o
 def test_the_log_says_the_file_and_a_count_and_never_the_text_of_a_problem(monkeypatch):
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
-    assembly = assemble_configuration(adapters(config_source=BrokenProfile(
-        str(ROOT / "resources"),
-        adapters().settings,
-    )).platform)
+    assembly = assemble_configuration(
+        adapters(config_source=BrokenProfile(
+            str(ROOT / "resources"),
+            adapters().settings,
+        )).platform,
+        known_names(),
+    )
     StartupReport(assembly).log()
     problems = []
     loaded = []
@@ -100,7 +107,10 @@ def test_the_log_says_the_file_and_a_count_and_never_the_text_of_a_problem(monke
 def test_a_clean_configuration_logs_no_problem(monkeypatch):
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
-    StartupReport(assemble_configuration(adapters().platform)).log()
+    StartupReport(assemble_configuration(
+        adapters().platform,
+        known_names(),
+    )).log()
     messages = []
     for _, message, _ in log.records:
         messages.append(message)
@@ -112,7 +122,10 @@ def test_a_server_left_out_is_logged_by_name_and_reason_and_never_a_url(monkeypa
     monkeypatch.setattr(mcp_dependencies, "logger", log)
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
     out = adapters()
-    assembly = assemble_configuration(out.platform)
+    assembly = assemble_configuration(
+        out.platform,
+        known_names(),
+    )
     from engine.application.services.tools.context_tool_activity import ContextToolActivity
     mcp_adapters.McpAdapters.build(
         assembly.mcp_servers,

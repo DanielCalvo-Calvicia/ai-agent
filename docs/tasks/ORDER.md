@@ -226,7 +226,7 @@ Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree 
 | 141 | [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | Done | 40 files moved, old folders gone, suite 3,631 passed, golden identical | T-12.7 | 2026-11-24 |
 | 142 | [T-12.9](T-12_three-module-layout/T-12.9_resources-to-root.md) | `resources/` at the root | code | Done | 149 files moved, suite 3,631 passed, golden identical; Dockerfile not built | T-12.8 | 2026-11-24 |
 | 143 | [T-12.10](T-12_three-module-layout/T-12.10_composition-root.md) | `composition_root` in the layout of the Go project | code | Done | composition_root reshaped, root main.py, suite 3,631 passed, golden identical; Dockerfile not built | T-12.9 | 2026-11-24 |
-| 144 | [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | Todo | planned | T-12.10 | 2026-11-24 |
+| 144 | [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | Done | KnownNames and the pause rule, 1 hard import left, suite 3,647 passed, golden identical | T-12.10 | 2026-11-24 |
 | 145 | [T-12.12](T-12_three-module-layout/T-12.12_generic-response.md) | `GenericResponse` and the default response | code | Todo | planned | T-12.11 | 2026-11-24 |
 | 146 | [T-12.13](T-12_three-module-layout/T-12.13_engine-catalog-and-reload.md) | Engine: the catalog and the reload | code | Todo | planned | T-12.12 | 2026-11-24 |
 | 147 | [T-12.14](T-12_three-module-layout/T-12.14_engine-inbound-doors.md) | Engine: the inbound doors | code | Todo | planned | T-12.13 | 2026-11-24 |

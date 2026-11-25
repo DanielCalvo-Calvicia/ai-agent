@@ -29,6 +29,7 @@ ROOT = ScriptPaths.install()
 
 from composition_root.containers.engine.configuration_container import assemble_configuration  # noqa: E402
 from composition_root.containers.engine.platform_container import PlatformContainer  # noqa: E402
+from composition_root.containers.session_runtime.known_names_container import known_names  # noqa: E402
 from scripts.check_agent import CheckAgent  # noqa: E402
 from scripts.tables.budget_table import DOC_PATH as BUDGET_DOC_PATH  # noqa: E402
 from scripts.tables.budget_table import MEASURED_PATH, combined, load_budget, markdown as budget_markdown, read as read_json  # noqa: E402
@@ -54,7 +55,10 @@ def number(argv, name, default):
 
 def load_tables() -> ProfileTables:
     """The tables over the assembled agent. Strict: a problem in the files stops it (run `scripts/check_agent.py`)."""
-    assembly = assemble_configuration(PlatformContainer.real(ROOT))
+    assembly = assemble_configuration(
+        PlatformContainer.real(ROOT),
+        known_names(),
+    )
     problems = CheckAgent.problems(assembly)
     if problems:
         sys.exit("\n".join(f"error: {file}: {message}" for file, message in problems))

@@ -3,6 +3,7 @@ import copy
 import json
 import pathlib
 
+from composition_root.dependencies.session_runtime.known_names_dependencies import new_known_names
 from engine.application.assembly.agent_assembler import AgentAssembler
 from engine.application.services.files.config_loader import ConfigLoader
 from engine.application.services.files.file_existence_check import FileExistenceCheck
@@ -43,6 +44,7 @@ def assembler(source=None, resources=None):
         ConfigLoader(source),
         PromptReader(source),
         FileExistenceCheck(resources or RepositoryResources()),
+        new_known_names(),
     )
 
 
