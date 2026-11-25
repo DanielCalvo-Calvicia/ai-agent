@@ -6,7 +6,7 @@ from shared_logging import continue_trace
 
 from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
 from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
-from client_connection.infrastructure.inbound.http.correlation_id import CorrelationId
+from client_connection.application.mappers.inbound.http_request_mapper import current_correlation_id, with_correlation_id
 from client_connection.infrastructure.inbound.http.envelope import Envelope
 from client_connection.application.mappers.outbound.message_answer import MessageAnswer
 from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
@@ -48,19 +48,19 @@ def test_a_failure_is_http_500():
 
 def test_the_correlation_id_the_client_sent_is_kept_and_the_request_is_not_changed():
     request = EndSessionRequestDTO(user_id="user-1", session_id="s", correlation_id="mine")
-    assert CorrelationId.of(request) is request
+    assert with_correlation_id(request) is request
 
 
 def test_without_one_the_request_gets_the_id_of_the_trace_it_belongs_to():
     request = EndSessionRequestDTO(user_id="user-1", session_id="s")
     with continue_trace({"traceparent": TRACEPARENT}, "POST /session/end"):
-        filled = CorrelationId.of(request)
+        filled = with_correlation_id(request)
     assert filled.correlation_id == TRACE_ID and request.correlation_id is None and filled.session_id == "s"
 
 
 def test_outside_a_trace_there_is_no_id_and_the_request_comes_back_as_it_is():
     request = EndSessionRequestDTO(user_id="user-1", session_id="s")
-    assert CorrelationId.current() is None and CorrelationId.of(request) is request
+    assert current_correlation_id() is None and with_correlation_id(request) is request
 
 
 def _result(**changes):

@@ -58,7 +58,7 @@ RUNTIME_DOORS_FOR_THE_CLIENT = (
 
 # What the plan expects today (2026-11-24). A change here is a change of the plan: run `scripts/check_layout.py` (T-12.3) and update the tasks.
 EXPECTED_FILES_WITHOUT_INIT = 339
-EXPECTED_REWIRE_IMPORTS = 2
+EXPECTED_REWIRE_IMPORTS = 0
 KNOWN_HARD_IMPORTS: frozenset = frozenset()   # emptied by T-12.12: the engine imports nothing of the runtime
 
 FILE_RULES: Dict[str, str] = {
@@ -121,6 +121,7 @@ FILE_RULES: Dict[str, str] = {
     "domain/base_objects/flow/value_objects/step_ref.py": "engine/domain/base_objects/flow/value_objects/step_ref.py",
     # the client surface
     "infrastructure/inbound/http/message_answer.py": "client_connection/application/mappers/outbound/message_answer.py",
+    "infrastructure/inbound/http/correlation_id.py": "client_connection/application/mappers/inbound/http_request_mapper.py",
 }
 
 PREFIX_RULES: Dict[str, str] = {

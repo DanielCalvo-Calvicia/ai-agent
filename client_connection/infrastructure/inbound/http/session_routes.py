@@ -7,9 +7,9 @@ from fastapi.responses import JSONResponse
 from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
 from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
 from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
-from session_runtime.application.ports.inbound.session_port import SessionInboundPort
+from client_connection.application.ports.outbound.session_runtime_port import SessionRuntimePort
 from contracts.api.microservices.ai_agent.session import AIAgentEndSessionResponse, AIAgentStartSessionResponse
-from client_connection.infrastructure.inbound.http.correlation_id import CorrelationId
+from client_connection.application.mappers.inbound.http_request_mapper import with_correlation_id
 from client_connection.infrastructure.inbound.http.envelope import Envelope
 from client_connection.application.mappers.outbound.message_answer import MessageAnswer
 
@@ -43,12 +43,12 @@ def _openapi_responses(action: str, outcome: str, message, example_data: dict) -
 # Path: composition_root/inbound_adapters.py
 # Used for: POST /session/start, /session/message and /session/end.
 class SessionRoutes:
-    """POST /session/start, /session/message and /session/end. Only translates between HTTP and the SessionInboundPort."""
+    """POST /session/start, /session/message and /session/end. Only translates between HTTP and the SessionRuntimePort."""
 
     app: FastAPI
-    session_port: SessionInboundPort
+    session_port: SessionRuntimePort
 
-    def __init__(self, app: FastAPI, session_port: SessionInboundPort) -> None:
+    def __init__(self, app: FastAPI, session_port: SessionRuntimePort) -> None:
         self.app = app
         self.session_port = session_port
         self.register()
@@ -78,7 +78,7 @@ class SessionRoutes:
             return await self._handle(
                 "start_session",
                 self.session_port.start_session,
-                CorrelationId.of(Request),
+                with_correlation_id(Request),
                 to_data=start_answer,
             )
 
@@ -105,7 +105,7 @@ class SessionRoutes:
             return await self._handle(
                 "end_session",
                 self.session_port.end_session,
-                CorrelationId.of(Request),
+                with_correlation_id(Request),
                 to_data=end_answer,
             )
 
@@ -129,7 +129,7 @@ class SessionRoutes:
             return await self._handle(
                 "message_received",
                 self.session_port.message_received,
-                CorrelationId.of(Request),
+                with_correlation_id(Request),
                 to_data=MessageAnswer.data_of,
                 in_thread=True,
                 error_when_not_successful=True,

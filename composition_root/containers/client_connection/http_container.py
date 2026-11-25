@@ -3,9 +3,9 @@ from typing import Callable, Optional
 from fastapi import FastAPI
 
 from composition_root.dependencies.client_connection.routes_dependencies import new_app
-from session_runtime.application.ports.inbound.session_port import SessionInboundPort
+from client_connection.application.ports.outbound.session_runtime_port import SessionRuntimePort
 
 
-def http_app(session_port: SessionInboundPort, availability_check: Optional[Callable[[], object]] = None) -> FastAPI:
+def http_app(session_port: SessionRuntimePort, availability_check: Optional[Callable[[], object]] = None) -> FastAPI:
     """The HTTP side of the service: the FastAPI application with its routes (`/session/*`, `/health`, `/available`) and the tracing middleware."""
     return new_app(session_port, availability_check)

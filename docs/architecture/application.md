@@ -270,7 +270,12 @@ session_runtime/application/
         tool_scopes.py                       The tools a step of a flow may use for one profile (PR-005 section 5, T-05.13): those that EVERY level that is set allows.
 client_connection/application/
     mappers/
+        inbound/
+            http_request_mapper.py           What the client adds to the request of a route before the runtime sees it: the correlation id that follows a request across the services.
         outbound/
             message_answer.py                The `data` of the answer of /session/message: the reply, the movements to run (the ones asked for, or the gesture of the reply) and which flow answ...
+    ports/
+        outbound/
+            session_runtime_port.py          What the client (HTTP) asks of the session runtime: the three operations of a session and whether the service can attempt a message.
 ```
 <!-- layers:end application -->

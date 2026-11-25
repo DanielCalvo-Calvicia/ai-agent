@@ -4,7 +4,7 @@ import anyio.to_thread
 from fastapi import FastAPI
 from shared_logging import get_logger
 
-from session_runtime.application.ports.inbound.session_port import SessionInboundPort
+from client_connection.application.ports.outbound.session_runtime_port import SessionRuntimePort
 from contracts.api.microservices.common.availability import AvailabilityResponse
 from contracts.api.microservices.common.health_check import HealthCheckResponse
 from client_connection.infrastructure.inbound.http.envelope import Envelope
@@ -19,10 +19,10 @@ class HealthRoutes:
     """GET /health and GET /available. Neither calls a model."""
 
     app: FastAPI
-    session_port: SessionInboundPort
+    session_port: SessionRuntimePort
     availability_check: Optional[Callable[[], object]]
 
-    def __init__(self, app: FastAPI, session_port: SessionInboundPort, availability_check: Optional[Callable[[], object]] = None) -> None:
+    def __init__(self, app: FastAPI, session_port: SessionRuntimePort, availability_check: Optional[Callable[[], object]] = None) -> None:
         """`availability_check` is optional and blocking: it runs (in a worker thread) on every /available call, only to log."""
         self.app = app
         self.session_port = session_port

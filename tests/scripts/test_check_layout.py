@@ -58,7 +58,7 @@ def test_the_report_names_the_hard_imports_and_the_imports_to_rewire(plan):
     text = "\n".join(lines)
     assert "files that move (without __init__.py): 339" in text
     assert "hard imports: 0" in text
-    assert "imports to rewire through a door: 2 in 2 files" in text
+    assert "imports to rewire through a door: 0 in 0 files" in text
     assert "files no rule covers: 0" in text
     assert "files that would share a place: 0" in text
 

@@ -234,7 +234,7 @@ Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree 
 | 149 | [T-12.16](T-12_three-module-layout/T-12.16_runtime-outbound-model.md) | Runtime: the model port | code | Done | ModelPort, DTOs, mappers and ModelLinkAdapter; rewire imports 58 to 42 | T-12.15 | 2026-11-25 |
 | 150 | [T-12.17](T-12_three-module-layout/T-12.17_runtime-outbound-tools-and-usage.md) | Runtime: the tools and usage ports | code | Done | ToolsPort, UsagePort and their adapters; six classes moved to the runtime; rewire imports 42 to 2 | T-12.16 | 2026-11-25 |
 | 151 | [T-12.18](T-12_three-module-layout/T-12.18_selector-and-snapshot.md) | The selector reads the current snapshot | code | Done | a message pins the current snapshot, a question keeps its own; profile added or removed at runtime served by the next message | T-12.17 | 2026-11-25 |
-| 152 | [T-12.19](T-12_three-module-layout/T-12.19_client-link.md) | The link client to runtime | code | Todo | planned | T-12.18 | 2026-11-24 |
+| 152 | [T-12.19](T-12_three-module-layout/T-12.19_client-link.md) | The link client to runtime | code | Done | SessionRuntimePort, SessionRuntimeAdapter and SessionLinkAdapter; rewire list empty; HTTP contract unchanged | T-12.18 | 2026-11-25 |
 | 153 | [T-12.20](T-12_three-module-layout/T-12.20_definitions-and-admin.md) | Definitions that change while running, and the admin door | code | Todo | planned | T-12.19 | 2026-11-24 |
 | 154 | [T-12.21](T-12_three-module-layout/T-12.21_tests-and-golden.md) | Tests tree and golden file | test | Todo | planned | T-12.20 | 2026-11-24 |
 | 155 | [T-12.22](T-12_three-module-layout/T-12.22_scripts-and-usage-comments.md) | Scripts and the usage comments | code | Todo | planned | T-12.21 | 2026-11-24 |

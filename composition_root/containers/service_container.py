@@ -5,10 +5,12 @@ from shared_logging import init_logging
 
 from composition_root.config.project_paths import ProjectPaths
 from composition_root.containers.client_connection.http_container import http_app
+from composition_root.containers.client_connection.session_runtime_link_container import session_runtime_port
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.configuration_container import assemble_configuration, config_watcher, configuration_service
 from composition_root.containers.engine.platform_container import PlatformContainer
 from composition_root.containers.engine.session_runtime_link_container import session_runtime_link
+from composition_root.containers.session_runtime.client_link_container import client_link
 from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.session_runtime.services_container import session_service
 from composition_root.startup.startup_report import StartupReport
@@ -70,7 +72,10 @@ def create_app(
         mcp,
         configuration,
     )
-    app = http_app(service, mcp.availability_check)
+    app = http_app(
+        session_runtime_port(client_link(service)),
+        mcp.availability_check,
+    )
     app.state.configuration_service = configuration
     app.state.session_runtime_link = link
     watcher = config_watcher(platform, configuration)

@@ -5,7 +5,7 @@ from shared_logging import TracingMiddleware
 
 from client_connection.infrastructure.inbound.http.health_routes import HealthRoutes
 from client_connection.infrastructure.inbound.http.session_routes import SessionRoutes
-from session_runtime.application.ports.inbound.session_port import SessionInboundPort
+from client_connection.application.ports.outbound.session_runtime_port import SessionRuntimePort
 
 DESCRIPTION = (
     "Hexagonal-architecture AI Agent service.\n\n"
@@ -16,7 +16,7 @@ DESCRIPTION = (
 )
 
 
-def new_app(session_port: SessionInboundPort, availability_check: Optional[Callable[[], object]] = None) -> FastAPI:
+def new_app(session_port: SessionRuntimePort, availability_check: Optional[Callable[[], object]] = None) -> FastAPI:
     """The HTTP side: the FastAPI application with its routes and the tracing middleware."""
     app = FastAPI(
         title="AI Agent API",
