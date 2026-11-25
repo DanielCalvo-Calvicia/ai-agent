@@ -8,6 +8,7 @@ from composition_root.containers.client_connection.http_container import http_ap
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.configuration_container import assemble_configuration, config_watcher, configuration_service
 from composition_root.containers.engine.platform_container import PlatformContainer
+from composition_root.containers.engine.session_runtime_link_container import session_runtime_link
 from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.session_runtime.services_container import session_service
 from composition_root.startup.startup_report import StartupReport
@@ -55,6 +56,12 @@ def create_app(
 
     activity = ContextToolActivity()
     mcp = capabilities.mcp(assembly.mcp_servers, activity, platform)
+    link = session_runtime_link(
+        platform,
+        capabilities,
+        mcp,
+        configuration,
+    )
     service = session_service(
         platform,
         capabilities,
@@ -64,6 +71,7 @@ def create_app(
     )
     app = http_app(service, mcp.availability_check)
     app.state.configuration_service = configuration
+    app.state.session_runtime_link = link
     watcher = config_watcher(platform, configuration)
     if watcher is not None:
         app.add_event_handler("startup", watcher.start)

@@ -20,6 +20,16 @@ APPLICATION = PROJECT_ROOT / "application"
 
 
 LOGICAL_APPLICATION_RENAMES = (
+    ("services/platform/", "gateways/settings/"),
+    # it uses a mapper, which no unit of the gateways may (T-12.21 replaces this guard)
+    ("services/tools/tools_service.py", "engine/assembly/tools_service.py"),
+    ("dtos/inbound/configuration/", "dtos/inbound/"),
+    ("dtos/inbound/model_call/", "dtos/inbound/"),
+    ("dtos/inbound/tools/", "dtos/inbound/"),
+    ("mappers/inbound/configuration/", "mappers/inbound/helpers/"),
+    ("mappers/inbound/model_call/", "mappers/inbound/helpers/"),
+    ("mappers/inbound/tools/", "mappers/inbound/helpers/"),
+    ("mappers/outbound/tools/", "mappers/inbound/helpers/"),
     ("services/", "gateways/"),
     ("assembly/", "engine/assembly/"),
     ("runtime/model/", "gateways/model/"),
@@ -86,7 +96,13 @@ NEW_MODULES_IN_THE_OLD_LAYOUT = {
     "engine.application.catalog.configuration_service": "application.engine.assembly.configuration_service",
     "engine.application.catalog.reload_outcome": "application.engine.assembly.reload_outcome",
     "engine.application.catalog.reload_status": "application.engine.assembly.reload_status",
-}   # T-12.12 and T-12.13: modules that were never in `application/`, with the name the T-11 layout would give them (T-12.21 replaces these guards)
+    "engine.application.services.tools.tools_service": "application.engine.assembly.tools_service",
+    "engine.application.services.platform.platform_service": "application.gateways.settings.platform_service",
+    "engine.application.mappers.inbound.configuration.configuration_mappers": "application.mappers.inbound.helpers.configuration_mappers",
+    "engine.application.mappers.inbound.model_call.model_call_mappers": "application.mappers.inbound.helpers.model_call_mappers",
+    "engine.application.mappers.inbound.tools.tool_mappers": "application.mappers.inbound.helpers.tool_mappers",
+    "engine.application.mappers.outbound.tools.tool_answer_mapper": "application.mappers.inbound.helpers.tool_answer_mapper",
+}   # T-12.12 to T-12.14: modules that were never in `application/`, with the name the T-11 layout would give them (T-12.21 replaces these guards)
 
 
 INFRASTRUCTURE_MODULES = (
@@ -170,6 +186,23 @@ def real_tree() -> DomainTree:
                 "/",
                 ".",
             )
+    for module_root in APPLICATION_MODULES:
+        top = PROJECT_ROOT / module_root
+        if not top.is_dir():
+            continue
+        for path in sorted(top.rglob("*.py")):
+            relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            if relative_path in new_to_old or path.name == "__init__.py":
+                continue
+            logical = _logical_application_path(relative_path, new_to_old)
+            if logical is not None:
+                names[relative_path[: -len(".py")].replace(
+                    "/",
+                    ".",
+                )] = "application." + logical[: -len(".py")].replace(
+                    "/",
+                    ".",
+                )
     files: Dict[str, str] = {}
     for key, text in DomainTree.load(APPLICATION).files.items():
         files[key] = _old_names_back(text, names)
@@ -273,7 +306,7 @@ ALLOWED_IMPORTS: Dict[str, Set[str]] = {
         "ports",
         "dtos",
     },
-    "engine/assembly": {"engine/steps", "gateways/files", "ports", "dtos"},
+    "engine/assembly": {"engine/steps", "gateways/files", "mappers", "ports", "dtos"},
     "engine/profile": {
         "engine/flow",
         "engine/steps",
@@ -401,6 +434,13 @@ PURITY_EXCEPTIONS = {
         "random",
     ),                       # to name the type `random.Random`
     ("ports/outbound/clock_port.py", "datetime"),                      # to name the type `datetime`
+    ("ports/inbound/platform_port.py", "random"),
+    ("ports/inbound/platform_port.py", "datetime"),
+    (
+        "gateways/settings/platform_service.py",
+        "random",
+    ),             # the platform door names the types of the clock and of the random port
+    ("gateways/settings/platform_service.py", "datetime"),
     (
         "dtos/inbound/base_request_dto.py",
         "datetime",

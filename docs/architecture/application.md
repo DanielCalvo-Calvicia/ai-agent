@@ -71,18 +71,44 @@ engine/application/
         reload_outcome.py                    What a reload came to: its status, the version that is current after it, what changed (when it swapped), why it was refused (the names of the files...
         reload_status.py                     How a reload ended: `SWAPPED` (a new snapshot is current), `UNCHANGED` (the files gave the same agent: nothing swapped) or `REFUSED` (the files can...
     dtos/
+        inbound/
+            configuration/
+                configuration_description_dto.py  What the engine says about its current configuration: the version, the fingerprint of the files it was read from and the names of what can run, plu...
+                reload_result_dto.py         How a reload came out: `status` is `swapped`, `unchanged` or `refused`, `version` the one that is current after it, `reason` why it was refused (na...
+            model_call/
+                model_call_request_dto.py    ONE call to ONE named model, as plain data: the id of the model, the message and the system prompt, the name and schema of the format of the answer...
+                model_call_response_dto.py   What one call gave back, with no meaning given to it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call.
+                model_call_tool_dto.py       A tool the model is told about in a call: its name, what it does and the JSON schema of its parameters.
+            tools/
+                tool_answer_dto.py           What a tool call gave back: its text and whether it is an error.
+                tool_call_request_dto.py     ONE tool call: the tool, its arguments and the scope it may be called in (`allowed_servers`: the servers it may use, empty = no limit; `allowed_too...
+                tool_definition_dto.py       A tool a server offers: its name, what it does, the JSON schema of its parameters and whether the server marks it read-only.
         outbound/
             config.py                        What an adapter that reads the configuration exchanges with the application.
             llm.py                           What an LLM adapter exchanges with the application.
             tools.py                         What an MCP adapter exchanges with the application.
             usage.py                         What a usage reporter receives from the application.
     mappers/
+        inbound/
+            configuration/
+                configuration_mappers.py     What the configuration door says, from the objects of the engine: the description of a snapshot and the result of a reload, as plain data.
+            model_call/
+                model_call_mappers.py        The model door: a call as plain data becomes the request of the engine, and what came back becomes plain data again.
+            tools/
+                tool_mappers.py              The tools door: a call as plain data becomes a scope and a name, and the answers become plain data again.
         outbound/
             model/
                 provider_answer_mapper.py    The generic response of what a provider answered.
+            tools/
+                tool_answer_mapper.py        The answer of a tool from what an MCP server returned: the text of its content items, as a `ToolAnswer`.
     ports/
         inbound/
+            configuration_port.py            What the engine offers about its configuration to whoever calls it (the runtime): what is current, and a reload.
+            model_call_port.py               What the engine offers to call a model: ONE call to ONE named model.
+            platform_port.py                 What the engine offers of the platform it runs on: the clock, the ids, the random generator, the settings and the files that ship with the project.
             tool_activity_port.py            What the MCP adapter tells the step that is running while a tool is called, and what it asks it: the calls made, a failure that asking again cannot...
+            tools_port.py                    What the engine offers about tools: which tools a server offers and a call of one inside a scope.
+            usage_port.py                    What the engine offers to record usage: one LLM call and one tool call of a message.
         outbound/
             clock_port.py                    Time, and the wait.
             config_source_port.py            What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts.
@@ -105,6 +131,8 @@ engine/application/
         model/
             model_call_failed.py             The error of ONE call to a model, with its kind (`FailureKind`).
             model_call_service.py            ONE call to ONE model (the one the request names).
+        platform/
+            platform_service.py              The platform door: the clock, the ids, the random generator, the settings and the project files, each one asked of its own port.
         settings/
             agent_settings.py                Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),...
         tools/
@@ -112,6 +140,7 @@ engine/application/
             scoped_tools.py                  The tools port a step sees: only the tools its scope allows.
             tool_servers.py                  The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
             tool_wait_limit.py
+            tools_service.py                 The tools door: lists the tools of a server and calls one inside the scope the request names.
             wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
         usage/
             usage_report.py                  Hands every call to the usage reporter, when there is one.

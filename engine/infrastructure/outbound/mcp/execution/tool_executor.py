@@ -9,7 +9,8 @@ from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.infrastructure.outbound.mcp.catalog.tool_catalog import MCPToolCatalog
-from engine.infrastructure.outbound.mcp.connection.call_result import RETRYABLE_KINDS, TOOL_ERROR_KINDS, content_as_text, error_kind, is_timeout
+from engine.application.mappers.outbound.tools.tool_answer_mapper import text_of_content, tool_answer_of
+from engine.infrastructure.outbound.mcp.connection.call_result import RETRYABLE_KINDS, TOOL_ERROR_KINDS, error_kind, is_timeout
 from engine.infrastructure.outbound.mcp.connection.client_manager import MCPClientManager
 from engine.infrastructure.outbound.mcp.connection.mcp_limits import McpLimits
 from engine.infrastructure.outbound.mcp.execution.masking import mask_personal_columns, masking_enabled
@@ -151,7 +152,7 @@ class MCPToolExecutor(McpToolsPort):
             # The text of a transport error can hold the address of the server: keep it out of the answer.
             return ToolAnswer.failure("MCP transport error: the server could not be reached or the connection broke."), "transport", ToolOutcome.TRANSPORT.value
 
-        text = "\n".join(content_as_text(content_item) for content_item in tool_result.content)
+        text = text_of_content(tool_result.content)
         if tool_result.isError:
             kind = error_kind(text)
             retry_reason = None
@@ -160,13 +161,13 @@ class MCPToolExecutor(McpToolsPort):
             error_outcome = ToolOutcome.INTERNAL.value
             if kind in TOOL_ERROR_KINDS:
                 error_outcome = kind
-            return ToolAnswer.failure(text), retry_reason, error_outcome
+            return tool_answer_of(text, True), retry_reason, error_outcome
 
         # Personal columns (customer name, e-mail, phone, address...) are hidden before any model sees the answer (masking.py).
         answer_text = text
         if masking_enabled(self._settings):
             answer_text = mask_personal_columns(text)
-        return ToolAnswer.success(answer_text), None, ToolOutcome.OK.value
+        return tool_answer_of(answer_text, False), None, ToolOutcome.OK.value
 
     # -- the follow-up of a job ------------------------------------------------------------------------------------------
 

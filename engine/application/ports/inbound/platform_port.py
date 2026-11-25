@@ -1,0 +1,57 @@
+import random
+from abc import ABC, abstractmethod
+from datetime import datetime
+from typing import Any, Optional
+
+
+class PlatformPort(ABC):
+    """What the engine offers of the platform it runs on: the clock, the ids, the random generator, the settings and the files that ship with the project. The runtime asks for
+    them here and never reads the system itself."""
+
+    @abstractmethod
+    def now(self) -> datetime:
+        raise NotImplementedError
+
+    @abstractmethod
+    def monotonic(self) -> float:
+        raise NotImplementedError
+
+    @abstractmethod
+    def time_ns(self) -> int:
+        raise NotImplementedError
+
+    @abstractmethod
+    def sleep(self, seconds: float) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def new_session_id(self) -> str:
+        raise NotImplementedError
+
+    @abstractmethod
+    def new_pause_id(self) -> str:
+        raise NotImplementedError
+
+    @abstractmethod
+    def new_trace_id(self) -> str:
+        raise NotImplementedError
+
+    @abstractmethod
+    def new_request_id(self) -> str:
+        raise NotImplementedError
+
+    @abstractmethod
+    def random_generator(self, seed: Optional[int] = None) -> random.Random:
+        raise NotImplementedError
+
+    @abstractmethod
+    def setting(self, name: str) -> Optional[str]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def read_text(self, relative_path: str) -> str:
+        raise NotImplementedError
+
+    @abstractmethod
+    def read_json(self, relative_path: str) -> Any:
+        raise NotImplementedError

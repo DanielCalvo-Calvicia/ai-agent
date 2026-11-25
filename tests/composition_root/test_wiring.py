@@ -84,7 +84,15 @@ def test_the_two_inbound_ports_are_served_by_the_service_and_the_context_activit
     for package in (inbound_ports, engine_inbound_ports):
         for port in _ports(package):
             port_names.add(port.__name__)
-    assert port_names == {"SessionInboundPort", "ToolActivityPort"}
+    assert port_names == {
+        "SessionInboundPort",
+        "ToolActivityPort",
+        "ConfigurationPort",
+        "ModelCallPort",
+        "ToolsPort",
+        "UsagePort",
+        "PlatformPort",
+    }
 
 
 def test_the_real_adapters_are_the_ones_the_service_runs_with():

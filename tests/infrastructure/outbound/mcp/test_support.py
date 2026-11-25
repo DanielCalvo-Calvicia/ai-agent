@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from engine.application.dtos.outbound.tools import McpServer
+from engine.application.mappers.outbound.tools.tool_answer_mapper import content_as_text
 from engine.infrastructure.outbound.mcp.connection import call_result
 from engine.infrastructure.outbound.mcp.connection.mcp_limits import CALL_TIMEOUT_VARIABLE, DEFAULT_CALL_TIMEOUT_SECONDS, FAILED_LISTING_TTL_SECONDS, LIST_TIMEOUT_SECONDS, McpLimits
 from engine.infrastructure.outbound.mcp.execution.masking import HIDDEN, mask_personal_columns, masking_enabled
@@ -137,11 +138,11 @@ def test_an_error_is_told_by_its_class_names_never_by_its_text():
 def test_the_text_of_a_content_item_is_its_text_or_its_str():
     from types import SimpleNamespace
     from mcp.types import TextContent
-    assert call_result.content_as_text(TextContent(
+    assert content_as_text(TextContent(
         type="text",
         text="hello",
-    )) == "hello" and call_result.content_as_text(5) == "5"
-    assert call_result.content_as_text(SimpleNamespace(other=1)).startswith("namespace")
+    )) == "hello" and content_as_text(5) == "5"
+    assert content_as_text(SimpleNamespace(other=1)).startswith("namespace")
 
 
 # ---- the limits -----------------------------------------------------------------------------------------------------------------------------------------

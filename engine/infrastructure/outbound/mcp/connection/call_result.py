@@ -41,9 +41,3 @@ def error_types(error: BaseException) -> str:
         return ",".join(sorted({error_types(inner) for inner in error.exceptions}))
     return type(error).__name__
 
-
-def content_as_text(content_item: Any) -> str:
-    """The text of one content item of a tool result (`str()` of an item that is not text)."""
-    if hasattr(content_item, 'text') and 'text' in content_item.__dict__:
-        return content_item.text
-    return str(content_item)
