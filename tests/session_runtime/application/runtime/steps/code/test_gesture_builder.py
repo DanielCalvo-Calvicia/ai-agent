@@ -11,8 +11,8 @@ from session_runtime.domain.base_objects.session_objects.movement import Movemen
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import Intensity
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
-from tests.application.fakes import FakeSettings
-from tests.application.engine.steps.code.helpers import Parts
+from tests.support.fakes import FakeSettings
+from tests.support.code_steps import Parts
 
 
 def _state(emotion=Emotion.JOY, intensity=3, seconds=4.0, improvised=()):

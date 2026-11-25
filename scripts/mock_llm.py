@@ -44,7 +44,7 @@ ANSWERS = {
 # cost.
 class MockLLM(LLMOutboundPort):
     """A model that answers every step of every profile with a fixed, valid answer, so `scripts/run_profile.py --mock` runs a profile with no keys and no cost. It is not a
-    test double of the test suite (those are in `tests/application/fakes/`): it answers by the format asked for and never fails."""
+    test double of the test suite (those are in `tests/support/fakes/`): it answers by the format asked for and never fails."""
 
     def is_available(self) -> bool:
         return True

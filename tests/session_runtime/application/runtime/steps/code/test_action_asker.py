@@ -3,8 +3,8 @@ import json
 
 from session_runtime.application.runtime.steps.code.action_asker import ActionAsker
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from tests.application.fakes import ScriptedLLM
-from tests.application.engine.steps.code.helpers import STEPS, Parts, action, answer_for, nothing_answer, tool_action
+from tests.support.fakes import ScriptedLLM
+from tests.support.code_steps import STEPS, Parts, action, answer_for, nothing_answer, tool_action
 
 
 def _ask(llm, planned_action=None, extra=None, step="cognitive_worker", tools=(), port=None):

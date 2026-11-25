@@ -13,9 +13,9 @@ from composition_root.containers.engine.platform_container import PlatformContai
 from composition_root.containers.service_container import create_app
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from engine.infrastructure.outbound.config.file_resources import FileResources
-from tests.application.engine.assembly.helpers import ROOT
-from tests.application.engine.flow.helpers import TRIAGE, ok
-from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, ScriptedLLM
+from tests.support.assembly import ROOT
+from tests.support.flow import TRIAGE, ok
+from tests.support.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, ScriptedLLM
 
 TOKEN = "an-admin-token-for-the-tests"
 PROFILE_TOKEN = "a-profile-token"

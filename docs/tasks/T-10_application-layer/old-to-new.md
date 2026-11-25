@@ -1,6 +1,6 @@
 # Old to new, as built (T-10.19)
 
-The two tables of [application-layout.md](application-layout.md) were the PLAN of 2026-11-18; some places were built under another name. This is the table of what exists, one row for each of the 66 files of `old/application` and the 67 of `old/tests`; `python tests/application/golden/old_map.py` checks that every file of `old/` has a row and that every path named here exists. A path that starts with `domain/` is in the new domain (epic T-09); one without a prefix is under `application/`.
+The two tables of [application-layout.md](application-layout.md) were the PLAN of 2026-11-18; some places were built under another name. This is the table of what exists, one row for each of the 66 files of `old/application` and the 67 of `old/tests`; `python tests/session_runtime/golden/old_map.py` checks that every file of `old/` has a row and that every path named here exists. A path that starts with `domain/` is in the new domain (epic T-09); one without a prefix is under `application/`.
 
 ## `old/application` (66 files)
 
@@ -77,65 +77,65 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 
 | Old file | New place |
 |---|---|
-| `test_agent_behavior.py` | `tests/application/engine/session/test_conversation_memory.py`, `tests/application/engine/llm/`, `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py`, `test_threads.py`, `tests/infrastructure/outbound/llm/` |
+| `test_agent_behavior.py` | `tests/session_runtime/application/runtime/session/test_conversation_memory.py`, `tests/engine/infrastructure/outbound/system/`, `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py`, `test_threads.py`, `tests/engine/infrastructure/outbound/llm/` |
 | `test_anthropic_schema.py` | `tests/engine/infrastructure/outbound/llm/shared/schemas/test_anthropic_schema.py` |
-| `test_assemble.py` | `tests/application/engine/assembly/`; `tests/scripts/test_check_agent.py` |
+| `test_assemble.py` | `tests/engine/domain/base_objects/mcp/`; `tests/scripts/test_check_agent.py` |
 | `test_budget_table.py` | `tests/scripts/test_budget_table.py` |
-| `test_clean_architecture.py` | `tests/architecture/test_clean_architecture.py`, `tests/application/test_layers.py` |
-| `test_config_source.py` | `tests/engine/infrastructure/outbound/config/test_file_config_source.py`, `tests/application/engine/assembly/` |
+| `test_clean_architecture.py` | `tests/architecture/test_clean_architecture.py`, `tests/architecture/application_guard/test_layers.py` |
+| `test_config_source.py` | `tests/engine/infrastructure/outbound/config/test_file_config_source.py`, `tests/engine/domain/base_objects/mcp/` |
 | `test_cost_estimate.py` | `tests/scripts/test_cost_estimate.py` |
-| `test_direct_call.py` | `tests/engine/application/services/tools/`, `tests/domain/mcp/` |
+| `test_direct_call.py` | `tests/engine/application/services/tools/`, `tests/engine/domain/base_objects/mcp/` |
 | `test_duration_ms.py` | `tests/session_runtime/application/runtime/metrics/`, `tests/scripts/test_model_table_helpers.py` |
-| `test_expression.py` | `tests/application/engine/steps/`, `tests/application/engine/profile/test_every_profile.py`, `tests/application/engine/steps/test_prompt_rules.py` |
-| `test_failures.py` | `tests/application/engine/llm/`, `tests/session_runtime/application/runtime/session/test_message_service.py`, `tests/domain/operations/` |
-| `test_fallback.py` | `tests/application/engine/llm/`, `tests/application/test_data_contracts.py` |
-| `test_fast_flow.py` | `tests/application/engine/profile/test_every_profile.py`, `test_fast_pause.py`, `tests/application/engine/steps/code/` |
-| `test_fast_module_is_generic.py` | `tests/application/engine/steps/code/` |
-| `test_fast_triage_profile.py` | `tests/application/engine/profile/test_fast_pause.py`, `test_every_profile.py` |
-| `test_flow_golden.py` | `tests/application/golden/test_flow_golden.py`, `test_golden_against_old.py` |
-| `test_flow_objects.py` | `tests/application/engine/flow/`, `tests/domain/flow/` (the debug tool it tested is not ported) |
+| `test_expression.py` | `tests/session_runtime/application/runtime/steps/`, `tests/session_runtime/application/runtime/profile/test_every_profile.py`, `tests/session_runtime/application/runtime/steps/test_prompt_rules.py` |
+| `test_failures.py` | `tests/engine/infrastructure/outbound/system/`, `tests/session_runtime/application/runtime/session/test_message_service.py`, `tests/session_runtime/domain/operations/flow/` |
+| `test_fallback.py` | `tests/engine/infrastructure/outbound/system/`, `tests/session_runtime/application/test_data_contracts.py` |
+| `test_fast_flow.py` | `tests/session_runtime/application/runtime/profile/test_every_profile.py`, `test_fast_pause.py`, `tests/session_runtime/application/runtime/steps/code/` |
+| `test_fast_module_is_generic.py` | `tests/session_runtime/application/runtime/steps/code/` |
+| `test_fast_triage_profile.py` | `tests/session_runtime/application/runtime/profile/test_fast_pause.py`, `test_every_profile.py` |
+| `test_flow_golden.py` | `tests/session_runtime/golden/test_flow_golden.py`, `test_golden_against_old.py` |
+| `test_flow_objects.py` | `tests/engine/infrastructure/outbound/mcp/`, `tests/session_runtime/domain/base_objects/session_objects/flow_run/` (the debug tool it tested is not ported) |
 | `test_flows.py` | `tests/engine/domain/base_objects/flow/test_flow.py` |
 | `test_history.py` | `tests/session_runtime/domain/base_objects/session_objects/session/` |
 | `test_http_addr.py` | `tests/client_connection/infrastructure/inbound/http/test_http_address.py` |
 | `test_llm_layout.py` | `tests/architecture/test_clean_architecture.py` |
-| `test_mcp_availability.py` | `tests/infrastructure/outbound/mcp/test_catalog.py` |
-| `test_mcp_call_cap.py` | `tests/application/gateways/settings/`, `tests/application/engine/steps/code/` |
-| `test_mcp_config.py` | `tests/engine/infrastructure/outbound/config/test_file_config_source.py`, `tests/infrastructure/outbound/mcp/test_support.py` |
-| `test_mcp_dynamics_flow.py` | `tests/application/engine/profile/test_every_profile.py`, `test_tool_answer_is_data.py`, `tests/application/engine/steps/test_prompt_wording.py`, `tests/infrastructure/outbound/mcp/test_dynamics_contract.py` |
-| `test_mcp_job_follow_up.py` | `tests/infrastructure/outbound/mcp/test_job_follow_up.py` |
-| `test_mcp_job_protocol.py` | `tests/infrastructure/outbound/mcp/test_job_protocol.py` |
-| `test_mcp_job_protocols.py` | `tests/infrastructure/outbound/mcp/test_job_protocols.py` |
-| `test_mcp_masking.py` | `tests/infrastructure/outbound/mcp/test_support.py` |
-| `test_mcp_server_and_results.py` | `tests/infrastructure/outbound/mcp/test_support.py` |
-| `test_mcp_sse_integration.py` | `tests/infrastructure/outbound/mcp/test_manager_and_servers.py` |
-| `test_mcp_step_retry.py` | `tests/application/engine/steps/code/`, `tests/engine/application/services/tools/` |
-| `test_mcp_streamable_http_integration.py` | `tests/infrastructure/outbound/mcp/test_manager_and_servers.py`, `test_executor.py` |
-| `test_metrics_and_hash.py` | `tests/session_runtime/application/runtime/metrics/`, `tests/application/engine/assembly/`, `tests/infrastructure/outbound/usage/` |
-| `test_model_config.py` | `tests/application/test_data_contracts.py`, `tests/application/engine/llm/`, `tests/scripts/test_model_table_helpers.py` |
-| `test_motion_flow.py` | `tests/session_runtime/application/runtime/steps/code/test_motion_validator.py`, `tests/application/engine/profile/test_every_profile.py` |
-| `test_orchestration_layout.py` | `tests/application/test_layers.py`, `test_shape.py`, `test_purity.py` |
-| `test_parallel_actions.py` | `tests/application/engine/steps/code/`, `tests/infrastructure/outbound/usage/test_langfuse_metadata.py` |
-| `test_phase_structure.py` | `tests/domain/step/`, `tests/application/engine/steps/code/` |
-| `test_plug_and_play.py` | `tests/application/engine/profile/test_plug_and_play.py` |
-| `test_profile_api.py` | `tests/application/engine/session/`, `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py` |
-| `test_profile_own_steps.py` | `tests/application/engine/profile/test_every_profile.py`, `test_fast_pause.py` |
+| `test_mcp_availability.py` | `tests/engine/infrastructure/outbound/mcp/test_catalog.py` |
+| `test_mcp_call_cap.py` | `tests/engine/application/services/settings/`, `tests/session_runtime/application/runtime/steps/code/` |
+| `test_mcp_config.py` | `tests/engine/infrastructure/outbound/config/test_file_config_source.py`, `tests/engine/infrastructure/outbound/mcp/test_support.py` |
+| `test_mcp_dynamics_flow.py` | `tests/session_runtime/application/runtime/profile/test_every_profile.py`, `test_tool_answer_is_data.py`, `tests/session_runtime/application/runtime/steps/test_prompt_wording.py`, `tests/engine/infrastructure/outbound/mcp/test_dynamics_contract.py` |
+| `test_mcp_job_follow_up.py` | `tests/engine/infrastructure/outbound/mcp/test_job_follow_up.py` |
+| `test_mcp_job_protocol.py` | `tests/engine/infrastructure/outbound/mcp/test_job_protocol.py` |
+| `test_mcp_job_protocols.py` | `tests/engine/infrastructure/outbound/mcp/test_job_protocols.py` |
+| `test_mcp_masking.py` | `tests/engine/infrastructure/outbound/mcp/test_support.py` |
+| `test_mcp_server_and_results.py` | `tests/engine/infrastructure/outbound/mcp/test_support.py` |
+| `test_mcp_sse_integration.py` | `tests/engine/infrastructure/outbound/mcp/test_manager_and_servers.py` |
+| `test_mcp_step_retry.py` | `tests/session_runtime/application/runtime/steps/code/`, `tests/engine/application/services/tools/` |
+| `test_mcp_streamable_http_integration.py` | `tests/engine/infrastructure/outbound/mcp/test_manager_and_servers.py`, `test_executor.py` |
+| `test_metrics_and_hash.py` | `tests/session_runtime/application/runtime/metrics/`, `tests/engine/domain/base_objects/mcp/`, `tests/engine/infrastructure/outbound/usage/` |
+| `test_model_config.py` | `tests/session_runtime/application/test_data_contracts.py`, `tests/engine/infrastructure/outbound/system/`, `tests/scripts/test_model_table_helpers.py` |
+| `test_motion_flow.py` | `tests/session_runtime/application/runtime/steps/code/test_motion_validator.py`, `tests/session_runtime/application/runtime/profile/test_every_profile.py` |
+| `test_orchestration_layout.py` | `tests/architecture/application_guard/test_layers.py`, `test_shape.py`, `test_purity.py` |
+| `test_parallel_actions.py` | `tests/session_runtime/application/runtime/steps/code/`, `tests/engine/infrastructure/outbound/usage/test_langfuse_metadata.py` |
+| `test_phase_structure.py` | `tests/engine/domain/base_objects/step/`, `tests/session_runtime/application/runtime/steps/code/` |
+| `test_plug_and_play.py` | `tests/session_runtime/application/runtime/profile/test_plug_and_play.py` |
+| `test_profile_api.py` | `tests/session_runtime/application/runtime/session/`, `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py` |
+| `test_profile_own_steps.py` | `tests/session_runtime/application/runtime/profile/test_every_profile.py`, `test_fast_pause.py` |
 | `test_profile_tools.py` | `tests/scripts/test_profile_tables.py`, `tests/engine/application/services/tools/` |
-| `test_profiles.py` | `tests/application/engine/profile/test_every_profile.py`, `tests/domain/profile/` |
-| `test_profiles_mock.py` | `tests/application/engine/profile/test_every_profile.py` |
-| `test_prompt_overrides.py` | `tests/application/engine/steps/test_prompt_rules.py`, `tests/application/engine/llm/` |
-| `test_read_only_tools.py` | `tests/application/engine/steps/code/`, `tests/domain/mcp/` |
-| `test_resume.py` | `tests/application/engine/flow/`, `tests/application/engine/session/test_conversation_memory.py` |
-| `test_router.py` | `tests/application/golden/scenarios.py`, `tests/application/engine/steps/test_prompt_rules.py` (the router is gone) |
-| `test_schema_tree.py` | `tests/scripts/test_schema_tree.py`, `tests/application/test_data_contracts.py` |
+| `test_profiles.py` | `tests/session_runtime/application/runtime/profile/test_every_profile.py`, `tests/session_runtime/domain/base_objects/session_objects/profile_access/` |
+| `test_profiles_mock.py` | `tests/session_runtime/application/runtime/profile/test_every_profile.py` |
+| `test_prompt_overrides.py` | `tests/session_runtime/application/runtime/steps/test_prompt_rules.py`, `tests/engine/infrastructure/outbound/system/` |
+| `test_read_only_tools.py` | `tests/session_runtime/application/runtime/steps/code/`, `tests/engine/domain/base_objects/mcp/` |
+| `test_resume.py` | `tests/engine/infrastructure/outbound/mcp/`, `tests/session_runtime/application/runtime/session/test_conversation_memory.py` |
+| `test_router.py` | `tests/session_runtime/golden/scenarios.py`, `tests/session_runtime/application/runtime/steps/test_prompt_rules.py` (the router is gone) |
+| `test_schema_tree.py` | `tests/scripts/test_schema_tree.py`, `tests/session_runtime/application/test_data_contracts.py` |
 | `test_session_fastapi.py` | `tests/engine/infrastructure/outbound/llm/shared/providers/test_routes.py` |
-| `test_step_declarations.py` | `tests/domain/step/`, `tests/application/engine/profile/test_plug_and_play.py` |
-| `test_strip_markup.py` | `tests/domain/llm/response/` |
-| `test_tool_parameters_as_text.py` | `tests/engine/infrastructure/outbound/llm/shared/schemas/test_anthropic_schema.py`, `tests/domain/llm/response/` |
-| `test_tool_scoping.py` | `tests/engine/application/services/tools/`, `tests/infrastructure/outbound/mcp/test_executor.py` |
+| `test_step_declarations.py` | `tests/engine/domain/base_objects/step/`, `tests/session_runtime/application/runtime/profile/test_plug_and_play.py` |
+| `test_strip_markup.py` | `tests/session_runtime/domain/base_objects/default_response/` |
+| `test_tool_parameters_as_text.py` | `tests/engine/infrastructure/outbound/llm/shared/schemas/test_anthropic_schema.py`, `tests/session_runtime/domain/base_objects/default_response/` |
+| `test_tool_scoping.py` | `tests/engine/application/services/tools/`, `tests/engine/infrastructure/outbound/mcp/test_executor.py` |
 | `test_tracing.py` | `tests/composition_root/test_tracing.py` |
-| `test_units.py` | `tests/infrastructure/outbound/llm/test_provider_models.py`, `tests/application/test_data_contracts.py`, `tests/domain/` |
+| `test_units.py` | `tests/engine/infrastructure/outbound/llm/test_provider_models.py`, `tests/session_runtime/application/test_data_contracts.py`, `tests/architecture/domain_guard/` |
 | `test_usage_report.py` | `tests/engine/infrastructure/outbound/usage/test_langfuse.py`, `tests/session_runtime/application/runtime/metrics/` |
-| `brain_chain.py` | `tests/application/golden/scenarios.py` and `golden_run.py` (the client's chain) |
+| `brain_chain.py` | `tests/session_runtime/golden/scenarios.py` and `golden_run.py` (the client's chain) |
 | `budget_table.py` | `scripts/tables/budget_table.py` |
 | `conftest.py` | `tests/conftest.py` |
 | `cost_estimate.py` | `scripts/tables/cost_estimate.py` |

@@ -9,7 +9,7 @@ from engine.application.dtos.outbound.usage import CallDetails, RequestRecord
 from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 from engine.infrastructure.outbound.usage import langfuse
 from engine.infrastructure.outbound.usage.langfuse import LangfuseUsageReporter
-from tests.application.fakes import FakeSettings
+from tests.support.fakes import FakeSettings
 
 
 def _reporter():

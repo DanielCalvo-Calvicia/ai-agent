@@ -6,8 +6,8 @@ from engine.application.services.files.config_loader import ConfigLoader
 from engine.domain.operations.assembly.profile_hash_book import ProfileHashBook
 from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from tests.application.engine.assembly.helpers import real_items
-from tests.application.fakes import FakeConfigSource
+from tests.support.assembly import real_items
+from tests.support.fakes import FakeConfigSource
 
 
 def _book(change=None, overrides=None):

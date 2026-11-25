@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.scripts.helpers import script
 
 split_schemas = script("split_schemas")

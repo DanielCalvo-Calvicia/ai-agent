@@ -6,7 +6,7 @@ from engine.application.assembly.helpers.check_known_names import check_known_na
 from engine.domain.base_objects.step.step import Step
 from engine.domain.base_objects.step.value_objects.function_name import FunctionName
 from engine.domain.base_objects.step.value_objects.step_functions import StepFunctions
-from tests.application.engine.assembly.helpers import real_items
+from tests.support.assembly import real_items
 
 
 def _steps():

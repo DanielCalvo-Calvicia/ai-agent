@@ -8,7 +8,7 @@ from session_runtime.application.runtime.metrics.message_metrics import MessageM
 from engine.application.services.usage.usage_report import UsageReport
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
-from tests.application.fakes import FakeIds, RecordingUsageReporter
+from tests.support.fakes import FakeIds, RecordingUsageReporter
 
 PRICES = PriceList({"priced": ModelPrice(1.0, 2.0), "cheap": ModelPrice(0.5, 1.0)})
 

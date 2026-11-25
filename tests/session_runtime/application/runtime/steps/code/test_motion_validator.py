@@ -10,7 +10,7 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.motio
 from session_runtime.domain.base_objects.session_objects.movement import Movement
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
 from session_runtime.domain.operations.movement import refusal_texts
-from tests.application.engine.steps.code.helpers import Parts
+from tests.support.code_steps import Parts
 
 
 def _run(requested, movements, limits=None):

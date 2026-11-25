@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 from engine.application.services.clock.current_date_text import CurrentDateText
-from tests.application.fakes import FakeClock
+from tests.support.fakes import FakeClock
 
 
 def test_the_format_is_day_date_time_and_offset():

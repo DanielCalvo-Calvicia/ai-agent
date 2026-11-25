@@ -9,7 +9,7 @@ from engine.domain.base_objects.llm._shared.intent import Intent
 from engine.domain.base_objects.llm._shared.intent.value_objects.confidence import MAX_CONFIDENCE, MIN_CONFIDENCE, Confidence
 from engine.domain.base_objects.llm._shared.intent.value_objects.primary_intent import PrimaryIntent
 from engine.domain.base_objects.llm._shared.intent.value_objects.secondary_intents import SecondaryIntents
-from tests.domain.layout_rules import SCHEMA_FILE
+from tests.architecture.domain_guard.layout_rules import SCHEMA_FILE
 
 
 @pytest.fixture(scope="module")

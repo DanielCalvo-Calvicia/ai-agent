@@ -1,8 +1,8 @@
 """T-10.5: the wait before the next try (the sleep goes through the clock; the cases of `wait_before_retry` of the old `test_failures.py`)."""
 from session_runtime.application.runtime.model.retry_wait import RetryWait
 from engine.application.services.settings.agent_settings import AgentSettings
-from tests.application.fakes import FakeClock, FakeSettings
-from tests.application.engine.llm.helpers import HttpError, Timeout
+from tests.support.fakes import FakeClock, FakeSettings
+from tests.support.llm import HttpError, Timeout
 
 
 def _wait(base="1"):

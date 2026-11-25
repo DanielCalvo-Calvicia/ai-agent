@@ -23,9 +23,9 @@ from engine.infrastructure.outbound.ids.uuid_ids import UuidIds
 from engine.infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
 from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
 from engine.infrastructure.outbound.random.system_random import SystemRandom
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.composition_root.helpers import adapters, app_of, client
-from tests.application.fakes import FakeSettings
+from tests.support.fakes import FakeSettings
 
 
 def _ports(package):

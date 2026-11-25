@@ -4,7 +4,7 @@ import shutil
 
 import pytest
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.scripts.helpers import script
 
 describe = script("describe_layers")

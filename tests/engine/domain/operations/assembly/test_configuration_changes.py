@@ -5,7 +5,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_change import ConfigurationChange
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
 from engine.domain.operations.assembly.configuration_changes import configuration_change_between
-from tests.application.engine.assembly.helpers import assembler, broken
+from tests.support.assembly import assembler, broken
 
 
 def test_the_same_assembly_changes_nothing():

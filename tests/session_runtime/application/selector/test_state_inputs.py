@@ -10,8 +10,8 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.expre
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
 from engine.domain.base_objects.profile.profile import Profile
-from tests.application.fakes import FakeSettings
-from tests.application.engine.flow.helpers import TRIAGE, ok
+from tests.support.fakes import FakeSettings
+from tests.support.flow import TRIAGE, ok
 
 INPUTS = StateInputs(AgentSettings(FakeSettings()))
 

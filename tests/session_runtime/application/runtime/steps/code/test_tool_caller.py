@@ -6,8 +6,8 @@ from session_runtime.application.runtime.messages.messages import INCOMPLETE_CAL
 from session_runtime.application.runtime.steps.code.tool_caller import ToolCaller
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
-from tests.application.fakes import FakeMcpTools
-from tests.application.engine.steps.code.helpers import SERVER, Parts, action, tool_action
+from tests.support.fakes import FakeMcpTools
+from tests.support.code_steps import SERVER, Parts, action, tool_action
 
 READ = ToolDefinition.of("customer_orders", "orders", {"type": "object"}, read_only=True)
 WRITE = ToolDefinition.of("change_customer", "changes", {"type": "object"}, read_only=False)

@@ -44,7 +44,7 @@ A flow cannot invent a step, a condition or a hook; it can only **combine** the 
 
 | What | Allowed values today | Where they live |
 |---|---|---|
-| step | the names in section 6 | `step_defs/*.json` (LLM steps) and `application/engine/steps/code/` (code steps) |
+| step | the names in section 6 | `step_defs/*.json` (LLM steps) and `session_runtime/application/runtime/steps/code/` (code steps) |
 | `pause_if` | `needs_user_input` | `engine/domain/base_objects/flow/value_objects/pause_condition_name.py` |
 | `on_pause` | `user_clarification` | `engine/domain/base_objects/flow/value_objects/hook_name.py` |
 | `on_resume` | `answer_checker` | `engine/domain/base_objects/flow/value_objects/hook_name.py` |
@@ -53,7 +53,7 @@ A wrong name is reported with the list of valid ones (`unknown condition 'x'. Co
 
 ## 5. What `result_from` decides
 
-The step named in `result_from` also picks how the answer is built (`application/engine/flow/`, built from the domain `Flow`: `engine/domain/base_objects/flow/flow.py`):
+The step named in `result_from` also picks how the answer is built (`session_runtime/application/runtime/flow/`, built from the domain `Flow`: `engine/domain/base_objects/flow/flow.py`):
 
 | `result_from` | The flow returns |
 |---|---|

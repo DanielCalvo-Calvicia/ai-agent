@@ -1,8 +1,8 @@
 """T-10.9: everything read once through the configuration source (`build_snapshot` of the old code and the cases of `old/tests/test_config_source.py` about it)."""
 from engine.application.services.files.config_loader import ConfigLoader
 from engine.application.dtos.outbound.config import Loaded
-from tests.application.engine.assembly.helpers import real_items
-from tests.application.fakes import FakeConfigSource, RepositoryConfigSource
+from tests.support.assembly import real_items
+from tests.support.fakes import FakeConfigSource, RepositoryConfigSource
 
 
 def test_the_real_files_are_read_into_a_snapshot_with_no_error():

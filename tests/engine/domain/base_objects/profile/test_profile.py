@@ -21,7 +21,7 @@ from engine.domain.base_objects.profile.value_objects.profile_settings import Pr
 from engine.domain.base_objects.profile.value_objects.step_override import StepOverride
 from engine.domain.base_objects.profile.value_objects.tested_on import TestedOn
 from engine.domain.base_objects.profile.value_objects.token_hash import NO_HASH, TokenHash
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 TOKEN = "ab" * 32
 

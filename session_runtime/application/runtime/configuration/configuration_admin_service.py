@@ -44,33 +44,36 @@ class ConfigurationAdminService(ConfigurationAdminPort):
         return self._answer(self._definitions.names(kind))
 
     def reload_configuration(self) -> AdminAnswerDTO:
-        result = self._configuration.reload()
-        refused = result.status == "refused"
-        message = f"The configuration was reloaded ({result.status})."
+        reloaded = self._configuration.reload()
+        refused = reloaded.status == "refused"
+        message = f"The configuration was reloaded ({reloaded.status})."
         error_code = None
         if refused:
-            message = f"The configuration was not reloaded: {result.reason}"
+            message = f"The configuration was not reloaded: {reloaded.reason}"
             error_code = "RELOAD_REFUSED"
         return AdminAnswerDTO(
             success=not refused,
             message=message,
             error_code=error_code,
-            version=result.version,
-            status=result.status,
+            version=reloaded.version,
+            status=reloaded.status,
         )
 
     @staticmethod
-    def _answer(result: DefinitionResultDTO) -> AdminAnswerDTO:
-        message = result.message or f"The definition was {result.outcome}."
-        return AdminAnswerDTO(
-            success=result.accepted,
-            message=message,
-            error_code=None if result.accepted else _ERROR_CODES.get(
-                result.outcome,
+    def _answer(definition_result: DefinitionResultDTO) -> AdminAnswerDTO:
+        message = definition_result.message or f"The definition was {definition_result.outcome}."
+        error_code = None
+        if not definition_result.accepted:
+            error_code = _ERROR_CODES.get(
+                definition_result.outcome,
                 "INVALID_DEFINITION",
-            ),
-            version=result.version,
-            problems=tuple(result.problems),
-            names=tuple(result.names),
-            content=result.content,
+            )
+        return AdminAnswerDTO(
+            success=definition_result.accepted,
+            message=message,
+            error_code=error_code,
+            version=definition_result.version,
+            problems=tuple(definition_result.problems),
+            names=tuple(definition_result.names),
+            content=definition_result.content,
         )

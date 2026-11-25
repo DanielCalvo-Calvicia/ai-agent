@@ -11,7 +11,7 @@ from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.infrastructure.outbound.engine_link.tools_adapter import ToolsLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.usage_adapter import UsageLinkAdapter
-from tests.application.fakes import FakeMcpTools, RecordingUsageReporter
+from tests.support.fakes import FakeMcpTools, RecordingUsageReporter
 
 
 def _tools(fake):

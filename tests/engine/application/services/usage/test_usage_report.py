@@ -3,7 +3,7 @@ from engine.application.dtos.outbound.tools import ToolCallRecord
 from engine.application.dtos.outbound.usage import CallDetails
 from engine.application.services.usage.usage_report import UsageReport
 from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
-from tests.application.fakes import RecordingUsageReporter
+from tests.support.fakes import RecordingUsageReporter
 
 RECORD = RequestRecord(
     request_id="r",

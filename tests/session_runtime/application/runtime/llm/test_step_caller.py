@@ -16,8 +16,8 @@ from engine.domain.base_objects.model_set.model_set import ModelSet
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.step.step import Step
-from tests.application.fakes import FakeClock, RepositoryResources, ScriptedLLM
-from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, Chain, HttpError, answer
+from tests.support.fakes import FakeClock, RepositoryResources, ScriptedLLM
+from tests.support.llm import FAST, SLOW, THIRD, Chain, HttpError, answer
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 
 ROOT = pathlib.Path(__file__).resolve().parents[5]

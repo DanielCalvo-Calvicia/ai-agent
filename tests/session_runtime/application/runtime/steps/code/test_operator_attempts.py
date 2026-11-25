@@ -3,8 +3,8 @@ from engine.application.dtos.outbound.tools import ToolCallRecord
 from session_runtime.application.runtime.steps.code.action_asker import ActionAsker
 from session_runtime.application.runtime.steps.code.operator_attempts import OperatorAttempts
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from tests.application.fakes import FakeSettings, ScriptedLLM, model_over
-from tests.application.engine.steps.code.helpers import STEPS, Parts, answer_for, tool_action
+from tests.support.fakes import FakeSettings, ScriptedLLM, model_over
+from tests.support.code_steps import STEPS, Parts, answer_for, tool_action
 
 
 class _ToolUsingLLM(ScriptedLLM):

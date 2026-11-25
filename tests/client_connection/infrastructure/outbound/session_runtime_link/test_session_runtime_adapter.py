@@ -5,8 +5,8 @@ from client_connection.application.ports.outbound.session_runtime_port import Se
 from client_connection.infrastructure.outbound.session_runtime_link.session_runtime_adapter import SessionRuntimeAdapter
 from composition_root.containers.client_connection.http_container import http_app
 from session_runtime.infrastructure.inbound.client_link.session_adapter import SessionLinkAdapter
-from tests.application.engine.flow.helpers import TRIAGE, ok
-from tests.application.engine.session.helpers import Stack
+from tests.support.flow import TRIAGE, ok
+from tests.support.session import Stack
 
 
 def _port(stack):

@@ -14,7 +14,7 @@ from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from engine.domain.base_objects.llm.request.message import Message
 from session_runtime.domain.base_objects.default_response.next_step import NextStep
 from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
-from tests.application.engine.flow.helpers import CONFIG
+from tests.support.flow import CONFIG
 
 
 class _Checker:

@@ -17,7 +17,7 @@ from engine.domain.base_objects.model_set.value_objects.fallback_list import Fal
 from engine.domain.base_objects.model_set.value_objects.model_choice import ModelChoice
 from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from engine.domain.base_objects.model_set.value_objects.model_set_name import DEFAULT_MODEL_SET, ModelSetName
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 LITE, FLASH = "gemini-3.1-flash-lite", "gemini-3.6-flash"
 

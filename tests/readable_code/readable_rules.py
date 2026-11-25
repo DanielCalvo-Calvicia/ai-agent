@@ -27,9 +27,9 @@ from tests.readable_code.call_layout import problems_in as crowded_call_problems
 
 MAXIMUM_TERNARY_LENGTH = 60
 PRODUCTION_FOLDERS = [
-    "application",
-    "domain",
-    "infrastructure",
+    "engine",
+    "session_runtime",
+    "client_connection",
     "composition_root",
     "scripts",
     "tests",

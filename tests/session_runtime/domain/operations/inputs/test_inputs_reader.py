@@ -3,8 +3,8 @@ import pytest
 
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from engine.domain.base_objects.profile.errors.inputs_error import INVALID_INPUT, MISSING_INPUT, InputsError
-from tests.application.engine.flow.helpers import TRIAGE, ok
-from tests.application.engine.session.helpers import CONFIG
+from tests.support.flow import TRIAGE, ok
+from tests.support.session import CONFIG
 
 SECTIONS = ok(**TRIAGE).to_dict()
 

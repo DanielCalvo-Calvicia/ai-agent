@@ -1,6 +1,6 @@
 """T-10.7: what the actions of a run have settled so far (`_succeed` and `_fail` of the old executor)."""
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.action_results import ActionResults
-from tests.application.engine.steps.code.helpers import action
+from tests.support.code_steps import action
 
 
 def test_a_success_keeps_the_output_on_the_action_and_for_the_others():

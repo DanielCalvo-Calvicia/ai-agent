@@ -3,7 +3,7 @@ from session_runtime.application.selector.tool_scopes import ToolScopes
 from engine.domain.base_objects.flow.flow import Flow
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from engine.domain.base_objects.profile.profile import Profile
-from tests.application.fakes import FakeMcpTools
+from tests.support.fakes import FakeMcpTools
 
 FLOW = {
     "steps": [
@@ -145,7 +145,7 @@ def test_without_a_port_there_is_nothing_to_scope():
 
 def test_the_servers_of_the_real_profiles_and_of_one_of_their_steps():
     """What `ProfileServers` answered for the tables of the documents (it was removed in T-11.3: this is `ToolScopes.server_names` on the real configuration)."""
-    from tests.application.engine.profile.helpers import ASSEMBLED
+    from tests.support.profile import ASSEMBLED
     config = ASSEMBLED.configuration
     names = ASSEMBLED.server_names
 

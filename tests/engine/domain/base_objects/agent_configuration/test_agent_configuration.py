@@ -20,7 +20,7 @@ from engine.domain.base_objects.model_set import ModelSet
 from engine.domain.base_objects.profile import Profile
 from engine.domain.base_objects.prompt.prompt import Prompt
 from engine.domain.base_objects.step import Step
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 SPECIAL = ProblemKey(ProblemKind.PROFILES, "special")
 FLOW_FAST = ProblemKey(ProblemKind.FLOWS, "fast")

@@ -11,7 +11,7 @@ from composition_root.dependencies.engine.catalog_dependencies import new_catalo
 from composition_root.dependencies.session_runtime.known_names_dependencies import new_known_names
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from engine.infrastructure.outbound.config.file_resources import FileResources
-from tests.application.fakes import FakeSettings
+from tests.support.fakes import FakeSettings
 
 REAL_RESOURCES = pathlib.Path(__file__).resolve().parents[4] / "resources"
 

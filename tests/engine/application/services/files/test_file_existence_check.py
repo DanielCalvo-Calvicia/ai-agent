@@ -6,8 +6,8 @@ from engine.domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
 from engine.domain.base_objects.step.step import Step
 from engine.domain.base_objects.step.value_objects.answer_piece import AnswerPiece
 from engine.domain.base_objects.step.value_objects.answer_pieces import AnswerPieces
-from tests.application.engine.assembly.helpers import real_items
-from tests.application.fakes import FakeResources, RepositoryResources
+from tests.support.assembly import real_items
+from tests.support.fakes import FakeResources, RepositoryResources
 
 
 def _steps():

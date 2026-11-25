@@ -5,8 +5,8 @@ from session_runtime.application.dtos.inbound.end_session.end_session_request_dt
 from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
 from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
 from session_runtime.infrastructure.inbound.client_link.session_adapter import SessionLinkAdapter
-from tests.application.engine.flow.helpers import TRIAGE, ok
-from tests.application.engine.session.helpers import TOKEN, Stack
+from tests.support.flow import TRIAGE, ok
+from tests.support.session import TOKEN, Stack
 
 
 def test_a_session_is_started_written_to_and_ended_through_the_door():

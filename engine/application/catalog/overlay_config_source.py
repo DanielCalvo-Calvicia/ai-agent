@@ -67,7 +67,9 @@ class OverlayConfigSource(ConfigSourcePort):
             return loaded
         if self._content is None:
             return Loaded()
-        fields = self._content.get("fields") if isinstance(self._content, dict) else None
+        fields = None
+        if isinstance(self._content, dict):
+            fields = self._content.get("fields")
         if not isinstance(fields, dict):
             return Loaded(errors={"state_fields": "config/state_fields.json must hold an object `fields`"})
         return Loaded(items=dict(fields))

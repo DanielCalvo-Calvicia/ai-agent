@@ -4,7 +4,7 @@ import pytest
 from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
 from session_runtime.application.selector import profile_gate
 from session_runtime.application.selector.profile_gate import ProfileGate
-from tests.application.engine.session.helpers import CONFIG, TOKEN
+from tests.support.session import CONFIG, TOKEN
 
 
 class _Logger:

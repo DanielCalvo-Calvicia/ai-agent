@@ -4,9 +4,9 @@ from session_runtime.application.runtime.llm.call_recorder import CallRecorder
 from session_runtime.application.runtime.metrics.helpers.reported_texts import reported_input_text, reported_output_text
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
-from tests.application.engine.llm.helpers import FAST, Chain, answer
+from tests.support.llm import FAST, Chain, answer
 from session_runtime.domain.base_objects.default_response.response import Response
-from tests.application.fakes import ScriptedLLM
+from tests.support.fakes import ScriptedLLM
 
 MODEL = get_selected_model(FAST)
 REQUEST = Request(

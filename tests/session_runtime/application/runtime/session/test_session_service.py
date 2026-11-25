@@ -1,6 +1,6 @@
 """T-10.11: start, end, message and availability (the cases of `old/tests/test_session_fastapi.py` and `test_history.py` about the service)."""
 from session_runtime.application.dtos.inbound.end_session.end_session_request_dto import EndSessionRequestDTO
-from tests.application.engine.session.helpers import Stack
+from tests.support.session import Stack
 
 
 def test_a_session_is_started_with_an_id_from_the_ids_port():
@@ -76,7 +76,7 @@ def test_a_session_is_ended_once():
 
 
 def test_a_message_goes_to_the_message_service():
-    from tests.application.engine.flow.helpers import TRIAGE, ok
+    from tests.support.flow import TRIAGE, ok
     stack = Stack(ok(**TRIAGE))
     stack.start()
     answer = stack.send("what is the stock?", profile="identification")

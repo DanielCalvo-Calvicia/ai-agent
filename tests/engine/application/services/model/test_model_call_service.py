@@ -5,7 +5,7 @@ from engine.application.dtos.outbound.llm import GenericResponse
 from engine.application.services.model.model_call_service import ModelCallService
 from engine.application.services.model.model_call_failed import ModelCallFailed
 from engine.domain.operations.failure.failure_kind import FailureKind
-from tests.application.fakes.scripted_llm import ScriptedLLM
+from tests.support.fakes.scripted_llm import ScriptedLLM
 
 
 class RateLimited(Exception):

@@ -11,7 +11,7 @@ from engine.domain.base_objects.prompt import Prompt
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from engine.domain.base_objects.prompt.value_objects.prompt_ref import SOURCE_KEYS, PromptRef
 from engine.domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 
 class TestApplyOverride:

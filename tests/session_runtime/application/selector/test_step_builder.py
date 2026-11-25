@@ -6,8 +6,8 @@ from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from engine.domain.base_objects.flow.value_objects.pause_condition_name import PauseConditionName
 from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
-from tests.application.fakes import ScriptedLLM
-from tests.application.engine.steps.helpers import builder, response, servers, step
+from tests.support.fakes import ScriptedLLM
+from tests.support.steps import builder, response, servers, step
 
 
 def test_a_step_that_calls_a_model_is_a_runnable_step_with_the_rules_of_its_place():
@@ -81,7 +81,7 @@ def test_a_step_run_once_per_action_cannot_be_a_position_of_a_flow(name):
 def test_a_function_the_declaration_names_that_does_not_exist_is_refused_when_the_step_is_built():
     from engine.domain.base_objects.step.step import Step
     import json
-    from tests.application.engine.steps.helpers import ROOT
+    from tests.support.steps import ROOT
     declaration = json.loads((ROOT / "resources" / "step_defs" / "project_manager.json").read_text(encoding="utf-8"))
     declaration["functions"] = {"input": "does_not_exist"}
     with pytest.raises(ConfigError, match="does_not_exist"):
@@ -93,7 +93,7 @@ def test_a_function_the_declaration_names_that_does_not_exist_is_refused_when_th
 
 
 def test_every_declared_step_that_is_not_per_action_builds():
-    from tests.application.engine.steps.helpers import ROOT
+    from tests.support.steps import ROOT
     steps, _ = builder(ScriptedLLM())
     built = []
     for path in sorted((ROOT / "resources" / "step_defs").glob("*.json")):

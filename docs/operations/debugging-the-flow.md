@@ -23,12 +23,12 @@ It saves `tests/output/profile_run_<profile>_<date>[_<label>].md`: each message,
 
 The tests run the real application over a scripted model, so a message can be followed step by step with no keys:
 
-- `tests/application/engine/profile/helpers.py`: `Harness(*script).run("special", "hello")` runs one profile; `harness.steps()` lists the steps that ran, `harness.llm.requests` holds every request the model got (system prompt, message, schema, tools) and `harness.last_metrics.request_log` the record of every call.
-- `tests/application/golden/`: every call of 21 scenarios (the client's chain and each profile) with its model, system prompt, message, schema and sampling, in `flow_golden.json`.
-- `tests/application/engine/session/helpers.py`: `Stack(*script)` is the whole service (sessions, gates, the message) over the same fakes.
+- `tests/support/profile.py`: `Harness(*script).run("special", "hello")` runs one profile; `harness.steps()` lists the steps that ran, `harness.llm.requests` holds every request the model got (system prompt, message, schema, tools) and `harness.last_metrics.request_log` the record of every call.
+- `tests/session_runtime/golden/`: every call of 21 scenarios (the client's chain and each profile) with its model, system prompt, message, schema and sampling, in `flow_golden.json`.
+- `tests/support/session.py`: `Stack(*script)` is the whole service (sessions, gates, the message) over the same fakes.
 - `tests/composition_root/helpers.py`: the real app with a fake for every outbound port; use it with FastAPI's `TestClient`.
 
-The scripted model is `tests/application/fakes/scripted_llm.py` (one answer per call, in order) or `tests/application/golden/golden_llm.py` (an answer per response format).
+The scripted model is `tests/support/fakes/scripted_llm.py` (one answer per call, in order) or `tests/session_runtime/golden/golden_llm.py` (an answer per response format).
 
 ## 4. Stop in a debugger
 

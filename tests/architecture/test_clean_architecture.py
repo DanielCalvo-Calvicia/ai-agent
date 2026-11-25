@@ -4,10 +4,10 @@ An adapter of `infrastructure/` gets the domain classes it needs from `applicati
 adapter or the composition root; `domain/` never imports the application. The folders `infrastructure/` and `composition_root/` do not exist until
 T-10.12; the real-folder test passes on an empty one and becomes meaningful as the adapters appear.
 """
-from tests.application.layout_rules import outer_violations, real_infrastructure_tree
-from tests.application.layout_rules import real_tree as real_application_tree
-from tests.domain.layout_rules import real_tree
-from tests.domain.tree_builder import build_tree
+from tests.architecture.application_guard.layout_rules import outer_violations, real_infrastructure_tree
+from tests.architecture.application_guard.layout_rules import real_tree as real_application_tree
+from tests.architecture.domain_guard.layout_rules import real_tree
+from tests.architecture.domain_guard.tree_builder import build_tree
 
 
 def test_the_real_layers_go_one_way():

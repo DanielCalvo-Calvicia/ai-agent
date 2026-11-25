@@ -20,8 +20,8 @@ from engine.infrastructure.inbound.session_runtime_link.model_call_adapter impor
 from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
 from engine.infrastructure.inbound.session_runtime_link.tools_adapter import ToolsAdapter
 from engine.infrastructure.inbound.session_runtime_link.usage_adapter import UsageAdapter
-from tests.application.engine.llm.helpers import FAST
-from tests.application.fakes import FakeClock, FakeIds, FakeMcpTools, FakeRandom, FakeResources, FakeSettings, RecordingUsageReporter, ScriptedLLM
+from tests.support.llm import FAST
+from tests.support.fakes import FakeClock, FakeIds, FakeMcpTools, FakeRandom, FakeResources, FakeSettings, RecordingUsageReporter, ScriptedLLM
 from tests.engine.application.catalog.helpers import copy_of_resources
 
 

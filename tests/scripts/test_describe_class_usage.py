@@ -3,7 +3,7 @@ is used and what for; a test fails when one differs from the files."""
 import ast
 import os
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.scripts.helpers import script
 
 describe = script("describe_class_usage")

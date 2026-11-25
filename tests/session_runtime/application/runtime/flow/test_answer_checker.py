@@ -8,8 +8,8 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
 from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.check_verdict import CheckVerdict
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
-from tests.application.engine.flow.helpers import ROOT, Run, profile, text, verdict
-from tests.application.engine.llm.helpers import FAST
+from tests.support.flow import ROOT, Run, profile, text, verdict
+from tests.support.llm import FAST
 
 
 def _check(kind, response):

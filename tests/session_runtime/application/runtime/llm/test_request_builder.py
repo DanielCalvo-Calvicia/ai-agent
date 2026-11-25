@@ -11,7 +11,7 @@ from engine.domain.base_objects.llm._shared.value_objects.known_models import Go
 from engine.domain.base_objects.llm.request.request import STEP_MAX_TOKENS, STEP_TEMPERATURE
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
 from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
-from tests.application.fakes import FakeClock, FakeResources
+from tests.support.fakes import FakeClock, FakeResources
 
 INTENT = Intent.of("decision_support", ["information_request"], 0.9)
 MODEL = SelectedModel(GoogleModels.GEMINI_3_1_FLASH_LITE)

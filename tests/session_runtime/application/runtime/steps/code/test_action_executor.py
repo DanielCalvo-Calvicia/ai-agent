@@ -8,9 +8,9 @@ from session_runtime.application.runtime.tools.tool_wait_limit import TOOL_WAIT_
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION
 from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
-from tests.application.fakes import FakeMcpTools, FakeSettings, ScriptedLLM
-from tests.application.engine.llm.helpers import HttpError
-from tests.application.engine.steps.code.helpers import SERVER, Parts, action, answer_for, nothing_answer, tool_action
+from tests.support.fakes import FakeMcpTools, FakeSettings, ScriptedLLM
+from tests.support.llm import HttpError
+from tests.support.code_steps import SERVER, Parts, action, answer_for, nothing_answer, tool_action
 
 CONTRACT = "returned: 1\ncoverage: all"
 TOOL = ToolDefinition.of("customer_orders", "orders", {"type": "object"}, read_only=True)

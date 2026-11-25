@@ -3,7 +3,7 @@ import pytest
 
 from engine.application.services.files import price_list_loader
 from engine.application.services.files.price_list_loader import PriceListLoader
-from tests.application.fakes import FakeResources
+from tests.support.fakes import FakeResources
 
 GEMINI = {"models": [{"id": "gemini-x", "input": 0.1, "output": 0.4, "note": "free tier"}]}
 OTHER = {"models": [{"id": "claude-y", "input": "1.0", "output": "5.0"}]}

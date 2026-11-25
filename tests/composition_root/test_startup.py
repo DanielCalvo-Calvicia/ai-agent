@@ -9,9 +9,9 @@ from composition_root.startup import startup_report
 from composition_root.startup.startup_errors import StartupError
 from composition_root.startup.startup_report import StartupReport
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.composition_root.helpers import WithoutDefault, adapters, app_of
-from tests.infrastructure.outbound.mcp.test_executor import Recorder
+from tests.engine.infrastructure.outbound.mcp.test_executor import Recorder
 
 
 class BrokenProfile(FileConfigSource):

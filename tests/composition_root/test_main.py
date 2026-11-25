@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 
 
 def test_the_entry_point_is_the_module_path_the_dockerfile_and_k8s_use():

@@ -6,7 +6,7 @@ import pytest
 from engine.application.catalog.configuration_catalog import MAX_OLDER_SNAPSHOTS, ConfigurationCatalog
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
-from tests.application.engine.assembly.helpers import assembler
+from tests.support.assembly import assembler
 
 ASSEMBLY = assembler().assemble()
 

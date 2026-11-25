@@ -3,7 +3,7 @@ import importlib
 import shutil
 from pathlib import Path
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 
 CONFIG_FOLDERS = (
     "profiles",

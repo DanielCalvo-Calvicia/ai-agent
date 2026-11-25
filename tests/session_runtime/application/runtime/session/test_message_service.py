@@ -7,11 +7,11 @@ import pytest
 from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
 from session_runtime.application.runtime.messages.messages import STOPPED_TEXT
 from session_runtime.domain.operations.failure.apology import UNKNOWN_SESSION_APOLOGY
-from tests.application.fakes import FakeSettings
-from tests.application.engine.flow.helpers import ASK, EDITED, SAFE, TRIAGE, goal, ok, text, verdict
-from tests.application.engine.llm.helpers import HttpError
-from tests.application.engine.profile.helpers import NO_ACTIONS, motion
-from tests.application.engine.session.helpers import CONFIG, TOKEN, Stack
+from tests.support.fakes import FakeSettings
+from tests.support.flow import ASK, EDITED, SAFE, TRIAGE, goal, ok, text, verdict
+from tests.support.llm import HttpError
+from tests.support.profile import NO_ACTIONS, motion
+from tests.support.session import CONFIG, TOKEN, Stack
 
 PLAIN = [ok(**TRIAGE), ok(**NO_ACTIONS), ok(**SAFE), ok(**goal("draft")), ok(**EDITED)]
 ASKING = [ok(**{**TRIAGE, **ASK}), text("Which customer do you mean?")]
@@ -117,7 +117,7 @@ def test_the_session_forgets_the_oldest_requests_beyond_the_limit_of_the_variabl
 def test_a_number_a_profile_sets_for_itself_wins_over_the_variable():
     import dataclasses
     from engine.domain.base_objects.profile.profile import Profile
-    from tests.application.engine.session.helpers import TOKEN_HASH
+    from tests.support.session import TOKEN_HASH
     profile = Profile.from_dict(
         {
             **CONFIG.profiles["identification"].to_dict(),

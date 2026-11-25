@@ -5,8 +5,8 @@ import pytest
 
 from engine.application.services.files.config_loader import ConfigLoader
 from engine.application.assembly.helpers.build_config_objects import build_config_objects
-from tests.application.engine.assembly.helpers import real_items
-from tests.application.fakes import FakeConfigSource, RepositoryConfigSource
+from tests.support.assembly import real_items
+from tests.support.fakes import FakeConfigSource, RepositoryConfigSource
 
 
 def _add_surprise(profile):

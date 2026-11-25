@@ -12,7 +12,7 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.profile import Profile
 from engine.domain.base_objects.profile.value_objects.profile_hash import ProfileHash
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 
 def _read(path):

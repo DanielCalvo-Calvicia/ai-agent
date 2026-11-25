@@ -8,7 +8,7 @@ import pytest
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
 from session_runtime.domain.base_objects.session_objects.movement import Movement
-from tests.application.engine.steps.helpers import full_state
+from tests.support.steps import full_state
 
 TEXT = ModelInputText()
 

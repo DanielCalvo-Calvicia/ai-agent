@@ -7,7 +7,7 @@ from shared_logging.testing import capture
 
 from engine.application.dtos.outbound.tools import McpServer
 from engine.infrastructure.outbound.mcp.connection import client_manager
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.composition_root.helpers import adapters, app_of
 
 TRACE_ID = "0af7651916cd43dd8448eb211c80319c"

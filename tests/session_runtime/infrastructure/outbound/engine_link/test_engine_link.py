@@ -11,7 +11,7 @@ from session_runtime.application.ports.outbound.random_port import RandomPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from session_runtime.application.ports.outbound.settings_port import SettingsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
-from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeResources, FakeSettings
+from tests.support.fakes import FakeClock, FakeIds, FakeRandom, FakeResources, FakeSettings
 
 VARIABLES = {
     "AI_AGENT_HISTORY_TURNS": ["", "3", "0", "-2", "many"],

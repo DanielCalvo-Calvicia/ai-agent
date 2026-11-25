@@ -6,7 +6,7 @@ from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.model_set.model_set import ModelSet
 from engine.domain.base_objects.model_set.value_objects.fallback_list import FallbackList
 from engine.domain.base_objects.profile.profile import Profile
-from tests.application.engine.llm.helpers import CLAUDE, FAST, SLOW, THIRD
+from tests.support.llm import CLAUDE, FAST, SLOW, THIRD
 
 SETS = {
     "proven": ModelSet.from_file(

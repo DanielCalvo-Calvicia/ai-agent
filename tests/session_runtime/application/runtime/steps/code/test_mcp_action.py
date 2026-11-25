@@ -12,8 +12,8 @@ from session_runtime.domain.operations.prompting.model_input_text import ModelIn
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.action.action import BLOCKED_BY_CONFIRMATION
 from session_runtime.domain.base_objects.default_response.safety_and_validation import SafetyAndValidation
-from tests.application.fakes import FakeMcpTools, FakeSettings, ScriptedLLM
-from tests.application.engine.steps.code.helpers import SERVER, STEPS, Parts, action, answer_for, tool_action
+from tests.support.fakes import FakeMcpTools, FakeSettings, ScriptedLLM
+from tests.support.code_steps import SERVER, STEPS, Parts, action, answer_for, tool_action
 
 CONTRACT = "returned: 1\ncoverage: all"
 TOOL = ToolDefinition.of("customer_orders", "orders", {"type": "object"}, read_only=True)

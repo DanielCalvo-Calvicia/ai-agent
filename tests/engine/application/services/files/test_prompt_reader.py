@@ -2,8 +2,8 @@
 from engine.application.services.files.prompt_reader import PromptReader
 from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.step.step import Step
-from tests.application.engine.assembly.helpers import ROOT, real_items, real_prompts
-from tests.application.fakes import FakeConfigSource, RepositoryConfigSource
+from tests.support.assembly import ROOT, real_items, real_prompts
+from tests.support.fakes import FakeConfigSource, RepositoryConfigSource
 
 
 def _steps():

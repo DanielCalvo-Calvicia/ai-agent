@@ -339,7 +339,7 @@ def main(arguments: List[str]) -> int:
     paths = [argument for argument in arguments if argument != "--write"]
     changed_files = 0
     left_alone: Dict[str, int] = {}
-    for path in python_files(paths or ["application", "domain"]):
+    for path in python_files(paths or ["engine", "session_runtime", "client_connection"]):
         with open(path, encoding="utf-8", newline="") as handle:
             original = handle.read()
         uses_windows_line_ends = "\r\n" in original

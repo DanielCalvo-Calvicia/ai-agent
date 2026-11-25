@@ -1,6 +1,6 @@
 # step_defs/
 
-One JSON **declaration** per step: what a step is, which prompt it uses, what it reads from and writes to the state, and the shape of the answer the model must give (PR-005 section 3.2; ADR-015). Named `step_defs` so it does not share a name with `application/engine/steps/code/`, which holds the Python of the **code** steps. A flow ([flows/README.md](../flows/README.md)) lists steps by the name of the file here.
+One JSON **declaration** per step: what a step is, which prompt it uses, what it reads from and writes to the state, and the shape of the answer the model must give (PR-005 section 3.2; ADR-015). Named `step_defs` so it does not share a name with `session_runtime/application/runtime/steps/code/`, which holds the Python of the **code** steps. A flow ([flows/README.md](../flows/README.md)) lists steps by the name of the file here.
 
 **Adding an LLM step = one JSON file here + one prompt file in `prompts/`** (no Python), as long as its input and result fit what is described below. A step that needs real code (a new calculation, a new way to build the input) needs a Python function; see section 7.
 
@@ -101,7 +101,7 @@ With plain `writes`, each field is read from the parsed answer under the **same 
 
 ## 7. `functions`: when a list is not enough
 
-A declaration cannot contain code. When what the model is told, or how its answer is stored, is more than a list of fields, it **points to a function that a developer wrote** in `application/engine/steps/` (`named_functions.py` lists them). The names today:
+A declaration cannot contain code. When what the model is told, or how its answer is stored, is more than a list of fields, it **points to a function that a developer wrote** in `session_runtime/application/runtime/steps/` (`named_functions.py` lists them). The names today:
 
 | Slot | Names | Used by |
 |---|---|---|
@@ -118,7 +118,7 @@ Any other name is refused. A **new** function is a code change (and a test) in `
 3. Choose the answer pieces (section 4) and `reads` / `writes` (section 6). Add `write_always` only if an empty value must replace an old one.
 4. Add the step to a flow (a `step` entry), put it where its `reads` are available, and consider `pause_if` / `retry_on_status` there.
 5. Optional: give it a model in a model set (the name becomes a valid key by itself) or a profile `overrides`.
-6. `python scripts/check_agent.py`, then `python -m pytest tests` (`tests/domain/step/`, `tests/application/engine/profile/test_plug_and_play.py`, the golden file), then `python scripts/run_profile.py <profile> --mock`.
+6. `python scripts/check_agent.py`, then `python -m pytest tests` (`tests/engine/domain/base_objects/step/`, `tests/session_runtime/application/runtime/profile/test_plug_and_play.py`, the golden file), then `python scripts/run_profile.py <profile> --mock`.
 7. Update `docs/architecture/architecture.md`, `docs/rules/schemas-and-prompts.md`, `README.md` (layout), and `docs/models/*` (`python scripts/model_tables.py --write`; generated, do not edit).
 
 A `code` step additionally needs `application/runtime/step/library/<group>/<name>.py` with the constants at its top (`PHASE_ID`, `STEP_NAME`, `LLM = False`) and `register_step(__name__, "code")`, plus its declaration here.

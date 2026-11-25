@@ -8,7 +8,7 @@ from engine.domain.base_objects.flow.flow import Flow
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from session_runtime.domain.base_objects.default_response.action import Action
 from session_runtime.domain.base_objects.default_response.next_step import NextStep
-from tests.application.engine.flow.helpers import CONFIG
+from tests.support.flow import CONFIG
 
 
 class _Clarifier:

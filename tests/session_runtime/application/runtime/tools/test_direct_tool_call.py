@@ -5,7 +5,7 @@ from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition
 from session_runtime.application.runtime.tools.direct_tool_call import DirectToolCall
 from engine.domain.base_objects.mcp.helpers.read_only_check import NOT_OFFERED, NOT_READ_ONLY
 from session_runtime.domain.base_objects.session_objects.tool_call.value_objects.direct_call import DirectCall
-from tests.application.fakes import FakeMcpTools
+from tests.support.fakes import FakeMcpTools
 
 
 def _tools():

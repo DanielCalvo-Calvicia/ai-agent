@@ -7,7 +7,7 @@ from scripts.tables.budget_table import (DOC_PATH, MEASURED_PATH, OTHER_PATH, WO
                                          load_budget, markdown, measured_cost, profile_choice, read)
 from scripts.tables.cost_estimate import rows_for, total_row, usage
 from scripts.tables.model_table import blended, load_models, read_config
-from tests.application.fakes import RepositoryResources
+from tests.support.fakes import RepositoryResources
 
 STEP_NAMES = tuple(load_models()["steps"])
 

@@ -11,7 +11,7 @@ def _rules_found(source):
 
 @pytest.mark.parametrize(
     "folder",
-    ["application", "domain", "infrastructure", "composition_root", "scripts"],
+    ["engine", "session_runtime", "client_connection", "composition_root", "scripts", "tests"],
 )
 def test_every_production_folder_follows_the_readable_code_rules(folder):
     found = violations_in_paths([folder])

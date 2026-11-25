@@ -14,8 +14,8 @@ from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from engine.domain.base_objects.llm.request.top_p.top_p import TopP
 from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.mappers.outbound.model.model_request_mapper import model_request_of
-from tests.application.engine.llm.helpers import FAST, HttpError, answer
-from tests.application.fakes import ScriptedLLM, model_over
+from tests.support.llm import FAST, HttpError, answer
+from tests.support.fakes import ScriptedLLM, model_over
 
 
 def _request() -> Request:

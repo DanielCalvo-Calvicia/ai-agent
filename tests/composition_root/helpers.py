@@ -9,10 +9,10 @@ from composition_root.containers.engine.capabilities_container import Capabiliti
 from composition_root.containers.engine.platform_container import PlatformContainer
 from composition_root.containers.service_container import create_app
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
-from tests.application.engine.assembly.helpers import ROOT
-from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, ScriptedLLM
-from tests.application.engine.flow.helpers import EDITED, SAFE, TRIAGE, goal, ok
-from tests.application.engine.profile.helpers import NO_ACTIONS
+from tests.support.assembly import ROOT
+from tests.support.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, ScriptedLLM
+from tests.support.flow import EDITED, SAFE, TRIAGE, goal, ok
+from tests.support.profile import NO_ACTIONS
 from engine.infrastructure.outbound.config.file_resources import FileResources
 
 PLAIN = [

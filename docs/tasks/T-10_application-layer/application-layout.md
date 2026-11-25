@@ -4,7 +4,7 @@
 
 What I read for it (every claim about the old design cites the file):
 
-- Domain: `docs/architecture/domain.md`, `ADR-020`, `T-09.9_operations.md` ("What stays in `application/`"), `T-09.12_verification.md` (inventory of the 67 files of `old/tests`), `tests/domain/layout_rules.py`, and the public methods of `FlowState`, `Session`, `AgentConfiguration`, `Step`, `Flow`, `Profile`, `ToolScope`, `ModelSet`, `Response`, `Action`, `ToolWaitBudget`, `InputNeeds`, `Check`, `resolve_models`.
+- Domain: `docs/architecture/domain.md`, `ADR-020`, `T-09.9_operations.md` ("What stays in `application/`"), `T-09.12_verification.md` (inventory of the 67 files of `old/tests`), `tests/architecture/domain_guard/layout_rules.py`, and the public methods of `FlowState`, `Session`, `AgentConfiguration`, `Step`, `Flow`, `Profile`, `ToolScope`, `ModelSet`, `Response`, `Action`, `ToolWaitBudget`, `InputNeeds`, `Check`, `resolve_models`.
 - Old application (all read in full unless said): `service/{session_service,message_flow_service}.py`, `runtime/profile/{runner,access,inputs,assembled}.py`, `runtime/flow/{pipeline,flow,hooks,conditions}.py`, `runtime/flow/pause/{answer_check,clarification}.py`, `runtime/step/{runner,declared,functions,metrics,registry,model_selection,build,catalog,spec,system_prompt}.py`, `runtime/step/library/{special/action_executor,fast/tool_caller,common/answer_checker,common/user_clarification,movement/motion_validator,expression/gesture_builder}.py`, `runtime/state/{history,response_json}.py`, `assembly/{assemble,config_snapshot}.py`, `support/**`, all `ports/`, `dtos/`, `mappers/inbound/`.
 - Old infrastructure and composition root: **only partly read** (`composition_root/main.py` and `environment.py`, the first 80 lines of `mcp/execution/tool_executor.py`, `llm/vercel/adapter.py`, `config/file_source.py`, the head of `inbound/http/fastapi.py`, `outbound/usage/prices.py`, the head of `llm/shared/tools/resolver.py`). The rest of `infrastructure/` is described from `CLAUDE.md` and from its file names; the tasks that port it start by reading it.
 - **Not read:** `old/application/mappers/outbound/response_mapper.py` (212 lines; I assume `Response.from_model_json` replaces it, as T-09.4 says), the ADRs 009, 010, 011, 013, 014, 015, 016, 018, 019 (I used what `CLAUDE.md` and the code say of them), `docs/api/api.md`.
@@ -75,7 +75,7 @@ Rules that go with the table:
 
 ### Guard tests (details in section 6)
 
-`tests/application/layout_rules.py` (the table above, as data) and `test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`; plus `tests/test_clean_architecture.py` for the outer layers.
+`tests/architecture/application_guard/layout_rules.py` (the table above, as data) and `test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`; plus `tests/test_clean_architecture.py` for the outer layers.
 
 ---
 
@@ -359,7 +359,7 @@ Every file has a new place or a reason; there is no row left out (66 of 66).
 
 ## 6. Tests: the 67 files of `old/tests` and the guard tests
 
-New folders (the same shape as `tests/domain/`): `tests/application/<package>/` for each package, `tests/infrastructure/`, `tests/composition_root/`, `tests/scripts/`. Shared fakes in `tests/application/fakes/` (a scripted `LLMOutboundPort`, a fake `McpToolsPort`, `FakeClock` with no real sleep, `FakeIds`, `FakeSettings`, `FakeResources`, a recording `UsageReporterPort`); they replace the old `step_specs.py`, `flow_files.py` and the `_clock` patching.
+New folders (the same shape as `tests/domain/`): `tests/application/<package>/` for each package, `tests/infrastructure/`, `tests/composition_root/`, `tests/scripts/`. Shared fakes in `tests/support/fakes/` (a scripted `LLMOutboundPort`, a fake `McpToolsPort`, `FakeClock` with no real sleep, `FakeIds`, `FakeSettings`, `FakeResources`, a recording `UsageReporterPort`); they replace the old `step_specs.py`, `flow_files.py` and the `_clock` patching.
 
 | Old file | New home |
 |---|---|
@@ -378,7 +378,7 @@ New folders (the same shape as `tests/domain/`): `tests/application/<package>/` 
 | `test_fast_flow.py` | `tests/application/engine/flow/test_fast_flow.py` |
 | `test_fast_module_is_generic.py` | `tests/application/engine/steps/code/test_tool_caller_is_generic.py` |
 | `test_fast_triage_profile.py` | `tests/application/engine/profile/test_fast_triage_profile.py` |
-| `test_flow_golden.py` | `tests/application/golden/test_flow_golden.py` (new golden file, regenerated on purpose, section 8 C) |
+| `test_flow_golden.py` | `tests/session_runtime/golden/test_flow_golden.py` (new golden file, regenerated on purpose, section 8 C) |
 | `test_flow_objects.py` | `tests/application/engine/flow/test_flow_runner.py` |
 | `test_flows.py` | ported in T-09 (`tests/domain/flow/test_flow.py`) |
 | `test_history.py` | ported in T-09 |
@@ -425,7 +425,7 @@ New folders (the same shape as `tests/domain/`): `tests/application/<package>/` 
 | `budget_table.py`, `cost_estimate.py`, `model_table.py`, `profile_tables.py` (helpers) | `scripts/tables/` (they build `docs/models/*.md`) |
 | `conftest.py` (helper) | one `conftest.py` per folder that builds the fakes; no global `install_environment` any more |
 | `flow_files.py`, `step_specs.py` (helpers) | dropped (`Flow.from_dict`, `Step.from_dict`) |
-| `flow_trace.py` (helper) | `tests/application/golden/flow_trace.py` |
+| `flow_trace.py` (helper) | `tests/session_runtime/golden/flow_trace.py` |
 
 All 67 files appear (58 tests, 9 helpers).
 

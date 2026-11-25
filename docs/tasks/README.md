@@ -260,7 +260,7 @@ Verified on 2026-10-27 against both projects.
 | [T-12.18](T-12_three-module-layout/T-12.18_selector-and-snapshot.md) | The selector reads the current snapshot | code | done (2026-11-25) |
 | [T-12.19](T-12_three-module-layout/T-12.19_client-link.md) | The link client to runtime | code | done (2026-11-25) |
 | [T-12.20](T-12_three-module-layout/T-12.20_definitions-and-admin.md) | Definitions that change while running, and the admin door | code | done (2026-11-25) |
-| [T-12.21](T-12_three-module-layout/T-12.21_tests-and-golden.md) | Tests tree and golden file | test | todo |
+| [T-12.21](T-12_three-module-layout/T-12.21_tests-and-golden.md) | Tests tree and golden file | test | done (2026-11-25) |
 | [T-12.22](T-12_three-module-layout/T-12.22_scripts-and-usage-comments.md) | Scripts and the usage comments | code | todo |
 | [T-12.23](T-12_three-module-layout/T-12.23_documentation.md) | Documentation and ADR | docs | todo |
 | [T-12.24](T-12_three-module-layout/T-12.24_verification.md) | Verification | test | todo |

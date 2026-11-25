@@ -99,11 +99,11 @@ Claude models get a copy of the schema, not the files of `schema/response/`: `en
 1. Edit `schema/response/<tree>/full.schema.json`, then run `scripts/split_schemas.py --write`.
 2. Edit the prompt that tells the model about the field.
 3. Edit the domain object: `session_runtime/domain/base_objects/default_response/<object>/` has **one value object per property** of the schema (`value_objects/<property>.py`), and
-   `tests/domain/test_schema.py` fails when the folders and `full.schema.json` differ, so the schema and the objects cannot drift. Then the mapper
+   `tests/architecture/domain_guard/test_schema.py` fails when the folders and `full.schema.json` differ, so the schema and the objects cannot drift. Then the mapper
    (`session_runtime/domain/base_objects/default_response/`: `Response.from_model_json` reads every section) so the value is read.
 4. If a phase must use the new piece, add it to that phase's `SCHEMAS` (and `REQUIRED`) and to its `apply`.
 5. Run the tests. The golden test will fail because the schema or prompt changed: read the diff, and regenerate it on
-   purpose with `UPDATE_GOLDEN=1 python -m pytest tests/application/golden` (read its diff against the old one with `python tests/application/golden/compare_with_old.py` while `old/` exists).
+   purpose with `UPDATE_GOLDEN=1 python -m pytest tests/session_runtime/golden` (read its diff against the old one with `python tests/session_runtime/golden/compare_with_old.py` while `old/` exists).
 
 ## 5. Known gaps
 

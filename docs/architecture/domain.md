@@ -17,7 +17,7 @@ The plan it was built from, with the decisions and the differences found on the 
 
 ## Layers
 
-Dependencies go one way. The table is read from `tests/domain/layout_rules.py` when this file is made, and the test that checks it (`tests/domain/test_layers.py`) fails on any import it does not allow.
+Dependencies go one way. The table is read from `tests/architecture/domain_guard/layout_rules.py` when this file is made, and the test that checks it (`tests/architecture/domain_guard/test_layers.py`) fails on any import it does not allow.
 
 ```
 L8  operations

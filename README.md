@@ -123,10 +123,10 @@ All run without keys, network or cost (about 3,500 tests; the whole suite takes 
 
 | Folder | Covers |
 |---|---|
-| `tests/domain/` | the objects and their rules, the four guard tests of `domain/` and the contract tests of the real data files |
-| `tests/application/` | the guard tests of the layers (`test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`), then one folder per unit, the same tree as `application/` (`engine/session`, `engine/flow`, `engine/profile`, `engine/steps`, `engine/llm`, `gateways/model`, ...) with the real configuration over fakes |
-| `tests/application/golden/` | every LLM call of 21 scenarios against `flow_golden.json`, and how it differs from the old one |
-| `tests/infrastructure/` | the adapters: the files and settings, the AI SDK adapter with no network, Langfuse, the MCP adapter against local SSE and Streamable HTTP servers, the HTTP routes |
+| `tests/engine/`, `tests/session_runtime/`, `tests/client_connection/` | one tree for each module, the same folders as the module (`domain/`, `application/`, `infrastructure/`): the objects and their rules, the services, the mappers, the adapters (the files and settings, the AI SDK adapter with no network, Langfuse, the MCP adapter against local SSE and Streamable HTTP servers, the HTTP routes) and the doors between the modules |
+| `tests/support/` | what the tests share: the fakes of the ports (`fakes/`), the builders of the application over fakes with the real configuration (`flow.py`, `profile.py`, `session.py`, `steps.py`...) |
+| `tests/session_runtime/golden/` | every LLM call of 21 scenarios against `flow_golden.json`, and how it differs from the old one |
+| `tests/architecture/` | the plan and the rule of the three modules (`test_layout_plan.py`, `test_module_rules.py`) and the guards of the layers: `application_guard/` (layers, shape, ports, purity, logging) and `domain_guard/` (layers, shape, schema, purity and the data contracts of `domain/`) |
 | `tests/composition_root/` | the wiring with a fake for every port, the start rule, tracing, importing `main` |
 | `tests/scripts/` | the scripts, the generated documents and the paths the documents name |
 | `tests/architecture/test_clean_architecture.py` | `composition_root -> infrastructure -> application -> domain`, and `infrastructure` never imports `domain` |

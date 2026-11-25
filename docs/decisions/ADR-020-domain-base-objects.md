@@ -43,7 +43,7 @@ The domain had 218 modules (198 in 14 base objects, 20 in `operations/`) and has
 - **`SessionMetrics` is in `session/entities/` as data only**; the roll-ups are `operations/metrics` (T-09.8, T-09.9).
 - **Ids are not made in the domain** (`SessionId`, `PauseId`): the application makes them.
 - **`operations/` returns reports instead of raising:** the assembly checks give an `AssemblyReport`, so one wrong profile disables only itself; `raise_on_errors` is the strict mode (T-09.9).
-- **`check_response_schema` stayed a test tool** (`tests/domain/layout_rules.py`): it reads files, which an operation may not do.
+- **`check_response_schema` stayed a test tool** (`tests/architecture/domain_guard/layout_rules.py`): it reads files, which an operation may not do.
 - **Cross-object checks live in `operations/assembly`**, not in the objects: a flow lists declared steps, a model set names steps that have a model, a profile's overrides name steps of its flow, and so on (T-09.6, T-09.7, T-09.9).
 - **`session` may import `mcp`** (`SessionMetrics` holds `ToolCallRecord`), and `step` may import `model_set` and `mcp`: the table of layers in `layout_rules.py` was widened in T-09.6 and T-09.8.
 - **The rules stricter than the old code** are listed in each task file and gathered in T-09.12.

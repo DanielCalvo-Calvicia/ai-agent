@@ -4,8 +4,8 @@ import json
 from session_runtime.application.runtime.steps.code.action_asker import ActionAsker
 from session_runtime.application.runtime.steps.code.tool_result_cleaner import ToolResultCleaner
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from tests.application.fakes import ScriptedLLM
-from tests.application.engine.steps.code.helpers import STEPS, Parts, answer_for, nothing_answer, tool_action
+from tests.support.fakes import ScriptedLLM
+from tests.support.code_steps import STEPS, Parts, answer_for, nothing_answer, tool_action
 
 CONTRACT = "returned: 2\ncoverage: all\n\nlines"
 

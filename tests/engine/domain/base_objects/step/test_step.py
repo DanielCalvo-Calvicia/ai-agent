@@ -15,7 +15,7 @@ from engine.domain.base_objects.model_set.value_objects.model_price import Model
 from engine.domain.base_objects.step import Step
 from engine.domain.base_objects.step.step import KNOWN_KEYS
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 LLM = {
     "name": "writer",

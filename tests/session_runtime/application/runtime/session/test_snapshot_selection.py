@@ -3,11 +3,11 @@ its run began with."""
 import dataclasses
 
 from session_runtime.application.runtime.messages.messages import INVALID_PROFILE
-from tests.application.engine.flow.helpers import ASK, TRIAGE, ok, text, verdict
-from tests.application.engine.session.helpers import CONFIG, Stack
-from tests.application.fakes import ScriptedLLM, model_over
-from tests.application.engine.flow.helpers import EDITED, SAFE, goal
-from tests.application.engine.profile.helpers import NO_ACTIONS
+from tests.support.flow import ASK, TRIAGE, ok, text, verdict
+from tests.support.session import CONFIG, Stack
+from tests.support.fakes import ScriptedLLM, model_over
+from tests.support.flow import EDITED, SAFE, goal
+from tests.support.profile import NO_ACTIONS
 
 ASKING = [ok(**{**TRIAGE, **ASK}), text("Which customer do you mean?")]
 PLAIN = [ok(**TRIAGE), ok(**NO_ACTIONS), ok(**SAFE), ok(**goal("draft")), ok(**EDITED)]

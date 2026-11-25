@@ -10,7 +10,7 @@ domain/                                                         # [301 files] th
                                                                 #   docs/tasks/T-09_domain-base-objects/domain-layout.md.
     base_objects/                                               # [258 files] the objects of the domain, one folder per object, in layers that import one way
         __init__.py                                             # The base objects of the domain, one folder each, in layers (the table of allowed
-                                                                #   imports is tests/domain/layout_rules.py).
+                                                                #   imports is tests/architecture/domain_guard/layout_rules.py).
         _shared/                                                # [14 files]
             __init__.py                                         # What every base object may use: the errors of the domain and the plain data of the
                                                                 #   configuration. Imports nothing (layer 0).
@@ -1629,7 +1629,7 @@ application/                                                    # [122 files] th
                 __init__.py                                     # Package marker of `helpers/` (empty): makes the folder importable; holds no code.
                 log_llm_call.py                                 # WHAT: The INFO line of every LLM call: which profile, flow, step and model, and how
                                                                 #   much. Never the text, a token of a client or a tool value (docs/security/security.md;
-                                                                #   `tests/application/test_logging.py` checks the keys). It was `CallLogLine.log`: it
+                                                                #   `tests/architecture/application_guard/test_logging.py` checks the keys). It was `CallLogLine.log`: it
                                                                 #   stores nothing, so it is a function; the metrics of a message are given the function
                                                                 #   to call, so a test can give another one.  DEFINES: def log_llm_call().  USED BY:
                                                                 #   composition_root/application_services; scripts/run_profile.  TESTS: 6 test file(s)

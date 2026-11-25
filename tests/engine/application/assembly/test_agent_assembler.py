@@ -6,7 +6,7 @@ import pytest
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from engine.domain.operations.assembly.raise_on_errors import raise_on_errors
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
-from tests.application.engine.assembly.helpers import assembler, broken, problems_of, real_items
+from tests.support.assembly import assembler, broken, problems_of, real_items
 
 
 def _result(change, errors=None):
@@ -252,7 +252,7 @@ def test_a_file_that_cannot_be_read_or_has_a_bad_version_is_reported_and_left_ou
 
 def test_the_catalog_of_fields_that_cannot_be_read_is_reported_and_nothing_can_be_checked_against_it():
     from engine.application.dtos.outbound.config import Loaded
-    from tests.application.fakes import FakeConfigSource
+    from tests.support.fakes import FakeConfigSource
 
     class _Source(FakeConfigSource):
         def load_state_fields(self):
@@ -262,8 +262,8 @@ def test_the_catalog_of_fields_that_cannot_be_read_is_reported_and_nothing_can_b
     from engine.application.services.files.config_loader import ConfigLoader
     from engine.application.services.files.file_existence_check import FileExistenceCheck
     from engine.application.services.files.prompt_reader import PromptReader
-    from tests.application.engine.assembly.helpers import real_prompts
-    from tests.application.fakes import RepositoryResources
+    from tests.support.assembly import real_prompts
+    from tests.support.fakes import RepositoryResources
     source = _Source(
         real_items(),
         None,

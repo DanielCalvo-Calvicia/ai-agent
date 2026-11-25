@@ -8,8 +8,8 @@ from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.failure_kind import FailureKind
-from tests.application.fakes import FakeSettings, ScriptedLLM, model_over
-from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, Chain, HttpError, Timeout, answer
+from tests.support.fakes import FakeSettings, ScriptedLLM, model_over
+from tests.support.llm import FAST, SLOW, THIRD, Chain, HttpError, Timeout, answer
 
 CHOSEN, SECOND, THIRD_MODEL = (get_selected_model(model) for model in (FAST, SLOW, THIRD))
 REQUEST = Request(

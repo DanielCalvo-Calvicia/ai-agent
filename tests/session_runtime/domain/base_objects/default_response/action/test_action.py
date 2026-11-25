@@ -10,7 +10,7 @@ from session_runtime.domain.base_objects.default_response.action.action import M
 from session_runtime.domain.base_objects.default_response.action.value_objects.action_type import ActionType
 from session_runtime.domain.base_objects.default_response.action.value_objects.mcp_context import McpContext
 from session_runtime.domain.base_objects.default_response.action.value_objects.mcp_parameters import McpParameters
-from tests.domain.layout_rules import SCHEMA_FILE
+from tests.architecture.domain_guard.layout_rules import SCHEMA_FILE
 
 
 def _action(id="a1", **changes):

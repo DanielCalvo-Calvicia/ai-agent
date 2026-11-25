@@ -7,7 +7,7 @@ import pytest
 from session_runtime.application.runtime.steps.code.helpers.code_steps import build_code_step, code_step_names
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.step.step import Step
-from tests.application.engine.steps.code.helpers import Parts
+from tests.support.code_steps import Parts
 
 ROOT = pathlib.Path(__file__).resolve().parents[7]
 DECLARED = {path.stem: Step.from_dict(

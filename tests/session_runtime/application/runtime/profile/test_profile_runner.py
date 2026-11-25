@@ -7,9 +7,9 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.motio
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from engine.domain.base_objects.llm.request.message import Message
 from engine.domain.base_objects.profile.errors.profile_mismatch import ProfileMismatch
-from tests.application.fakes import FakeSettings
-from tests.application.engine.flow.helpers import ASK, EDITED, SAFE, TRIAGE, goal, ok, text, verdict
-from tests.application.engine.profile.helpers import NO_ACTIONS, Harness, goal_and_category, motion
+from tests.support.fakes import FakeSettings
+from tests.support.flow import ASK, EDITED, SAFE, TRIAGE, goal, ok, text, verdict
+from tests.support.profile import NO_ACTIONS, Harness, goal_and_category, motion
 
 ASKING = [ok(**{**TRIAGE, **ASK}), text("Which customer do you mean?")]
 

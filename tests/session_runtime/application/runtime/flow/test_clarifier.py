@@ -6,8 +6,8 @@ from session_runtime.domain.operations.models.model_chooser import ModelChooser
 from session_runtime.application.runtime.messages.messages import DEFAULT_CLARIFICATION
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.default_response.next_step import NextStep
-from tests.application.engine.flow.helpers import CONFIG, Run, profile, text
-from tests.application.engine.llm.helpers import FAST, HttpError, THIRD
+from tests.support.flow import CONFIG, Run, profile, text
+from tests.support.llm import FAST, HttpError, THIRD
 
 
 def _state(items=("the customer code", "the date")):

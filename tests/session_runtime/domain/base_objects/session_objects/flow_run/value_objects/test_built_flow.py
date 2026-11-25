@@ -6,7 +6,7 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.motion_flow_state import MotionFlowState
 from engine.domain.base_objects.llm.request.message import Message
 from session_runtime.domain.base_objects.session_objects.movement import Movement
-from tests.application.engine.flow.helpers import CONFIG, goal, ok
+from tests.support.flow import CONFIG, goal, ok
 
 
 def _no_state(state):

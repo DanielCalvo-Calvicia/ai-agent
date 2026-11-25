@@ -8,7 +8,7 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 from session_runtime.domain.base_objects.default_response.next_step import NextStep
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.failure_kind import FailureKind
-from tests.application.fakes import FakeSettings
+from tests.support.fakes import FakeSettings
 
 
 def _attempts(max_attempts="3"):

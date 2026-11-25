@@ -3,7 +3,7 @@ import ast
 import os
 import sys
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 
 SCRIPTS = os.path.join(ROOT, "scripts")
 

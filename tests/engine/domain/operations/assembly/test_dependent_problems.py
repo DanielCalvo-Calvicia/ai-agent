@@ -4,7 +4,7 @@ from engine.domain.base_objects.agent_configuration.value_objects.assembly_repor
 from engine.domain.base_objects.agent_configuration.value_objects.problem_key import ProblemKey
 from engine.domain.base_objects.flow.flow import Flow
 from engine.domain.base_objects.profile.profile import Profile
-from tests.application.engine.assembly.helpers import real_items
+from tests.support.assembly import real_items
 
 
 def _objects():

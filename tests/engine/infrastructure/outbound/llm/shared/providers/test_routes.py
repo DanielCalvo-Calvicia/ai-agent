@@ -3,7 +3,7 @@ scripted model, no network."""
 import pytest
 
 from tests.composition_root.helpers import PLAIN, client
-from tests.application.engine.flow.helpers import ok, TRIAGE
+from tests.support.flow import ok, TRIAGE
 
 START = {
     "user_id": "user-1",

@@ -17,7 +17,7 @@ from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
 from engine.domain.base_objects.step import Step
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind
-from tests.domain.layout_rules import PROJECT_ROOT
+from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
 
 
 class TestNames:

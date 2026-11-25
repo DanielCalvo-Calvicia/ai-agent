@@ -6,8 +6,8 @@ from session_runtime.application.runtime.model.fallback_caller import FallbackCa
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
-from tests.application.fakes import ScriptedLLM, model_over
-from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, HttpError, Timeout, answer
+from tests.support.fakes import ScriptedLLM, model_over
+from tests.support.llm import FAST, SLOW, THIRD, HttpError, Timeout, answer
 
 CHOSEN, SECOND, THIRD_MODEL = (get_selected_model(model) for model in (FAST, SLOW, THIRD))
 REQUEST = Request(

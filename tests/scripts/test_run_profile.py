@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.assembly import ROOT
 from tests.scripts.helpers import copy_of_repository, script
 
 run_profile = script("run_profile")
@@ -50,7 +50,7 @@ def test_every_profile_that_has_messages_is_in_the_repository():
 
 def test_what_the_triage_decided_is_one_line_of_classification_fields_only():
     from session_runtime.domain.base_objects.default_response.response import Response
-    from tests.application.engine.flow.helpers import TRIAGE
+    from tests.support.flow import TRIAGE
     line = run_profile.classified_as(Response.from_model_json(
         TRIAGE,
         {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},

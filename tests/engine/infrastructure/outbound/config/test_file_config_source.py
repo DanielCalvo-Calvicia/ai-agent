@@ -12,8 +12,8 @@ from engine.application.dtos.outbound.config import ConfigError
 from engine.infrastructure.outbound.config.environment_settings import EnvironmentSettings
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from engine.infrastructure.outbound.config.file_resources import FileResources
-from tests.application.fakes import FakeSettings, RepositoryConfigSource
-from tests.application.engine.assembly.helpers import ROOT
+from tests.support.fakes import FakeSettings, RepositoryConfigSource
+from tests.support.assembly import ROOT
 
 
 def _write(root, relative, file_content, raw=False):

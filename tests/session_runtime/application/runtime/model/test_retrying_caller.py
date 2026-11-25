@@ -6,9 +6,9 @@ from engine.application.services.settings.agent_settings import AgentSettings
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
-from tests.application.fakes import FakeClock, FakeSettings, ScriptedLLM
-from tests.application.engine.llm.helpers import HttpError, Timeout, answer
-from tests.application.fakes.model_over import model_over
+from tests.support.fakes import FakeClock, FakeSettings, ScriptedLLM
+from tests.support.llm import HttpError, Timeout, answer
+from tests.support.fakes.model_over import model_over
 
 REQUEST = Request(
     intent=Intent.of("information_request"),
