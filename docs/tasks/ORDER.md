@@ -230,7 +230,7 @@ Plan: [ADR-021](../decisions/ADR-021-application-layer.md) (accepted); the tree 
 | 145 | [T-12.12](T-12_three-module-layout/T-12.12_generic-response.md) | `GenericResponse` and the default response | code | Done | GenericResponse, one-call service, default response mapper, 0 hard imports, golden identical | T-12.11 | 2026-11-25 |
 | 146 | [T-12.13](T-12_three-module-layout/T-12.13_engine-catalog-and-reload.md) | Engine: the catalog and the reload | code | Done | catalog, reloader, service, watcher (off by default); the runtime does not use it yet | T-12.12 | 2026-11-25 |
 | 147 | [T-12.14](T-12_three-module-layout/T-12.14_engine-inbound-doors.md) | Engine: the inbound doors | code | Done | five ports, DTOs, mappers and adapters, tested through the adapters; the runtime does not use them yet | T-12.13 | 2026-11-25 |
-| 148 | [T-12.15](T-12_three-module-layout/T-12.15_runtime-outbound-platform.md) | Runtime: the platform ports | code | Todo | planned | T-12.14 | 2026-11-24 |
+| 148 | [T-12.15](T-12_three-module-layout/T-12.15_runtime-outbound-platform.md) | Runtime: the platform ports | code | Done | five runtime ports, adapters over the platform door, RuntimeSettings; rewire imports 82 to 58 | T-12.14 | 2026-11-25 |
 | 149 | [T-12.16](T-12_three-module-layout/T-12.16_runtime-outbound-model.md) | Runtime: the model port | code | Todo | planned | T-12.15 | 2026-11-24 |
 | 150 | [T-12.17](T-12_three-module-layout/T-12.17_runtime-outbound-tools-and-usage.md) | Runtime: the tools and usage ports | code | Todo | planned | T-12.16 | 2026-11-24 |
 | 151 | [T-12.18](T-12_three-module-layout/T-12.18_selector-and-snapshot.md) | The selector reads the current snapshot | code | Todo | planned | T-12.17 | 2026-11-24 |

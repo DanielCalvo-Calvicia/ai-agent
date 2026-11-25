@@ -6,7 +6,7 @@ from engine.application.dtos.outbound.llm import Request, SelectedModel
 from session_runtime.application.runtime.model.fallback_caller import FallbackCaller
 from session_runtime.application.runtime.model.model_answer import ModelAnswer
 from session_runtime.application.runtime.model.retrying_caller import RetryingCaller
-from engine.application.ports.outbound.clock_port import ClockPort
+from session_runtime.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.classify_failure import classify_failure

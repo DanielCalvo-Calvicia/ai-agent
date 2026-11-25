@@ -20,7 +20,11 @@ APPLICATION = PROJECT_ROOT / "application"
 
 
 LOGICAL_APPLICATION_RENAMES = (
-    ("services/platform/", "gateways/settings/"),
+    ("services/platform/", "engine/llm/"),
+    ("runtime/settings/", "gateways/settings/"),
+    ("dtos/outbound/platform/", "dtos/outbound/"),
+    ("mappers/outbound/platform/", "mappers/inbound/helpers/"),
+    ("dtos/inbound/platform/", "dtos/inbound/"),
     # it uses a mapper, which no unit of the gateways may (T-12.21 replaces this guard)
     ("services/tools/tools_service.py", "engine/assembly/tools_service.py"),
     ("dtos/inbound/configuration/", "dtos/inbound/"),
@@ -97,12 +101,18 @@ NEW_MODULES_IN_THE_OLD_LAYOUT = {
     "engine.application.catalog.reload_outcome": "application.engine.assembly.reload_outcome",
     "engine.application.catalog.reload_status": "application.engine.assembly.reload_status",
     "engine.application.services.tools.tools_service": "application.engine.assembly.tools_service",
-    "engine.application.services.platform.platform_service": "application.gateways.settings.platform_service",
+    "engine.application.services.platform.platform_service": "application.engine.llm.platform_service",
     "engine.application.mappers.inbound.configuration.configuration_mappers": "application.mappers.inbound.helpers.configuration_mappers",
     "engine.application.mappers.inbound.model_call.model_call_mappers": "application.mappers.inbound.helpers.model_call_mappers",
     "engine.application.mappers.inbound.tools.tool_mappers": "application.mappers.inbound.helpers.tool_mappers",
     "engine.application.mappers.outbound.tools.tool_answer_mapper": "application.mappers.inbound.helpers.tool_answer_mapper",
 }   # T-12.12 to T-12.14: modules that were never in `application/`, with the name the T-11 layout would give them (T-12.21 replaces these guards)
+
+
+RUNTIME_COPIES_OF_ENGINE_FILES = (
+    "session_runtime/application/ports/outbound/",
+    "session_runtime/application/dtos/outbound/",
+)   # T-12.15: the runtime's own ports and DTOs have the names of the engine's, which the T-11 layout already holds once; they are not read twice (T-12.21 replaces this guard)
 
 
 INFRASTRUCTURE_MODULES = (
@@ -214,6 +224,8 @@ def real_tree() -> DomainTree:
             if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
                 continue
             relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            if relative_path.startswith(RUNTIME_COPIES_OF_ENGINE_FILES):
+                continue
             logical = _logical_application_path(relative_path, new_to_old)
             if logical is None:
                 continue
@@ -437,10 +449,10 @@ PURITY_EXCEPTIONS = {
     ("ports/inbound/platform_port.py", "random"),
     ("ports/inbound/platform_port.py", "datetime"),
     (
-        "gateways/settings/platform_service.py",
+        "engine/llm/platform_service.py",
         "random",
     ),             # the platform door names the types of the clock and of the random port
-    ("gateways/settings/platform_service.py", "datetime"),
+    ("engine/llm/platform_service.py", "datetime"),
     (
         "dtos/inbound/base_request_dto.py",
         "datetime",

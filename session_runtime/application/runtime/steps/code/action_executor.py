@@ -17,7 +17,7 @@ from session_runtime.domain.base_objects.default_response.action.value_objects.a
 from engine.domain.base_objects.step.step import Step
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.application.services.tools.tool_servers import ToolServers
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 
 
@@ -87,7 +87,7 @@ class ActionExecutor:
     the step file `special/action_executor.py`; since T-11.3 the readiness rule, the scheduling of the ready actions and the worker action are in this file."""
 
     _activity: ContextToolActivity
-    _settings: AgentSettings
+    _settings: RuntimeSettings
     _asker: ActionAsker
     _worker_step: Step
     _worker_extra: Callable

@@ -233,3 +233,31 @@ def test_the_platform_door_waits_through_the_clock():
         FakeResources(),
     )).sleep(2.5)
     assert clock.sleeps == [2.5]
+
+
+def test_the_platform_door_says_the_date_text_and_the_settings_the_runtime_reads():
+    clock = FakeClock()
+    door = PlatformAdapter(
+        PlatformService(
+            clock,
+            FakeIds(),
+            FakeRandom(),
+            FakeSettings({"AI_AGENT_MAX_ATTEMPTS": "5", "AI_AGENT_EXPRESSION_SEED": "7"}),
+            FakeResources(),
+        ),
+    )
+    values = door.platform_values()
+    assert door.now_text() == clock.now_text()
+    assert (
+        values.max_attempts,
+        values.gesture_seed,
+        values.history_turns,
+        values.parallel_actions,
+        values.max_mcp_calls,
+    ) == (
+        5,
+        7,
+        6,
+        1,
+        5,
+    )

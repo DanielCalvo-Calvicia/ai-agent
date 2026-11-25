@@ -79,6 +79,8 @@ engine/application/
                 model_call_request_dto.py    ONE call to ONE named model, as plain data: the id of the model, the message and the system prompt, the name and schema of the format of the answer...
                 model_call_response_dto.py   What one call gave back, with no meaning given to it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call.
                 model_call_tool_dto.py       A tool the model is told about in a call: its name, what it does and the JSON schema of its parameters.
+            platform/
+                platform_values_dto.py       The settings the runtime reads, already read and checked by the engine (a value that was missing or wrong is the default): how many requests a sess...
             tools/
                 tool_answer_dto.py           What a tool call gave back: its text and whether it is an error.
                 tool_call_request_dto.py     ONE tool call: the tool, its arguments and the scope it may be called in (`allowed_servers`: the servers it may use, empty = no limit; `allowed_too...
@@ -159,6 +161,9 @@ session_runtime/application/
             start_session/
                 start_session_request_dto.py
                 start_session_response_dto.py
+        outbound/
+            platform/
+                platform_values_dto.py       The settings the runtime reads, as the runtime holds them: how many requests a session remembers, the tries and the wait between them, how fast the...
     mappers/
         inbound/
             message/
@@ -166,9 +171,17 @@ session_runtime/application/
         outbound/
             model/
                 default_response_mapper.py   The default `Response` of the runtime from the generic response of the engine.
+            platform/
+                platform_values_mapper.py    The settings of the platform as the runtime holds them, from what the engine's door says.
     ports/
         inbound/
             session_port.py                  What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
+        outbound/
+            clock_port.py                    Time, and the wait, as the runtime needs them.
+            ids_port.py                      Makes the ids the runtime hands out, so a test can know them.
+            random_port.py                   Where the randomness of the runtime comes from (the arm gestures).
+            resource_port.py                 The files that ship with the project that the runtime reads (the system prompt files), by a path relative to the project root written with `/`.
+            settings_port.py                 The settings the runtime reads.
     runtime/
         flow/
             answer_checker.py                The user replied to a question of the assistant.
@@ -209,6 +222,8 @@ session_runtime/application/
             message_service.py               One message of a session, from the request to the answer: the request must be valid, the session must exist, the profile must be allowed, the waiti...
             session_registry.py              The started sessions, in memory (lost when the service restarts).
             session_service.py               What the HTTP layer calls: start and end a session, send a message, and whether the service can attempt one.
+        settings/
+            runtime_settings.py              Every setting the runtime reads, through its settings port: how many requests a session remembers (`history_limit`), the tries and the wait between...
         steps/
             code/
                 action_asker.py              One call to a model for ONE action: it is told the action and what its step adds (`{"action": ..., **extra}`, written by `ModelInputText`) and it a...

@@ -1,6 +1,6 @@
 from typing import Any, Dict, Mapping
 
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.expression_flow_state import ExpressionFlowState
@@ -21,9 +21,9 @@ class StateInputs:
     length of a gesture whose request carries a `reply` and no length is worked out from the reply with the speech rate of the settings (the rate is a variable, so the
     domain does not do it). It was `_apply_inputs` of the old runner."""
 
-    _speech: AgentSettings
+    _speech: RuntimeSettings
 
-    def __init__(self, speech: AgentSettings) -> None:
+    def __init__(self, speech: RuntimeSettings) -> None:
         self._speech = speech
 
     def initial_values(self, profile: Profile) -> Dict[str, Any]:

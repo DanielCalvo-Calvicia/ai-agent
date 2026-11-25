@@ -9,7 +9,6 @@ from session_runtime.application.runtime.flow.pause_maker import PauseMaker
 from session_runtime.application.runtime.flow.resume_handler import ResumeHandler
 from session_runtime.application.runtime.flow.step_attempts import StepAttempts
 from session_runtime.application.runtime.llm.call_recorder import CallRecorder
-from engine.application.services.clock.current_date_text import CurrentDateText
 from session_runtime.application.runtime.model.fallback_caller import FallbackCaller
 from session_runtime.application.runtime.model.model_caller import ModelCaller
 from session_runtime.application.runtime.llm.recording_model_caller import RecordingModelCaller
@@ -22,12 +21,12 @@ from engine.application.services.files.schema_loader import SchemaLoader
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.llm.system_prompt_builder import SystemPromptBuilder
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
-from engine.application.ports.outbound.clock_port import ClockPort
+from session_runtime.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.ports.outbound.random_port import RandomPort
-from engine.application.ports.outbound.resource_port import ResourcePort
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.ports.outbound.random_port import RandomPort
+from session_runtime.application.ports.outbound.resource_port import ResourcePort
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.runtime.steps.code.code_step_context import CodeStepContext
 from session_runtime.application.runtime.steps.code.helpers.code_steps import build_code_step
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
@@ -60,14 +59,14 @@ class FlowBuilder:
     _resources: ResourcePort
     _clock: ClockPort
     _activity: ContextToolActivity
-    _settings: AgentSettings
+    _settings: RuntimeSettings
     _random: RandomPort
     _overrides: Mapping[str, Mapping[str, PromptOverride]]
     _limits: MovementLimits
     _loader: SchemaLoader
 
     def __init__(self, config: AgentConfiguration, llm: LLMOutboundPort, mcp_tools: Optional[McpToolsPort], server_names: Sequence[str], resources: ResourcePort,
-                 clock: ClockPort, activity: ContextToolActivity, settings: AgentSettings,
+                 clock: ClockPort, activity: ContextToolActivity, settings: RuntimeSettings,
                  random: RandomPort, prompt_overrides: Optional[Mapping[str, Mapping[str, PromptOverride]]] = None,
                  limits: MovementLimits = DEFAULT_MOVEMENT_LIMITS) -> None:
         self._config = config
@@ -102,7 +101,7 @@ class FlowBuilder:
         chooser = ModelChooser(profile, self._config.model_sets)
         builder = RequestBuilder(SystemPromptBuilder(
             self._resources,
-            CurrentDateText(self._clock),
+            self._clock,
         ))
         step_texts = {name: prompt.text for name, prompt in self._config.step_prompts.items()}
         caller = StepCaller(

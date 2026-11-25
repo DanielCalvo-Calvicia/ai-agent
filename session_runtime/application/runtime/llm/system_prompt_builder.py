@@ -1,8 +1,8 @@
 from typing import Optional
 
 from engine.application.dtos.outbound.llm import Message
-from engine.application.services.clock.current_date_text import CurrentDateText
-from engine.application.ports.outbound.resource_port import ResourcePort
+from session_runtime.application.ports.outbound.clock_port import ClockPort
+from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from session_runtime.domain.operations.prompting.build_system_prompt import build_system_prompt
 
@@ -22,9 +22,9 @@ class SystemPromptBuilder:
     the two prompts the runtime runs itself (the answer check) need."""
 
     _resources: ResourcePort
-    _date_text: CurrentDateText
+    _date_text: ClockPort
 
-    def __init__(self, resources: ResourcePort, date_text: CurrentDateText) -> None:
+    def __init__(self, resources: ResourcePort, date_text: ClockPort) -> None:
         self._resources = resources
         self._date_text = date_text
 

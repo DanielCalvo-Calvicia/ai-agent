@@ -2,6 +2,7 @@ import random
 from datetime import datetime
 from typing import Any, Optional
 
+from engine.application.dtos.inbound.platform.platform_values_dto import PlatformValuesDTO
 from engine.application.ports.inbound.platform_port import PlatformPort
 
 
@@ -24,6 +25,12 @@ class PlatformAdapter:
 
     def sleep(self, seconds: float) -> None:
         self._port.sleep(seconds)
+
+    def now_text(self) -> str:
+        return self._port.now_text()
+
+    def platform_values(self) -> PlatformValuesDTO:
+        return self._port.platform_values()
 
     def new_session_id(self) -> str:
         return self._port.new_session_id()

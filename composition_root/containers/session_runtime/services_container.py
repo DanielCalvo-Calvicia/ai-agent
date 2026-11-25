@@ -1,6 +1,7 @@
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
 from composition_root.containers.engine.mcp_adapters import McpAdapters
 from composition_root.containers.engine.platform_container import PlatformContainer
+from composition_root.containers.session_runtime.engine_link_container import engine_link
 from composition_root.dependencies.session_runtime.profile_dependencies import new_profile_runner
 from composition_root.dependencies.session_runtime.session_dependencies import new_session_service
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
@@ -17,16 +18,17 @@ def profile_runner(
     mcp: McpAdapters,
 ) -> ProfileRunner:
     """Runs ONE profile for one message, with no session and no token check: what `scripts/run_profile.py` uses (the service puts the gates in front of it)."""
+    link = engine_link(platform)
     return new_profile_runner(
         assembly.configuration,
         capabilities.llm,
         mcp.tools,
         mcp.server_names,
-        platform.resources,
-        platform.clock,
+        link.resources,
+        link.clock,
         activity,
-        platform.settings,
-        platform.random,
+        link.settings,
+        link.random,
         assembly.prompt_overrides,
     )
 
@@ -47,12 +49,13 @@ def session_service(
         activity,
         mcp,
     )
+    link = engine_link(platform)
     return new_session_service(
         assembly,
         runner,
         capabilities.llm,
-        platform.settings,
+        link.settings,
         platform.resources,
-        platform.ids,
+        link.ids,
         capabilities.usage_reporter,
     )

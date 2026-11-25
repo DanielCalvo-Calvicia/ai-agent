@@ -8,7 +8,7 @@ from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from session_runtime.application.runtime.model.retry_wait import RetryWait
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
 
 logger = get_logger(__name__)
@@ -23,10 +23,10 @@ class RetryingCaller:
     refuses (`InvalidValue`, a `ValueError`) is retried like any other, then fails** (Q13-1 A). What happens after the tries is the caller's."""
 
     _llm: LLMOutboundPort
-    _settings: AgentSettings
+    _settings: RuntimeSettings
     _wait: RetryWait
 
-    def __init__(self, llm: LLMOutboundPort, settings: AgentSettings, retry_wait: RetryWait) -> None:
+    def __init__(self, llm: LLMOutboundPort, settings: RuntimeSettings, retry_wait: RetryWait) -> None:
         self._llm = llm
         self._settings = settings
         self._wait = retry_wait

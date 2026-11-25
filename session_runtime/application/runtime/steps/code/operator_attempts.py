@@ -5,7 +5,7 @@ from shared_logging import get_logger
 from engine.application.dtos.outbound.llm import ToolDefinition
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.runtime.steps.code.action_asker import ActionAsker
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from session_runtime.domain.base_objects.default_response.action.action import Action
@@ -26,9 +26,9 @@ class OperatorAttempts:
     _operator: Step
     _activity: ContextToolActivity
     _metrics: MessageMetrics
-    _settings: AgentSettings
+    _settings: RuntimeSettings
 
-    def __init__(self, asker: ActionAsker, operator: Step, activity: ContextToolActivity, metrics: MessageMetrics, settings: AgentSettings) -> None:
+    def __init__(self, asker: ActionAsker, operator: Step, activity: ContextToolActivity, metrics: MessageMetrics, settings: RuntimeSettings) -> None:
         self._asker = asker
         self._operator = operator
         self._activity = activity

@@ -1,17 +1,16 @@
 from typing import Optional
 
-from engine.application.ports.outbound.ids_port import IdsPort
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.resource_port import ResourcePort
-from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 from engine.application.services.files.price_list_loader import PriceListLoader
-from engine.application.services.settings.agent_settings import AgentSettings
 from engine.application.services.usage.usage_report import UsageReport
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
+from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.message_service import MessageService
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from session_runtime.application.runtime.session.session_service import SessionService
 from session_runtime.application.selector.profile_gate import ProfileGate
@@ -22,7 +21,7 @@ def new_session_service(
     assembly: AssemblyResult,
     runner: ProfileRunner,
     llm: LLMOutboundPort,
-    settings: SettingsPort,
+    settings: RuntimeSettings,
     resources: ResourcePort,
     ids: IdsPort,
     usage_reporter: Optional[UsageReporterPort],
@@ -40,7 +39,7 @@ def new_session_service(
         ProfileGate(configuration),
         InputsReader(),
         runner,
-        AgentSettings(settings),
+        settings,
         ids,
         PriceListLoader(resources).load(),
         log_llm_call,

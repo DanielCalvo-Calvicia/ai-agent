@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List
 
 from engine.application.ports.outbound.clock_port import ClockPort
+from engine.application.services.clock.current_date_text import CurrentDateText
 
 
 class FakeClock(ClockPort):
@@ -34,6 +35,10 @@ class FakeClock(ClockPort):
 
     def time_ns(self) -> int:
         return int((self.start.timestamp() + self.elapsed) * 1_000_000_000)
+
+    def now_text(self) -> str:
+        """The date as the system prompt says it: the runtime asks its clock for it."""
+        return CurrentDateText(self).now_text()
 
     def sleep(self, seconds: float) -> None:
         self.sleeps.append(seconds)

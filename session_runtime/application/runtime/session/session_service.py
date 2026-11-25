@@ -8,7 +8,7 @@ from session_runtime.application.dtos.inbound.start_session.start_session_reques
 from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
 from session_runtime.application.runtime.messages.messages import INVALID_REQUEST, REFUSALS
 from session_runtime.application.ports.inbound.session_port import SessionInboundPort
-from engine.application.ports.outbound.ids_port import IdsPort
+from session_runtime.application.ports.outbound.ids_port import IdsPort
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from session_runtime.application.runtime.session.message_service import MessageService
 from session_runtime.application.runtime.session.session_registry import SessionRegistry

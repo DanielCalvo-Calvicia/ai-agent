@@ -3,7 +3,7 @@ from typing import Callable, List, Optional
 
 from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
 from engine.application.services.usage.usage_report import UsageReport
-from engine.application.ports.outbound.ids_port import IdsPort
+from session_runtime.application.ports.outbound.ids_port import IdsPort
 from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 from engine.domain.base_objects.llm._shared.value_objects.token_count import TokenCount
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList

@@ -2,12 +2,15 @@ import random
 from datetime import datetime
 from typing import Any, Optional
 
+from engine.application.dtos.inbound.platform.platform_values_dto import PlatformValuesDTO
 from engine.application.ports.inbound.platform_port import PlatformPort
 from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.ids_port import IdsPort
 from engine.application.ports.outbound.random_port import RandomPort
 from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
+from engine.application.services.clock.current_date_text import CurrentDateText
+from engine.application.services.settings.agent_settings import AgentSettings
 
 
 class PlatformService(PlatformPort):
@@ -18,6 +21,8 @@ class PlatformService(PlatformPort):
     _random: RandomPort
     _settings: SettingsPort
     _resources: ResourcePort
+    _date_text: CurrentDateText
+    _agent_settings: AgentSettings
 
     def __init__(self, clock: ClockPort, ids: IdsPort, random_source: RandomPort, settings: SettingsPort, resources: ResourcePort) -> None:
         self._clock = clock
@@ -25,6 +30,8 @@ class PlatformService(PlatformPort):
         self._random = random_source
         self._settings = settings
         self._resources = resources
+        self._date_text = CurrentDateText(clock)
+        self._agent_settings = AgentSettings(settings)
 
     def now(self) -> datetime:
         return self._clock.now()
@@ -37,6 +44,21 @@ class PlatformService(PlatformPort):
 
     def sleep(self, seconds: float) -> None:
         self._clock.sleep(seconds)
+
+    def now_text(self) -> str:
+        return self._date_text.now_text()
+
+    def platform_values(self) -> PlatformValuesDTO:
+        settings = self._agent_settings
+        return PlatformValuesDTO(
+            history_turns=settings.history_limit().turns,
+            max_attempts=settings.max_attempts(),
+            retry_wait_seconds=settings.retry_wait_seconds(),
+            speech_chars_per_second=settings.speech_rate().chars_per_second,
+            gesture_seed=settings.gesture_seed(),
+            max_mcp_calls=settings.max_mcp_calls(),
+            parallel_actions=settings.parallel_actions(),
+        )
 
     def new_session_id(self) -> str:
         return self._ids.new_session_id()

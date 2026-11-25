@@ -1,6 +1,6 @@
 from shared_logging import get_logger
 
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
@@ -17,9 +17,9 @@ class StepAttempts:
     """Runs a step again while its answer says `retry` or `error`, up to `AI_AGENT_MAX_ATTEMPTS` runs in all, when the place of the step in the flow asks for it
     (`retry_on_status`). A step that keeps saying so is a failure (`reported_error`): the model marked its own answer as an error and kept failing."""
 
-    _settings: AgentSettings
+    _settings: RuntimeSettings
 
-    def __init__(self, settings: AgentSettings) -> None:
+    def __init__(self, settings: RuntimeSettings) -> None:
         self._settings = settings
 
     def run(self, step: RunnableStep, state: FlowState) -> None:

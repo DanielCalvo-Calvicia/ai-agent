@@ -4,8 +4,8 @@ from typing import Mapping, Optional
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
-from engine.application.ports.outbound.random_port import RandomPort
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.ports.outbound.random_port import RandomPort
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.application.services.tools.tool_servers import ToolServers
@@ -29,7 +29,7 @@ class CodeStepContext:
     tools: Optional[McpToolsPort]
     activity: ContextToolActivity
     metrics: MessageMetrics
-    settings: AgentSettings
+    settings: RuntimeSettings
     text: ModelInputText
     steps: Mapping[str, Step] = field(default_factory=dict)
     max_mcp_calls: Optional[int] = None

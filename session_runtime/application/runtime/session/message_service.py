@@ -9,14 +9,14 @@ from session_runtime.application.runtime.messages.messages import INVALID_PROFIL
 from engine.application.dtos.outbound.usage import RequestRecord
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.services.usage.usage_report import UsageReport
-from engine.application.ports.outbound.ids_port import IdsPort
+from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.messages.helpers.failure_answers import failed_answer, refused_answer
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 from session_runtime.application.runtime.flow.helpers.resolve_waiting_question import resolve_waiting_question
 from session_runtime.application.selector.profile_gate import ProfileGate
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
-from engine.application.services.settings.agent_settings import AgentSettings
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.profile.errors.inputs_error import InputsError
@@ -50,7 +50,7 @@ class MessageService:
     _profiles: ProfileGate
     _inputs: InputsReader
     _runner: ProfileRunner
-    _history: AgentSettings
+    _history: RuntimeSettings
     _ids: IdsPort
     _prices: PriceList
     _call_log: Callable[[RequestRecord], None]
@@ -58,7 +58,7 @@ class MessageService:
     _hash_of: Callable[[str], str]
 
     def __init__(self, config: AgentConfiguration, registry: SessionRegistry, profile_gate: ProfileGate, inputs: InputsReader,
-                 runner: ProfileRunner, history: AgentSettings, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None],
+                 runner: ProfileRunner, history: RuntimeSettings, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None],
                  usage_report: UsageReport, hash_of: Callable[[str], str]) -> None:
         self._config = config
         self._registry = registry

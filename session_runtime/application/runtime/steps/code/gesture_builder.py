@@ -7,8 +7,8 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_
 from session_runtime.domain.operations.gesture.build_gesture import build_gesture
 from session_runtime.domain.operations.movement.refuse_movements import refusal_for
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import MovementLimits
-from engine.application.services.settings.agent_settings import AgentSettings
-from engine.application.ports.outbound.random_port import RandomPort
+from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
+from session_runtime.application.ports.outbound.random_port import RandomPort
 
 logger = get_logger(__name__)
 
@@ -22,7 +22,7 @@ class GestureBuilder:
     checks the result as a safety net; a gesture it refuses is dropped, never sent (the reply is spoken anyway)."""
 
     _random: RandomPort
-    _speech: AgentSettings
+    _speech: RuntimeSettings
     _limits: MovementLimits
 
     def __init__(self, context: CodeStepContext) -> None:

@@ -3,6 +3,8 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any, Optional
 
+from engine.application.dtos.inbound.platform.platform_values_dto import PlatformValuesDTO
+
 
 class PlatformPort(ABC):
     """What the engine offers of the platform it runs on: the clock, the ids, the random generator, the settings and the files that ship with the project. The runtime asks for
@@ -22,6 +24,16 @@ class PlatformPort(ABC):
 
     @abstractmethod
     def sleep(self, seconds: float) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def now_text(self) -> str:
+        """The current date and time as the system prompt says it."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def platform_values(self) -> PlatformValuesDTO:
+        """The settings the runtime reads, read again on every call (a setting may change while the service runs)."""
         raise NotImplementedError
 
     @abstractmethod
