@@ -1,6 +1,7 @@
 from typing import Optional
 
-from engine.application.dtos.outbound.llm import Request, SelectedModel
+from engine.domain.base_objects.llm.request.request import Request
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
 from session_runtime.domain.base_objects.default_response.response import Response
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from session_runtime.application.runtime.metrics.helpers.reported_texts import reported_input_text, reported_output_text

@@ -1,10 +1,10 @@
 from typing import Any, List, Mapping
 
-from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from engine.application.services.tools.context_tool_activity import ContextToolActivity
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from session_runtime.application.ports.outbound.clock_port import ClockPort
+from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.ports.outbound.random_port import RandomPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
@@ -15,7 +15,7 @@ from session_runtime.application.selector.state_inputs import StateInputs
 
 def new_profile_runner(
     configuration: AgentConfiguration,
-    llm: LLMOutboundPort,
+    model: ModelPort,
     tools: McpToolsPort,
     server_names: List[str],
     resources: ResourcePort,
@@ -28,7 +28,7 @@ def new_profile_runner(
     """Runs ONE profile for one message, with no session and no token check: what `scripts/run_profile.py` uses (the service puts the gates in front of it)."""
     builder = FlowBuilder(
         configuration,
-        llm,
+        model,
         tools,
         server_names,
         resources,

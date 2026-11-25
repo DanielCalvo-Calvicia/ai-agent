@@ -21,6 +21,7 @@ from engine.domain.base_objects.model_set.value_objects.price_list import PriceL
 from engine.domain.base_objects.profile.profile import Profile
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 from tests.application.engine.profile.helpers import ASSEMBLED
+from tests.application.fakes.model_over import model_over
 
 TOKEN = "the-secret-token-123"
 TOKEN_HASH = hashlib.sha256(TOKEN.encode("utf-8")).hexdigest()
@@ -77,7 +78,7 @@ class Stack:
         self.registry = SessionRegistry()
         builder = FlowBuilder(
             CONFIG,
-            self.llm,
+            model_over(self.llm),
             tools,
             ASSEMBLED.server_names,
             RepositoryResources(),
@@ -105,7 +106,12 @@ class Stack:
             UsageReport(self.reporter),
             _hash_or_placeholder,
         )
-        self.service = SessionService(self.llm, self.registry, self.messages, self.ids)
+        self.service = SessionService(
+            model_over(self.llm),
+            self.registry,
+            self.messages,
+            self.ids,
+        )
 
     def start(self, username="ann", email=None, name=None):
         return self.service.start_session(StartSessionRequestDTO(

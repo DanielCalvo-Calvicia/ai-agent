@@ -16,6 +16,7 @@ from engine.domain.base_objects.llm._shared.value_objects.known_models import An
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from tests.application.fakes import FakeClock, FakeIds, FakeSettings, RecordingUsageReporter
+from tests.application.fakes.model_over import model_over
 
 FAST = GoogleModels.GEMINI_3_1_FLASH_LITE.value
 SLOW = GoogleModels.GEMINI_3_6_FLASH.value
@@ -78,13 +79,13 @@ class Chain:
         retry_settings = AgentSettings(self.settings)
         self.llm = llm
         self.retrying = RetryingCaller(
-            llm,
+            model_over(llm),
             retry_settings,
             RetryWait(retry_settings, self.clock),
         )
         self.model_caller = ModelCaller(
             self.retrying,
-            FallbackCaller(llm),
+            FallbackCaller(model_over(llm)),
             self.clock,
         )
         self.caller = RecordingModelCaller(

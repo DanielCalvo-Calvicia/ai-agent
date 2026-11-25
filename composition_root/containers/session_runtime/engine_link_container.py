@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 
 from composition_root.containers.engine.platform_container import PlatformContainer
-from composition_root.dependencies.engine.session_runtime_link_dependencies import new_platform_adapter
+from composition_root.dependencies.engine.session_runtime_link_dependencies import new_model_call_adapter, new_platform_adapter
+from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.infrastructure.outbound.engine_link.clock_adapter import ClockLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.ids_adapter import IdsLinkAdapter
+from session_runtime.infrastructure.outbound.engine_link.model_adapter import ModelLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.random_adapter import RandomLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.resource_adapter import ResourceLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.settings_adapter import SettingsLinkAdapter
@@ -46,5 +48,15 @@ def engine_link(platform: PlatformContainer) -> EngineLink:
             platform.random,
             platform.settings,
             platform.resources,
+        ),
+    )
+
+
+def model_link(llm: LLMOutboundPort) -> ModelLinkAdapter:
+    """The runtime's model port: ONE call to ONE named model, answered by the engine's model door. The engine has no default tools here: the step's own tools go with each call."""
+    return ModelLinkAdapter(
+        new_model_call_adapter(
+            llm,
+            None,
         ),
     )

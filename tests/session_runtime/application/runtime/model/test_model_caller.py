@@ -8,7 +8,7 @@ from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.failure_kind import FailureKind
-from tests.application.fakes import FakeSettings, ScriptedLLM
+from tests.application.fakes import FakeSettings, ScriptedLLM, model_over
 from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, Chain, HttpError, Timeout, answer
 
 CHOSEN, SECOND, THIRD_MODEL = (get_selected_model(model) for model in (FAST, SLOW, THIRD))
@@ -148,8 +148,8 @@ def test_the_duration_is_the_whole_step_with_its_retries_waits_and_fallback():
         answer("late"),
     )
     chain.llm = llm
-    chain.retrying._llm = llm
-    chain.model_caller._fallback._llm = llm
+    chain.retrying._model = model_over(llm)
+    chain.model_caller._fallback._model = model_over(llm)
     _send(chain, [SECOND])
     # 4 calls of 2 s and the waits of 1 s and 2 s between the three tries
     assert chain.metrics.request_log[0].duration_ms == 11000
@@ -164,7 +164,7 @@ def test_a_call_with_no_retry_is_timed_too():
         0.25,
         answer("quick"),
     )
-    chain.retrying._llm = llm
+    chain.retrying._model = model_over(llm)
     _send(chain)
     assert chain.metrics.request_log[0].duration_ms == 250
 
@@ -221,7 +221,7 @@ def test_the_gateway_caller_records_nothing_and_gives_back_the_answer_the_model_
         2,
         answer("fine"),
     )
-    chain.model_caller._retrying._llm = chain.llm
+    chain.model_caller._retrying._model = model_over(chain.llm)
     given = chain.model_caller.send(REQUEST, "project_manager", 2, CHOSEN)
     assert given.response.text == "fine" and given.answered_by == CHOSEN and given.duration_ms == 2000 and given.ended_ns > given.started_ns
     assert chain.metrics.request_log == []                                   # recording is the job of `RecordingModelCaller`

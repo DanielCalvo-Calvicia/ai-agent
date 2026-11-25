@@ -3,7 +3,7 @@ from engine.application.dtos.outbound.tools import ToolCallRecord
 from session_runtime.application.runtime.steps.code.action_asker import ActionAsker
 from session_runtime.application.runtime.steps.code.operator_attempts import OperatorAttempts
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText
-from tests.application.fakes import FakeSettings, ScriptedLLM
+from tests.application.fakes import FakeSettings, ScriptedLLM, model_over
 from tests.application.engine.steps.code.helpers import STEPS, Parts, answer_for, tool_action
 
 
@@ -49,8 +49,8 @@ def _parts(*script, calls=(), final_on=()):
     parts = Parts()
     llm = _ToolUsingLLM(parts.activity, *script, calls=calls, final_on=final_on)
     parts.llm = llm
-    parts.chain.retrying._llm = llm
-    parts.chain.model_caller._fallback._llm = llm
+    parts.chain.retrying._model = model_over(llm)
+    parts.chain.model_caller._fallback._model = model_over(llm)
     return parts
 
 

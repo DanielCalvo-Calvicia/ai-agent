@@ -9,7 +9,7 @@ from session_runtime.application.dtos.inbound.start_session.start_session_respon
 from session_runtime.application.runtime.messages.messages import INVALID_REQUEST, REFUSALS
 from session_runtime.application.ports.inbound.session_port import SessionInboundPort
 from session_runtime.application.ports.outbound.ids_port import IdsPort
-from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.session.message_service import MessageService
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
@@ -25,13 +25,13 @@ class SessionService(SessionInboundPort):
     the `MessageService`. A session is made from the plain values of the request, so the domain decides what a valid username or email is: a request it refuses is
     `INVALID_REQUEST` (Q13-3 A), not a failure of the service."""
 
-    _llm: LLMOutboundPort
+    _model: ModelPort
     _registry: SessionRegistry
     _messages: MessageService
     _ids: IdsPort
 
-    def __init__(self, llm: LLMOutboundPort, registry: SessionRegistry, messages: MessageService, ids: IdsPort) -> None:
-        self._llm = llm
+    def __init__(self, model: ModelPort, registry: SessionRegistry, messages: MessageService, ids: IdsPort) -> None:
+        self._model = model
         self._registry = registry
         self._messages = messages
         self._ids = ids
@@ -78,4 +78,4 @@ class SessionService(SessionInboundPort):
         return self._messages.handle(request)
 
     def is_available(self) -> bool:
-        return self._llm.is_available()
+        return self._model.is_available()

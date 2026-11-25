@@ -6,7 +6,7 @@ from session_runtime.application.runtime.model.fallback_caller import FallbackCa
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
-from tests.application.fakes import ScriptedLLM
+from tests.application.fakes import ScriptedLLM, model_over
 from tests.application.engine.llm.helpers import FAST, SLOW, THIRD, HttpError, Timeout, answer
 
 CHOSEN, SECOND, THIRD_MODEL = (get_selected_model(model) for model in (FAST, SLOW, THIRD))
@@ -24,7 +24,7 @@ REQUEST = Request(
 )
 def test_after_a_lack_of_capacity_the_first_fallback_that_answers_is_used(failure):
     llm = ScriptedLLM(answer("from the second"))
-    fallback_outcome = FallbackCaller(llm).ask(
+    fallback_outcome = FallbackCaller(model_over(llm)).ask(
         REQUEST,
         None,
         CHOSEN,
@@ -50,7 +50,7 @@ def test_after_a_lack_of_capacity_the_first_fallback_that_answers_is_used(failur
 )
 def test_any_other_failure_never_goes_to_another_model(failure):
     llm = ScriptedLLM(answer())
-    assert FallbackCaller(llm).ask(
+    assert FallbackCaller(model_over(llm)).ask(
         REQUEST,
         None,
         CHOSEN,
@@ -66,7 +66,7 @@ def test_each_fallback_is_tried_once_in_order_and_the_first_that_answers_ends_it
         HttpError(503),
         answer("third"),
     )
-    fallback_outcome = FallbackCaller(llm).ask(
+    fallback_outcome = FallbackCaller(model_over(llm)).ask(
         REQUEST,
         None,
         CHOSEN,
@@ -87,7 +87,7 @@ def test_a_fallback_that_is_not_a_response_or_fails_with_anything_is_skipped():
         RuntimeError("boom"),
         answer("last"),
     )
-    fallback_outcome = FallbackCaller(llm).ask(
+    fallback_outcome = FallbackCaller(model_over(llm)).ask(
         REQUEST,
         None,
         CHOSEN,
@@ -104,7 +104,7 @@ def test_when_every_fallback_fails_there_is_no_answer():
         HttpError(503),
         Timeout(),
     )
-    assert FallbackCaller(llm).ask(
+    assert FallbackCaller(model_over(llm)).ask(
         REQUEST,
         None,
         CHOSEN,
@@ -117,7 +117,7 @@ def test_when_every_fallback_fails_there_is_no_answer():
 
 def test_the_chosen_model_is_never_its_own_fallback():
     llm = ScriptedLLM(answer())
-    assert FallbackCaller(llm).ask(
+    assert FallbackCaller(model_over(llm)).ask(
         REQUEST,
         None,
         CHOSEN,
@@ -131,7 +131,7 @@ def test_the_chosen_model_is_never_its_own_fallback():
 def test_a_fallback_model_sees_the_same_request_and_the_same_tools_with_only_the_model_changed():
     llm = ScriptedLLM(answer())
     tools = object()
-    FallbackCaller(llm).ask(
+    FallbackCaller(model_over(llm)).ask(
         REQUEST,
         tools,
         CHOSEN,
@@ -146,7 +146,7 @@ def test_a_fallback_model_sees_the_same_request_and_the_same_tools_with_only_the
 
 
 def test_no_fallbacks_is_no_answer():
-    assert FallbackCaller(ScriptedLLM()).ask(
+    assert FallbackCaller(model_over(ScriptedLLM())).ask(
         REQUEST,
         None,
         CHOSEN,

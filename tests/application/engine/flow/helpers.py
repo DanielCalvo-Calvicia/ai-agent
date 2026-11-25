@@ -21,6 +21,7 @@ from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.prompt.prompt import Prompt
 from engine.domain.base_objects.step.step import Step
 from tests.application.fakes import FakeClock, FakeIds, FakeMcpTools, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
+from tests.application.fakes.model_over import model_over
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
@@ -171,7 +172,7 @@ class Run:
         self.metrics.begin_message("t", "s", "the user said", profile="p", flow="f", client="c")
         self.builder = FlowBuilder(
             config or CONFIG,
-            self.llm,
+            model_over(self.llm),
             tools,
             server_names,
             RepositoryResources(),

@@ -14,6 +14,7 @@ from engine.domain.base_objects.model_set.value_objects.price_list import PriceL
 from tests.application.engine.assembly.helpers import assembler
 from tests.application.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 from tests.application.engine.flow.helpers import EDITED, SAFE, TOOL_PLAN, TRIAGE, goal, ok, orders_tools
+from tests.application.fakes.model_over import model_over
 
 ASSEMBLED = assembler().assemble()                     # the nine real profiles, assembled once for every test of this folder
 
@@ -39,7 +40,7 @@ class Harness:
         self.last_metrics = None
         self.builder = FlowBuilder(
             self.config,
-            self.llm,
+            model_over(self.llm),
             tools,
             ASSEMBLED.server_names,
             RepositoryResources(),

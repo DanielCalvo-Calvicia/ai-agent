@@ -2,7 +2,7 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.llm import ToolDefinition
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings

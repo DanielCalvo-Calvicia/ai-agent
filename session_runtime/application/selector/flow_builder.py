@@ -22,7 +22,7 @@ from session_runtime.application.runtime.llm.step_caller import StepCaller
 from session_runtime.application.runtime.llm.system_prompt_builder import SystemPromptBuilder
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from session_runtime.application.ports.outbound.clock_port import ClockPort
-from engine.application.ports.outbound.llm_port import LLMOutboundPort
+from session_runtime.application.ports.outbound.model_port import ModelPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.application.ports.outbound.random_port import RandomPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
@@ -53,7 +53,7 @@ class FlowBuilder:
     sees a tool its scope does not allow. It was the constructor of `Pipeline` and `Flow.build_steps`."""
 
     _config: AgentConfiguration
-    _llm: LLMOutboundPort
+    _model: ModelPort
     _tools: Optional[McpToolsPort]
     _server_names: List[str]
     _resources: ResourcePort
@@ -65,12 +65,12 @@ class FlowBuilder:
     _limits: MovementLimits
     _loader: SchemaLoader
 
-    def __init__(self, config: AgentConfiguration, llm: LLMOutboundPort, mcp_tools: Optional[McpToolsPort], server_names: Sequence[str], resources: ResourcePort,
+    def __init__(self, config: AgentConfiguration, model: ModelPort, mcp_tools: Optional[McpToolsPort], server_names: Sequence[str], resources: ResourcePort,
                  clock: ClockPort, activity: ContextToolActivity, settings: RuntimeSettings,
                  random: RandomPort, prompt_overrides: Optional[Mapping[str, Mapping[str, PromptOverride]]] = None,
                  limits: MovementLimits = DEFAULT_MOVEMENT_LIMITS) -> None:
         self._config = config
-        self._llm = llm
+        self._model = model
         self._tools = mcp_tools
         self._server_names = list(server_names)
         self._resources = resources
@@ -92,8 +92,8 @@ class FlowBuilder:
         retry_wait = RetryWait(self._settings, self._clock)
         model_caller = RecordingModelCaller(
             ModelCaller(
-                RetryingCaller(self._llm, self._settings, retry_wait),
-                FallbackCaller(self._llm),
+                RetryingCaller(self._model, self._settings, retry_wait),
+                FallbackCaller(self._model),
                 self._clock,
             ),
             CallRecorder(metrics),

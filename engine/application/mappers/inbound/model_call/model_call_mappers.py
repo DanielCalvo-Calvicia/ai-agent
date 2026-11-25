@@ -5,8 +5,10 @@ from engine.application.dtos.outbound.llm import GenericResponse, Message, Reque
 from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
 from engine.domain.base_objects.llm.request.max_tokens.max_tokens import MaxTokens
+from engine.domain.base_objects.llm.request.reasoning.reasoning import ReasoningConfig
 from engine.domain.base_objects.llm.request.response_format.response_format import ResponseFormat
 from engine.domain.base_objects.llm.request.temperature.temperature import Temperature
+from engine.domain.base_objects.llm.request.top_p.top_p import TopP
 
 
 def request_of(call: ModelCallRequestDTO) -> Request:
@@ -21,6 +23,12 @@ def request_of(call: ModelCallRequestDTO) -> Request:
             call.response_format_name,
             call.response_format_schema or {},
         )
+    top_p = None
+    if call.top_p is not None:
+        top_p = TopP(call.top_p)
+    reasoning = None
+    if call.reasoning_effort is not None:
+        reasoning = ReasoningConfig.of(call.reasoning_effort)
     tools = []
     for tool in call.tools:
         tools.append(
@@ -32,11 +40,18 @@ def request_of(call: ModelCallRequestDTO) -> Request:
             )
         )
     return Request(
-        intent=Intent.of(call.intent_primary),
+        intent=Intent.of(
+            call.intent_primary,
+            call.intent_secondary,
+            call.intent_confidence,
+        ),
         model=get_selected_model(call.model_id),
         system_prompt=system_prompt,
         message=Message.of(Role.USER, call.message),
+        reasoning=reasoning,
         temperature=Temperature(call.temperature),
+        top_p=top_p,
+        seed=call.seed,
         max_tokens=MaxTokens(call.max_tokens),
         response_format=response_format,
         tools=tuple(tools),

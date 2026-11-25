@@ -22,13 +22,16 @@ class ModelCallService(ModelCallPort):
         self._llm = llm
         self._tools = tools
 
-    def call_model(self, request: ModelCallRequestDTO) -> ModelCallResponseDTO:
+    def call_model(self, request: ModelCallRequestDTO, tools: Optional[McpToolsPort] = None) -> ModelCallResponseDTO:
         """The door: a call as plain data, ONE call to the model it names. A request the domain refuses (an unknown model, an empty message) raises `InvalidValue` before any model is called."""
         generic = self.call(
             request_of(request),
-            self._tools,
+            tools if tools is not None else self._tools,
         )
         return model_call_response_of(generic)
+
+    def is_available(self) -> bool:
+        return self._llm.is_available()
 
     def call(self, request: Request, tools: Optional[McpToolsPort] = None) -> GenericResponse:
         """The generic response of one call, or `ModelCallFailed`."""

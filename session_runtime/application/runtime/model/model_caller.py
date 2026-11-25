@@ -2,7 +2,8 @@ from typing import Optional, Sequence
 
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.llm import Request, SelectedModel
+from engine.domain.base_objects.llm.request.request import Request
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
 from session_runtime.application.runtime.model.fallback_caller import FallbackCaller
 from session_runtime.application.runtime.model.model_answer import ModelAnswer
 from session_runtime.application.runtime.model.retrying_caller import RetryingCaller

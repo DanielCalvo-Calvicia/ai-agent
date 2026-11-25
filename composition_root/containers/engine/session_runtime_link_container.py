@@ -43,7 +43,7 @@ def session_runtime_link(
         configuration=new_configuration_adapter(configuration),
         model_call=new_model_call_adapter(
             capabilities.llm,
-            mcp.tools,
+            None,
         ),
         tools=new_tools_adapter(mcp.tools),
         usage=new_usage_adapter(capabilities.usage_reporter),

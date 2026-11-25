@@ -8,6 +8,7 @@ from engine.domain.base_objects.llm._shared.intent.intent import Intent
 from engine.domain.base_objects.llm._shared.value_objects.known_models import GoogleModels
 from tests.application.fakes import FakeClock, FakeSettings, ScriptedLLM
 from tests.application.engine.llm.helpers import HttpError, Timeout, answer
+from tests.application.fakes.model_over import model_over
 
 REQUEST = Request(
     intent=Intent.of("information_request"),
@@ -24,7 +25,7 @@ def _caller(llm, attempts="3", wait="1"):
         "AI_AGENT_RETRY_WAIT_SECONDS": wait,
     }))
     return RetryingCaller(
-        llm,
+        model_over(llm),
         settings,
         RetryWait(settings, clock),
     ), clock

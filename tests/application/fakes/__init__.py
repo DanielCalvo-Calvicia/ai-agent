@@ -9,6 +9,7 @@ from tests.application.fakes.fake_random import FakeRandom
 from tests.application.fakes.fake_resources import FakeResources
 from tests.application.fakes.fake_settings import FakeSettings
 from tests.application.fakes.fake_tool_activity import FakeToolActivity
+from tests.application.fakes.model_over import model_over
 from tests.application.fakes.repository_config_source import RepositoryConfigSource
 from tests.application.fakes.repository_resources import RepositoryResources
 from tests.application.fakes.recording_usage_reporter import RecordingUsageReporter
@@ -23,6 +24,7 @@ __all__ = [
     "FakeResources",
     "FakeSettings",
     "FakeToolActivity",
+    "model_over",
     "RecordingUsageReporter",
     "RepositoryConfigSource",
     "RepositoryResources",

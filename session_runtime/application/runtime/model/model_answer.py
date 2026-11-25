@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from engine.application.dtos.outbound.llm import GenericResponse, SelectedModel
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
+from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.domain.base_objects.default_response.response import Response
 
 
@@ -18,4 +19,4 @@ class ModelAnswer:
     started_ns: int
     ended_ns: int
     duration_ms: int
-    generic: Optional[GenericResponse] = None
+    generic: Optional[ModelAnswerDTO] = None

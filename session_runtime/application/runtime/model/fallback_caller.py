@@ -3,10 +3,13 @@ from typing import Optional, Sequence, Tuple
 
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.llm import GenericResponse, Request, SelectedModel
+from engine.domain.base_objects.llm._shared.value_objects.selected_model import SelectedModel
+from engine.domain.base_objects.llm.request.request import Request
+from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.mappers.outbound.model.default_response_mapper import default_response_of
+from session_runtime.application.mappers.outbound.model.model_request_mapper import model_request_of
+from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
-from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.failure.retry_rules import capacity_problem
 
@@ -22,10 +25,10 @@ class FallbackCaller:
     ADR-014). Any other failure never goes to another model (the same prompt and the user's data would go to another provider for nothing). A fallback model
     sees the same request as the one it replaces. Each failure is logged by model id and error type only."""
 
-    _llm: LLMOutboundPort
+    _model: ModelPort
 
-    def __init__(self, llm: LLMOutboundPort) -> None:
-        self._llm = llm
+    def __init__(self, model: ModelPort) -> None:
+        self._model = model
 
     def ask(self, request: Request, tools: Optional[McpToolsPort], chosen: SelectedModel, fallbacks: Sequence[SelectedModel],
             failure: Optional[BaseException], step_name: str, phase_id: int) -> Optional[Tuple[ParsedAnswer, SelectedModel]]:
@@ -36,11 +39,11 @@ class FallbackCaller:
             if other.id == chosen.id:
                 continue
             try:
-                generic = self._llm.ask(
-                    dataclasses.replace(request, model=other),
+                generic = self._model.ask(
+                    model_request_of(dataclasses.replace(request, model=other)),
                     tools,
                 )
-                if not isinstance(generic, GenericResponse):
+                if not isinstance(generic, ModelAnswerDTO):
                     raise TypeError("Invalid response type")
                 answer = ParsedAnswer(
                     default_response_of(generic),

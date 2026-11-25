@@ -76,7 +76,7 @@ engine/application/
                 configuration_description_dto.py  What the engine says about its current configuration: the version, the fingerprint of the files it was read from and the names of what can run, plu...
                 reload_result_dto.py         How a reload came out: `status` is `swapped`, `unchanged` or `refused`, `version` the one that is current after it, `reason` why it was refused (na...
             model_call/
-                model_call_request_dto.py    ONE call to ONE named model, as plain data: the id of the model, the message and the system prompt, the name and schema of the format of the answer...
+                model_call_request_dto.py    ONE call to ONE named model, as plain data: the id of the model, the message and the system prompt, the intent the call serves, the name and schema...
                 model_call_response_dto.py   What one call gave back, with no meaning given to it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call.
                 model_call_tool_dto.py       A tool the model is told about in a call: its name, what it does and the JSON schema of its parameters.
             platform/
@@ -162,6 +162,10 @@ session_runtime/application/
                 start_session_request_dto.py
                 start_session_response_dto.py
         outbound/
+            model/
+                model_answer_dto.py          What one call gave back, as the runtime receives it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call.
+                model_request_dto.py         ONE call to ONE named model, as the runtime sends it: the id of the model, the message and the system prompt, the intent the call serves, the name...
+                model_tool_dto.py            A tool the model is told about in a call: its name, what it does, the JSON schema of its parameters and whether its server marks it read-only.
             platform/
                 platform_values_dto.py       The settings the runtime reads, as the runtime holds them: how many requests a session remembers, the tries and the wait between them, how fast the...
     mappers/
@@ -171,6 +175,8 @@ session_runtime/application/
         outbound/
             model/
                 default_response_mapper.py   The default `Response` of the runtime from the generic response of the engine.
+                model_link_mappers.py        The two ends of the model link: the runtime's request as the engine's call, and the engine's answer as the runtime's own.
+                model_request_mapper.py      The call of a step as plain data, from the request the runtime built.
             platform/
                 platform_values_mapper.py    The settings of the platform as the runtime holds them, from what the engine's door says.
     ports/
@@ -179,6 +185,7 @@ session_runtime/application/
         outbound/
             clock_port.py                    Time, and the wait, as the runtime needs them.
             ids_port.py                      Makes the ids the runtime hands out, so a test can know them.
+            model_port.py                    What the runtime asks of the engine to call a model: ONE call to ONE named model.
             random_port.py                   Where the randomness of the runtime comes from (the arm gestures).
             resource_port.py                 The files that ship with the project that the runtime reads (the system prompt files), by a path relative to the project root written with `/`.
             settings_port.py                 The settings the runtime reads.

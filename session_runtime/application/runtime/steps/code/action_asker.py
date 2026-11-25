@@ -1,6 +1,6 @@
 from typing import Any, Dict, Optional, Sequence, Tuple
 
-from engine.application.dtos.outbound.llm import ToolDefinition
+from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from session_runtime.application.runtime.llm.step_caller import StepCaller
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.domain.operations.prompting.model_input_text import ModelInputText

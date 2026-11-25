@@ -2,11 +2,13 @@ from typing import Optional, Tuple
 
 from shared_logging import get_logger
 
-from engine.application.dtos.outbound.llm import GenericResponse, Request
+from engine.domain.base_objects.llm.request.request import Request
+from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.mappers.outbound.model.default_response_mapper import default_response_of
+from session_runtime.application.mappers.outbound.model.model_request_mapper import model_request_of
+from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from session_runtime.application.runtime.model.retry_wait import RetryWait
-from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
@@ -22,12 +24,12 @@ class RetryingCaller:
     ask again when the error cannot get better (a bad request, a refused key, an unknown model) or when the quota of the DAY is gone. **An answer the domain
     refuses (`InvalidValue`, a `ValueError`) is retried like any other, then fails** (Q13-1 A). What happens after the tries is the caller's."""
 
-    _llm: LLMOutboundPort
+    _model: ModelPort
     _settings: RuntimeSettings
     _wait: RetryWait
 
-    def __init__(self, llm: LLMOutboundPort, settings: RuntimeSettings, retry_wait: RetryWait) -> None:
-        self._llm = llm
+    def __init__(self, model: ModelPort, settings: RuntimeSettings, retry_wait: RetryWait) -> None:
+        self._model = model
         self._settings = settings
         self._wait = retry_wait
 
@@ -37,8 +39,11 @@ class RetryingCaller:
         failure: Optional[BaseException] = None
         for attempt in range(1, attempts + 1):
             try:
-                generic = self._llm.ask(request, tools)
-                if not isinstance(generic, GenericResponse):
+                generic = self._model.ask(
+                    model_request_of(request),
+                    tools,
+                )
+                if not isinstance(generic, ModelAnswerDTO):
                     raise TypeError("Invalid response type")
                 answer = ParsedAnswer(
                     default_response_of(generic),

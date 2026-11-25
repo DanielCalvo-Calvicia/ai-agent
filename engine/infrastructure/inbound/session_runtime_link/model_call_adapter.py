@@ -1,6 +1,9 @@
+from typing import Optional
+
 from engine.application.dtos.inbound.model_call.model_call_request_dto import ModelCallRequestDTO
 from engine.application.dtos.inbound.model_call.model_call_response_dto import ModelCallResponseDTO
 from engine.application.ports.inbound.model_call_port import ModelCallPort
+from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 class ModelCallAdapter:
@@ -11,7 +14,10 @@ class ModelCallAdapter:
     def __init__(self, port: ModelCallPort) -> None:
         self._port = port
 
-    def call(self, request: ModelCallRequestDTO) -> ModelCallResponseDTO:
+    def call(self, request: ModelCallRequestDTO, tools: Optional[McpToolsPort] = None) -> ModelCallResponseDTO:
         if not isinstance(request, ModelCallRequestDTO):
             raise TypeError("A model call is a ModelCallRequestDTO.")
-        return self._port.call_model(request)
+        return self._port.call_model(request, tools)
+
+    def is_available(self) -> bool:
+        return self._port.is_available()

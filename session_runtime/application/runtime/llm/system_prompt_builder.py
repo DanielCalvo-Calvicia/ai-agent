@@ -1,6 +1,6 @@
 from typing import Optional
 
-from engine.application.dtos.outbound.llm import Message
+from engine.domain.base_objects.llm.request.message.message import Message
 from session_runtime.application.ports.outbound.clock_port import ClockPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride

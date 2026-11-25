@@ -1,12 +1,12 @@
 from typing import Optional
 
-from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 from engine.application.services.files.price_list_loader import PriceListLoader
 from engine.application.services.usage.usage_report import UsageReport
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from session_runtime.application.ports.outbound.ids_port import IdsPort
+from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.message_service import MessageService
@@ -20,7 +20,7 @@ from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
 def new_session_service(
     assembly: AssemblyResult,
     runner: ProfileRunner,
-    llm: LLMOutboundPort,
+    model: ModelPort,
     settings: RuntimeSettings,
     resources: ResourcePort,
     ids: IdsPort,
@@ -46,4 +46,4 @@ def new_session_service(
         UsageReport(usage_reporter),
         hash_of_profile,
     )
-    return SessionService(llm, registry, messages, ids)
+    return SessionService(model, registry, messages, ids)

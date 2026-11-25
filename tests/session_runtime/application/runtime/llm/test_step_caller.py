@@ -194,7 +194,7 @@ def test_a_prompt_the_runtime_runs_itself_is_called_with_its_own_format_and_its_
         format_,
     )
     request = chain.llm.requests[0]
-    assert step_response.text == "checked" and request.model.id == FAST and request.response_format is format_
+    assert step_response.text == "checked" and request.model.id == FAST and request.response_format == format_
     assert chain.metrics.request_log[0].phase_name == "answer_checker" and chain.metrics.request_log[0].phase_id == 9
 
 
