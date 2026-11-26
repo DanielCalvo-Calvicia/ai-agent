@@ -22,8 +22,8 @@ def check_variable(server_name: str) -> str:
     return CHECK_VARIABLE_PREFIX + re.sub(r"[^A-Za-z0-9]", "_", server_name).upper()
 
 
-# Used by: `McpAdapters`; the tests also use it.
-# Path: composition_root/mcp_adapters.py
+# Used by: `new_mcp()`; the tests also use it.
+# Path: composition_root/dependencies/engine/mcp_dependencies.py
 # Used for: the optional check (log only) that each configured MCP server can be reached.
 class McpAvailabilityCheck:
     catalog: MCPToolCatalog

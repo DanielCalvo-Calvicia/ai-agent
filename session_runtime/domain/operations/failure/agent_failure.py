@@ -4,9 +4,10 @@ from session_runtime.domain.operations.failure.apology import STEP_ACTIVITIES, a
 from engine.domain.operations.failure.failure_kind import FailureKind
 
 
-# Used by: `StepAttempts`, `MessageService`, `ActionExecutor`, `ModelCaller`, `apology_for_unexpected()`; the tests also use it.
-# Path: session_runtime/application/runtime/flow/step_attempts.py, session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/action_executor.py,
-# session_runtime/application/runtime/model/model_caller.py, session_runtime/domain/operations/failure/agent_failure.py
+# Used by: `StepAttempts`, `ModelCaller`, `MessageService`, `ActionExecutor`, `apology_for_unexpected()`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/step_attempts.py, session_runtime/application/runtime/model/model_caller.py,
+# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/action_executor.py,
+# session_runtime/domain/operations/failure/agent_failure.py
 # Used for: A step could not be completed.
 class AgentFailure(Exception):
     """A step could not be completed. Carries what the user is told: its kind and the step that failed (by name), never the text of the error that caused it."""

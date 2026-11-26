@@ -21,6 +21,11 @@ MAX_RUNNERS_KEPT = 4          # the current snapshot and the three the engine ma
 NO_HASH = "0" * 64            # the hash of a profile the snapshot has none for
 
 
+# Used by: `session_service()`, `new_session_service()`, `MessageService`; the tests also use it.
+# Path: composition_root/containers/session_runtime/services_container.py, composition_root/dependencies/session_runtime/session_dependencies.py,
+# session_runtime/application/runtime/session/message_service.py
+# Used for: Gives a message what it needs from a configuration snapshot of the engine: which profile it may run (`ProfileGate`) and the runner of that profile's
+# flow (`FlowBuilder`, which works out the steps, the models and the tools from ...
 class ConfigurationSelector:
     """Gives a message what it needs from a configuration snapshot of the engine: which profile it may run (`ProfileGate`) and the runner of that profile's flow (`FlowBuilder`,
     which works out the steps, the models and the tools from the snapshot). A message reads the current snapshot ONCE, keeps it (`pin`) to the end of its run, and a run that

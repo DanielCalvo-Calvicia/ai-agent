@@ -19,8 +19,9 @@ DONE, RUNNING, UNKNOWN = "done", "running", "unknown"
 
 # Used by: `MCPToolExecutor`, `_cancel_running()`, `_give_up()`, `follow_up()`, `JobProtocol`, `NoJobs`, `DynamicsPending`, `DynamicsV1`, `_running_job()`; the
 # tests also use it.
-# Path: engine/infrastructure/outbound/mcp/execution/tool_executor.py, engine/infrastructure/outbound/mcp/jobs/follow_up.py, engine/infrastructure/outbound/mcp/jobs/protocol.py,
-# engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_pending.py, engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_v1.py
+# Path: engine/infrastructure/outbound/mcp/execution/tool_executor.py, engine/infrastructure/outbound/mcp/jobs/follow_up.py,
+# engine/infrastructure/outbound/mcp/jobs/protocol.py, engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_pending.py,
+# engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_v1.py
 # Used for: One job found in an answer: its id and, when the server gave one, the offset to read from.
 @dataclass(frozen=True)
 class JobRef:
@@ -31,9 +32,9 @@ class JobRef:
 
 # Used by: `MCPToolExecutor`, `_protocol_of()`, `_cancel_running()`, `_give_up()`, `follow_up()`, `NoJobs`, `DynamicsPending`, `DynamicsV1`, `get_protocol()`,
 # `registry`; the tests also use it.
-# Path: engine/infrastructure/outbound/mcp/execution/tool_executor.py, engine/infrastructure/outbound/mcp/jobs/follow_up.py, engine/infrastructure/outbound/mcp/jobs/protocol.py,
-# engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_pending.py, engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_v1.py,
-# engine/infrastructure/outbound/mcp/jobs/registry.py
+# Path: engine/infrastructure/outbound/mcp/execution/tool_executor.py, engine/infrastructure/outbound/mcp/jobs/follow_up.py,
+# engine/infrastructure/outbound/mcp/jobs/protocol.py, engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_pending.py,
+# engine/infrastructure/outbound/mcp/jobs/protocols/dynamics_v1.py, engine/infrastructure/outbound/mcp/jobs/registry.py
 # Used for: the interface of a job protocol: how to detect, read and cancel the jobs an MCP server answers with.
 class JobProtocol(ABC):
     name: str

@@ -149,6 +149,9 @@ def differences(expected: Dict[str, str], actual: Dict[str, str]) -> List[str]:
 
 
 def main(argv: List[str]) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     write = "--write" in argv
     failed = False
     for tree in TREES:

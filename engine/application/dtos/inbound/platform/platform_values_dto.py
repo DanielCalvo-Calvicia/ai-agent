@@ -2,6 +2,11 @@ from dataclasses import dataclass
 from typing import Optional
 
 
+# Used by: `PlatformPort`, `PlatformService`, `PlatformAdapter`, `platform_values_of()`.
+# Path: engine/application/ports/inbound/platform_port.py, engine/application/services/platform/platform_service.py,
+# engine/infrastructure/inbound/session_runtime_link/platform_adapter.py, session_runtime/application/mappers/outbound/platform/platform_values_mapper.py
+# Used for: The settings the runtime reads, already read and checked by the engine (a value that was missing or wrong is the default): how many requests a
+# session remembers, the tries and the wait between them, how fast the robot talks, the ...
 @dataclass(frozen=True)
 class PlatformValuesDTO:
     """The settings the runtime reads, already read and checked by the engine (a value that was missing or wrong is the default): how many requests a session remembers, the

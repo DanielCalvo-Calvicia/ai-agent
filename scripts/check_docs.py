@@ -188,7 +188,10 @@ class DocPaths:
         return found
 
 
-def main() -> int:
+def main(argv: List[str] = ()) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     problems = DocPaths().problems()
     for document, number, token in problems:
         print(f"{document}:{number}: {token}")
@@ -200,4 +203,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

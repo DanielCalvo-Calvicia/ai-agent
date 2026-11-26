@@ -6,7 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 # Used by: `EndSessionRequestDTO`, `MessageReceivedRequestDTO`, `StartSessionRequestDTO`.
-# Path: session_runtime/application/dtos/inbound/end_session/end_session_request_dto.py, session_runtime/application/dtos/inbound/message/message_received_request_dto.py,
+# Path: session_runtime/application/dtos/inbound/end_session/end_session_request_dto.py,
+# session_runtime/application/dtos/inbound/message/message_received_request_dto.py,
 # session_runtime/application/dtos/inbound/start_session/start_session_request_dto.py
 # Used for: What every request of the HTTP layer carries.
 class BaseRequestDTO(BaseModel):

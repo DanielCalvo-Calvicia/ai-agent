@@ -6,6 +6,10 @@ from engine.application.dtos.inbound.tools.tool_definition_dto import ToolDefini
 from engine.application.ports.inbound.tools_port import ToolsPort
 
 
+# Used by: `SessionRuntimeLink`, `new_tools_adapter()`, `ToolsLinkAdapter`; the tests also use it.
+# Path: composition_root/containers/engine/session_runtime_link_container.py, composition_root/dependencies/engine/session_runtime_link_dependencies.py,
+# session_runtime/infrastructure/outbound/engine_link/tools_adapter.py
+# Used for: The door the runtime calls to list and call tools.
 class ToolsAdapter:
     """The door the runtime calls to list and call tools. It checks that it was given a call and passes it to the port; a tool outside the scope of the call is refused there."""
 

@@ -3,10 +3,11 @@ from dataclasses import dataclass
 from engine.application.ports.outbound.settings_port import SettingsPort
 
 
-# Used by: `OutboundAdapters`, `any_provider_configured()`, `_cohere_credentials()`, `_google_credentials()`, `_groq_credentials()`, `_mistral_credentials()`,
+# Used by: `new_llm()`, `any_provider_configured()`, `_cohere_credentials()`, `_google_credentials()`, `_groq_credentials()`, `_mistral_credentials()`,
 # `_ollama_credentials()`, `openai_compatible_credentials()`, `routes`, `VercelAIAdapter` and 2 more; the tests also use it.
-# Path: composition_root/outbound_adapters.py, engine/infrastructure/outbound/llm/shared/providers/availability.py,
-# engine/infrastructure/outbound/llm/shared/providers/routes.py, engine/infrastructure/outbound/llm/vercel/adapter.py, engine/infrastructure/outbound/llm/vercel/models.py
+# Path: composition_root/dependencies/engine/llm_dependencies.py, engine/infrastructure/outbound/llm/shared/providers/availability.py,
+# engine/infrastructure/outbound/llm/shared/providers/routes.py, engine/infrastructure/outbound/llm/vercel/adapter.py,
+# engine/infrastructure/outbound/llm/vercel/models.py
 # Used for: Immutable configuration of the LLM adapter: the provider keys and the endpoints.
 @dataclass(frozen=True)
 class LLMConfig:

@@ -7,8 +7,9 @@ from engine.domain.base_objects.profile.profile import Profile
 from session_runtime.domain.operations.models.resolve_models import resolve_models
 
 
-# Used by: `Clarifier`, `FlowBuilder`, `StepCaller`, `ProfileTables`; the tests also use it.
-# Path: session_runtime/application/runtime/flow/clarifier.py, session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/step_caller.py, scripts/tables/profile_tables.py
+# Used by: `ProfileTables`, `Clarifier`, `StepCaller`, `FlowBuilder`; the tests also use it.
+# Path: scripts/tables/profile_tables.py, session_runtime/application/runtime/flow/clarifier.py, session_runtime/application/runtime/llm/step_caller.py,
+# session_runtime/application/selector/flow_builder.py
 # Used for: Which models answer a step of a flow for one profile, as an ordered list: the first answers, the next ones are tried when it is out of capacity
 # (ADR-014).
 class ModelChooser:

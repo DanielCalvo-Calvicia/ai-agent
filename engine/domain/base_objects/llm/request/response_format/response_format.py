@@ -5,9 +5,10 @@ from engine.domain.base_objects.llm.request.response_format.value_objects.json_s
 from engine.domain.base_objects.llm.request.response_format.value_objects.schema_name import SchemaName
 
 
-# Used by: `RequestBuilder`, `StepCaller`, `AnswerCheckerPrompt`, `Request`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py,
-# engine/domain/base_objects/llm/request/request.py
+# Used by: `request_of()`, `Request`, `RequestBuilder`, `StepCaller`, `AnswerCheckerPrompt`; the tests also use it.
+# Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/domain/base_objects/llm/request/request.py,
+# session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/step_caller.py,
+# session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py
 # Used for: A structured answer: the model must answer with a JSON object that follows this schema.
 @dataclass(frozen=True)
 class ResponseFormat:

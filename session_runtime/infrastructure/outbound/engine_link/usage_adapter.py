@@ -5,6 +5,9 @@ from engine.infrastructure.inbound.session_runtime_link.usage_adapter import Usa
 from session_runtime.application.ports.outbound.usage_port import UsagePort
 
 
+# Used by: `usage_link()`; the tests also use it.
+# Path: composition_root/containers/session_runtime/engine_link_container.py
+# Used for: The runtime's usage port, answered by the engine's usage door.
 class UsageLinkAdapter(UsagePort):
     """The runtime's usage port, answered by the engine's usage door. It passes the records on; recording never raises."""
 

@@ -7,6 +7,9 @@ from engine.application.dtos.inbound.configuration.configuration_snapshot_dto im
 from engine.application.dtos.inbound.configuration.reload_result_dto import ReloadResultDTO
 
 
+# Used by: `ConfigurationService`, `ConfigurationAdapter`.
+# Path: engine/application/catalog/configuration_service.py, engine/infrastructure/inbound/session_runtime_link/configuration_adapter.py
+# Used for: What the engine offers about its configuration to whoever calls it (the runtime): what is current, and a reload.
 class ConfigurationPort(ABC):
     """What the engine offers about its configuration to whoever calls it (the runtime): what is current, and a reload. The answers are plain data."""
 

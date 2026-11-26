@@ -4,6 +4,13 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 
 
+# Used by: `new_catalog()`, `ConfigurationCatalog`, `ConfigurationReloader`, `ConfigurationService`, `description_of()`, `snapshot_dto_of()`; the tests also use
+# it.
+# Path: composition_root/dependencies/engine/catalog_dependencies.py, engine/application/catalog/configuration_catalog.py,
+# engine/application/catalog/configuration_reloader.py, engine/application/catalog/configuration_service.py,
+# engine/application/mappers/inbound/configuration/configuration_mappers.py
+# Used for: One configuration of the agent as the engine holds it: the number of its version (the first is 1; every swap gives a higher one), what assembling
+# the files gave and the fingerprint of the source it was read from.
 @dataclass(frozen=True)
 class ConfigurationSnapshot:
     """One configuration of the agent as the engine holds it: the number of its version (the first is 1; every swap gives a higher one), what assembling the files gave and the

@@ -9,8 +9,8 @@ from engine.domain.operations.failure.failure_kind import FailureKind
 logger = get_logger(__name__)
 
 
-# Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/flow_runner.py
+# Used by: `FlowRunner`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/flow_runner.py, session_runtime/application/selector/flow_builder.py
 # Used for: Runs a step again while its answer says `retry` or `error`, up to `AI_AGENT_MAX_ATTEMPTS` runs in all, when the place of the step in the flow asks
 # for it (`retry_on_status`).
 class StepAttempts:

@@ -7,6 +7,14 @@ from engine.application.ports.inbound.platform_port import PlatformPort
 from engine.application.dtos.outbound.prices import PriceList
 
 
+# Used by: `SessionRuntimeLink`, `engine_link_of()`, `new_platform_adapter()`, `ClockLinkAdapter`, `IdsLinkAdapter`, `PricesLinkAdapter`, `RandomLinkAdapter`,
+# `ResourceLinkAdapter`, `SettingsLinkAdapter`; the tests also use it.
+# Path: composition_root/containers/engine/session_runtime_link_container.py, composition_root/containers/session_runtime/engine_link_container.py,
+# composition_root/dependencies/engine/session_runtime_link_dependencies.py, session_runtime/infrastructure/outbound/engine_link/clock_adapter.py,
+# session_runtime/infrastructure/outbound/engine_link/ids_adapter.py, session_runtime/infrastructure/outbound/engine_link/prices_adapter.py,
+# session_runtime/infrastructure/outbound/engine_link/random_adapter.py, session_runtime/infrastructure/outbound/engine_link/resource_adapter.py and 1 more
+# files
+# Used for: The door the runtime calls for the clock, the ids, the random generator, the settings and the project files.
 class PlatformAdapter:
     """The door the runtime calls for the clock, the ids, the random generator, the settings and the project files. It passes every call to the port; it holds no logic."""
 

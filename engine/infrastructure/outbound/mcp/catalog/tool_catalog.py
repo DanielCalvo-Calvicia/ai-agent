@@ -18,8 +18,9 @@ class ListingRecentlyFailed(Exception):
     """The listing of this server failed less than FAILED_LISTING_TTL_SECONDS ago: it is not tried again yet."""
 
 
-# Used by: `McpAdapters`, `McpAvailabilityCheck`, `MCPToolExecutor`; the tests also use it.
-# Path: composition_root/mcp_adapters.py, engine/infrastructure/outbound/mcp/catalog/availability.py, engine/infrastructure/outbound/mcp/execution/tool_executor.py
+# Used by: `new_mcp()`, `McpAvailabilityCheck`, `MCPToolExecutor`; the tests also use it.
+# Path: composition_root/dependencies/engine/mcp_dependencies.py, engine/infrastructure/outbound/mcp/catalog/availability.py,
+# engine/infrastructure/outbound/mcp/execution/tool_executor.py
 # Used for: Knows which tools each MCP server offers and which server owns a tool.
 class MCPToolCatalog:
     """

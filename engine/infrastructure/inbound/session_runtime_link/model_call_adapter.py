@@ -6,6 +6,10 @@ from engine.application.ports.inbound.model_call_port import ModelCallPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
+# Used by: `SessionRuntimeLink`, `new_model_call_adapter()`, `ModelLinkAdapter`; the tests also use it.
+# Path: composition_root/containers/engine/session_runtime_link_container.py, composition_root/dependencies/engine/session_runtime_link_dependencies.py,
+# session_runtime/infrastructure/outbound/engine_link/model_adapter.py
+# Used for: The door the runtime calls to ask a model: ONE call to ONE named model, with no retry and no fallback.
 class ModelCallAdapter:
     """The door the runtime calls to ask a model: ONE call to ONE named model, with no retry and no fallback. It checks that it was given a call and passes it to the port."""
 

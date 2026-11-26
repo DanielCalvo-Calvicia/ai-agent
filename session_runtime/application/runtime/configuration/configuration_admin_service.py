@@ -12,6 +12,10 @@ _ERROR_CODES = {
 }
 
 
+# Used by: `configuration_admin()`; the tests also use it.
+# Path: composition_root/containers/session_runtime/admin_container.py
+# Used for: The admin door of the runtime: it forwards each request to the engine (the definitions and the reload) and gives the answer with the error code the
+# HTTP contract names.
 class ConfigurationAdminService(ConfigurationAdminPort):
     """The admin door of the runtime: it forwards each request to the engine (the definitions and the reload) and gives the answer with the error code the HTTP contract names. It
     decides nothing: whether a definition validates is the engine's, and the next message is served by whatever snapshot the engine holds when it starts."""

@@ -10,8 +10,8 @@ SUPPORTED_TRANSPORTS = ("sse", "streamable_http")
 _UNSET_VARIABLE = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 
-# Used by: `McpAdapters`; the tests also use it.
-# Path: composition_root/mcp_adapters.py
+# Used by: `new_mcp()`; the tests also use it.
+# Path: composition_root/dependencies/engine/mcp_dependencies.py
 # Used for: Which of the servers of `mcps/` this client can use (T-10.12 hands it all of them, whatever their type or address): a supported transport, a URL
 # whose `${NAME}` variables are set, and a job protocol that exists.
 class ReachableServers:

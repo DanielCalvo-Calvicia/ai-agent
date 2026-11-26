@@ -8,6 +8,9 @@ from session_runtime.application.mappers.outbound.tools.tool_link_mappers import
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
+# Used by: `tools_link()`; the tests also use it.
+# Path: composition_root/containers/session_runtime/engine_link_container.py
+# Used for: The runtime's tools port, answered by the engine's tools door: it maps the call (with the limits of its scope), calls the door and maps the answer.
 class ToolsLinkAdapter(ToolsPort):
     """The runtime's tools port, answered by the engine's tools door: it maps the call (with the limits of its scope), calls the door and maps the answer. It holds no other
     logic: a tool outside the scope is refused by the engine and no server is called."""

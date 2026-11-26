@@ -5,6 +5,11 @@ from session_runtime.application.dtos.outbound.configuration.configuration_snaps
 from session_runtime.application.dtos.outbound.configuration.reload_result_dto import ReloadResultDTO
 
 
+# Used by: `ConfigurationAdminService`, `ConfigurationSelector`, `ConfigurationLinkAdapter`; the tests also use it.
+# Path: session_runtime/application/runtime/configuration/configuration_admin_service.py, session_runtime/application/selector/configuration_selector.py,
+# session_runtime/infrastructure/outbound/engine_link/configuration_adapter.py
+# Used for: What the runtime asks the engine for the configuration of the agent: the current snapshot, and a way to keep one while a run or a pause refers to
+# it.
 class ConfigurationPort(ABC):
     """What the runtime asks the engine for the configuration of the agent: the current snapshot, and a way to keep one while a run or a pause refers to it. The runtime reads the
     current snapshot once per message and keeps it to the end of the run."""

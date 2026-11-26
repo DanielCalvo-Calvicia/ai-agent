@@ -10,6 +10,14 @@ FUNCTION_SLOTS = (
 )
 
 
+# Used by: `assemble_configuration()`, `configuration_service()`, `configuration_admin()`, `known_names()`, `new_assembler()`, `new_definitions_service()`,
+# `new_known_names()`, `AgentAssembler`, `check_known_names()`, `CandidateAssembly`; the tests also use it.
+# Path: composition_root/containers/engine/configuration_container.py, composition_root/containers/session_runtime/admin_container.py,
+# composition_root/containers/session_runtime/known_names_container.py, composition_root/dependencies/engine/assembly_dependencies.py,
+# composition_root/dependencies/engine/catalog_dependencies.py, composition_root/dependencies/session_runtime/known_names_dependencies.py,
+# engine/application/assembly/agent_assembler.py, engine/application/assembly/helpers/check_known_names.py and 1 more files
+# Used for: The names a step declaration may use that only the runtime can run: the code steps (`kind: code`) and, for each slot of an LLM step (`input`,
+# `apply`, `extra`), the functions the runtime has.
 @dataclass(frozen=True)
 class KnownNames:
     """The names a step declaration may use that only the runtime can run: the code steps (`kind: code`) and, for each slot of an LLM step (`input`, `apply`, `extra`), the

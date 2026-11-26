@@ -8,6 +8,9 @@ from session_runtime.application.mappers.outbound.model.model_link_mappers impor
 from session_runtime.application.ports.outbound.model_port import ModelPort
 
 
+# Used by: `model_link()`; the tests also use it.
+# Path: composition_root/containers/session_runtime/engine_link_container.py
+# Used for: The runtime's model port, answered by the engine's model door: it maps the request, makes the one call and maps the answer.
 class ModelLinkAdapter(ModelPort):
     """The runtime's model port, answered by the engine's model door: it maps the request, makes the one call and maps the answer. The engine wraps the error of a provider
     with its kind (`cause` is the error as it came); the runtime's rules (retry, wait, fallback) read the error as it came, so the adapter raises the cause."""

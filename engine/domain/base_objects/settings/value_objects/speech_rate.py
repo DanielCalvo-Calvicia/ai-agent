@@ -6,8 +6,9 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 DEFAULT_CHARS_PER_SECOND = 14.0      # how fast the robot talks, to size a gesture to its speech
 
 
-# Used by: `AgentSettings`, `speech_rate`; the tests also use it.
-# Path: engine/application/services/settings/agent_settings.py, engine/domain/base_objects/settings/value_objects/speech_rate.py
+# Used by: `AgentSettings`, `speech_rate`, `RuntimeSettings`; the tests also use it.
+# Path: engine/application/services/settings/agent_settings.py, engine/domain/base_objects/settings/value_objects/speech_rate.py,
+# session_runtime/application/runtime/settings/runtime_settings.py
 # Used for: How fast the robot talks, in characters per second: a finite number above zero.
 @dataclass(frozen=True)
 class SpeechRate:

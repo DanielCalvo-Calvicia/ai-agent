@@ -4,8 +4,8 @@ from typing import Any, Dict, Iterable, List, Mapping, Union
 from session_runtime.domain.base_objects.default_response.mcp_routing.value_objects.required_servers import RequiredServers
 
 
-# Used by: `FlowState`, `Response`, `_mcp_routing_of()`; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py, session_runtime/domain/base_objects/default_response/response.py
+# Used by: `Response`, `_mcp_routing_of()`, `FlowState`; the tests also use it.
+# Path: session_runtime/domain/base_objects/default_response/response.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py
 # Used for: the field `mcp_routing` of the answer schema the models write.
 @dataclass(frozen=True)
 class MCPRouting:

@@ -2,7 +2,7 @@
 
 How ai-agent works, from the HTTP request to the LLM call and back. **Rewritten on 2026-11-19 (epic T-10)**, when `application/`, `infrastructure/` and `composition_root/` were written again on the new `domain/`. When this file and the code disagree, the code is right: fix this file.
 
-Related: [domain.md](domain.md) (the objects and their rules), [application.md](application.md) (the layers of `application/`, with the tree of its files), [`schemas-and-prompts.md`](../rules/schemas-and-prompts.md) (the JSON Schemas and prompts the steps use), [`environment-variables.md`](../configuration/environment-variables.md) (every setting), [`debugging-the-flow.md`](../operations/debugging-the-flow.md).
+Related: [domain.md](domain.md) (the objects and their rules), [application.md](application.md) (the layers of `application/`); the files of each module are in [engine.md](engine.md), [session-runtime.md](session-runtime.md) and [client-connection.md](client-connection.md), [`schemas-and-prompts.md`](../rules/schemas-and-prompts.md) (the JSON Schemas and prompts the steps use), [`environment-variables.md`](../configuration/environment-variables.md) (every setting), [`debugging-the-flow.md`](../operations/debugging-the-flow.md).
 
 ## 1. The big picture
 
@@ -264,7 +264,7 @@ The objects, the rules and the layers of the domain are in [domain.md](domain.md
 | `tests/architecture/domain_guard/` (the guards) | the layers, shape, schema and purity of `domain/` |
 | `tests/session_runtime/golden/` | every LLM call of the new application (model, prompts, messages, schema, sampling, intent, tools) against `flow_golden.json`, for the client's chain and for each profile; `compare_with_old.py` lists how it differs from the old one |
 | `tests/session_runtime/application/runtime/profile/` | every profile runs end to end with a scripted model; a new profile, model set, flow or step is files only; the fast flows pause and resume |
-| `tests/scripts/` | the scripts, the generated documents (`docs/models/`, the trees of `domain.md` and `application.md`) and the paths the documents name |
+| `tests/scripts/` | the scripts, the generated documents (`docs/models/`, the trees of the three module documents) and the paths the documents name |
 | `tests/composition_root/`, `tests/engine/infrastructure/`, `tests/client_connection/` | the wiring with a fake for every port, the adapters (local MCP servers, no real service) and the HTTP routes |
 | `contracts/tests/e2e/` (workspace) | a real ai-agent process driven over HTTP and by Brain, with a scripted LLM |
 

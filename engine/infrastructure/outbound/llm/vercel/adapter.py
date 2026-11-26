@@ -20,10 +20,10 @@ logger = get_logger(__name__)
 NO_USAGE = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
 
-# Used by: `OutboundAdapters`; the tests also use it.
-# Path: composition_root/outbound_adapters.py
-# Used for: One stateless LLM call per `ask`: the request in, a `GenericResponse` out (the text or the JSON object the model answered, its tokens and the data of the
-# call).
+# Used by: `new_llm()`; the tests also use it.
+# Path: composition_root/dependencies/engine/llm_dependencies.py
+# Used for: One stateless LLM call per `ask`: the request in, a `GenericResponse` out (the text or the JSON object the model answered, its tokens and the data
+# of the call; an answer that is not the JSON the request asked for raises here).
 class VercelAIAdapter(LLMOutboundPort):
     """One stateless LLM call per `ask`: the request in, a `GenericResponse` out (the text or the JSON object the model answered, its tokens and the data of the call; an
     answer that is not the JSON the request asked for raises here). The error of a provider is raised as it came, with its `status_code`: the failure rules of the application read it."""

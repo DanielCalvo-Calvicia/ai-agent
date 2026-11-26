@@ -12,6 +12,10 @@ from engine.domain.operations.assembly.configuration_changes import configuratio
 logger = get_logger(__name__)
 
 
+# Used by: `new_configuration_service()`, `ConfigurationService`, `DefinitionsService`.
+# Path: composition_root/dependencies/engine/catalog_dependencies.py, engine/application/catalog/configuration_service.py,
+# engine/application/catalog/definitions_service.py
+# Used for: Loads and assembles the files again and, when the result can serve, swaps it in as the next snapshot.
 class ConfigurationReloader:
     """Loads and assembles the files again and, when the result can serve, swaps it in as the next snapshot. A result where `default` cannot run is REFUSED and the old snapshot
     stays (Q14-8 A); any other profile with a problem is disabled and logged and the rest serve. When the new agent is the same as the current one nothing is swapped."""

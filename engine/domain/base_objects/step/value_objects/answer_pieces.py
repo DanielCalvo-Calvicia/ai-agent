@@ -7,8 +7,8 @@ from engine.domain.base_objects.step.value_objects.answer_piece import AnswerPie
 ANSWER_KEYS = ("pieces", "required", "schema_file")
 
 
-# Used by: `AnswerSchema`, `Step`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/schemas/answer_schema.py, engine/domain/base_objects/step/step.py
+# Used by: `Step`, `AnswerSchema`; the tests also use it.
+# Path: engine/domain/base_objects/step/step.py, session_runtime/application/runtime/llm/schemas/answer_schema.py
 # Used for: What a step's answer is made of (`answer` of its declaration): pieces of `schema/response/` (and which of them are `required`), or one whole
 # `schema_file` (the actions schema of the steps run once per action).
 @dataclass(frozen=True)

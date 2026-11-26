@@ -6,6 +6,13 @@ from session_runtime.application.dtos.outbound.model.model_answer_dto import Mod
 from session_runtime.application.dtos.outbound.model.model_request_dto import ModelRequestDTO
 
 
+# Used by: `new_profile_runner()`, `new_session_service()`, `FallbackCaller`, `RetryingCaller`, `SessionService`, `ConfigurationSelector`, `FlowBuilder`,
+# `ModelLinkAdapter`.
+# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, composition_root/dependencies/session_runtime/session_dependencies.py,
+# session_runtime/application/runtime/model/fallback_caller.py, session_runtime/application/runtime/model/retrying_caller.py,
+# session_runtime/application/runtime/session/session_service.py, session_runtime/application/selector/configuration_selector.py,
+# session_runtime/application/selector/flow_builder.py, session_runtime/infrastructure/outbound/engine_link/model_adapter.py
+# Used for: What the runtime asks of the engine to call a model: ONE call to ONE named model.
 class ModelPort(ABC):
     """What the runtime asks of the engine to call a model: ONE call to ONE named model. The retries, the waits and the fallback models are the runtime's decision; a failure is
     raised as the error of the provider, as it came."""

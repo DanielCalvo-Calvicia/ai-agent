@@ -6,8 +6,8 @@ from session_runtime.domain.base_objects.default_response.missing_information.va
 from session_runtime.domain.base_objects.default_response.missing_information.value_objects.why_needed import WhyNeeded
 
 
-# Used by: `FlowState`, `Response`, `_missing_information_of()`; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py, session_runtime/domain/base_objects/default_response/response.py
+# Used by: `Response`, `_missing_information_of()`, `FlowState`; the tests also use it.
+# Path: session_runtime/domain/base_objects/default_response/response.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py
 # Used for: the field `missing_information[]` of the answer schema the models write.
 @dataclass(frozen=True)
 class MissingInformation:

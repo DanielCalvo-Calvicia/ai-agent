@@ -8,6 +8,9 @@ from engine.application.ports.inbound.tools_port import ToolsPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
+# Used by: `new_tools_adapter()`; the tests also use it.
+# Path: composition_root/dependencies/engine/session_runtime_link_dependencies.py
+# Used for: The tools door: lists the tools of a server and calls one inside the scope the request names.
 class ToolsService(ToolsPort):
     """The tools door: lists the tools of a server and calls one inside the scope the request names. It does the work through the MCP port and adds nothing: a tool outside the
     scope is refused there and no server is called."""

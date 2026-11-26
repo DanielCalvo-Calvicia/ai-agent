@@ -12,8 +12,8 @@ from engine.domain.base_objects.flow.value_objects.hook_name import HookName
 from engine.domain.base_objects.llm.request.message.message import Message
 
 
-# Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/flow_runner.py
+# Used by: `FlowRunner`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/flow_runner.py, session_runtime/application/selector/flow_builder.py
 # Used for: The next message of the user while a run waits for an answer.
 class ResumeHandler:
     """The next message of the user while a run waits for an answer. The checker says what it is: `stop` and `declined` end the run with a fixed sentence; `answered` adds

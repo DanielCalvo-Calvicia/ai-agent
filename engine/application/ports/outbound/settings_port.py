@@ -2,12 +2,12 @@ from abc import ABC, abstractmethod
 from typing import Optional
 
 
-# Used by: `AgentSettings`, `McpAdapters`, `OutboundAdapters`, `EnvironmentSettings`, `FileConfigSource`, `LLMConfig`, `McpAvailabilityCheck`, `McpLimits`,
-# `masking_enabled()`, `MCPToolExecutor` and 1 more; the tests also use it.
-# Path: engine/application/services/settings/agent_settings.py, composition_root/mcp_adapters.py, composition_root/outbound_adapters.py,
-# engine/infrastructure/outbound/config/environment_settings.py, engine/infrastructure/outbound/config/file_config_source.py,
-# engine/infrastructure/outbound/llm/shared/providers/config.py, engine/infrastructure/outbound/mcp/catalog/availability.py,
-# engine/infrastructure/outbound/mcp/connection/mcp_limits.py and 3 more files
+# Used by: `CapabilitiesContainer`, `McpAdapters`, `PlatformContainer`, `new_config_source()`, `new_llm()`, `new_mcp()`, `new_platform_adapter()`,
+# `new_settings()`, `new_usage_reporter()`, `PlatformService` and 9 more; the tests also use it.
+# Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/engine/mcp_adapters.py,
+# composition_root/containers/engine/platform_container.py, composition_root/dependencies/engine/config_source_dependencies.py,
+# composition_root/dependencies/engine/llm_dependencies.py, composition_root/dependencies/engine/mcp_dependencies.py,
+# composition_root/dependencies/engine/session_runtime_link_dependencies.py, composition_root/dependencies/engine/settings_dependencies.py and 11 more files
 # Used for: The settings of a run (today environment variables).
 class SettingsPort(ABC):
     """The settings of a run (today environment variables). The application never reads the environment itself."""

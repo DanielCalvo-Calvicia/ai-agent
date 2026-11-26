@@ -17,6 +17,10 @@ STATE_FIELDS_FILE = os.path.join("config", "state_fields.json")
 SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
 
+# Used by: `FileConfigSource`.
+# Path: engine/infrastructure/outbound/config/file_config_source.py
+# Used for: The files of the definitions that can change while the service runs, read, written and removed by kind and name: a profile, flow, step or model set
+# is `<folder>/<name>.json`, an MCP server is a key of one of the files of `mcps/` ...
 class DefinitionFiles:
     """The files of the definitions that can change while the service runs, read, written and removed by kind and name: a profile, flow, step or model set is
     `<folder>/<name>.json`, an MCP server is a key of one of the files of `mcps/` (the file that has it, or a new one with its name), a prompt is a text under `prompts/`, the

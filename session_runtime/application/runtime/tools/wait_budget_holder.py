@@ -4,7 +4,7 @@ from engine.domain.base_objects.mcp.value_objects.tool_wait_budget import ToolWa
 
 
 # Used by: `ContextToolActivity`.
-# Path: engine/application/services/tools/context_tool_activity.py
+# Path: session_runtime/application/runtime/tools/context_tool_activity.py
 # Used for: The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
 class WaitBudgetHolder:
     """The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current."""

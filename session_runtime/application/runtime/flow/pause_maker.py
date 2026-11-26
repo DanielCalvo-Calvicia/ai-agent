@@ -8,8 +8,8 @@ from engine.domain.base_objects.flow.value_objects.hook_name import HookName
 from engine.domain.base_objects.flow.value_objects.pause_kind import PauseKind
 
 
-# Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/flow_runner.py
+# Used by: `FlowRunner`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/flow_runner.py, session_runtime/application/selector/flow_builder.py
 # Used for: When a step leaves the flow waiting, makes the run that is kept for the next message: the state, the step that must run again, what was asked
 # (information, or a yes or a no before anything runs) and the question, written by the ...
 class PauseMaker:

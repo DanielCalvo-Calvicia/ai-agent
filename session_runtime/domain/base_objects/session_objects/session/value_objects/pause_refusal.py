@@ -2,7 +2,8 @@ from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnu
 
 
 # Used by: `resolve_waiting_question()`, `message_service`, `Session`, `PauseResolution`; the tests also use it.
-# Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/runtime/session/message_service.py, session_runtime/domain/base_objects/session_objects/session/session.py,
+# Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/runtime/session/message_service.py,
+# session_runtime/domain/base_objects/session_objects/session/session.py,
 # session_runtime/domain/base_objects/session_objects/session/value_objects/pause_resolution.py
 # Used for: Why a message that carries a `pause_id` cannot answer the waiting question.
 class PauseRefusal(ValueEnum):

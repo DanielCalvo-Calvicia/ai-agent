@@ -16,8 +16,8 @@ logger = get_logger(__name__)
 _SAFE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
-# Used by: `MessageService`, `ApplicationServices`; the tests also use it.
-# Path: session_runtime/application/runtime/session/message_service.py, composition_root/application_services.py
+# Used by: `ConfigurationSelector`; the tests also use it.
+# Path: session_runtime/application/selector/configuration_selector.py
 # Used for: Which profile a request may run: the one it names, or `default` when it names none (no token needed), if its token is right (`decide_access` of the
 # domain, which compares the SHA-256 in constant time).
 class ProfileGate:

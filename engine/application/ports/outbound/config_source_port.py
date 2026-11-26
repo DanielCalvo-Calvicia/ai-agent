@@ -4,9 +4,12 @@ from typing import Any, List, Optional
 from engine.application.dtos.outbound.config import Loaded
 
 
-# Used by: `ConfigLoader`, `PromptReader`, `OutboundAdapters`, `FileConfigSource`; the tests also use it.
-# Path: engine/application/services/files/config_loader.py, engine/application/services/files/prompt_reader.py, composition_root/outbound_adapters.py,
-# engine/infrastructure/outbound/config/file_config_source.py
+# Used by: `PlatformContainer`, `new_assembler()`, `new_configuration_service()`, `new_definitions_service()`, `new_config_source()`, `new_config_watcher()`,
+# `CandidateAssembly`, `ConfigurationReloader`, `DefinitionsService`, `OverlayConfigSource` and 4 more; the tests also use it.
+# Path: composition_root/containers/engine/platform_container.py, composition_root/dependencies/engine/assembly_dependencies.py,
+# composition_root/dependencies/engine/catalog_dependencies.py, composition_root/dependencies/engine/config_source_dependencies.py,
+# composition_root/dependencies/engine/watcher_dependencies.py, engine/application/catalog/candidate_assembly.py,
+# engine/application/catalog/configuration_reloader.py, engine/application/catalog/definitions_service.py and 5 more files
 # Used for: What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts.
 class ConfigSourcePort(ABC):
     """What the agent is made of: its profiles, flows, step declarations, model sets, MCP servers and prompts. They are read once at start. The data is

@@ -12,10 +12,12 @@ from engine.domain.base_objects.prompt.prompt import Prompt
 from engine.domain.base_objects.step.step import Step
 
 
-# Used by: `AgentAssembler`, `AssemblyResult`, `FlowBuilder`, `ProfileGate`, `ProfileRunner`, `MessageService`, `ProfileRuns`; the tests also use it.
-# Path: engine/application/assembly/agent_assembler.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, session_runtime/application/selector/flow_builder.py,
-# session_runtime/application/selector/profile_gate.py, session_runtime/application/runtime/profile/profile_runner.py, session_runtime/application/runtime/session/message_service.py,
-# scripts/run_profile.py
+# Used by: `new_profile_runner()`, `AgentAssembler`, `ConfigurationSnapshotDTO`, `AssemblyResult`, `ProfileRuns`, `ProfileRunner`, `FlowBuilder`, `ProfileGate`;
+# the tests also use it.
+# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, engine/application/assembly/agent_assembler.py,
+# engine/application/dtos/inbound/configuration/configuration_snapshot_dto.py, engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py,
+# scripts/run_profile.py, session_runtime/application/dtos/outbound/configuration/configuration_snapshot_dto.py,
+# session_runtime/application/runtime/profile/profile_runner.py, session_runtime/application/selector/flow_builder.py and 1 more files
 # Used for: Everything the configured service is made of, assembled once at start and then only read: the profiles that are fine, the flow files, the step
 # declarations, the model sets, the text of each step's prompt, and the report of what ...
 @dataclass(frozen=True)

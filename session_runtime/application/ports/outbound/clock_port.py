@@ -2,6 +2,13 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 
 
+# Used by: `new_profile_runner()`, `SystemPromptBuilder`, `ModelCaller`, `RetryWait`, `ConfigurationSelector`, `FlowBuilder`, `ClockLinkAdapter`; the tests also
+# use it.
+# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, session_runtime/application/runtime/llm/system_prompt_builder.py,
+# session_runtime/application/runtime/model/model_caller.py, session_runtime/application/runtime/model/retry_wait.py,
+# session_runtime/application/selector/configuration_selector.py, session_runtime/application/selector/flow_builder.py,
+# session_runtime/infrastructure/outbound/engine_link/clock_adapter.py
+# Used for: Time, and the wait, as the runtime needs them.
 class ClockPort(ABC):
     """Time, and the wait, as the runtime needs them. The runtime never reads the system clock or sleeps itself, so a test can run a retry with no real time."""
 

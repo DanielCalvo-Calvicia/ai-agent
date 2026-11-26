@@ -8,7 +8,8 @@ from session_runtime.domain.base_objects.default_response.action.value_objects.a
 
 
 # Used by: `McpAction`, `ToolCaller`, `DirectToolCall`; the tests also use it.
-# Path: session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/tool_caller.py, session_runtime/application/runtime/tools/direct_tool_call.py
+# Path: session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/tool_caller.py,
+# session_runtime/application/runtime/tools/direct_tool_call.py
 # Used for: The call an action describes: the tool and its arguments, as the plan wrote them.
 @dataclass(frozen=True)
 class DirectCall:

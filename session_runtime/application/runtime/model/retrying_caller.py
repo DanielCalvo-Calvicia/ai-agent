@@ -16,8 +16,8 @@ from session_runtime.domain.operations.failure.retry_rules import daily_quota_us
 logger = get_logger(__name__)
 
 
-# Used by: `FlowBuilder`, `ModelCaller`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/model/model_caller.py
+# Used by: `ModelCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/model/model_caller.py, session_runtime/application/selector/flow_builder.py
 # Used for: Asks ONE model, again after a failure that can get better: up to `AI_AGENT_MAX_ATTEMPTS` tries in all, waiting a little after a lack of capacity.
 class RetryingCaller:
     """Asks ONE model, again after a failure that can get better: up to `AI_AGENT_MAX_ATTEMPTS` tries in all, waiting a little after a lack of capacity. It does not

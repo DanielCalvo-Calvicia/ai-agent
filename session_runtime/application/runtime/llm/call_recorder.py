@@ -7,8 +7,8 @@ from session_runtime.application.runtime.metrics.message_metrics import MessageM
 from session_runtime.application.runtime.metrics.helpers.reported_texts import reported_input_text, reported_output_text
 
 
-# Used by: `FlowBuilder`, `RecordingModelCaller`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/recording_model_caller.py
+# Used by: `RecordingModelCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/selector/flow_builder.py
 # Used for: After an answer, the record of the call in the metrics of the message: the step, the model that answered, the tokens, the cost, the duration and the
 # texts the usage report shows.
 class CallRecorder:

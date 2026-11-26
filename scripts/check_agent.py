@@ -89,6 +89,9 @@ class CheckAgent:
 
 
 def main(argv) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     if "--root" in argv:
         root = argv[argv.index("--root") + 1]
     else:

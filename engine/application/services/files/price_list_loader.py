@@ -8,8 +8,8 @@ logger = get_logger(__name__)
 PRICE_FILES = ("config/gemini_models.json", "config/other_models.json")
 
 
-# Used by: `ApplicationServices`, `ProfileRuns`; the tests also use it.
-# Path: composition_root/application_services.py, scripts/run_profile.py
+# Used by: `PlatformService`, `ProfileRuns`; the tests also use it.
+# Path: engine/application/services/platform/platform_service.py, scripts/run_profile.py
 # Used for: What every model the service knows costs (USD per 1M tokens), read from the price files of `config/` through the resource port.
 class PriceListLoader:
     """What every model the service knows costs (USD per 1M tokens), read from the price files of `config/` through the resource port. A file that is missing

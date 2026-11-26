@@ -7,6 +7,9 @@ from engine.application.dtos.inbound.platform.platform_values_dto import Platfor
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
 
 
+# Used by: `PlatformService`, `PlatformAdapter`.
+# Path: engine/application/services/platform/platform_service.py, engine/infrastructure/inbound/session_runtime_link/platform_adapter.py
+# Used for: What the engine offers of the platform it runs on: the clock, the ids, the random generator, the settings and the files that ship with the project.
 class PlatformPort(ABC):
     """What the engine offers of the platform it runs on: the clock, the ids, the random generator, the settings and the files that ship with the project. The runtime asks for
     them here and never reads the system itself."""

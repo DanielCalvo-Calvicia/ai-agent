@@ -5,8 +5,8 @@ from session_runtime.domain.base_objects.default_response.user_goal.value_object
 from session_runtime.domain.base_objects.default_response.user_goal.value_objects.summary import Summary
 
 
-# Used by: `FlowState`, `Response`; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py, session_runtime/domain/base_objects/default_response/response.py
+# Used by: `Response`, `FlowState`; the tests also use it.
+# Path: session_runtime/domain/base_objects/default_response/response.py, session_runtime/domain/base_objects/session_objects/flow_run/entities/flow_state.py
 # Used for: the field `user_goal` of the answer schema the models write.
 @dataclass(frozen=True)
 class UserGoal:

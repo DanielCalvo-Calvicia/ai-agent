@@ -28,8 +28,8 @@ SERVICE_NAME = "oblivion-ai-agent"
 MAX_NAME_CHARS = 120
 
 
-# Used by: `OutboundAdapters`; the tests also use it.
-# Path: composition_root/outbound_adapters.py
+# Used by: `new_usage_reporter()`; the tests also use it.
+# Path: composition_root/dependencies/engine/usage_dependencies.py
 # Used for: sending the traces of the model and tool calls to Langfuse, in the background.
 class LangfuseUsageReporter(UsageReporterPort):
     url: str

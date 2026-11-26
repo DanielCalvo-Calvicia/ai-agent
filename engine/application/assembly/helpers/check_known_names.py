@@ -9,8 +9,8 @@ from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 
 # Used by: `AgentAssembler`; the tests also use it.
 # Path: engine/application/assembly/agent_assembler.py
-# Used for: The names a declaration may use that only the application knows: the functions an LLM step names (`input`, `apply`, `extra`, the tables of
-# `named_functions.py`) and the code step a `kind: code` declaration names (`code_steps.py`).
+# Used for: The names a declaration may use that only the runtime can run: the functions an LLM step names (`input`, `apply`, `extra`) and the code step a
+# `kind: code` declaration names.
 def check_known_names(steps: Mapping[str, Step], known_names: KnownNames) -> AssemblyReport:
     """The names a declaration may use that only the runtime can run: the functions an LLM step names (`input`, `apply`, `extra`) and the code step a `kind: code` declaration
     names. The engine keeps the name; `known_names` (given by the composition root from the tables of the runtime) says which ones exist, and a name that is not there is a

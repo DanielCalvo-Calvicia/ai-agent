@@ -7,6 +7,10 @@ from engine.domain.base_objects.agent_configuration.value_objects.configuration_
 MAX_OLDER_SNAPSHOTS = 3     # the snapshots kept besides the current one, each while a run or a pause refers to it (Q14-7)
 
 
+# Used by: `new_catalog()`, `new_configuration_service()`, `ConfigurationReloader`, `ConfigurationService`, `DefinitionsService`; the tests also use it.
+# Path: composition_root/dependencies/engine/catalog_dependencies.py, engine/application/catalog/configuration_reloader.py,
+# engine/application/catalog/configuration_service.py, engine/application/catalog/definitions_service.py
+# Used for: Holds the current configuration snapshot behind a lock; `swap` is atomic.
 class ConfigurationCatalog:
     """Holds the current configuration snapshot behind a lock; `swap` is atomic. A run (or a pause) that began with a snapshot `pin`s it and `unpin`s it when it ends: an older
     snapshot is kept while it is pinned, up to `MAX_OLDER_SNAPSHOTS` of them. A run in progress is never touched. Beyond the cap the oldest snapshot is dropped, and `swap` says

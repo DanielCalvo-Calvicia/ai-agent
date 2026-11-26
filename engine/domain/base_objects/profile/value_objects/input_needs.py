@@ -36,8 +36,9 @@ def _fields(which: str, raw_fields: Any) -> Tuple[StateField, ...]:
     return fields
 
 
-# Used by: `StateInputs`, `Profile`, `InputsReader`; the tests also use it.
-# Path: session_runtime/application/selector/state_inputs.py, engine/domain/base_objects/profile/profile.py, session_runtime/domain/operations/inputs/inputs_reader.py
+# Used by: `Profile`, `StateInputs`, `InputsReader`; the tests also use it.
+# Path: engine/domain/base_objects/profile/profile.py, session_runtime/application/selector/state_inputs.py,
+# session_runtime/domain/operations/inputs/inputs_reader.py
 # Used for: The fields of the state a client may hand to a profile in `inputs` (what an earlier profile already found, when the client chains them).
 @dataclass(frozen=True)
 class InputNeeds:

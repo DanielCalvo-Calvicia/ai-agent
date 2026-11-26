@@ -11,8 +11,9 @@ from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.profile.value_objects.input_needs import InputNeeds
 
 
-# Used by: `ProfileRunner`, `ApplicationServices`; the tests also use it.
-# Path: session_runtime/application/runtime/profile/profile_runner.py, composition_root/application_services.py
+# Used by: `new_profile_runner()`, `ProfileRunner`, `ConfigurationSelector`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, session_runtime/application/runtime/profile/profile_runner.py,
+# session_runtime/application/selector/configuration_selector.py
 # Used for: What a new run starts with besides the user's message: the fields the profile fills itself (`initial_state` of its file, Q13-7 A: it was checked and
 # never applied) and the checked `inputs` of the request, which win over it.
 class StateInputs:

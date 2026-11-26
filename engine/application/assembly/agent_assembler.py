@@ -20,8 +20,9 @@ from engine.domain.operations.assembly.profile_hash_book import ProfileHashBook
 UsableObject = TypeVar("UsableObject")
 
 
-# Used by: `ApplicationServices`; the tests also use it.
-# Path: composition_root/application_services.py
+# Used by: `new_assembler()`, `new_configuration_service()`, `CandidateAssembly`, `ConfigurationReloader`; the tests also use it.
+# Path: composition_root/dependencies/engine/assembly_dependencies.py, composition_root/dependencies/engine/catalog_dependencies.py,
+# engine/application/catalog/candidate_assembly.py, engine/application/catalog/configuration_reloader.py
 # Used for: Builds the whole agent from the files, once, at start, and refuses what cannot work: every file into its object, the checks over objects of
 # `operations/assembly`, the names only the application knows, the files of `prompts/` and ...
 class AgentAssembler:

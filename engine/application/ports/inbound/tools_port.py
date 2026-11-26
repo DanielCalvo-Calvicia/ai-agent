@@ -6,6 +6,9 @@ from engine.application.dtos.inbound.tools.tool_call_request_dto import ToolCall
 from engine.application.dtos.inbound.tools.tool_definition_dto import ToolDefinitionDTO
 
 
+# Used by: `ToolsService`, `ToolsAdapter`.
+# Path: engine/application/services/tools/tools_service.py, engine/infrastructure/inbound/session_runtime_link/tools_adapter.py
+# Used for: What the engine offers about tools: which tools a server offers and a call of one inside a scope.
 class ToolsPort(ABC):
     """What the engine offers about tools: which tools a server offers and a call of one inside a scope. Nothing here carries an argument or an answer into a log."""
 

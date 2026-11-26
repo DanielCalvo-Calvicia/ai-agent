@@ -35,8 +35,8 @@ _REFUSAL_CODES = {
 }
 
 
-# Used by: `SessionService`, `ApplicationServices`; the tests also use it.
-# Path: session_runtime/application/runtime/session/session_service.py, composition_root/application_services.py
+# Used by: `new_session_service()`, `SessionService`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/session_dependencies.py, session_runtime/application/runtime/session/session_service.py
 # Used for: One message of a session, from the request to the answer: the request must be valid, the session must exist, the profile must be allowed, the
 # waiting question (if any) is resolved, the `inputs` are read, the profile runs, the ...
 class MessageService:

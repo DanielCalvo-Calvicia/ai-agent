@@ -11,6 +11,14 @@ from engine.application.catalog.reload_outcome import ReloadOutcome
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
 
 
+# Used by: `config_watcher()`, `configuration_service()`, `session_runtime_link()`, `configuration_admin()`, `configuration_link()`, `session_service()`,
+# `new_configuration_service()`, `new_definitions_service()`, `new_fixed_configuration_service()`, `new_configuration_adapter()` and 2 more; the tests also use
+# it.
+# Path: composition_root/containers/engine/configuration_container.py, composition_root/containers/engine/session_runtime_link_container.py,
+# composition_root/containers/session_runtime/admin_container.py, composition_root/containers/session_runtime/engine_link_container.py,
+# composition_root/containers/session_runtime/services_container.py, composition_root/dependencies/engine/catalog_dependencies.py,
+# composition_root/dependencies/engine/session_runtime_link_dependencies.py, composition_root/dependencies/engine/watcher_dependencies.py and 1 more files
+# Used for: The first version of the engine's configuration door: the current snapshot, its version and the reload.
 class ConfigurationService(ConfigurationPort):
     """The first version of the engine's configuration door: the current snapshot, its version and the reload. Whoever needs the configuration of the agent asks here; nobody
     else holds one."""

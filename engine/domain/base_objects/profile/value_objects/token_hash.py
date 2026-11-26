@@ -7,8 +7,8 @@ from engine.domain.base_objects._shared.value_objects.sha256_hex import Sha256He
 NO_HASH = "0" * 64        # the placeholder a profile holds before its token is set, and what an unknown profile is compared with (no token has this hash)
 
 
-# Used by: `decide_access()`, `Profile`; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/profile_access/helpers/decide_access.py, engine/domain/base_objects/profile/profile.py
+# Used by: `Profile`, `decide_access()`; the tests also use it.
+# Path: engine/domain/base_objects/profile/profile.py, session_runtime/domain/base_objects/session_objects/profile_access/helpers/decide_access.py
 # Used for: The SHA-256 of the token a client must send to use a profile (`token_sha256` of the file).
 class TokenHash(Sha256Hex):
     """The SHA-256 of the token a client must send to use a profile (`token_sha256` of the file). The token itself is never stored.

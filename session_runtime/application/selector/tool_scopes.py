@@ -8,8 +8,8 @@ from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 from engine.domain.base_objects.profile.profile import Profile
 
 
-# Used by: `FlowBuilder`, `ProfileTables`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, scripts/tables/profile_tables.py
+# Used by: `ProfileTables`, `FlowBuilder`; the tests also use it.
+# Path: scripts/tables/profile_tables.py, session_runtime/application/selector/flow_builder.py
 # Used for: The tools a step of a flow may use for one profile (PR-005 section 5, T-05.13): those that EVERY level that is set allows.
 class ToolScopes:
     """The tools a step of a flow may use for one profile (PR-005 section 5, T-05.13): those that EVERY level that is set allows. The levels, in order: the

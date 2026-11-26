@@ -12,8 +12,8 @@ from client_connection.infrastructure.inbound.http.envelope import Envelope
 logger = get_logger(__name__)
 
 
-# Used by: `InboundAdapters`.
-# Path: composition_root/inbound_adapters.py
+# Used by: `new_app()`.
+# Path: composition_root/dependencies/client_connection/routes_dependencies.py
 # Used for: GET /health and GET /available.
 class HealthRoutes:
     """GET /health and GET /available. Neither calls a model."""

@@ -10,8 +10,8 @@ from session_runtime.domain.base_objects.session_objects.flow_run.helpers.result
 from engine.domain.base_objects.llm.request.message.message import Message
 
 
-# Used by: `FlowBuilder`, `FlowRunner`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/flow_runner.py
+# Used by: `FlowRunner`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/flow_runner.py, session_runtime/application/selector/flow_builder.py
 # Used for: A flow declaration with the steps it runs, ready: the `RunnableStep` of each place, in order.
 @dataclass(frozen=True)
 class BuiltFlow:

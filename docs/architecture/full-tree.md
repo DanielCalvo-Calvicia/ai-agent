@@ -1,4 +1,6 @@
-# Full tree of `domain/` and `application/`
+# Full tree of `domain/` and `application/` (a snapshot of 2026-11-23, before the three modules)
+
+**This is a snapshot of the layout of epic T-11, kept as history: the folders it names (`domain/`, `application/`) were moved to `engine/`, `session_runtime/` and `client_connection/` in epic T-12. The current trees are generated in [engine.md](engine.md), [session-runtime.md](session-runtime.md) and [client-connection.md](client-connection.md).**
 
 **Generated on 2026-11-23** from the files by a script (the sentence after WHAT is the docstring of the file; DEFINES lists its public classes and functions; USED BY is every production file that imports it, worked out from the imports of `application/`, `domain/`, `infrastructure/`, `composition_root/` and `scripts/`; TESTS counts the test files that import it). Nothing is edited by hand: when the code changes, this file is generated again. The short trees with one sentence per file are in [domain.md](domain.md) and [application.md](application.md).
 

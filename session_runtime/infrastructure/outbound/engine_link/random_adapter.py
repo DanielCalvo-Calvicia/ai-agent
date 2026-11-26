@@ -5,6 +5,9 @@ from engine.infrastructure.inbound.session_runtime_link.platform_adapter import 
 from session_runtime.application.ports.outbound.random_port import RandomPort
 
 
+# Used by: `EngineLink`, `engine_link_of()`.
+# Path: composition_root/containers/session_runtime/engine_link_container.py
+# Used for: The randomness of the runtime, asked of the engine's platform door.
 class RandomLinkAdapter(RandomPort):
     """The randomness of the runtime, asked of the engine's platform door. It holds no logic."""
 

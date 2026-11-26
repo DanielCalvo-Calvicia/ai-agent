@@ -125,6 +125,9 @@ def show_profiles(tables: ProfileTables, models_document):
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return
     models_document = load_models()
 
     if option(argv, "--step"):

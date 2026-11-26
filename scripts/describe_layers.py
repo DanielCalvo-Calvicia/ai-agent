@@ -1,6 +1,7 @@
 """
-Writes the tree of `docs/architecture/domain.md` and `docs/architecture/application.md` from the real files (Q13-6 A, T-10.15): every file of `domain/` and `application/` with the
-first sentence of its docstring, between marker lines. The text around the markers is written by hand; what is between them is never edited.
+Writes the tree of each module into its document, `docs/architecture/engine.md`, `docs/architecture/session-runtime.md` and `docs/architecture/client-connection.md`, from the real files
+(Q13-6 A, T-10.15; one document per module since T-12.22): every file of the `domain/`, `application/` and `infrastructure/` of the module with the first sentence of its docstring,
+between marker lines. The text around the markers is written by hand; what is between them is never edited.
 
     python scripts/describe_layers.py            checks: lists the documents that differ from the files (exit 1 if any)
     python scripts/describe_layers.py --write    rewrites the sections between the markers
@@ -24,22 +25,15 @@ from scripts.script_paths import ScriptPaths  # noqa: E402
 
 ROOT = ScriptPaths.root()
 DOCUMENTS = {
-    "domain": os.path.join("docs", "architecture", "domain.md"),
-    "application": os.path.join("docs", "architecture", "application.md"),
+    "engine": os.path.join("docs", "architecture", "engine.md"),
+    "session_runtime": os.path.join("docs", "architecture", "session-runtime.md"),
+    "client_connection": os.path.join("docs", "architecture", "client-connection.md"),
 }
-TOPS = {
-    "domain": (
-        "domain",
-        "engine/domain",
-        "session_runtime/domain",
-    ),
-    "application": (
-        "application",
-        "engine/application",
-        "session_runtime/application",
-        "client_connection/application",
-    ),
-}   # T-12: while the files move, a layer is drawn from every folder it has (the three modules replace this in T-12.22)
+LAYERS_OF_A_MODULE = (
+    "domain",
+    "application",
+    "infrastructure",
+)   # the folders of a module that are drawn, when the module has them
 INDENT = "    "
 NAME_WIDTH = 44
 SENTENCE_LIMIT = 150
@@ -110,8 +104,10 @@ class DescribeLayers:
         return lines
 
     def tree(self, layer: str) -> str:
+        """The tree of a module: its `domain/`, `application/` and `infrastructure/` folders, the ones it has."""
         blocks: List[str] = []
-        for top in TOPS[layer]:
+        for layer_folder in LAYERS_OF_A_MODULE:
+            top = f"{layer}/{layer_folder}"
             if os.path.isdir(os.path.join(self.root, top)):
                 blocks.append("\n".join([f"{top}/"] + self.lines_of(top, 1)) + "\n")
         return "".join(blocks)
@@ -164,6 +160,9 @@ class DescribeLayers:
 
 
 def main(argv: List[str]) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     describe = DescribeLayers()
     if "--write" in argv:
         for layer in DOCUMENTS:

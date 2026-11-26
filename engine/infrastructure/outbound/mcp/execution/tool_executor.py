@@ -23,8 +23,8 @@ logger = get_logger(__name__)
 Sleep = Callable[[float], Awaitable[None]]
 
 
-# Used by: `McpAdapters`; the tests also use it.
-# Path: composition_root/mcp_adapters.py
+# Used by: `McpAdapters`, `new_mcp()`; the tests also use it.
+# Path: composition_root/containers/engine/mcp_adapters.py, composition_root/dependencies/engine/mcp_dependencies.py
 # Used for: What the application uses for MCP: `list_tools` to offer the tools of a server and `call_tool` to run one.
 class MCPToolExecutor(McpToolsPort):
     """

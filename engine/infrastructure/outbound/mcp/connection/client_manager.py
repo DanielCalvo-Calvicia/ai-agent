@@ -12,8 +12,9 @@ from engine.infrastructure.outbound.mcp.quiet_libraries import quiet_client_libr
 quiet_client_libraries()
 
 
-# Used by: `McpAdapters`, `MCPToolCatalog`, `MCPToolExecutor`; the tests also use it.
-# Path: composition_root/mcp_adapters.py, engine/infrastructure/outbound/mcp/catalog/tool_catalog.py, engine/infrastructure/outbound/mcp/execution/tool_executor.py
+# Used by: `new_mcp()`, `MCPToolCatalog`, `MCPToolExecutor`; the tests also use it.
+# Path: composition_root/dependencies/engine/mcp_dependencies.py, engine/infrastructure/outbound/mcp/catalog/tool_catalog.py,
+# engine/infrastructure/outbound/mcp/execution/tool_executor.py
 # Used for: Opens a session to a configured MCP server: `sse` or `streamable_http`.
 class MCPClientManager:
     """Opens a session to a configured MCP server: `sse` or `streamable_http`. It is given the servers that can be used (`ReachableServers`)."""

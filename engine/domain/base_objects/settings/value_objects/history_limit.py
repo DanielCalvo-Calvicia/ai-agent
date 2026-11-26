@@ -5,8 +5,9 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 DEFAULT_HISTORY_TURNS = 6        # the default of AI_AGENT_HISTORY_TURNS, which the application reads
 
 
-# Used by: `AgentSettings`, `History`, `Session`; the tests also use it.
-# Path: engine/application/services/settings/agent_settings.py, session_runtime/domain/base_objects/session_objects/session/entities/history.py, session_runtime/domain/base_objects/session_objects/session/session.py
+# Used by: `AgentSettings`, `RuntimeSettings`, `History`, `Session`; the tests also use it.
+# Path: engine/application/services/settings/agent_settings.py, session_runtime/application/runtime/settings/runtime_settings.py,
+# session_runtime/domain/base_objects/session_objects/session/entities/history.py, session_runtime/domain/base_objects/session_objects/session/session.py
 # Used for: How many REQUESTS a session remembers (not messages: a request with no reply is still one).
 @dataclass(frozen=True)
 class HistoryLimit:

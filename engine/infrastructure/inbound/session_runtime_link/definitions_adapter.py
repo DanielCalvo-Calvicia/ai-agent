@@ -3,6 +3,9 @@ from engine.application.dtos.inbound.definitions.definition_result_dto import De
 from engine.application.ports.inbound.definitions_port import DefinitionsPort
 
 
+# Used by: `new_definitions_adapter()`, `DefinitionsLinkAdapter`.
+# Path: composition_root/dependencies/engine/session_runtime_link_dependencies.py, session_runtime/infrastructure/outbound/engine_link/definitions_adapter.py
+# Used for: The door the runtime calls to add, change, remove, read and list the definitions of the agent.
 class DefinitionsAdapter:
     """The door the runtime calls to add, change, remove, read and list the definitions of the agent. It checks that it was given a definition where one is needed and passes the
     call to the port; it holds no logic."""

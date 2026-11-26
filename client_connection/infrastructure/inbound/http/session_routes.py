@@ -39,8 +39,8 @@ def _openapi_responses(action: str, outcome: str, message, example_data: dict) -
     }
 
 
-# Used by: `InboundAdapters`.
-# Path: composition_root/inbound_adapters.py
+# Used by: `new_app()`.
+# Path: composition_root/dependencies/client_connection/routes_dependencies.py
 # Used for: POST /session/start, /session/message and /session/end.
 class SessionRoutes:
     """POST /session/start, /session/message and /session/end. Only translates between HTTP and the SessionRuntimePort."""

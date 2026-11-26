@@ -13,8 +13,8 @@ WATCHED_FOLDERS = ("profiles", "flows", "step_defs", "model_sets", "mcps", "prom
 _ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
-# Used by: `OutboundAdapters`; the tests also use it.
-# Path: composition_root/outbound_adapters.py
+# Used by: `new_config_source()`; the tests also use it.
+# Path: composition_root/dependencies/engine/config_source_dependencies.py
 # Used for: Reads the configuration from the folders of the project: `profiles/`, `flows/`, `step_defs/`, `model_sets/` (one JSON file each, a file or a folder
 # whose name starts with `_` is not loaded), `mcps/` (one file per group of ...
 class FileConfigSource(ConfigSourcePort):

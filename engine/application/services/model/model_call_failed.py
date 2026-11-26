@@ -3,6 +3,9 @@ from typing import Optional
 from engine.domain.operations.failure.failure_kind import FailureKind
 
 
+# Used by: `ModelCallService`; the tests also use it.
+# Path: engine/application/services/model/model_call_service.py
+# Used for: The error of ONE call to a model, with its kind (`FailureKind`).
 class ModelCallFailed(Exception):
     """The error of ONE call to a model, with its kind (`FailureKind`). The error of the provider is `cause`; its `status_code` is copied so a rule that reads it still can."""
 

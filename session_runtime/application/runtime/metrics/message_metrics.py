@@ -15,11 +15,12 @@ from engine.domain.operations.metrics.message_cost import message_cost
 from engine.domain.operations.metrics.total_by import total_by
 
 
-# Used by: `FlowBuilder`, `CallRecorder`, `ProfileRunner`, `MessageService`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`, `ProfileRuns`;
+# Used by: `ProfileRuns`, `CallRecorder`, `ProfileRunner`, `MessageService`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`, `FlowBuilder`;
 # the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/profile/profile_runner.py,
-# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/code_step_context.py, session_runtime/application/runtime/steps/code/mcp_action.py,
-# session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py and 1 more files
+# Path: scripts/run_profile.py, session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/profile/profile_runner.py,
+# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/code_step_context.py,
+# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py,
+# session_runtime/application/runtime/steps/code/tool_caller.py and 1 more files
 # Used for: The records of ONE message: one `RequestRecord` per LLM call (with the profile, flow, step, model, client, tokens, cost and the hash of the profile)
 # and one `ToolCallRecord` per tool call, in order, plus the totals by any key.
 class MessageMetrics:

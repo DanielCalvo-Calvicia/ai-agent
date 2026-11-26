@@ -8,6 +8,9 @@ from session_runtime.application.dtos.inbound.start_session.start_session_respon
 from session_runtime.infrastructure.inbound.client_link.session_adapter import SessionLinkAdapter
 
 
+# Used by: `new_session_runtime_port()`; the tests also use it.
+# Path: composition_root/dependencies/client_connection/session_runtime_link_dependencies.py
+# Used for: The client's port to the session runtime, answered by the runtime's session door.
 class SessionRuntimeAdapter(SessionRuntimePort):
     """The client's port to the session runtime, answered by the runtime's session door. It holds no logic."""
 

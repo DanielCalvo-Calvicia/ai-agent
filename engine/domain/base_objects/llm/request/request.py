@@ -27,11 +27,12 @@ def _default_max_tokens() -> MaxTokens:
     return MaxTokens(1024)
 
 
-# Used by: `CallRecorder`, `RecordingModelCaller`, `RequestBuilder`, `reported_input_text()`, `FallbackCaller`, `ModelCaller`, `RetryingCaller`,
-# `LLMOutboundPort`, `VercelAIAdapter`, `build_messages()` and 3 more; the tests also use it.
-# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/request_builder.py,
-# session_runtime/application/runtime/metrics/helpers/reported_texts.py, session_runtime/application/runtime/model/fallback_caller.py, session_runtime/application/runtime/model/model_caller.py,
-# session_runtime/application/runtime/model/retrying_caller.py, engine/application/ports/outbound/llm_port.py and 5 more files
+# Used by: `request_of()`, `LLMOutboundPort`, `ModelCallService`, `VercelAIAdapter`, `build_messages()`, `create_model()`, `build_options()`, `MockLLM`,
+# `model_request_of()`, `CallRecorder` and 6 more; the tests also use it.
+# Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/application/ports/outbound/llm_port.py,
+# engine/application/services/model/model_call_service.py, engine/infrastructure/outbound/llm/vercel/adapter.py,
+# engine/infrastructure/outbound/llm/vercel/messages.py, engine/infrastructure/outbound/llm/vercel/models.py,
+# engine/infrastructure/outbound/llm/vercel/options.py, scripts/mock_llm.py and 8 more files
 # Used for: What is sent to a model in one LLM call (it was `Payload`): the model, the messages, the sampling, the format of the answer, the tools.
 @dataclass(frozen=True)
 class Request:

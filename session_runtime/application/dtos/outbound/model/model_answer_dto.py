@@ -2,6 +2,13 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 
+# Used by: `default_response_of()`, `model_answer_of()`, `ModelPort`, `FallbackCaller`, `ModelAnswer`, `ParsedAnswer`, `RetryingCaller`, `ModelLinkAdapter`; the
+# tests also use it.
+# Path: session_runtime/application/mappers/outbound/model/default_response_mapper.py, session_runtime/application/mappers/outbound/model/model_link_mappers.py,
+# session_runtime/application/ports/outbound/model_port.py, session_runtime/application/runtime/model/fallback_caller.py,
+# session_runtime/application/runtime/model/model_answer.py, session_runtime/application/runtime/model/parsed_answer.py,
+# session_runtime/application/runtime/model/retrying_caller.py, session_runtime/infrastructure/outbound/engine_link/model_adapter.py
+# Used for: What one call gave back, as the runtime receives it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call.
 @dataclass(frozen=True)
 class ModelAnswerDTO:
     """What one call gave back, as the runtime receives it: the plain `text` or the JSON object (`raw`), the tokens and the data of the call. It has no meaning yet: the runtime

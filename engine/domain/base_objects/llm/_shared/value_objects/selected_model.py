@@ -7,11 +7,12 @@ from engine.domain.base_objects.llm._shared.value_objects.provider import Provid
 from engine.domain.base_objects.llm._shared.value_objects.supported_model import ModelIdList, SupportedModel
 
 
-# Used by: `CallRecorder`, `RecordingModelCaller`, `RequestBuilder`, `FallbackCaller`, `ModelAnswer`, `ModelCaller`, `get_selected_model()`, `Request`,
-# `FallbackList`, `_is_cohere()` and 7 more; the tests also use it.
-# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/request_builder.py,
-# session_runtime/application/runtime/model/fallback_caller.py, session_runtime/application/runtime/model/model_answer.py, session_runtime/application/runtime/model/model_caller.py,
-# engine/domain/base_objects/llm/_shared/value_objects/selected_model.py, engine/domain/base_objects/llm/request/request.py and 3 more files
+# Used by: `get_selected_model()`, `Request`, `FallbackList`, `_is_cohere()`, `_is_google()`, `_is_groq()`, `_is_mistral()`, `_is_ollama()`,
+# `openai_compatible_credentials()`, `routes` and 7 more; the tests also use it.
+# Path: engine/domain/base_objects/llm/_shared/value_objects/selected_model.py, engine/domain/base_objects/llm/request/request.py,
+# engine/domain/base_objects/model_set/value_objects/fallback_list.py, engine/infrastructure/outbound/llm/shared/providers/routes.py,
+# engine/infrastructure/outbound/llm/vercel/models.py, session_runtime/application/runtime/llm/call_recorder.py,
+# session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/request_builder.py and 3 more files
 # Used for: One selected LLM model: immutable, comparable by value, hashable and aware of its provider.
 @dataclass(frozen=True)
 class SelectedModel:

@@ -4,11 +4,12 @@ from typing import Optional
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
-# Used by: `AssemblyResult`, `FlowBuilder`, `RequestBuilder`, `StepCaller`, `SystemPromptBuilder`, `PromptReader`, `Profile`, `ProfileHashBook`,
-# `build_system_prompt()`; the tests also use it.
-# Path: engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/request_builder.py,
-# session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/llm/system_prompt_builder.py, engine/application/services/files/prompt_reader.py,
-# engine/domain/base_objects/profile/profile.py, engine/domain/operations/assembly/profile_hash_book.py and 1 more files
+# Used by: `ConfigurationSnapshotDTO`, `PromptReader`, `AssemblyResult`, `Profile`, `ProfileHashBook`, `RequestBuilder`, `StepCaller`, `SystemPromptBuilder`,
+# `FlowBuilder`, `build_system_prompt()`; the tests also use it.
+# Path: engine/application/dtos/inbound/configuration/configuration_snapshot_dto.py, engine/application/services/files/prompt_reader.py,
+# engine/domain/base_objects/agent_configuration/value_objects/assembly_result.py, engine/domain/base_objects/profile/profile.py,
+# engine/domain/operations/assembly/profile_hash_book.py, session_runtime/application/dtos/outbound/configuration/configuration_snapshot_dto.py,
+# session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/runtime/llm/step_caller.py and 3 more files
 # Used for: What a profile may do to the prompt of one step: replace the step's prompt text, add text after it, or both.
 @dataclass(frozen=True)
 class PromptOverride:

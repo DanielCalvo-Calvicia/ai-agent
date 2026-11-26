@@ -5,6 +5,9 @@ from session_runtime.application.mappers.outbound.definitions.definition_mappers
 from session_runtime.application.ports.outbound.definitions_port import DefinitionsPort
 
 
+# Used by: `definitions_link()`.
+# Path: composition_root/containers/session_runtime/engine_link_container.py
+# Used for: The runtime's definitions port, answered by the engine's definitions door: it maps the call and the answer and holds no other logic.
 class DefinitionsLinkAdapter(DefinitionsPort):
     """The runtime's definitions port, answered by the engine's definitions door: it maps the call and the answer and holds no other logic."""
 

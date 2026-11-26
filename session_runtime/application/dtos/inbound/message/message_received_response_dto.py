@@ -6,9 +6,13 @@ from session_runtime.application.dtos.inbound.base.base_response_dto import Base
 from session_runtime.domain.base_objects.session_objects.movement.movement import Movement
 
 
-# Used by: `failed_answer()`, `refused_answer()`, `MessageService`, `SessionService`, `message_response_of()`, `SessionInboundPort`; the tests also use it.
-# Path: session_runtime/application/runtime/messages/helpers/failure_answers.py, session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/session/session_service.py,
-# session_runtime/application/mappers/inbound/message/message_response_mapper.py, session_runtime/application/ports/inbound/session_port.py
+# Used by: `SessionRuntimePort`, `SessionRuntimeAdapter`, `message_response_of()`, `SessionInboundPort`, `failed_answer()`, `refused_answer()`,
+# `MessageService`, `SessionService`, `SessionLinkAdapter`; the tests also use it.
+# Path: client_connection/application/ports/outbound/session_runtime_port.py,
+# client_connection/infrastructure/outbound/session_runtime_link/session_runtime_adapter.py,
+# session_runtime/application/mappers/inbound/message/message_response_mapper.py, session_runtime/application/ports/inbound/session_port.py,
+# session_runtime/application/runtime/messages/helpers/failure_answers.py, session_runtime/application/runtime/session/message_service.py,
+# session_runtime/application/runtime/session/session_service.py, session_runtime/infrastructure/inbound/client_link/session_adapter.py
 # Used for: the answer of `POST /session/message`: what to say, the movements and whether the agent waits for the user.
 class MessageReceivedResponseDTO(BaseResponseDTO):
     response: str

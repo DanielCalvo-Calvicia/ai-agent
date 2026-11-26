@@ -13,9 +13,10 @@ from session_runtime.domain.base_objects.session_objects.movement.value_objects.
 from engine.domain.base_objects.step.step import Step
 
 
-# Used by: `FlowBuilder`, `ActionExecutor`, `GestureBuilder`, `build_code_step()`, `MotionValidator`, `ToolCaller`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/gesture_builder.py,
-# session_runtime/application/runtime/steps/code/helpers/code_steps.py, session_runtime/application/runtime/steps/code/motion_validator.py, session_runtime/application/runtime/steps/code/tool_caller.py
+# Used by: `ActionExecutor`, `GestureBuilder`, `build_code_step()`, `MotionValidator`, `ToolCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/gesture_builder.py,
+# session_runtime/application/runtime/steps/code/helpers/code_steps.py, session_runtime/application/runtime/steps/code/motion_validator.py,
+# session_runtime/application/runtime/steps/code/tool_caller.py, session_runtime/application/selector/flow_builder.py
 # Used for: Everything a code step may need to run, given by the flow builder: the caller of the models, the servers the step may use and the tools port it sees
 # (both already limited by its scope), the channel the MCP adapter reports into, ...
 @dataclass(frozen=True)

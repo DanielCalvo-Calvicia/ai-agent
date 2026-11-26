@@ -17,7 +17,8 @@ _NOT_AN_ENTRY = (
 # `resolve_models()`; the tests also use it.
 # Path: engine/application/assembly/helpers/build_config_objects.py, engine/domain/base_objects/agent_configuration/agent_configuration.py,
 # engine/domain/base_objects/agent_configuration/value_objects/config_objects.py, engine/domain/operations/assembly/check_profile_references.py,
-# engine/domain/operations/assembly/check_step_names.py, session_runtime/domain/operations/models/model_chooser.py, session_runtime/domain/operations/models/resolve_models.py
+# engine/domain/operations/assembly/check_step_names.py, session_runtime/domain/operations/models/model_chooser.py,
+# session_runtime/domain/operations/models/resolve_models.py
 # Used for: A named table of which models answer which step: `default` for the steps that say nothing, and one ordered list per step.
 @dataclass(frozen=True)
 class ModelSet:

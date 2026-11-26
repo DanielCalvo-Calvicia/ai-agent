@@ -9,8 +9,9 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.pause
 from engine.domain.base_objects.llm.request.message.message import Message
 
 
-# Used by: `MessageService`, `ApplicationServices`, `ProfileRuns`; the tests also use it.
-# Path: session_runtime/application/runtime/session/message_service.py, composition_root/application_services.py, scripts/run_profile.py
+# Used by: `profile_runner()`, `new_profile_runner()`, `ProfileRuns`, `ConfigurationSelector`; the tests also use it.
+# Path: composition_root/containers/session_runtime/services_container.py, composition_root/dependencies/session_runtime/profile_dependencies.py,
+# scripts/run_profile.py, session_runtime/application/selector/configuration_selector.py
 # Used for: Runs one message through the flow of ONE profile.
 class ProfileRunner:
     """Runs one message through the flow of ONE profile. The profile says which flow, which models and which tools; the service does not choose between flows: the client asks a

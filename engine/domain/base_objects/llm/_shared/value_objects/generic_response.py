@@ -6,6 +6,12 @@ from engine.domain.base_objects.llm._shared.value_objects.response_metadata impo
 from engine.domain.base_objects.llm._shared.value_objects.tokens_usage import TokensUsage
 
 
+# Used by: `model_call_response_of()`, `generic_response_of()`, `LLMOutboundPort`, `ModelCallService`, `VercelAIAdapter`, `MockLLM`; the tests also use it.
+# Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/application/mappers/outbound/model/provider_answer_mapper.py,
+# engine/application/ports/outbound/llm_port.py, engine/application/services/model/model_call_service.py, engine/infrastructure/outbound/llm/vercel/adapter.py,
+# scripts/mock_llm.py
+# Used for: What ONE call to a model gave back, with no meaning given to it: the plain `text` of a call with no structure, or the JSON object the model answered
+# (`raw`), the tokens it used and the `metadata` of the call.
 @dataclass(frozen=True)
 class GenericResponse:
     """What ONE call to a model gave back, with no meaning given to it: the plain `text` of a call with no structure, or the JSON object the model answered (`raw`), the tokens it used

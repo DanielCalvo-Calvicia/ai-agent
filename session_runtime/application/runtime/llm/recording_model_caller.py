@@ -8,8 +8,9 @@ from session_runtime.application.runtime.model.model_caller import ModelCaller
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
-# Used by: `Clarifier`, `FlowBuilder`, `StepCaller`; the tests also use it.
-# Path: session_runtime/application/runtime/flow/clarifier.py, session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/step_caller.py
+# Used by: `Clarifier`, `StepCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/clarifier.py, session_runtime/application/runtime/llm/step_caller.py,
+# session_runtime/application/selector/flow_builder.py
 # Used for: A call to a model that is written down: it asks the `ModelCaller` and, when a model answers, records the call in the metrics of the message (the
 # step, the model that answered, the tokens, the cost and the time).
 class RecordingModelCaller:

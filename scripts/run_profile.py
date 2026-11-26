@@ -393,6 +393,9 @@ def confirm(assembly: AssemblyResult, profile_name: str, count: int) -> bool:
 
 
 def main(argv: List[str]) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     names = [argument for position, argument in enumerate(argv) if not argument.startswith("--") and (position == 0 or argv[position - 1] not in (
         "--root",
         "--messages",

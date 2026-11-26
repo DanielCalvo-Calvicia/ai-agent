@@ -5,7 +5,7 @@ DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 7998
 
 
-# Used by: `main`; the tests also use it.
+# Used by: `run()`; the tests also use it.
 # Path: composition_root/main.py
 # Used for: The address the HTTP server listens on, read from HTTP_ADDR (the name and the format of dynamics_microservice).
 @dataclass(frozen=True)

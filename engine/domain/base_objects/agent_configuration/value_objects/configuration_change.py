@@ -4,6 +4,11 @@ from typing import Tuple
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `ReloadOutcome`, `reload_result_of()`, `configuration_change_between()`; the tests also use it.
+# Path: engine/application/catalog/reload_outcome.py, engine/application/mappers/inbound/configuration/configuration_mappers.py,
+# engine/domain/operations/assembly/configuration_changes.py
+# Used for: What a new configuration changed against the one it replaces, by name: for the profiles, the flows, the steps, the model sets and the MCP servers,
+# the ones added, removed and changed, and the steps whose prompt changed.
 @dataclass(frozen=True)
 class ConfigurationChange:
     """What a new configuration changed against the one it replaces, by name: for the profiles, the flows, the steps, the model sets and the MCP servers, the ones added, removed and changed, and the steps whose prompt changed. A name is in one list

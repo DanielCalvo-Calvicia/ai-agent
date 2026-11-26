@@ -5,8 +5,8 @@ from engine.domain.base_objects.llm._shared.value_objects.request_record import 
 logger = get_logger(__name__)
 
 
-# Used by: `ApplicationServices`, `ProfileRuns`; the tests also use it.
-# Path: composition_root/application_services.py, scripts/run_profile.py
+# Used by: `new_session_service()`, `ProfileRuns`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/session_dependencies.py, scripts/run_profile.py
 # Used for: The INFO line of every LLM call: which profile, flow, step and model, and how much.
 def log_llm_call(record: RequestRecord) -> None:
     """The INFO line of every LLM call: which profile, flow, step and model, and how much. Never the text, a token of a client or a tool value

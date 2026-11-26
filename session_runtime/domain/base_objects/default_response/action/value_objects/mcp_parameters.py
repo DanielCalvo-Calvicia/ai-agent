@@ -6,7 +6,8 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `Action`, `McpContext`; the tests also use it.
-# Path: session_runtime/domain/base_objects/default_response/action/action.py, session_runtime/domain/base_objects/default_response/action/value_objects/mcp_context.py
+# Path: session_runtime/domain/base_objects/default_response/action/action.py,
+# session_runtime/domain/base_objects/default_response/action/value_objects/mcp_context.py
 # Used for: the field `action.mcp_context.parameters` of the answer schema the models write.
 @dataclass(frozen=True)
 class McpParameters:

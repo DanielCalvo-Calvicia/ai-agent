@@ -17,9 +17,9 @@ from session_runtime.domain.base_objects.session_objects.session.value_objects.s
 from session_runtime.domain.base_objects.session_objects.user.user import User
 
 
-# Used by: `resolve_waiting_question()`, `SessionRegistry`, `SessionService`; the tests also use it.
-# Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/runtime/session/session_registry.py,
-# session_runtime/application/runtime/session/session_service.py
+# Used by: `resolve_waiting_question()`, `MessageService`, `SessionRegistry`, `SessionService`; the tests also use it.
+# Path: session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/runtime/session/message_service.py,
+# session_runtime/application/runtime/session/session_registry.py, session_runtime/application/runtime/session/session_service.py
 # Used for: One started session: who it belongs to, the last requests it remembers and, when a run stopped to ask the user something, the question it waits for.
 @dataclass
 class Session:

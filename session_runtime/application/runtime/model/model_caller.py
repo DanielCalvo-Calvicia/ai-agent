@@ -15,8 +15,8 @@ from engine.domain.operations.failure.classify_failure import classify_failure
 logger = get_logger(__name__)
 
 
-# Used by: `FlowBuilder`, `RecordingModelCaller`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/recording_model_caller.py
+# Used by: `RecordingModelCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/selector/flow_builder.py
 # Used for: The call of ONE step to a model with everything around it: the retries of the chosen model, then the fallback models after a lack of capacity, and
 # its time (retries, waits and fallback included).
 class ModelCaller:

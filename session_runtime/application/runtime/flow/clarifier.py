@@ -6,8 +6,8 @@ from session_runtime.domain.operations.prompting.clarification_prompt import Cla
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 
 
-# Used by: `FlowBuilder`, `PauseMaker`.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/pause_maker.py
+# Used by: `PauseMaker`, `FlowBuilder`.
+# Path: session_runtime/application/runtime/flow/pause_maker.py, session_runtime/application/selector/flow_builder.py
 # Used for: When a flow must pause, turns what the user must give (`FlowState.items_to_ask`) into one short, clear message for them.
 class Clarifier:
     """When a flow must pause, turns what the user must give (`FlowState.items_to_ask`) into one short, clear message for them. Nothing to ask gives the default message

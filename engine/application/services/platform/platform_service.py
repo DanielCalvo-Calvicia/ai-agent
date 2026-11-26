@@ -15,6 +15,9 @@ from engine.domain.base_objects.model_set.value_objects.price_list import PriceL
 from engine.application.services.settings.agent_settings import AgentSettings
 
 
+# Used by: `new_platform_adapter()`; the tests also use it.
+# Path: composition_root/dependencies/engine/session_runtime_link_dependencies.py
+# Used for: The platform door: the clock, the ids, the random generator, the settings and the project files, each one asked of its own port.
 class PlatformService(PlatformPort):
     """The platform door: the clock, the ids, the random generator, the settings and the project files, each one asked of its own port. It decides nothing."""
 

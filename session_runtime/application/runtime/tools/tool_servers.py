@@ -4,11 +4,12 @@ from engine.domain.base_objects.llm.request.tool.tool import ToolDefinition
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
 
 
-# Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `ToolCaller`, `exchange_text()`, `message_with_history()`, `operator_extra()`,
-# `planner_input()`, `safety_input()` and 4 more; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
-# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/tool_caller.py, session_runtime/application/runtime/steps/helpers/named_functions.py,
-# session_runtime/application/selector/step_builder.py, session_runtime/application/runtime/tools/direct_tool_call.py
+# Used by: `ActionExecutor`, `CodeStepContext`, `McpAction`, `ToolCaller`, `exchange_text()`, `message_with_history()`, `operator_extra()`, `planner_input()`,
+# `safety_input()`, `selector_input()` and 4 more; the tests also use it.
+# Path: session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
+# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/tool_caller.py,
+# session_runtime/application/runtime/steps/helpers/named_functions.py, session_runtime/application/runtime/tools/direct_tool_call.py,
+# session_runtime/application/selector/flow_builder.py, session_runtime/application/selector/step_builder.py
 # Used for: The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
 class ToolServers:
     """The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`). `server_names` are the servers the step's scope allows;

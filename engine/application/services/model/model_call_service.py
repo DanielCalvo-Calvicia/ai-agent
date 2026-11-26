@@ -11,6 +11,9 @@ from engine.application.services.model.model_call_failed import ModelCallFailed
 from engine.domain.operations.failure.classify_failure import classify_failure
 
 
+# Used by: `new_model_call_adapter()`; the tests also use it.
+# Path: composition_root/dependencies/engine/session_runtime_link_dependencies.py
+# Used for: ONE call to ONE model (the one the request names).
 class ModelCallService(ModelCallPort):
     """ONE call to ONE model (the one the request names). It classifies a failure (`ModelCallFailed.kind`) and retries nothing: the retries and the fallback models are the
     runtime's decision (Q14)."""

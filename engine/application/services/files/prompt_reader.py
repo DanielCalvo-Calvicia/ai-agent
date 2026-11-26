@@ -12,8 +12,9 @@ from engine.domain.base_objects.prompt.value_objects.prompt_ref import PromptRef
 from engine.domain.base_objects.step.step import Step
 
 
-# Used by: `AgentAssembler`, `ApplicationServices`; the tests also use it.
-# Path: engine/application/assembly/agent_assembler.py, composition_root/application_services.py
+# Used by: `new_assembler()`, `AgentAssembler`, `CandidateAssembly`; the tests also use it.
+# Path: composition_root/dependencies/engine/assembly_dependencies.py, engine/application/assembly/agent_assembler.py,
+# engine/application/catalog/candidate_assembly.py
 # Used for: Reads the prompt texts at start, through the configuration source: the prompt of each step that calls a model (`step_defs/<name>.json` names a file)
 # and what each profile does to the prompt of a step ...
 class PromptReader:

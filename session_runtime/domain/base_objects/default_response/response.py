@@ -13,11 +13,12 @@ from session_runtime.domain.base_objects.default_response.task_category.task_cat
 from session_runtime.domain.base_objects.default_response.user_goal.user_goal import UserGoal
 
 
-# Used by: `CallRecorder`, `RecordingModelCaller`, `StepCaller`, `reported_output_text()`, `StateInputs`, `FallbackCaller`, `ModelAnswer`, `RetryingCaller`,
-# `LLMOutboundPort`, `FlowResult` and 11 more; the tests also use it.
-# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/step_caller.py,
-# session_runtime/application/runtime/metrics/helpers/reported_texts.py, session_runtime/application/selector/state_inputs.py, session_runtime/application/runtime/model/fallback_caller.py,
-# session_runtime/application/runtime/model/model_answer.py, session_runtime/application/runtime/model/retrying_caller.py and 13 more files
+# Used by: `default_response_of()`, `CallRecorder`, `RecordingModelCaller`, `StepCaller`, `reported_output_text()`, `ModelAnswer`, `ParsedAnswer`,
+# `StateInputs`, `FlowResult`, `FlowState` and 8 more; the tests also use it.
+# Path: session_runtime/application/mappers/outbound/model/default_response_mapper.py, session_runtime/application/runtime/llm/call_recorder.py,
+# session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/step_caller.py,
+# session_runtime/application/runtime/metrics/helpers/reported_texts.py, session_runtime/application/runtime/model/model_answer.py,
+# session_runtime/application/runtime/model/parsed_answer.py, session_runtime/application/selector/state_inputs.py and 10 more files
 # Used for: What one LLM call answered, one field per property of the schema (`schema/response/general/full.schema.json`).
 @dataclass(frozen=True)
 class Response:

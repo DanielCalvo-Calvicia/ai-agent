@@ -7,8 +7,9 @@ MIN_TEMPERATURE = 0.0
 MAX_TEMPERATURE = 1.0
 
 
-# Used by: `RequestBuilder`, `Request`, `_default_temperature()`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/request_builder.py, engine/domain/base_objects/llm/request/request.py
+# Used by: `request_of()`, `Request`, `_default_temperature()`, `RequestBuilder`; the tests also use it.
+# Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/domain/base_objects/llm/request/request.py,
+# session_runtime/application/runtime/llm/request_builder.py
 # Used for: How random a model's answer is: a number from 0 to 1 (both included), as the code already limited it.
 @dataclass(frozen=True)
 class Temperature:

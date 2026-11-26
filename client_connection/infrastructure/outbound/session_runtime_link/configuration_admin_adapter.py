@@ -3,6 +3,9 @@ from session_runtime.application.dtos.inbound.configuration.admin_answer_dto imp
 from session_runtime.infrastructure.inbound.client_link.configuration_admin_adapter import ConfigurationAdminLinkAdapter
 
 
+# Used by: `new_admin_port()`.
+# Path: composition_root/dependencies/client_connection/session_runtime_link_dependencies.py
+# Used for: The client's admin port, answered by the runtime's admin door.
 class ConfigurationAdminRuntimeAdapter(ConfigurationAdminPort):
     """The client's admin port, answered by the runtime's admin door. It holds no logic."""
 

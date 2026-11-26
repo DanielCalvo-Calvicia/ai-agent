@@ -15,6 +15,9 @@ from session_runtime.application.dtos.inbound.configuration.definition_content_d
 UNAUTHORIZED = 401
 
 
+# Used by: `new_app()`.
+# Path: composition_root/dependencies/client_connection/routes_dependencies.py
+# Used for: The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`.
 class AdminRoutes:
     """The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`. They are registered ONLY when
     `AI_AGENT_ADMIN_TOKEN` is set (without it the routes do not exist). Every call must carry `Authorization: Bearer <token>`; the token is compared in constant time and is never

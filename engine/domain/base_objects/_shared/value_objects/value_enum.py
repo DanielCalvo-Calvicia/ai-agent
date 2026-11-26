@@ -3,12 +3,13 @@ from enum import Enum
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
-# Used by: `ProblemKind`, `CheckVerdict`, `HookName`, `PauseConditionName`, `PauseKind`, `PrimaryIntent`, `Role`, `ReasoningEffort`, `ActionType`, `Length` and
-# 15 more; the tests also use it.
-# Path: engine/domain/base_objects/agent_configuration/value_objects/problem_kind.py, session_runtime/domain/base_objects/session_objects/flow_run/value_objects/check_verdict.py,
-# engine/domain/base_objects/flow/value_objects/hook_name.py, engine/domain/base_objects/flow/value_objects/pause_condition_name.py,
-# engine/domain/base_objects/flow/value_objects/pause_kind.py, engine/domain/base_objects/llm/_shared/intent/value_objects/primary_intent.py,
-# engine/domain/base_objects/llm/request/message/value_objects/role.py, engine/domain/base_objects/llm/request/reasoning/value_objects/reasoning_effort.py and 17 more files
+# Used by: `DefinitionKind`, `ProblemKind`, `HookName`, `PauseConditionName`, `PauseKind`, `PrimaryIntent`, `Role`, `ReasoningEffort`, `ToolOutcome`,
+# `Transport` and 16 more; the tests also use it.
+# Path: engine/domain/base_objects/agent_configuration/value_objects/definition_kind.py,
+# engine/domain/base_objects/agent_configuration/value_objects/problem_kind.py, engine/domain/base_objects/flow/value_objects/hook_name.py,
+# engine/domain/base_objects/flow/value_objects/pause_condition_name.py, engine/domain/base_objects/flow/value_objects/pause_kind.py,
+# engine/domain/base_objects/llm/_shared/intent/value_objects/primary_intent.py, engine/domain/base_objects/llm/request/message/value_objects/role.py,
+# engine/domain/base_objects/llm/request/reasoning/value_objects/reasoning_effort.py and 18 more files
 # Used for: The base of the enums that are the fixed values of a schema property (`status`, `tone`, `action_type`...).
 class ValueEnum(str, Enum):
     """The base of the enums that are the fixed values of a schema property (`status`, `tone`, `action_type`...).

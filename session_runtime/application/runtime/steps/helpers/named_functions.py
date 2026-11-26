@@ -142,8 +142,8 @@ def named_function(slot: str, name: str) -> Callable:
     return table[name]
 
 
-# Used by: no other production code; only the tests use it.
-# Path: session_runtime/application/runtime/steps/helpers/named_functions.py (defined here, not used by another file)
+# Used by: `new_known_names()`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/known_names_dependencies.py
 # Used for: The names a declaration may use in a slot.
 def named_function_names(slot: str) -> Tuple[str, ...]:
     """The names a declaration may use in a slot."""

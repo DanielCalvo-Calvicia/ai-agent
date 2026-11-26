@@ -3,8 +3,8 @@ from session_runtime.application.runtime.settings.runtime_settings import Runtim
 from session_runtime.domain.operations.failure.retry_rules import seconds_to_wait
 
 
-# Used by: `FlowBuilder`, `RetryingCaller`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/model/retrying_caller.py
+# Used by: `RetryingCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/model/retrying_caller.py, session_runtime/application/selector/flow_builder.py
 # Used for: Waits before the next try of an LLM call.
 class RetryWait:
     """Waits before the next try of an LLM call. Only a lack of capacity is waited for, the wait doubles on every try up to eight times the base

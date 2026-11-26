@@ -10,8 +10,8 @@ GENERIC_PROMPT_FILE = "prompts/0_generic_prompt.txt"      # the rules that apply
 CAPABILITIES_FILE = "prompts/capabilities.txt"           # what the robot can and cannot do
 
 
-# Used by: `FlowBuilder`, `RequestBuilder`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/request_builder.py
+# Used by: `RequestBuilder`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/llm/request_builder.py, session_runtime/application/selector/flow_builder.py
 # Used for: The SYSTEM message of a step: the generic rules, what the robot can do, the current date and time, then the prompt of the step (replaced or added to
 # by the profile's override).
 class SystemPromptBuilder:

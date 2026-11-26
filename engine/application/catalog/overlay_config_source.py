@@ -4,6 +4,9 @@ from engine.application.dtos.outbound.config import ConfigError, Loaded
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 
 
+# Used by: `DefinitionsService`.
+# Path: engine/application/catalog/definitions_service.py
+# Used for: A configuration source that is another one with ONE definition added, replaced or removed, held in memory: nothing is written.
 class OverlayConfigSource(ConfigSourcePort):
     """A configuration source that is another one with ONE definition added, replaced or removed, held in memory: nothing is written. It is what a candidate definition is
     assembled over, so it is checked with the same rules as the files before any file changes. `content` is the new content of the definition, or None to remove it. The base is

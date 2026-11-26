@@ -2,7 +2,8 @@ from engine.domain.base_objects._shared.value_objects.value_enum import ValueEnu
 
 
 # Used by: `Action`, `action_type`; the tests also use it.
-# Path: session_runtime/domain/base_objects/default_response/action/action.py, session_runtime/domain/base_objects/default_response/action/value_objects/action_type.py
+# Path: session_runtime/domain/base_objects/default_response/action/action.py,
+# session_runtime/domain/base_objects/default_response/action/value_objects/action_type.py
 # Used for: the field `action.action_type` of the answer schema the models write.
 class ActionType(ValueEnum):
     """schema: action.action_type. The category that tells the executor how to run an action: the seven values of the schema, no others."""

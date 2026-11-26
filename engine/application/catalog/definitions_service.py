@@ -24,6 +24,10 @@ _OWN_PROBLEMS = {
 }
 
 
+# Used by: `definitions_link()`, `new_definitions_service()`, `new_definitions_adapter()`; the tests also use it.
+# Path: composition_root/containers/session_runtime/engine_link_container.py, composition_root/dependencies/engine/catalog_dependencies.py,
+# composition_root/dependencies/engine/session_runtime_link_dependencies.py
+# Used for: Adds, replaces and removes the definitions the agent is made of while it runs.
 class DefinitionsService(DefinitionsPort):
     """Adds, replaces and removes the definitions the agent is made of while it runs. A change is first ASSEMBLED in memory (`OverlayConfigSource` over the real source, with the
     same checks as the assembly at start); it is accepted only if it brings no problem the current configuration does not have, the definition itself has none and `default` can

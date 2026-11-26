@@ -6,8 +6,8 @@ from session_runtime.application.ports.outbound.resource_port import ResourcePor
 SCHEMAS_ROOT = "schema/response"      # relative to the project root, read through the resource port
 
 
-# Used by: `FlowBuilder`, `AnswerSchema`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/schemas/answer_schema.py
+# Used by: `AnswerSchema`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/llm/schemas/answer_schema.py, session_runtime/application/selector/flow_builder.py
 # Used for: A file of `schema/response/` through the resource port, read once.
 class SchemaLoader:
     """A file of `schema/response/` through the resource port, read once. Each call returns its own copy, so a step that changes it (the server names of the

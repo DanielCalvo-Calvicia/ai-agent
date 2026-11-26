@@ -5,9 +5,11 @@ from engine.application.dtos.outbound.llm import GenericResponse, Request
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
-# Used by: `FlowBuilder`, `SessionService`, `FallbackCaller`, `RetryingCaller`, `OutboundAdapters`, `VercelAIAdapter`, `MockLLM`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/session/session_service.py, session_runtime/application/runtime/model/fallback_caller.py,
-# session_runtime/application/runtime/model/retrying_caller.py, composition_root/outbound_adapters.py, engine/infrastructure/outbound/llm/vercel/adapter.py, scripts/mock_llm.py
+# Used by: `CapabilitiesContainer`, `model_link()`, `new_llm()`, `new_model_call_adapter()`, `ModelCallService`, `VercelAIAdapter`, `MockLLM`; the tests also
+# use it.
+# Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/session_runtime/engine_link_container.py,
+# composition_root/dependencies/engine/llm_dependencies.py, composition_root/dependencies/engine/session_runtime_link_dependencies.py,
+# engine/application/services/model/model_call_service.py, engine/infrastructure/outbound/llm/vercel/adapter.py, scripts/mock_llm.py
 # Used for: the port through which the application asks a language model for an answer and checks that a provider is configured.
 class LLMOutboundPort(ABC):
     @abstractmethod

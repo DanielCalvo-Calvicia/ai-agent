@@ -8,9 +8,9 @@ from engine.domain.base_objects.agent_configuration.value_objects.problem_key im
 # Used by: `_keep_the_ones_without_problems()`, `_build_each()`, `build_config_objects()`, `check_known_names()`, `FileExistenceCheck`, `PromptReader`,
 # `AgentConfiguration`, `check_profile_references()`, `check_step_names()`, `DependentProblems` and 1 more; the tests also use it.
 # Path: engine/application/assembly/agent_assembler.py, engine/application/assembly/helpers/build_config_objects.py,
-# engine/application/assembly/helpers/check_known_names.py, engine/application/services/files/file_existence_check.py, engine/application/services/files/prompt_reader.py,
-# engine/domain/base_objects/agent_configuration/agent_configuration.py, engine/domain/operations/assembly/check_profile_references.py,
-# engine/domain/operations/assembly/check_step_names.py and 2 more files
+# engine/application/assembly/helpers/check_known_names.py, engine/application/services/files/file_existence_check.py,
+# engine/application/services/files/prompt_reader.py, engine/domain/base_objects/agent_configuration/agent_configuration.py,
+# engine/domain/operations/assembly/check_profile_references.py, engine/domain/operations/assembly/check_step_names.py and 2 more files
 # Used for: What was wrong when the agent was assembled: every problem found, by the file it is about (`ProblemKey`).
 @dataclass(frozen=True)
 class AssemblyReport:

@@ -42,8 +42,9 @@ from engine.domain.base_objects.prompt.value_objects.prompt_override import Prom
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 
 
-# Used by: `ProfileRunner`, `ApplicationServices`; the tests also use it.
-# Path: session_runtime/application/runtime/profile/profile_runner.py, composition_root/application_services.py
+# Used by: `new_profile_runner()`, `ProfileRunner`, `ConfigurationSelector`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, session_runtime/application/runtime/profile/profile_runner.py,
+# session_runtime/application/selector/configuration_selector.py
 # Used for: Builds, for ONE message, the runner of the flow a profile runs: the models of the profile for each step, the tools each step may use (every level
 # that is set allows them), the prompt of each step with what the profile does to it, ...
 class FlowBuilder:

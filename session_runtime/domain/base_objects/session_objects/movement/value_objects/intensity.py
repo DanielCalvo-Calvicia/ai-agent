@@ -8,8 +8,9 @@ DEFAULT_INTENSITY_VALUE = 3
 
 
 # Used by: `ExpressionFlowState`, `_default_intensity()`, `intensity`, `emotion_result()`, `build_gesture()`; the tests also use it.
-# Path: session_runtime/domain/base_objects/session_objects/flow_run/entities/expression_flow_state.py, session_runtime/domain/base_objects/session_objects/movement/value_objects/intensity.py,
-# session_runtime/domain/operations/flow/emotion_result.py, session_runtime/domain/operations/gesture/build_gesture.py
+# Path: session_runtime/domain/base_objects/session_objects/flow_run/entities/expression_flow_state.py,
+# session_runtime/domain/base_objects/session_objects/movement/value_objects/intensity.py, session_runtime/domain/operations/flow/emotion_result.py,
+# session_runtime/domain/operations/gesture/build_gesture.py
 # Used for: How strong an emotion is: a whole number from 1 (barely there) to 5 (very strong), the enum of `schema/response/expression/intensity.schema.json`.
 @dataclass(frozen=True)
 class Intensity:

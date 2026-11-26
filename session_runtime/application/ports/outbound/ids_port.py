@@ -1,6 +1,11 @@
 from abc import ABC, abstractmethod
 
 
+# Used by: `new_session_service()`, `MessageMetrics`, `MessageService`, `SessionService`, `IdsLinkAdapter`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/session_dependencies.py, session_runtime/application/runtime/metrics/message_metrics.py,
+# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/session/session_service.py,
+# session_runtime/infrastructure/outbound/engine_link/ids_adapter.py
+# Used for: Makes the ids the runtime hands out, so a test can know them.
 class IdsPort(ABC):
     """Makes the ids the runtime hands out, so a test can know them."""
 

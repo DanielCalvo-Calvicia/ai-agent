@@ -17,8 +17,8 @@ from session_runtime.domain.base_objects.session_objects.session.session import 
 from engine.domain.operations.failure.classify_failure import classify_failure
 
 
-# Used by: `ApplicationServices`; the tests also use it.
-# Path: composition_root/application_services.py
+# Used by: `session_service()`, `new_session_service()`; the tests also use it.
+# Path: composition_root/containers/session_runtime/services_container.py, composition_root/dependencies/session_runtime/session_dependencies.py
 # Used for: What the HTTP layer calls: start and end a session, send a message, and whether the service can attempt one.
 class SessionService(SessionInboundPort):
     """What the HTTP layer calls: start and end a session, send a message, and whether the service can attempt one. Starts and ends sessions itself and hands each message to

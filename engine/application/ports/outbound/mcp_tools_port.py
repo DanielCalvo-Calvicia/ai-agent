@@ -4,11 +4,12 @@ from typing import Any, Dict, List, Optional
 from engine.application.dtos.outbound.tools import ToolAnswer, ToolDefinition, ToolScope
 
 
-# Used by: `FlowBuilder`, `RecordingModelCaller`, `StepCaller`, `ActionAsker`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`,
-# `FallbackCaller`, `ModelCaller` and 13 more; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/llm/step_caller.py,
-# session_runtime/application/runtime/steps/code/action_asker.py, session_runtime/application/runtime/steps/code/code_step_context.py, session_runtime/application/runtime/steps/code/mcp_action.py,
-# session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py and 15 more files
+# Used by: `new_model_call_adapter()`, `new_tools_adapter()`, `ModelCallPort`, `LLMOutboundPort`, `ModelCallService`, `ToolsService`, `ModelCallAdapter`,
+# `handler_for()`, `resolve_tool_specs()`, `VercelAIAdapter` and 4 more; the tests also use it.
+# Path: composition_root/dependencies/engine/session_runtime_link_dependencies.py, engine/application/ports/inbound/model_call_port.py,
+# engine/application/ports/outbound/llm_port.py, engine/application/services/model/model_call_service.py, engine/application/services/tools/tools_service.py,
+# engine/infrastructure/inbound/session_runtime_link/model_call_adapter.py, engine/infrastructure/outbound/llm/shared/tools/handlers.py,
+# engine/infrastructure/outbound/llm/shared/tools/resolver.py and 5 more files
 # Used for: What the agent needs from the MCP servers: which tools each one offers and a way to call one.
 class McpToolsPort(ABC):
     """What the agent needs from the MCP servers: which tools each one offers and a way to call one."""

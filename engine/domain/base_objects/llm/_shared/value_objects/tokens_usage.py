@@ -4,8 +4,9 @@ from typing import Any, Mapping
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
-# Used by: `Response`, `MockLLM`; the tests also use it.
-# Path: session_runtime/domain/base_objects/default_response/response.py, scripts/mock_llm.py
+# Used by: `generic_response_of()`, `GenericResponse`, `MockLLM`, `Response`; the tests also use it.
+# Path: engine/application/mappers/outbound/model/provider_answer_mapper.py, engine/domain/base_objects/llm/_shared/value_objects/generic_response.py,
+# scripts/mock_llm.py, session_runtime/domain/base_objects/default_response/response.py
 # Used for: The tokens a provider says a response used: what was sent, what came back and the total.
 @dataclass(frozen=True)
 class TokensUsage:

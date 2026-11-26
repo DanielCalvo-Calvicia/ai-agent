@@ -8,6 +8,10 @@ from engine.domain.base_objects.agent_configuration.value_objects.assembly_resul
 from engine.domain.base_objects.agent_configuration.value_objects.known_names import KnownNames
 
 
+# Used by: `new_definitions_service()`, `DefinitionsService`.
+# Path: composition_root/dependencies/engine/catalog_dependencies.py, engine/application/catalog/definitions_service.py
+# Used for: Assembles the agent over a configuration source that is not the real one (a candidate: the real one with a definition changed in memory), with the
+# same checks as the assembly at start: the same readers, the same files that must ...
 class CandidateAssembly:
     """Assembles the agent over a configuration source that is not the real one (a candidate: the real one with a definition changed in memory), with the same checks as the
     assembly at start: the same readers, the same files that must exist and the same names the runtime can run."""

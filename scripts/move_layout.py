@@ -775,6 +775,9 @@ def report_lines(report: Dict[str, object]) -> List[str]:
 
 
 def main(argv: List[str]) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     if "--step" not in argv:
         print(__doc__)
         return 2

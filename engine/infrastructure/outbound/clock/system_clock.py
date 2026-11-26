@@ -4,8 +4,8 @@ from datetime import datetime
 from engine.application.ports.outbound.clock_port import ClockPort
 
 
-# Used by: `OutboundAdapters`; the tests also use it.
-# Path: composition_root/outbound_adapters.py
+# Used by: `new_clock()`; the tests also use it.
+# Path: composition_root/dependencies/engine/clock_dependencies.py
 # Used for: The clock of the machine, and a real wait.
 class SystemClock(ClockPort):
     """The clock of the machine, and a real wait."""

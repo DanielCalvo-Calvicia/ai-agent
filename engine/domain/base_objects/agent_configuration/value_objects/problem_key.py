@@ -4,12 +4,13 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.agent_configuration.value_objects.problem_kind import ProblemKind
 
 
-# Used by: `_keep_the_ones_without_problems()`, `_build_each()`, `_problem_key_of()`, `check_known_names()`, `FileExistenceCheck`, `PromptReader`,
-# `AssemblyReport`, `check_profile_references()`, `check_step_names()`, `DependentProblems`; the tests also use it.
+# Used by: `_keep_the_ones_without_problems()`, `_build_each()`, `_problem_key_of()`, `check_known_names()`, `DefinitionsService`, `FileExistenceCheck`,
+# `PromptReader`, `AssemblyReport`, `check_profile_references()`, `check_step_names()` and 1 more; the tests also use it.
 # Path: engine/application/assembly/agent_assembler.py, engine/application/assembly/helpers/build_config_objects.py,
-# engine/application/assembly/helpers/check_known_names.py, engine/application/services/files/file_existence_check.py, engine/application/services/files/prompt_reader.py,
-# engine/domain/base_objects/agent_configuration/value_objects/assembly_report.py, engine/domain/operations/assembly/check_profile_references.py,
-# engine/domain/operations/assembly/check_step_names.py and 1 more files
+# engine/application/assembly/helpers/check_known_names.py, engine/application/catalog/definitions_service.py,
+# engine/application/services/files/file_existence_check.py, engine/application/services/files/prompt_reader.py,
+# engine/domain/base_objects/agent_configuration/value_objects/assembly_report.py, engine/domain/operations/assembly/check_profile_references.py and 2 more
+# files
 # Used for: What a problem of the configuration is about: a kind of file and the name of the file, written `<kind>/<name>` (`profiles/special`, `flows/fast`).
 @dataclass(frozen=True)
 class ProblemKey:

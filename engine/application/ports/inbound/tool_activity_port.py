@@ -4,8 +4,9 @@ from typing import Optional
 from engine.application.dtos.outbound.tools import ToolCallRecord
 
 
-# Used by: `ContextToolActivity`, `McpAdapters`, `MCPToolExecutor`; the tests also use it.
-# Path: engine/application/services/tools/context_tool_activity.py, composition_root/mcp_adapters.py, engine/infrastructure/outbound/mcp/execution/tool_executor.py
+# Used by: `CapabilitiesContainer`, `McpAdapters`, `new_mcp()`, `MCPToolExecutor`; the tests also use it.
+# Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/engine/mcp_adapters.py,
+# composition_root/dependencies/engine/mcp_dependencies.py, engine/infrastructure/outbound/mcp/execution/tool_executor.py
 # Used for: What the MCP adapter tells the step that is running while a tool is called, and what it asks it: the calls made, a failure that asking again cannot
 # fix, and how long the message may still wait for tools.
 class ToolActivityPort(ABC):

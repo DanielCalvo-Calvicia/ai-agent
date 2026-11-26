@@ -136,6 +136,9 @@ def exit_code(
 
 
 def main(argv: List[str]) -> int:
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     places, uncovered, shared, findings = plan_findings()
     for line in report_lines(places, uncovered, shared, findings):
         print(line)

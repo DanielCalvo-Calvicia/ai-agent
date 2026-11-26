@@ -9,8 +9,9 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 KINDS = ("profiles", "flows", "step_defs", "model_sets")
 
 
-# Used by: `AgentAssembler`, `ApplicationServices`; the tests also use it.
-# Path: engine/application/assembly/agent_assembler.py, composition_root/application_services.py
+# Used by: `new_assembler()`, `AgentAssembler`, `CandidateAssembly`; the tests also use it.
+# Path: composition_root/dependencies/engine/assembly_dependencies.py, engine/application/assembly/agent_assembler.py,
+# engine/application/catalog/candidate_assembly.py
 # Used for: Reads everything the agent is made of, once, through the configuration source: the profiles, flows, step declarations and model sets, and the
 # catalog of the fields of the state, as plain data in a `ConfigSnapshot`.
 class ConfigLoader:

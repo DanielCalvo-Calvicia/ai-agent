@@ -9,9 +9,12 @@ from engine.domain.base_objects.prompt.value_objects.prompt_override import Prom
 DEFAULT_PROFILE = "default"       # what a request with no profile gets: it needs no token
 
 
-# Used by: `AgentAssembler`, `ApplicationServices`, `StartupReport`, `CheckAgent`, `ProfileRuns`, `confirm()`, `ProfileTables`; the tests also use it.
-# Path: engine/application/assembly/agent_assembler.py, composition_root/application_services.py, composition_root/startup_report.py, scripts/check_agent.py,
-# scripts/run_profile.py, scripts/tables/profile_tables.py
+# Used by: `assemble_configuration()`, `configuration_service()`, `profile_runner()`, `session_service()`, `new_catalog()`, `new_fixed_configuration_service()`,
+# `StartupReport`, `AgentAssembler`, `CandidateAssembly`, `DefinitionsService` and 6 more; the tests also use it.
+# Path: composition_root/containers/engine/configuration_container.py, composition_root/containers/session_runtime/services_container.py,
+# composition_root/dependencies/engine/catalog_dependencies.py, composition_root/startup/startup_report.py, engine/application/assembly/agent_assembler.py,
+# engine/application/catalog/candidate_assembly.py, engine/application/catalog/definitions_service.py,
+# engine/domain/base_objects/agent_configuration/value_objects/configuration_snapshot.py and 4 more files
 # Used for: What assembling the agent gives: the configuration (with the report of what was wrong), the hash of each profile, what each profile does to the
 # prompts, the MCP servers that could be used and why the others were left out.
 @dataclass(frozen=True)

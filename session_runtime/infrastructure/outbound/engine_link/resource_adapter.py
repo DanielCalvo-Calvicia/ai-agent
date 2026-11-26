@@ -4,6 +4,9 @@ from engine.infrastructure.inbound.session_runtime_link.platform_adapter import 
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 
 
+# Used by: `EngineLink`, `engine_link_of()`.
+# Path: composition_root/containers/session_runtime/engine_link_container.py
+# Used for: The project files the runtime reads, asked of the engine's platform door.
 class ResourceLinkAdapter(ResourcePort):
     """The project files the runtime reads, asked of the engine's platform door. It holds no logic."""
 

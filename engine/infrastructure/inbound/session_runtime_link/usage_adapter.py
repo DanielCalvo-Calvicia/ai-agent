@@ -2,6 +2,10 @@ from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, T
 from engine.application.ports.inbound.usage_port import UsagePort
 
 
+# Used by: `SessionRuntimeLink`, `new_usage_adapter()`, `UsageLinkAdapter`; the tests also use it.
+# Path: composition_root/containers/engine/session_runtime_link_container.py, composition_root/dependencies/engine/session_runtime_link_dependencies.py,
+# session_runtime/infrastructure/outbound/engine_link/usage_adapter.py
+# Used for: The door the runtime calls to record an LLM call or a tool call of a message.
 class UsageAdapter:
     """The door the runtime calls to record an LLM call or a tool call of a message. It passes the record to the port; recording never raises."""
 

@@ -2,6 +2,11 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 
+# Used by: `new_profile_runner()`, `SchemaLoader`, `SystemPromptBuilder`, `ConfigurationSelector`, `FlowBuilder`, `ResourceLinkAdapter`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, session_runtime/application/runtime/llm/schemas/schema_loader.py,
+# session_runtime/application/runtime/llm/system_prompt_builder.py, session_runtime/application/selector/configuration_selector.py,
+# session_runtime/application/selector/flow_builder.py, session_runtime/infrastructure/outbound/engine_link/resource_adapter.py
+# Used for: The files that ship with the project that the runtime reads (the system prompt files), by a path relative to the project root written with `/`.
 class ResourcePort(ABC):
     """The files that ship with the project that the runtime reads (the system prompt files), by a path relative to the project root written with `/`."""
 

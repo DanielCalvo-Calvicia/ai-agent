@@ -7,8 +7,9 @@ from engine.domain.base_objects.model_set.value_objects.model_set_name import Mo
 
 
 # Used by: `Flow`, `Profile`, `FlowOverride`, `StepOverride`, `check_profile_references()`, `_levels()`; the tests also use it.
-# Path: engine/domain/base_objects/flow/flow.py, engine/domain/base_objects/profile/profile.py, engine/domain/base_objects/profile/value_objects/flow_override.py,
-# engine/domain/base_objects/profile/value_objects/step_override.py, engine/domain/operations/assembly/check_profile_references.py, session_runtime/domain/operations/models/resolve_models.py
+# Path: engine/domain/base_objects/flow/flow.py, engine/domain/base_objects/profile/profile.py,
+# engine/domain/base_objects/profile/value_objects/flow_override.py, engine/domain/base_objects/profile/value_objects/step_override.py,
+# engine/domain/operations/assembly/check_profile_references.py, session_runtime/domain/operations/models/resolve_models.py
 # Used for: What one level of a profile or a flow says about models (its `models`): an ordered list of model ids, or the name of a model set.
 @dataclass(frozen=True)
 class ModelChoice:

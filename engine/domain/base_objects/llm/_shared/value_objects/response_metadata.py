@@ -4,6 +4,9 @@ from typing import Optional
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
+# Used by: `generic_response_of()`, `GenericResponse`; the tests also use it.
+# Path: engine/application/mappers/outbound/model/provider_answer_mapper.py, engine/domain/base_objects/llm/_shared/value_objects/generic_response.py
+# Used for: What the engine knows about the call that gave a response: the model that answered, its provider, how long the call took and why the model stopped.
 @dataclass(frozen=True)
 class ResponseMetadata:
     """What the engine knows about the call that gave a response: the model that answered, its provider, how long the call took and why the model stopped. It says nothing of what

@@ -2,6 +2,12 @@ from session_runtime.application.dtos.inbound.configuration.admin_answer_dto imp
 from session_runtime.application.ports.inbound.configuration_admin_port import ConfigurationAdminPort
 
 
+# Used by: `ConfigurationAdminRuntimeAdapter`, `admin_port()`, `admin_link()`, `new_admin_port()`, `new_admin_link()`.
+# Path: client_connection/infrastructure/outbound/session_runtime_link/configuration_admin_adapter.py,
+# composition_root/containers/client_connection/session_runtime_link_container.py, composition_root/containers/session_runtime/client_link_container.py,
+# composition_root/dependencies/client_connection/session_runtime_link_dependencies.py,
+# composition_root/dependencies/session_runtime/client_link_dependencies.py
+# Used for: The door the client calls to change the definitions of the agent while it runs.
 class ConfigurationAdminLinkAdapter:
     """The door the client calls to change the definitions of the agent while it runs. It checks that the kind and the name are texts and passes the call to the port; it holds
     no logic."""

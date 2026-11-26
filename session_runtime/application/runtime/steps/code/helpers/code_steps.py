@@ -21,8 +21,8 @@ CODE_STEP_CLASSES: Dict[str, type] = {
 }
 
 
-# Used by: no other production code; only the tests use it.
-# Path: session_runtime/application/runtime/steps/code/helpers/code_steps.py (defined here, not used by another file)
+# Used by: `new_known_names()`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/known_names_dependencies.py
 # Used for: The names a `kind: code` declaration may give as its `function`.
 def code_step_names() -> Tuple[str, ...]:
     """The names a `kind: code` declaration may give as its `function`."""

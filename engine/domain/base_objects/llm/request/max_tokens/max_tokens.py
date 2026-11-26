@@ -3,8 +3,9 @@ from dataclasses import dataclass
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
-# Used by: `RequestBuilder`, `Request`, `_default_max_tokens()`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/request_builder.py, engine/domain/base_objects/llm/request/request.py
+# Used by: `request_of()`, `Request`, `_default_max_tokens()`, `RequestBuilder`; the tests also use it.
+# Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/domain/base_objects/llm/request/request.py,
+# session_runtime/application/runtime/llm/request_builder.py
 # Used for: The most tokens a model may write in an answer: a whole number of one or more (the old code also let a zero through, which no provider accepts).
 @dataclass(frozen=True)
 class MaxTokens:

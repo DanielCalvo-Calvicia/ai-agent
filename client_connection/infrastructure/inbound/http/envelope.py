@@ -8,8 +8,9 @@ from fastapi.responses import JSONResponse
 from contracts.api.common.envelope import ApiEnvelope
 
 
-# Used by: `HealthRoutes`, `SessionRoutes`; the tests also use it.
-# Path: client_connection/infrastructure/inbound/http/health_routes.py, client_connection/infrastructure/inbound/http/session_routes.py
+# Used by: `AdminRoutes`, `HealthRoutes`, `SessionRoutes`; the tests also use it.
+# Path: client_connection/infrastructure/inbound/http/admin_routes.py, client_connection/infrastructure/inbound/http/health_routes.py,
+# client_connection/infrastructure/inbound/http/session_routes.py
 # Used for: building the answer envelope (`action`, `status`, `message`, `data`, `timestamp`) that every route returns.
 class Envelope:
     @staticmethod

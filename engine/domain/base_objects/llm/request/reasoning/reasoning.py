@@ -4,8 +4,8 @@ from typing import Dict, Union
 from engine.domain.base_objects.llm.request.reasoning.value_objects.reasoning_effort import ReasoningEffort
 
 
-# Used by: `Request`; the tests also use it.
-# Path: engine/domain/base_objects/llm/request/request.py
+# Used by: `request_of()`, `Request`; the tests also use it.
+# Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/domain/base_objects/llm/request/request.py
 # Used for: How much a model that can think is asked to think.
 @dataclass(frozen=True)
 class ReasoningConfig:

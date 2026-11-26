@@ -4,6 +4,10 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.profile.profile import Profile
 
 
+# Used by: `ConfigurationSelector`.
+# Path: session_runtime/application/selector/configuration_selector.py
+# Used for: What a message was given: the profile it runs and the version of the configuration snapshot that profile (with its flow, steps, models and tools)
+# comes from.
 @dataclass(frozen=True)
 class Selection:
     """What a message was given: the profile it runs and the version of the configuration snapshot that profile (with its flow, steps, models and tools) comes from. The run keeps

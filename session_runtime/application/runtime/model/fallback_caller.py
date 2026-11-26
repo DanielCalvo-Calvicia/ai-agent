@@ -16,8 +16,8 @@ from session_runtime.domain.operations.failure.retry_rules import capacity_probl
 logger = get_logger(__name__)
 
 
-# Used by: `FlowBuilder`, `ModelCaller`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/model/model_caller.py
+# Used by: `ModelCaller`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/model/model_caller.py, session_runtime/application/selector/flow_builder.py
 # Used for: The next models of the list of a step, once each and in order, ONLY after the chosen model was out of capacity (429, any 5xx, a timeout, no
 # connection; ADR-014).
 class FallbackCaller:

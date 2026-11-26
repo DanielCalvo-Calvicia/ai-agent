@@ -4,8 +4,8 @@ from session_runtime.domain.base_objects.session_objects.flow_run.entities.pause
 from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.answer_check import Check
 
 
-# Used by: `FlowBuilder`, `ResumeHandler`.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/flow/resume_handler.py
+# Used by: `ResumeHandler`, `FlowBuilder`.
+# Path: session_runtime/application/runtime/flow/resume_handler.py, session_runtime/application/selector/flow_builder.py
 # Used for: The user replied to a question of the assistant.
 class AnswerChecker:
     """The user replied to a question of the assistant. One call says what the reply is: the answer, a yes or a no, a reply that does not answer, or a request to

@@ -4,8 +4,9 @@ from typing import Dict, Optional
 from session_runtime.domain.base_objects.session_objects.session.session import Session
 
 
-# Used by: `MessageService`, `SessionService`, `ApplicationServices`; the tests also use it.
-# Path: session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/session/session_service.py, composition_root/application_services.py
+# Used by: `new_session_service()`, `MessageService`, `SessionService`; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/session_dependencies.py, session_runtime/application/runtime/session/message_service.py,
+# session_runtime/application/runtime/session/session_service.py
 # Used for: The started sessions, in memory (lost when the service restarts).
 class SessionRegistry:
     """The started sessions, in memory (lost when the service restarts). The HTTP layer serves the messages from a pool of threads, so the dictionary is behind a lock (the old

@@ -4,11 +4,12 @@ from typing import Any, Dict, Optional
 from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 
 
-# Used by: `log_llm_call()`, `MessageMetrics`, `MessageService`, `UsageReport`, `UsageReporterPort`, `SessionMetrics`, `message_cost()`, `_label()`,
-# `duration_by()`, `total_by()` and 2 more; the tests also use it.
-# Path: session_runtime/application/runtime/metrics/helpers/log_llm_call.py, session_runtime/application/runtime/metrics/message_metrics.py, session_runtime/application/runtime/session/message_service.py,
-# engine/application/services/usage/usage_report.py, engine/application/ports/outbound/usage_reporter_port.py, session_runtime/domain/base_objects/session_objects/session/entities/session_metrics.py,
-# engine/domain/operations/metrics/message_cost.py, engine/domain/operations/metrics/total_by.py and 1 more files
+# Used by: `UsagePort`, `UsageReporterPort`, `UsageReport`, `message_cost()`, `_label()`, `duration_by()`, `total_by()`, `UsageAdapter`,
+# `LangfuseUsageReporter`, `_run_metadata()` and 5 more; the tests also use it.
+# Path: engine/application/ports/inbound/usage_port.py, engine/application/ports/outbound/usage_reporter_port.py,
+# engine/application/services/usage/usage_report.py, engine/domain/operations/metrics/message_cost.py, engine/domain/operations/metrics/total_by.py,
+# engine/infrastructure/inbound/session_runtime_link/usage_adapter.py, engine/infrastructure/outbound/usage/langfuse.py,
+# session_runtime/application/ports/outbound/usage_port.py and 5 more files
 # Used for: Immutable snapshot of a single LLM call: who asked, which step and model, the tokens, the cost.
 @dataclass(frozen=True)
 class RequestRecord:

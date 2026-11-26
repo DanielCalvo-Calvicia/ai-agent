@@ -7,11 +7,12 @@ from session_runtime.application.runtime.tools.wait_budget_holder import WaitBud
 from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 
 
-# Used by: `FlowBuilder`, `ActionExecutor`, `CodeStepContext`, `McpAction`, `OperatorAttempts`, `ToolCaller`, `ApplicationServices`, `create_app()`,
-# `ProfileRuns`; the tests also use it.
-# Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
-# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py, session_runtime/application/runtime/steps/code/tool_caller.py,
-# composition_root/application_services.py, composition_root/create_app.py and 1 more files
+# Used by: `create_app()`, `profile_runner()`, `session_service()`, `new_profile_runner()`, `ProfileRuns`, `ActionExecutor`, `CodeStepContext`, `McpAction`,
+# `OperatorAttempts`, `ToolCaller` and 2 more; the tests also use it.
+# Path: composition_root/containers/service_container.py, composition_root/containers/session_runtime/services_container.py,
+# composition_root/dependencies/session_runtime/profile_dependencies.py, scripts/run_profile.py,
+# session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
+# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py and 3 more files
 # Used for: What the MCP adapter tells the step that is running, kept in two context variables (D8).
 class ContextToolActivity:
     """What the MCP adapter tells the step that is running, kept in two context variables (D8). A step wraps one attempt in `watch_attempt()` and the run of

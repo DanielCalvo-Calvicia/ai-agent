@@ -1,6 +1,6 @@
 """
-Writes, above every top-level class of `application/`, `domain/`, `infrastructure/`, `composition_root/` and `scripts/`, and above every top-level function of the `helpers/`
-modules of `application/` (T-11.9), three comment lines that say where the class or function is used and what it is used for (T-11.5):
+Writes, above every top-level class of `engine/`, `session_runtime/`, `client_connection/`, `composition_root/` and `scripts/`, and above every top-level function of the `helpers/`
+modules of their `application/` folders (T-11.9, the three modules T-12.22), three comment lines that say where the class or function is used and what it is used for (T-11.5):
 
     # Used by: `FlowBuilder`, `StepBuilder` (and 3 more); also used by the tests.
     # Path: session_runtime/application/selector/flow_builder.py, session_runtime/application/selector/step_builder.py and 3 more files.
@@ -33,7 +33,13 @@ sys.path.insert(
 from scripts.script_paths import ScriptPaths  # noqa: E402
 
 ROOT = ScriptPaths.root()
-PRODUCTION_FOLDERS = ("application", "domain", "infrastructure", "composition_root", "scripts")
+PRODUCTION_FOLDERS = (
+    "engine",
+    "session_runtime",
+    "client_connection",
+    "composition_root",
+    "scripts",
+)
 TEST_FOLDER = "tests"
 HELPERS_FOLDER = "helpers"
 LINE_WIDTH = 160
@@ -134,8 +140,8 @@ class DescribeClassUsage:
 
     @staticmethod
     def _is_helpers_module(path: str) -> bool:
-        """The modules of functions of `application/`: the ones in a `helpers/` folder (T-11.8)."""
-        return path.startswith("application/") and "/" + HELPERS_FOLDER + "/" in "/" + path
+        """The modules of functions of an `application/` folder (of any of the three modules): the ones in a `helpers/` folder (T-11.8)."""
+        return "/application/" in "/" + path and "/" + HELPERS_FOLDER + "/" in "/" + path
 
     def _top_level_functions(self, path: str) -> List[ast.AST]:
         """The functions that get a comment: the top-level functions of a helpers module of `application/`."""
@@ -382,6 +388,9 @@ class DescribeClassUsage:
 
 
 def main(arguments: List[str]) -> int:
+    if "--help" in arguments or "-h" in arguments:
+        print(__doc__.strip())
+        return 0
     describer = DescribeClassUsage()
     if "--write" in arguments:
         written = describer.write()

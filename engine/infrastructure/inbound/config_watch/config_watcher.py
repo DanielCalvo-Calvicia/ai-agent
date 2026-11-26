@@ -11,6 +11,9 @@ logger = get_logger(__name__)
 DEFAULT_INTERVAL_SECONDS = 5.0
 
 
+# Used by: `config_watcher()`, `new_config_watcher()`; the tests also use it.
+# Path: composition_root/containers/engine/configuration_container.py, composition_root/dependencies/engine/watcher_dependencies.py
+# Used for: Compares the fingerprint of the configuration source on an interval and asks for a reload when it changed.
 class ConfigWatcher:
     """Compares the fingerprint of the configuration source on an interval and asks for a reload when it changed. It starts only when `AI_AGENT_WATCH_CONFIG=1`. A refused or
     failed reload is logged and the watcher goes on; the fingerprint it saw is remembered, so a broken file is not reloaded again until it changes."""

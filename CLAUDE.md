@@ -119,7 +119,7 @@ Use dated notes in history (ADRs, proposals); correct the text in documents that
 & windows\Scripts\python.exe scripts\check_agent.py --explain special   # one profile in full: steps, models, tools, prompts, hash, cost of a full plan (T-05.17)
 & windows\Scripts\python.exe scripts\model_tables.py --profiles   # docs/models/profiles.md, one table per profile (also --write, --budget, --step=<step>)
 & windows\Scripts\python.exe scripts\run_profile.py special       # the fixed messages on the REAL models: asks first, costs money; --mock for no cost
-& windows\Scripts\python.exe scripts\describe_layers.py --write   # writes the tree of docs/architecture/domain.md and application.md from the files (T-10.15)
+& windows\Scripts\python.exe scripts\describe_layers.py --write   # writes the tree of each module into docs/architecture/engine.md, session-runtime.md and client-connection.md from the files (T-10.15, T-12.22)
 & windows\Scripts\python.exe scripts\check_docs.py               # every path the documents name exists (T-10.17)
 & windows\Scripts\python.exe scripts\check_layout.py            # the plan of the three-module layout (T-12): counts, files no rule covers, hard imports, imports to rewire (--write-table writes old-to-new.md)
 & windows\Scripts\python.exe scripts\move_layout.py --step T-12.5   # one step of the move: a dry run; add --apply to do it (git mv + every import rewritten)

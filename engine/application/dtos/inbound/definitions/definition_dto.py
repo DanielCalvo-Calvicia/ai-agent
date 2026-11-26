@@ -2,6 +2,11 @@ from dataclasses import dataclass
 from typing import Any
 
 
+# Used by: `DefinitionsService`, `DefinitionsPort`, `DefinitionsAdapter`, `engine_definition_of()`; the tests also use it.
+# Path: engine/application/catalog/definitions_service.py, engine/application/ports/inbound/definitions_port.py,
+# engine/infrastructure/inbound/session_runtime_link/definitions_adapter.py, session_runtime/application/mappers/outbound/definitions/definition_mappers.py
+# Used for: One definition of the agent as plain data: its kind (`profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields` or
+# `price_list`), its name and its content (a JSON object, or the text of a prompt).
 @dataclass(frozen=True)
 class DefinitionDTO:
     """One definition of the agent as plain data: its kind (`profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields` or `price_list`), its name and its content
