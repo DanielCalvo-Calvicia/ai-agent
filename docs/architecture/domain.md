@@ -1,6 +1,6 @@
 # The domain layer (`domain/`)
 
-**Built in epic T-09 (2026-11-16 to 2026-11-17), [ADR-020](../decisions/ADR-020-domain-base-objects.md).** The domain is written from scratch; the previous one is in `old/domain/` (read, never edited or imported). The service runs on it since epic T-10 ([application.md](application.md), [architecture.md](architecture.md)). This file describes what exists: **197 modules under `domain/`, 1992 tests under `tests/domain/`** (T-10.20 added `ToolAnswer`, `FlowState.items_to_ask` and `take_inputs`, `Movement.from_model_item`, `Request.for_step`).
+**Built in epic T-09 (2026-11-16 to 2026-11-17), [ADR-020](../decisions/ADR-020-domain-base-objects.md).** The domain is written from scratch; the previous one is in `old/domain/` (read, never edited or imported). The service runs on it since epic T-10 ([application.md](application.md), [architecture.md](architecture.md)). This file describes what exists: **the domain modules of `engine/domain` and `session_runtime/domain`; their tests are under `tests/engine/domain/`, `tests/session_runtime/domain/` and the guards in `tests/architecture/domain_guard/`** (T-10.20 added `ToolAnswer`, `FlowState.items_to_ask` and `take_inputs`, `Movement.from_model_item`, `Request.for_step`).
 
 The plan it was built from, with the decisions and the differences found on the way, is [domain-layout.md](../tasks/T-09_domain-base-objects/domain-layout.md) and the task files of the epic.
 
@@ -131,7 +131,7 @@ The tree of the files is in the document of each module (generated from the file
 
 ## The guard tests
 
-`python -m pytest tests/domain` runs everything (about 10 s). Four tests keep the layout true and run on the real `domain/`:
+`python -m pytest tests/engine/domain tests/session_runtime/domain tests/architecture/domain_guard` runs everything. Four tests keep the layout true and run on the real `domain/`:
 
 | Test | Fails when |
 |---|---|
@@ -140,7 +140,7 @@ The tree of the files is in the document of each module (generated from the file
 | `test_schema.py` | `llm/response` and `llm/_shared/intent` do not have exactly one value object per property of `full.schema.json` |
 | `test_purity.py` | the domain imports `os`, `time`, `logging`, `random` (except `build_gesture`), a network or process module, or calls `open`, `print`, `input`, `exec`, `eval` |
 
-Each object has its own tests under `tests/domain/<object>/`; the data-folder contract tests are in them.
+Each object has its own tests under `tests/engine/domain/` and `tests/session_runtime/domain/`; the data-folder contract tests are in them.
 
 ## Not here
 

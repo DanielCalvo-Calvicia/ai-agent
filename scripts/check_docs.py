@@ -8,7 +8,7 @@ Checks that the documents that describe the PRESENT name only paths that exist (
 import os
 import re
 import sys
-from typing import Iterator, List, Tuple
+from typing import Iterator, List, Optional, Tuple
 
 sys.path.insert(
     0,

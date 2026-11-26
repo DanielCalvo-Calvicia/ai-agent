@@ -1,6 +1,6 @@
 # Architecture
 
-How ai-agent works, from the HTTP request to the LLM call and back. **Rewritten on 2026-11-19 (epic T-10)**, when `application/`, `infrastructure/` and `composition_root/` were written again on the new `domain/`. When this file and the code disagree, the code is right: fix this file.
+How ai-agent works, from the HTTP request to the LLM call and back. **Rewritten on 2026-11-19 (epic T-10)** and **brought to the three modules on 2026-11-26 (epic T-12, [ADR-022](../decisions/ADR-022-three-modules.md))**: the code is now three modules, `engine/`, `session_runtime/` and `client_connection/`, plus `composition_root/`; the sections below say which module each thing is in. When this file and the code disagree, the code is right: fix this file.
 
 Related: [domain.md](domain.md) (the objects and their rules), [application.md](application.md) (the layers of `application/`); the files of each module are in [engine.md](engine.md), [session-runtime.md](session-runtime.md) and [client-connection.md](client-connection.md), [`schemas-and-prompts.md`](../rules/schemas-and-prompts.md) (the JSON Schemas and prompts the steps use), [`environment-variables.md`](../configuration/environment-variables.md) (every setting), [`debugging-the-flow.md`](../operations/debugging-the-flow.md).
 
@@ -27,26 +27,26 @@ A flow is only data (`flows/<name>.json`, the domain `Flow`); `FlowRunner` runs 
 
 ## 2. The folders
 
+The service is **three modules that work like three projects of their own**, plus the place that wires them (ADR-022). Each module has its own `domain/`, `application/` and `infrastructure/` (an `inbound/` side for what calls it and an `outbound/` side for what it calls), with its ports, DTOs and mappers.
+
 ```text
-composition_root/        builds the app: create_app() wires the adapters, the assembly, the services and the routes; main.py runs it (HTTP_ADDR, AI_AGENT_RELOAD)
-infrastructure/
-  inbound/http/          the routes, the envelope, the answer data, the correlation id, HTTP_ADDR
-  outbound/              config/ (files, variables, the configuration source), clock/, ids/, random/, llm/ (the AI SDK adapter, providers, schemas, tools), mcp/ (the MCP adapter), usage/ (Langfuse)
-application/             the layers of section 3 and application.md
-domain/                  the objects and their pure rules (domain.md)
-profiles/ flows/ step_defs/ model_sets/ mcps/   the configuration: one JSON file each (each folder has a README)
-prompts/ schema/ config/ the text and data files the steps read (rules/schemas-and-prompts.md, configuration/environment-variables.md)
-scripts/                 check_agent.py, check_docs.py, describe_layers.py, model_tables.py, run_profile.py, split_schemas.py (and tables/)
-tests/                   pytest, all mock-based; tests/manual holds the fixed messages of run_profile.py
-docs/                    this documentation
-old/                     the code and tests of before epic T-10: a read-only reference until T-10.19 deletes it
+engine/                what the agent IS and CAN DO: the configuration (loaded, checked, kept as the current snapshot, changeable while the service runs), the shared kernel, the one call to one
+                       model, the MCP client, the usage report, the files, the clock, the ids; engine.md
+session_runtime/       what the agent DOES for a session: the sessions and messages, the selector that gives each message its profile and flow from the current snapshot, and the runner; session-runtime.md
+client_connection/     how the outside reaches the service: the HTTP routes, the envelope and the admin routes; client-connection.md
+composition_root/      builds the app: main.py (the entry point `python main.py` is a file at the root that only calls it), config/, startup/, containers/<module>/ and dependencies/<module>/; composition-root.md
+resources/             the data the agent reads: profiles/ flows/ step_defs/ model_sets/ mcps/ (one JSON file each; each has a README), prompts/, schema/, config/
+scripts/               check_agent.py, check_docs.py, check_layout.py, describe_class_usage.py, describe_layers.py, model_tables.py, run_profile.py, split_schemas.py (and tables/)
+tests/                 pytest, all mock-based, in the same tree as the modules; tests/support holds the fakes and builders, tests/architecture the guards, tests/manual the fixed messages of run_profile.py
+docs/                  this documentation
+old/                   the code and tests of before epic T-10: a read-only reference until T-10.19 deletes it
 ```
 
-Dependencies point inward (`composition_root -> infrastructure -> application -> domain`): `domain` imports only the standard library; `application` never imports `infrastructure`; **`infrastructure` never imports `domain`** (it uses `application/dtos` and `application/ports`); `composition_root` is the only place that knows every layer. `tests/architecture/test_clean_architecture.py` keeps it so, and the guard tests of `tests/architecture/application_guard/` and `tests/architecture/domain_guard/` keep the layers inside each one.
+**The dependency rule** (`tests/architecture/test_module_rules.py`, strict): `engine` imports nothing of the other two; `session_runtime` reads the engine's shared kernel (`engine/domain`) and, from its outbound side only, the engine's inbound doors (`engine/application/dtos/inbound/`, `engine/infrastructure/inbound/`); `client_connection` reads only the inbound doors of the runtime. Inside a module the direction is `composition_root -> infrastructure -> application -> domain`: `domain` imports only the standard library; `application` never imports `infrastructure`; **`infrastructure` never imports `domain`** (it uses `application/dtos` and `application/ports`); `composition_root` is the only place that knows every module. The one call that goes UP (the engine's MCP adapter telling the running step what happened) is an argument the composition root gives, never an import.
 
-## 3. `application/`
+## 3. The application layers and the doors between the modules
 
-The layers, the rules and the path of a message through them are in [application.md](application.md). In one line each: `dtos`, `ports` and `mappers` are the edges; `gateways/` holds every call to the outside through a port (the model with its retries and fallback models, the tools, the files, the settings, the clock, the usage report); `engine/` is the agent itself: `session_runtime/application/runtime/llm` builds ONE call, `session_runtime/application/runtime/steps` is what a flow runs, `session_runtime/application/runtime/flow` runs a flow, `engine/application/assembly` builds the agent at start, `session_runtime/application/runtime/profile` runs a profile, `session_runtime/application/runtime/metrics` records the message, `session_runtime/application/runtime/messages` holds the texts said to the user, and `session_runtime/application/runtime/session` is the front door: the sessions and the message (since T-11.6 there is no `service/` folder). Since T-11.3 the settings are one class (`AgentSettings`), the helpers of the action executor are in `action_executor.py`, the input and extra functions are in `named_functions.py` and the texts said to the user are in `messages.py`.
+The layers, the rules and the path of a message through them are in [application.md](application.md); the sections 3.1.1 to 3.1.8 are the doors one by one. In one line each: `dtos`, `ports` and `mappers` are the edges; `gateways/` holds every call to the outside through a port (the model with its retries and fallback models, the tools, the files, the settings, the clock, the usage report); `engine/` is the agent itself: `session_runtime/application/runtime/llm` builds ONE call, `session_runtime/application/runtime/steps` is what a flow runs, `session_runtime/application/runtime/flow` runs a flow, `engine/application/assembly` builds the agent at start, `session_runtime/application/runtime/profile` runs a profile, `session_runtime/application/runtime/metrics` records the message, `session_runtime/application/runtime/messages` holds the texts said to the user, and `session_runtime/application/runtime/session` is the front door: the sessions and the message (since T-11.6 there is no `service/` folder). Since T-11.3 the settings are one class (`AgentSettings`), the helpers of the action executor are in `action_executor.py`, the input and extra functions are in `named_functions.py` and the texts said to the user are in `messages.py`.
 
 ### 3.1 Assembling the agent (`engine/application/assembly/`)
 
@@ -179,7 +179,7 @@ The default model of each step is a Google model with a free tier: `gemini-3.1-f
 
 `step_defs/<name>.json` says everything an LLM step is: `kind` (`llm` one call, `llm_per_action` one call per planned action with `for_each: "actions"`, `code` a Python step), `legacy_id` and `group` (labels), `prompt.file`, `default_models`, `intent`, `format_name`, `answer` (`pieces`: `{name, file, key}` of existing schema pieces of `schema/response/`, and `required`; a piece with `mcp_servers` is the actions schema that names the servers the step may use), `reads` and `writes`. **`reads` and `writes` are fields of `config/state_fields.json` only**: a read is `"field"`, `"field?"` (it may be missing) or `{"key": "field"}` (the model is told it under another key; `draft_writer` tells the user's words as `user_message`). A plain `reads` is what the model is told, in that order, **as JSON written from `to_dict()`** (`session_runtime/domain/operations/prompting/model_input_text.py`); a plain `writes` copies each field of the answer into the state. When the input or the result is more than that the declaration names a function of `steps/helpers/named_functions.py` (`input`, `apply`, `extra`: a developer writes it). **Adding a step is one JSON file and its prompt**, and a flow that names it (`tests/session_runtime/application/runtime/profile/test_plug_and_play.py` does it).
 
-## 6. Running a flow (`session_runtime/application/runtime/flow/`, `session_runtime/application/runtime/llm/`, `gateways/model/`)
+## 6. Running a flow (`session_runtime/application/runtime/flow/`, `session_runtime/application/runtime/llm/`, `engine/application/services/model/`)
 
 `FlowBuilder.build(profile, metrics)` builds, for one message, the `FlowRunner` of the profile's flow: for each step the models of its profile and flow, the tools of its scope, the prompt with what the profile does to it. `FlowRunner.run(message, history, paused, state)`:
 
@@ -188,7 +188,7 @@ The default model of each step is a Google model with a free tier: `gemini-3.1-f
 3. after a step, `pause_if` can stop the run (section 4.3);
 4. at the end the flow's `result_from` step makes the `FlowResult`, which the runner tags with the flow name and the state.
 
-### 6.1 One call to a model (`session_runtime/application/runtime/llm/`, `gateways/model/`)
+### 6.1 One call to a model (`session_runtime/application/runtime/llm/`, `engine/application/services/model/`)
 
 | Part | Value |
 |---|---|
@@ -199,7 +199,7 @@ The default model of each step is a Google model with a free tier: `gemini-3.1-f
 | Tools | none, except the operator: the tools of the step's scope |
 | Model | `ModelChooser`: the ordered list of the step in this flow, from the profile and its model set, else the step's default |
 
-`ModelCaller` asks the model, `RetryingCaller` asks again after a failure that can get better (`classify_failure`, `domain/operations/failure/`; after a lack of capacity it waits first, `RetryWait`), `FallbackCaller` asks the rest of the step's list once each (ADR-014) **only after a lack of capacity** (an answer the domain refuses is retried on the same model and then fails as `BAD_ANSWER`), and `CallRecorder` records the tokens, the cost and the duration in the `MessageMetrics`. `RequestBuilder` is the one place a `Request` is built.
+The runtime decides how to ask (Q14): `ModelCaller` asks the engine's model door, which makes ONE call to ONE named model (`ModelCallService`); `RetryingCaller` asks again after a failure that can get better (`classify_failure`, `domain/operations/failure/`; after a lack of capacity it waits first, `RetryWait`), `FallbackCaller` asks the rest of the step's list once each (ADR-014) **only after a lack of capacity** (an answer the domain refuses is retried on the same model and then fails as `BAD_ANSWER`), and `CallRecorder` records the tokens, the cost and the duration in the `MessageMetrics`. `RequestBuilder` is the one place a `Request` is built.
 
 ### 6.2 Failures
 
@@ -232,13 +232,15 @@ An action is ready when its subactions and every action it depends on are settle
 
 ## 9. `domain/`
 
-The objects, the rules and the layers of the domain are in [domain.md](domain.md): value objects and entities in layers that import one way, `Flow`, `Step` and `Profile` as declarations that run nothing, and `operations/` for the pure rules that need several objects (assembly, models, prompting, gesture, movement, failure, metrics).
+There are two: the **engine's** (`engine/domain`, the shared kernel the runtime imports by the real names: the declarations, the model request and its generic answer, the tool, the scope, the usage records) and the **runtime's** (`session_runtime/domain`: the session, the pause, the flow state, the movement, the profile access, the selection, the default response). The objects, the rules and the layers of the domain are in [domain.md](domain.md): value objects and entities in layers that import one way, `Flow`, `Step` and `Profile` as declarations that run nothing, and `operations/` for the pure rules that need several objects (assembly, models, prompting, gesture, movement, failure, metrics).
 
 ## 10. `infrastructure/`
 
+Each module has its own adapters: the engine's (`engine/infrastructure/outbound/{config, clock, ids, random, llm, mcp, usage}`, `inbound/config_watch`, `inbound/session_runtime_link`), the runtime's (`session_runtime/infrastructure/outbound/engine_link`, `inbound/client_link`) and the client's (`client_connection/infrastructure/inbound/http`, `outbound/session_runtime_link`). In the table, `inbound/http/` is `client_connection/infrastructure/inbound/http/` and the other folders are under `engine/infrastructure/`.
+
 | Folder | Job |
 |---|---|
-| `inbound/http/` | `HealthRoutes` (`/health`, `/available`), `SessionRoutes` (`/session/start`, `/session/message`, `/session/end`), `Envelope` (the `contracts.api` envelope), `MessageAnswer` (the `data` of `/message`), `CorrelationId` (read from `shared_logging`, put in the request), `HttpAddress` (`HTTP_ADDR`) |
+| `inbound/http/` | `HealthRoutes` (`/health`, `/available`), `SessionRoutes` (`/session/start`, `/session/message`, `/session/end`), `Envelope` (the `contracts.api` envelope), `MessageAnswer` (the `data` of `/message`), `with_correlation_id` (read from `shared_logging`, put in the request), `AdminRoutes` (`/admin/...`, only with `AI_AGENT_ADMIN_TOKEN`), `HttpAddress` (`HTTP_ADDR`) |
 | `outbound/config/` | `FileResources` (the files of the project; a path that leaves it is refused), `EnvironmentSettings` (the variables, read each time), `FileConfigSource` (reads `profiles/`, `flows/`, `step_defs/`, `model_sets/`, `mcps/`, the catalog of fields and the prompts; a file that cannot be read is reported by name and the others still load; a name that starts with `_` is skipped, except in `mcps/`; `${NAME}` is expanded in the MCP files) |
 | `outbound/clock/`, `ids/`, `random/` | `SystemClock`, `UuidIds`, `SystemRandom` |
 | `outbound/llm/vercel/` | the only code that imports `ai_sdk`: `adapter.py` (`VercelAIAdapter.ask`: one stateless call, a `Response` out; an answer the domain refuses raises), `messages.py`, `options.py` (seed, response format, tools), `models.py`, `tool_adapter.py` |
@@ -246,7 +248,7 @@ The objects, the rules and the layers of the domain are in [domain.md](domain.md
 | `outbound/mcp/` | `reachable_servers.py` (which servers this client can use: a type it speaks, a URL that is set, a job protocol that exists), `connection/` (`client_manager.py`: SSE or Streamable HTTP by `type`, forwards the trace headers; `mcp_limits.py`: the 10 s listing limit, the 60 s quiet time after a failed listing, the 30 s call limit `AI_AGENT_MCP_CALL_TIMEOUT_SECONDS`; `call_result.py`), `catalog/` (`tool_catalog.py`: which server offers which tool, only those in `allowed_tools`, a tool the domain refuses is skipped; `availability.py`: the optional `AI_AGENT_CHECK_MCP_<NAME>` check, log only), `execution/` (`tool_executor.py`: what the application calls, refuses a tool outside the step's scope, one retry after a transport error or `retry_later`, hands a job answer to `jobs/`; `masking.py`: the personal columns of an answer) and `jobs/` (ADR-018: `protocol.py`, `registry.py`, `follow_up.py`, `protocols/`); `quiet_libraries.py` keeps `httpx`, `httpcore` and `mcp.client` out of the logs |
 | `outbound/usage/langfuse.py` | optional cost reporting to Langfuse (section 11) |
 
-`composition_root/` (T-12.10) has `config/project_paths.py` (`ProjectPaths`: the root, `resources_root` and `.env`, never overriding the environment; no `os.chdir`), `startup/` (`StartupError`, `StartupReport`), `containers/` (`service_container.create_app()`; `engine/`: `PlatformContainer` (one adapter for every port that does not depend on the assembly), `CapabilitiesContainer` (model and usage), `assemble_configuration`, `McpAdapters` (built after the assembly with the servers that can be used); `session_runtime/`: `profile_runner` and `session_service`; `client_connection/`: `http_app`, the FastAPI app, the routes and the tracing middleware), `dependencies/<module>/` (one plain function per thing built) and `main.py`, whose `app` and `run()` the `main.py` at the root re-exports.
+`composition_root/` is described in [composition-root.md](composition-root.md): it builds the three modules in order, gives each its doors and the links between them, and starts the optional config watcher and the admin routes.
 
 ## 11. Observability
 
@@ -259,6 +261,7 @@ The objects, the rules and the layers of the domain are in [domain.md](domain.md
 
 | Test | Guards |
 |---|---|
+| `tests/architecture/test_module_rules.py`, `test_layout_plan.py` | the rule between the three modules (strict: 0 imports to rewire) and the plan of the layout (`scripts/check_layout.py`) |
 | `tests/architecture/test_clean_architecture.py` | `composition_root -> infrastructure -> application -> domain`, and `infrastructure` never imports `domain` |
 | `tests/architecture/application_guard/test_layers.py`, `test_shape.py`, `test_ports.py`, `test_purity.py`, `test_logging.py`, `test_dtos_outbound.py` | the layers of `application/`, one class per file, the ports, no file/variable/clock in `application/`, no value in a log line |
 | `tests/architecture/domain_guard/` (the guards) | the layers, shape, schema and purity of `domain/` |

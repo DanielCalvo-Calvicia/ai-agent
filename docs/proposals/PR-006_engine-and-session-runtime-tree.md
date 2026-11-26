@@ -1,6 +1,6 @@
 # PR-006 draft: engine, session_runtime and client_connection
 
-Status: proposal, nothing moved. Generated from the real files by mapping each one to its new place and checking the import rules. Files listed: 456 (engine 237, session_runtime 205, client_connection 14); 117 of them are new (engine 56, session_runtime 53, client_connection 8). `__init__.py` files are not listed. Every old file of `domain/`, `application/` and `infrastructure/` has exactly one new place and no two files share one.
+Status: **built (2026-11-26, epic T-12, [ADR-022](../decisions/ADR-022-three-modules.md))**; the text below is the proposal as it was written on 2026-11-23 and is kept as history (the real tree is in [engine.md](../architecture/engine.md), [session-runtime.md](../architecture/session-runtime.md) and [client-connection.md](../architecture/client-connection.md)). Original status: proposal, nothing moved. Generated from the real files by mapping each one to its new place and checking the import rules. Files listed: 456 (engine 237, session_runtime 205, client_connection 14); 117 of them are new (engine 56, session_runtime 53, client_connection 8). `__init__.py` files are not listed. Every old file of `domain/`, `application/` and `infrastructure/` has exactly one new place and no two files share one.
 
 ## 1. The idea
 

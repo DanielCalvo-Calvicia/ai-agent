@@ -35,7 +35,7 @@ POST /session/message
   sent with every message as `speak_movements` (a refusal or a question is always said).
 
 The full explanation (folders, steps, how a message is run, state, extension recipes) is in
-[`docs/architecture/architecture.md`](docs/architecture/architecture.md), the layers in [`application.md`](docs/architecture/application.md) and [`domain.md`](docs/architecture/domain.md).
+[`docs/architecture/architecture.md`](docs/architecture/architecture.md), the modules in [`engine.md`](docs/architecture/engine.md), [`session-runtime.md`](docs/architecture/session-runtime.md), [`client-connection.md`](docs/architecture/client-connection.md) and [`composition-root.md`](docs/architecture/composition-root.md), the layers in [`application.md`](docs/architecture/application.md) and [`domain.md`](docs/architecture/domain.md).
 
 ## Quick start
 
@@ -87,15 +87,12 @@ exactly "this session no longer exists here": open a new one and, for a message,
 ## Where things are
 
 ```text
-composition_root/   create_app() wires everything; main.py runs it (HTTP_ADDR, AI_AGENT_RELOAD)
-application/        dtos, ports, mappers; gateways/ (model, tools, files, settings, clock, usage: every call to the outside); engine/ (assembly, profile, flow, llm, steps, metrics, messages, inspection: the agent); service (docs/architecture/application.md)
-domain/             base_objects/<object>/ and operations/<purpose>/: data and pure rules (docs/architecture/domain.md)
-infrastructure/     inbound/http (the routes) and outbound/ (config, clock, ids, random, llm, mcp, usage)
-profiles/ flows/ step_defs/ model_sets/ mcps/   the configuration, one JSON file each (every folder has a README); `flows/` holds the six flows, `step_defs/` the declaration of every step
-prompts/            one prompt per step (<id>_<name>.txt), the generic rules and capabilities.txt
-schema/response/    JSON Schemas of the answers: general/ (text flows), motion/ (movement) and expression/
-config/             prices, budget, the catalog of state fields
-scripts/            check_agent.py (assembles everything; `--explain <profile>`), check_docs.py, describe_layers.py, model_tables.py, run_profile.py (the fixed messages on a profile; asks first; `--mock`), split_schemas.py
+engine/             what the agent is and can do: the configuration (loaded, checked, current snapshot, reload), the shared kernel (engine/domain), the one call to a model, MCP, usage, files (docs/architecture/engine.md)
+session_runtime/    sessions, messages, the selector, the runner, the steps (docs/architecture/session-runtime.md)
+client_connection/  the HTTP routes, the envelope and the admin routes (docs/architecture/client-connection.md)
+composition_root/   create_app() wires the three modules; main.py runs it (HTTP_ADDR, AI_AGENT_RELOAD) (docs/architecture/composition-root.md)
+resources/          the configuration, one JSON file each: profiles/ flows/ step_defs/ model_sets/ mcps/ (every folder has a README); prompts/ (one per step, the generic rules and capabilities.txt); schema/response/ (JSON Schemas of the answers); config/ (prices, budget, the catalog of state fields)
+scripts/            check_agent.py (assembles everything; `--explain <profile>`), check_docs.py, check_layout.py, describe_class_usage.py, describe_layers.py, model_tables.py, run_profile.py (the fixed messages on a profile; asks first; `--mock`), split_schemas.py
 docs/               documentation (index: docs/README.md)
 Dockerfile k8s/ .github/ .env.github   delivery: the image, the Kubernetes manifests, the GitHub Actions workflows and the names of the repository Variables and Secrets (docs/deployment/deployment.md)
 tests/              pytest (all mock-based); tests/manual holds the fixed messages of run_profile.py
@@ -119,7 +116,7 @@ old/                the code and tests of before epic T-10, read-only, until T-1
 
 ## Tests
 
-All run without keys, network or cost (about 3,500 tests; the whole suite takes 2 to 7 minutes, the scripts' tests the most).
+All run without keys, network or cost (about 3,800 tests; the whole suite takes about 6 minutes, the scripts' tests the most).
 
 | Folder | Covers |
 |---|---|
