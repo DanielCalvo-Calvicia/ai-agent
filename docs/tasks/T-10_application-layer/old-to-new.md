@@ -96,7 +96,7 @@ The two tables of [application-layout.md](application-layout.md) were the PLAN o
 | `test_flow_objects.py` | `tests/engine/infrastructure/outbound/mcp/`, `tests/session_runtime/domain/base_objects/session_objects/flow_run/` (the debug tool it tested is not ported) |
 | `test_flows.py` | `tests/engine/domain/base_objects/flow/test_flow.py` |
 | `test_history.py` | `tests/session_runtime/domain/base_objects/session_objects/session/` |
-| `test_http_addr.py` | `tests/client_connection/infrastructure/inbound/http/test_http_address.py` |
+| `test_http_addr.py` | `tests/client_connection/infrastructure/inbound/rest/helpers/test_http_address.py` |
 | `test_llm_layout.py` | `tests/architecture/test_clean_architecture.py` |
 | `test_mcp_availability.py` | `tests/engine/infrastructure/outbound/mcp/test_catalog.py` |
 | `test_mcp_call_cap.py` | `tests/engine/application/services/settings/`, `tests/session_runtime/application/runtime/steps/code/` |

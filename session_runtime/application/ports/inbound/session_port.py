@@ -10,7 +10,7 @@ from session_runtime.application.dtos.inbound.start_session.start_session_respon
 
 # Used by: `client_link()`, `new_session_link()`, `SessionService`, `SessionLinkAdapter`; the tests also use it.
 # Path: composition_root/containers/session_runtime/client_link_container.py, composition_root/dependencies/session_runtime/client_link_dependencies.py,
-# session_runtime/application/runtime/session/session_service.py, session_runtime/infrastructure/inbound/client_link/session_adapter.py
+# session_runtime/application/runtime/session/session_service.py, session_runtime/infrastructure/inbound/client_link/routes/session_adapter.py
 # Used for: What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
 class SessionInboundPort(ABC):
     """What the HTTP layer calls: the three operations of a session and whether the service can attempt a message."""

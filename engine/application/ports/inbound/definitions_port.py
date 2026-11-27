@@ -5,7 +5,7 @@ from engine.application.dtos.inbound.definitions.definition_result_dto import De
 
 
 # Used by: `DefinitionsService`, `DefinitionsAdapter`.
-# Path: engine/application/catalog/definitions_service.py, engine/infrastructure/inbound/session_runtime_link/definitions_adapter.py
+# Path: engine/application/catalog/definitions_service.py, engine/infrastructure/inbound/session_runtime_link/routes/definitions_adapter.py
 # Used for: What the engine offers to change what the agent is made of while it runs: add or replace a definition, remove one, read one and list a kind.
 class DefinitionsPort(ABC):
     """What the engine offers to change what the agent is made of while it runs: add or replace a definition, remove one, read one and list a kind. A definition is checked with the

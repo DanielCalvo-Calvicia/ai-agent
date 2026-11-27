@@ -1,6 +1,6 @@
 from client_connection.application.ports.outbound.configuration_admin_port import ConfigurationAdminPort
 from session_runtime.application.dtos.inbound.configuration.admin_answer_dto import AdminAnswerDTO
-from session_runtime.infrastructure.inbound.client_link.configuration_admin_adapter import ConfigurationAdminLinkAdapter
+from session_runtime.infrastructure.inbound.client_link.routes.configuration_admin_adapter import ConfigurationAdminLinkAdapter
 
 
 # Used by: `new_admin_port()`.

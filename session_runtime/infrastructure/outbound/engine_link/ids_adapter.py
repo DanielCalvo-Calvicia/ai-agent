@@ -1,4 +1,4 @@
-from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter import PlatformAdapter
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 
 

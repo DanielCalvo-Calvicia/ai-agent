@@ -11,7 +11,7 @@ from composition_root.containers.engine.configuration_container import assemble_
 from composition_root.containers.engine.platform_container import PlatformContainer
 from composition_root.containers.engine.session_runtime_link_container import session_runtime_link
 from composition_root.containers.session_runtime.admin_container import configuration_admin
-from composition_root.containers.session_runtime.client_link_container import admin_link, client_link
+from composition_root.containers.session_runtime.client_link_container import client_link
 from composition_root.containers.session_runtime.known_names_container import known_names
 from composition_root.containers.session_runtime.services_container import session_service
 from composition_root.startup.startup_report import StartupReport
@@ -76,19 +76,22 @@ def create_app(
         configuration,
     )
     token = (platform.settings.get(ADMIN_TOKEN_VARIABLE) or "").strip()
-    admin = None
+    admin_service = None
     if token:
-        admin = admin_port(
-            admin_link(
-                configuration_admin(
-                    platform,
-                    names,
-                    configuration,
-                ),
-            ),
+        admin_service = configuration_admin(
+            platform,
+            names,
+            configuration,
         )
+    client_doors = client_link(
+        service,
+        admin_service,
+    )
+    admin = None
+    if client_doors.admin is not None:
+        admin = admin_port(client_doors.admin)
     app = http_app(
-        session_runtime_port(client_link(service)),
+        session_runtime_port(client_doors.session),
         mcp.availability_check,
         admin,
         token,

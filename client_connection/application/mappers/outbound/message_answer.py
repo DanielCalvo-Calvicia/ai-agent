@@ -6,7 +6,7 @@ from contracts.api.microservices.ai_agent.session import AIAgentMessageResponse
 
 
 # Used by: `SessionRoutes`; the tests also use it.
-# Path: client_connection/infrastructure/inbound/http/session_routes.py
+# Path: client_connection/infrastructure/inbound/rest/routes/session_routes.py
 # Used for: The `data` of the answer of /session/message: the reply, the movements to run (the ones asked for, or the gesture of the reply) and which flow
 # answered, as the contract has it, plus the fields of a profile request only when they ...
 class MessageAnswer:

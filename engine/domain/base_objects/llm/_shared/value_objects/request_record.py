@@ -8,7 +8,7 @@ from engine.domain.base_objects.llm._shared.value_objects.cost import CostUsd
 # `LangfuseUsageReporter`, `_run_metadata()` and 5 more; the tests also use it.
 # Path: engine/application/ports/inbound/usage_port.py, engine/application/ports/outbound/usage_reporter_port.py,
 # engine/application/services/usage/usage_report.py, engine/domain/operations/metrics/message_cost.py, engine/domain/operations/metrics/total_by.py,
-# engine/infrastructure/inbound/session_runtime_link/usage_adapter.py, engine/infrastructure/outbound/usage/langfuse.py,
+# engine/infrastructure/inbound/session_runtime_link/routes/usage_adapter.py, engine/infrastructure/outbound/usage/langfuse.py,
 # session_runtime/application/ports/outbound/usage_port.py and 5 more files
 # Used for: Immutable snapshot of a single LLM call: who asked, which step and model, the tokens, the cost.
 @dataclass(frozen=True)

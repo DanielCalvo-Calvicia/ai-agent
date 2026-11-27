@@ -31,3 +31,7 @@ The move itself kept behaviour (the golden file `flow_golden.json` did not chang
 ## Note 2026-11-26: what was built
 
 T-12.1 to T-12.22 built what is above; the documents were brought to the layout in T-12.23. `scripts/check_layout.py` reports 339 files, 0 hard imports and 0 imports to rewire; 3,811 tests pass (3 skipped) with scripted models only.
+
+## Note 2026-11-27: the layout of the inbound adapters
+
+By the maintainer's order, every inbound adapter has the folders of `dynamics_microservice/internal/infrastructure/inbound/rest`: a `<name>_handler.py` at the root that declares and wires what the adapter offers, `routes/` (one file per endpoint group or door), `errors/`, `helpers/` and `response/`, each present only where it holds something. Built: `client_connection/.../inbound/http` became `inbound/rest` (`RestHandler`, `routes/`, `errors/map_error.py`, `helpers/`, `response/`); the engine's `session_runtime_link` has `SessionRuntimeLinkHandler`, `routes/` and `helpers/require_type.py`; the runtime's `client_link` has `ClientLinkHandler`, `routes/` and `helpers/require_type.py`; `ConfigWatcher` became `ConfigWatchHandler` (`config_watch_handler.py`) and has no sub-folders, because a file watcher has no endpoints. Behaviour is unchanged (3,811 tests pass, golden untouched).

@@ -4,9 +4,7 @@ from fastapi import FastAPI
 from shared_logging import TracingMiddleware
 
 from client_connection.application.ports.outbound.configuration_admin_port import ConfigurationAdminPort
-from client_connection.infrastructure.inbound.http.admin_routes import AdminRoutes
-from client_connection.infrastructure.inbound.http.health_routes import HealthRoutes
-from client_connection.infrastructure.inbound.http.session_routes import SessionRoutes
+from client_connection.infrastructure.inbound.rest.rest_handler import RestHandler
 from client_connection.application.ports.outbound.session_runtime_port import SessionRuntimePort
 
 DESCRIPTION = (
@@ -33,13 +31,11 @@ def new_app(
         redoc_url="/redoc",
         openapi_url="/openapi.json",
     )
-    HealthRoutes(app, session_port, availability_check)
-    SessionRoutes(app, session_port)
-    if admin_port is not None and admin_token:
-        AdminRoutes(
-            app,
-            admin_port,
-            admin_token,
-        )         # without a token the admin routes do not exist
+    RestHandler(
+        session_port,
+        availability_check,
+        admin_port,
+        admin_token,
+    ).register_routes(app)
     app.add_middleware(TracingMiddleware)
     return app

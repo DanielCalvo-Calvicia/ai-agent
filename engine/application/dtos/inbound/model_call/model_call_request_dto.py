@@ -6,7 +6,7 @@ from engine.application.dtos.inbound.model_call.model_call_tool_dto import Model
 
 # Used by: `request_of()`, `ModelCallPort`, `ModelCallService`, `ModelCallAdapter`, `engine_call_of()`; the tests also use it.
 # Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/application/ports/inbound/model_call_port.py,
-# engine/application/services/model/model_call_service.py, engine/infrastructure/inbound/session_runtime_link/model_call_adapter.py,
+# engine/application/services/model/model_call_service.py, engine/infrastructure/inbound/session_runtime_link/routes/model_call_adapter.py,
 # session_runtime/application/mappers/outbound/model/model_link_mappers.py
 # Used for: ONE call to ONE named model, as plain data: the id of the model, the message and the system prompt, the intent the call serves, the name and schema
 # of the format of the answer (none: plain text), the sampling and the tools the ...

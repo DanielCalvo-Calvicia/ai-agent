@@ -8,9 +8,10 @@ from session_runtime.application.dtos.inbound.start_session.start_session_reques
 from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
 
 
-# Used by: `HealthRoutes`, `SessionRoutes`, `SessionRuntimeAdapter`, `http_app()`, `session_runtime_port()`, `new_app()`, `new_session_runtime_port()`; the
-# tests also use it.
-# Path: client_connection/infrastructure/inbound/http/health_routes.py, client_connection/infrastructure/inbound/http/session_routes.py,
+# Used by: `RestHandler`, `HealthRoutes`, `SessionRoutes`, `SessionRuntimeAdapter`, `http_app()`, `session_runtime_port()`, `new_app()`,
+# `new_session_runtime_port()`; the tests also use it.
+# Path: client_connection/infrastructure/inbound/rest/rest_handler.py, client_connection/infrastructure/inbound/rest/routes/health_routes.py,
+# client_connection/infrastructure/inbound/rest/routes/session_routes.py,
 # client_connection/infrastructure/outbound/session_runtime_link/session_runtime_adapter.py, composition_root/containers/client_connection/http_container.py,
 # composition_root/containers/client_connection/session_runtime_link_container.py, composition_root/dependencies/client_connection/routes_dependencies.py,
 # composition_root/dependencies/client_connection/session_runtime_link_dependencies.py

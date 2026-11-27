@@ -1,6 +1,6 @@
 from typing import Optional
 
-from engine.infrastructure.inbound.session_runtime_link.configuration_adapter import ConfigurationAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.configuration_adapter import ConfigurationAdapter
 from session_runtime.application.dtos.outbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
 from session_runtime.application.dtos.outbound.configuration.reload_result_dto import ReloadResultDTO
 from session_runtime.application.mappers.outbound.configuration.configuration_snapshot_mapper import snapshot_of

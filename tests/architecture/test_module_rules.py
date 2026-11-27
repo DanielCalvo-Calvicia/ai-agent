@@ -66,9 +66,9 @@ def test_a_tree_that_respects_the_rule_has_no_finding():
         ),
         "engine/application/dtos/inbound/model_call/model_call_request_dto.py": "class ModelCallRequestDTO:\n    pass\n",
         "client_connection/infrastructure/outbound/session_runtime_link/session_runtime_adapter.py": (
-            "from session_runtime.infrastructure.inbound.client_link.session_adapter import SessionLinkAdapter\n"
+            "from session_runtime.infrastructure.inbound.client_link.routes.session_adapter import SessionLinkAdapter\n"
         ),
-        "session_runtime/infrastructure/inbound/client_link/session_adapter.py": "class SessionLinkAdapter:\n    pass\n",
+        "session_runtime/infrastructure/inbound/client_link/routes/session_adapter.py": "class SessionLinkAdapter:\n    pass\n",
     }
     assert _findings(texts) == set()
 

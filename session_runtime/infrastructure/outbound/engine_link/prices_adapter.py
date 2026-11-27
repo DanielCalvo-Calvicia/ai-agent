@@ -1,5 +1,5 @@
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList
-from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter import PlatformAdapter
 from session_runtime.application.ports.outbound.prices_port import PricesPort
 
 

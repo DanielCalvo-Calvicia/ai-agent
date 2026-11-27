@@ -23,7 +23,7 @@
 4. `ContextToolActivity` (runtime) is given to the engine's MCP adapter: it is the one call that goes up, and it is an argument, never an import.
 5. The engine's doors (`session_runtime_link`) and the runtime's `session_service` over the `engine_link`.
 6. The client's `http_app` over the runtime's `client_link`. With `AI_AGENT_ADMIN_TOKEN` set, the admin port and routes are built too.
-7. With `AI_AGENT_WATCH_CONFIG=1`, the `ConfigWatcher` starts and stops with the application (every 5 s it compares the fingerprint of `resources/` and reloads on a change).
+7. With `AI_AGENT_WATCH_CONFIG=1`, the `ConfigWatchHandler` starts and stops with the application (every 5 s it compares the fingerprint of `resources/` and reloads on a change).
 
 ## Rules
 

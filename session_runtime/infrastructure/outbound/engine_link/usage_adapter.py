@@ -1,7 +1,7 @@
 from engine.domain.base_objects.llm._shared.value_objects.call_details import CallDetails
 from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
-from engine.infrastructure.inbound.session_runtime_link.usage_adapter import UsageAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.usage_adapter import UsageAdapter
 from session_runtime.application.ports.outbound.usage_port import UsagePort
 
 

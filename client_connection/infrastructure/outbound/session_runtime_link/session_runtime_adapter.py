@@ -5,7 +5,7 @@ from session_runtime.application.dtos.inbound.message.message_received_request_d
 from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
 from session_runtime.application.dtos.inbound.start_session.start_session_request_dto import StartSessionRequestDTO
 from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
-from session_runtime.infrastructure.inbound.client_link.session_adapter import SessionLinkAdapter
+from session_runtime.infrastructure.inbound.client_link.routes.session_adapter import SessionLinkAdapter
 
 
 # Used by: `new_session_runtime_port()`; the tests also use it.

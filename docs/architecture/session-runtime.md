@@ -308,8 +308,12 @@ session_runtime/application/
 session_runtime/infrastructure/
     inbound/
         client_link/
-            configuration_admin_adapter.py   The door the client calls to change the definitions of the agent while it runs.
-            session_adapter.py               The door the client calls to start a session, end it, send it a message and know whether the service can attempt one.
+            client_link_handler.py           Declares the doors of the session runtime the client calls: the session door, and the admin door only when the admin routes are on.
+            helpers/
+                require_type.py              Refuses a call to a door of the session runtime that was not given the request object of its operation.
+            routes/
+                configuration_admin_adapter.py  The door the client calls to change the definitions of the agent while it runs.
+                session_adapter.py           The door the client calls to start a session, end it, send it a message and know whether the service can attempt one.
     outbound/
         engine_link/
             clock_adapter.py                 The runtime's clock, asked of the engine's platform door.

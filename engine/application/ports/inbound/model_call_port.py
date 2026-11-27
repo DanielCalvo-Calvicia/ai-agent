@@ -7,7 +7,7 @@ from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 
 # Used by: `ModelCallService`, `ModelCallAdapter`.
-# Path: engine/application/services/model/model_call_service.py, engine/infrastructure/inbound/session_runtime_link/model_call_adapter.py
+# Path: engine/application/services/model/model_call_service.py, engine/infrastructure/inbound/session_runtime_link/routes/model_call_adapter.py
 # Used for: What the engine offers to call a model: ONE call to ONE named model.
 class ModelCallPort(ABC):
     """What the engine offers to call a model: ONE call to ONE named model. The retries and the fallback models are the caller's decision."""

@@ -1,4 +1,4 @@
-from engine.infrastructure.inbound.session_runtime_link.definitions_adapter import DefinitionsAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.definitions_adapter import DefinitionsAdapter
 from session_runtime.application.dtos.outbound.definitions.definition_dto import DefinitionDTO
 from session_runtime.application.dtos.outbound.definitions.definition_result_dto import DefinitionResultDTO
 from session_runtime.application.mappers.outbound.definitions.definition_mappers import definition_result_of, engine_definition_of

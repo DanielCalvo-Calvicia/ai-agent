@@ -1,4 +1,4 @@
-from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter import PlatformAdapter
 from session_runtime.application.dtos.outbound.platform.platform_values_dto import PlatformValuesDTO
 from session_runtime.application.mappers.outbound.platform.platform_values_mapper import platform_values_of
 from session_runtime.application.ports.outbound.settings_port import SettingsPort

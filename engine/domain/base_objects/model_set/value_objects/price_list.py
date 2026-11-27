@@ -9,8 +9,8 @@ from engine.domain.base_objects.model_set.value_objects.model_price import Model
 # `PricesLinkAdapter`; the tests also use it.
 # Path: engine/application/catalog/definitions_service.py, engine/application/ports/inbound/platform_port.py,
 # engine/application/services/files/price_list_loader.py, engine/application/services/platform/platform_service.py,
-# engine/infrastructure/inbound/session_runtime_link/platform_adapter.py, scripts/run_profile.py, session_runtime/application/ports/outbound/prices_port.py,
-# session_runtime/application/runtime/metrics/message_metrics.py and 1 more files
+# engine/infrastructure/inbound/session_runtime_link/routes/platform_adapter.py, scripts/run_profile.py,
+# session_runtime/application/ports/outbound/prices_port.py, session_runtime/application/runtime/metrics/message_metrics.py and 1 more files
 # Used for: The price of every model the service knows, by model id.
 @dataclass(frozen=True)
 class PriceList:

@@ -7,7 +7,7 @@ from engine.domain.base_objects.prompt.value_objects.prompt_override import Prom
 
 # Used by: `ConfigurationService`, `snapshot_dto_of()`, `ConfigurationPort`, `ConfigurationAdapter`, `snapshot_of()`.
 # Path: engine/application/catalog/configuration_service.py, engine/application/mappers/inbound/configuration/configuration_mappers.py,
-# engine/application/ports/inbound/configuration_port.py, engine/infrastructure/inbound/session_runtime_link/configuration_adapter.py,
+# engine/application/ports/inbound/configuration_port.py, engine/infrastructure/inbound/session_runtime_link/routes/configuration_adapter.py,
 # session_runtime/application/mappers/outbound/configuration/configuration_snapshot_mapper.py
 # Used for: One configuration of the agent as the runtime reads it to serve a message: its version, the fingerprint of the files it came from, the configuration
 # (the profiles, flows, steps and model sets that can run, with their prompts: ...

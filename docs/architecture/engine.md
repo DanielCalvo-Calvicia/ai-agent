@@ -292,14 +292,18 @@ engine/application/
 engine/infrastructure/
     inbound/
         config_watch/
-            config_watcher.py                Compares the fingerprint of the configuration source on an interval and asks for a reload when it changed.
+            config_watch_handler.py          Compares the fingerprint of the configuration source on an interval and asks for a reload when it changed.
         session_runtime_link/
-            configuration_adapter.py         The door the runtime calls to know the configuration of the engine and to reload it.
-            definitions_adapter.py           The door the runtime calls to add, change, remove, read and list the definitions of the agent.
-            model_call_adapter.py            The door the runtime calls to ask a model: ONE call to ONE named model, with no retry and no fallback.
-            platform_adapter.py              The door the runtime calls for the clock, the ids, the random generator, the settings and the project files.
-            tools_adapter.py                 The door the runtime calls to list and call tools.
-            usage_adapter.py                 The door the runtime calls to record an LLM call or a tool call of a message.
+            session_runtime_link_handler.py  Declares the doors of the engine the session runtime calls (configuration, model call, tools, usage and platform) and holds each one; the doors the...
+            helpers/
+                require_type.py              Refuses a call to a door of the engine that was not given the request object of its operation.
+            routes/
+                configuration_adapter.py     The door the runtime calls to know the configuration of the engine and to reload it.
+                definitions_adapter.py       The door the runtime calls to add, change, remove, read and list the definitions of the agent.
+                model_call_adapter.py        The door the runtime calls to ask a model: ONE call to ONE named model, with no retry and no fallback.
+                platform_adapter.py          The door the runtime calls for the clock, the ids, the random generator, the settings and the project files.
+                tools_adapter.py             The door the runtime calls to list and call tools.
+                usage_adapter.py             The door the runtime calls to record an LLM call or a tool call of a message.
     outbound/
         clock/
             system_clock.py                  The clock of the machine, and a real wait.

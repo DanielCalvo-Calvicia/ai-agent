@@ -4,7 +4,7 @@ import pytest
 from composition_root.containers.session_runtime.engine_link_container import engine_link_of
 from engine.application.services.platform.platform_service import PlatformService
 from engine.application.services.settings.agent_settings import AgentSettings
-from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter import PlatformAdapter
 from session_runtime.application.ports.outbound.clock_port import ClockPort
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.ports.outbound.random_port import RandomPort

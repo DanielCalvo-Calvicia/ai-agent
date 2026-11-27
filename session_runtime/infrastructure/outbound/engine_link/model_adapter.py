@@ -1,7 +1,7 @@
 from typing import Optional
 
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
-from engine.infrastructure.inbound.session_runtime_link.model_call_adapter import ModelCallAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.model_call_adapter import ModelCallAdapter
 from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.dtos.outbound.model.model_request_dto import ModelRequestDTO
 from session_runtime.application.mappers.outbound.model.model_link_mappers import engine_call_of, model_answer_of

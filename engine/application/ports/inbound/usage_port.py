@@ -4,7 +4,7 @@ from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, T
 
 
 # Used by: `UsageReport`, `UsageAdapter`.
-# Path: engine/application/services/usage/usage_report.py, engine/infrastructure/inbound/session_runtime_link/usage_adapter.py
+# Path: engine/application/services/usage/usage_report.py, engine/infrastructure/inbound/session_runtime_link/routes/usage_adapter.py
 # Used for: What the engine offers to record usage: one LLM call and one tool call of a message.
 class UsagePort(ABC):
     """What the engine offers to record usage: one LLM call and one tool call of a message. Recording is optional and never raises. The records are the shared kernel of

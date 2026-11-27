@@ -12,7 +12,7 @@ from session_runtime.domain.base_objects.session_objects.movement.movement impor
 # client_connection/infrastructure/outbound/session_runtime_link/session_runtime_adapter.py,
 # session_runtime/application/mappers/inbound/message/message_response_mapper.py, session_runtime/application/ports/inbound/session_port.py,
 # session_runtime/application/runtime/messages/helpers/failure_answers.py, session_runtime/application/runtime/session/message_service.py,
-# session_runtime/application/runtime/session/session_service.py, session_runtime/infrastructure/inbound/client_link/session_adapter.py
+# session_runtime/application/runtime/session/session_service.py, session_runtime/infrastructure/inbound/client_link/routes/session_adapter.py
 # Used for: the answer of `POST /session/message`: what to say, the movements and whether the agent waits for the user.
 class MessageReceivedResponseDTO(BaseResponseDTO):
     response: str

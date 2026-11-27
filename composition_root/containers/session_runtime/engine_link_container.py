@@ -14,8 +14,8 @@ from composition_root.dependencies.engine.session_runtime_link_dependencies impo
 from engine.application.catalog.configuration_service import ConfigurationService
 from engine.application.catalog.definitions_service import DefinitionsService
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
-from engine.infrastructure.inbound.session_runtime_link.configuration_adapter import ConfigurationAdapter
-from engine.infrastructure.inbound.session_runtime_link.platform_adapter import PlatformAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.configuration_adapter import ConfigurationAdapter
+from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter import PlatformAdapter
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.infrastructure.outbound.engine_link.clock_adapter import ClockLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.configuration_adapter import ConfigurationLinkAdapter

@@ -248,8 +248,8 @@ def test_an_unknown_kind_and_a_name_that_is_not_a_name_are_refused(world):
 
 
 def test_every_change_is_made_before_the_next_message_so_the_watcher_has_nothing_left_to_do(world):
-    from engine.infrastructure.inbound.config_watch.config_watcher import ConfigWatcher
-    watcher = ConfigWatcher(world.copy.source, world.copy.service)
+    from engine.infrastructure.inbound.config_watch.config_watch_handler import ConfigWatchHandler
+    watcher = ConfigWatchHandler(world.copy.source, world.copy.service)
     chat = world.json("profiles", "chat.json")
     world.upsert("profile", "chat_copy", {**chat, "name": "chat_copy"})
     watcher._last_fingerprint = world.copy.source.fingerprint()
