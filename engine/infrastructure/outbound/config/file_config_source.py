@@ -128,7 +128,16 @@ class FileConfigSource(ConfigSourcePort):
     def _inside_root(self, name: str) -> str:
         """A name comes from a configuration file: it must stay inside the project."""
         path = os.path.abspath(os.path.join(self.root, name))
-        if os.path.isabs(name) or os.path.commonpath([self.root, path]) != self.root:
+        starts_at_a_root = name.startswith((
+            "/",
+            "\\",
+        ))
+        starts_with_a_drive = len(name) >= 2 and name[0].isalpha() and name[1] == ":"
+        leaves_the_project = os.path.commonpath([
+            self.root,
+            path,
+        ]) != self.root
+        if starts_at_a_root or starts_with_a_drive or os.path.isabs(name) or leaves_the_project:
             raise ConfigError(f"{name}: a prompt must be a path inside the project")
         return path
 

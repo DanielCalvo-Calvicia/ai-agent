@@ -22,13 +22,16 @@ class FileResources(ResourcePort):
             self.root,
             *relative_path.split("/"),
         ))
-        if relative_path.startswith((
+        starts_at_a_root = relative_path.startswith((
             "/",
             "\\",
-        )) or os.path.isabs(relative_path) or os.path.commonpath([
+        ))
+        starts_with_a_drive = len(relative_path) >= 2 and relative_path[0].isalpha() and relative_path[1] == ":"
+        leaves_the_project = os.path.commonpath([
             self.root,
             path,
-        ]) != self.root:
+        ]) != self.root
+        if starts_at_a_root or starts_with_a_drive or os.path.isabs(relative_path) or leaves_the_project:
             raise PermissionError(f"{relative_path}: a path must be inside the project")
         return path
 
