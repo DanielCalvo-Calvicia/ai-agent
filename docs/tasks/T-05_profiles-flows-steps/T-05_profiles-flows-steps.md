@@ -69,5 +69,5 @@ The stages of PR-005 section 11 map to tasks: S1 = T-05.2 and T-05.3; S2 = T-05.
 
 ## Open points
 
-- Brain and the `contracts` repository are the maintainer's, later: this epic changes ai-agent and its documents only.
+- Orchestrator and the `contracts` repository are the maintainer's, later: this epic changes ai-agent and its documents only.
 - The data policy (Q07-16) is not built; T-05.15 only reserves the fields.

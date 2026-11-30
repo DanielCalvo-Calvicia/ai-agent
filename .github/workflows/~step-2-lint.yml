@@ -82,4 +82,6 @@ jobs:
           # docs/models/ is generated (scripts/model_tables.py) and never edited
           # by hand; vendor/ holds the wheels; tests/output is the (gitignored)
           # output of the manual runs.
-          FILTER_REGEX_EXCLUDE: .*/(docs/models|vendor|tests/output)/.*
+          # ai-agent-docs-combined.md is the generated concatenation of all the
+          # documents, so its headings repeat by design.
+          FILTER_REGEX_EXCLUDE: .*/(docs/models|vendor|tests/output)/.*|.*/ai-agent-docs-combined\.md

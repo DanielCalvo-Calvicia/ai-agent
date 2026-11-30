@@ -8,11 +8,11 @@ Questions marked **[blocks]** stop me from starting that fix. The others have a 
 
 ## Product decisions (they shape everything else)
 
-### Q1. What should the agent return to Brain? **[blocks]** (open decision of the report)
+### Q1. What should the agent return to Orchestrator? **[blocks]** (open decision of the report)
 Today it returns only the reply text.
-- **A. Text only** (recommended for now). Brain speaks it.
-- **B. Text plus a structured decision**, for example `{"reply": "...", "brain_actions": [{"type": "move_arm", ...}]}`. Then I need to know which actions Brain can perform and the fields each one takes.
-- **C. Text plus the intent and status only** (`intent`, `next_step.status`), so Brain can react to "waiting for confirmation" or "done".
+- **A. Text only** (recommended for now). Orchestrator speaks it.
+- **B. Text plus a structured decision**, for example `{"reply": "...", "orchestrator_actions": [{"type": "move_arm", ...}]}`. Then I need to know which actions Orchestrator can perform and the fields each one takes.
+- **C. Text plus the intent and status only** (`intent`, `next_step.status`), so Orchestrator can react to "waiting for confirmation" or "done".
 
 >Combination of B and C
 
@@ -40,7 +40,7 @@ Nothing sets language, tone, length or format, so replies can be long, in the wr
 The schema says `requested_user_input` and `subactions`. The prompts, mapper and domain say `request_user_input` and `subtasks`.
 - **A. Change the code to follow the schema** (`requested_user_input`, `subactions`). Smallest change, prompts need two word replacements. Recommended.
 - **B. Change the schemas and prompts to follow the code.** More files to keep in sync.
-- Are there other places outside `ai-agent` (Brain, contracts) that already use one of the spellings?
+- Are there other places outside `ai-agent` (Orchestrator, contracts) that already use one of the spellings?
 
 >A
 
@@ -187,7 +187,7 @@ Which do you want first?
 - **A. Make it work correctly for a simple case** (findings A, B, C, D, then Q19).
 - **B. Make it fast enough for voice** (Q3, Q13, Q14).
 - **C. Make it safe** (confirmations, tool failures: Q8, Q10, Q11).
-- **D. Connect it to Brain** with the current text reply, then improve.
+- **D. Connect it to Orchestrator** with the current text reply, then improve.
 
 >A
 

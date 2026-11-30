@@ -264,4 +264,4 @@ Nothing here is done. Each item changes behavior, so each should get its own tes
 7. **Cost and latency (L, K).** Skip phase 6 for cognitive outputs, lower temperature for phases 1 to 3, and consider a fast path when triage says no actions are needed.
 8. **J.** Send JSON instead of `repr` (changes every prompt input, so do it last and re-record the golden file).
 
-Open decision for you: the reply is currently plain text. If Brain should act on the decision (move an arm, choose a voice), the answer needs a structured field (for example an `actions_for_brain` list), and that changes the final phases and the API.
+Open decision for you: the reply is currently plain text. If Orchestrator should act on the decision (move an arm, choose a voice), the answer needs a structured field (for example an `actions_for_orchestrator` list), and that changes the final phases and the API.

@@ -19,7 +19,7 @@ What Q01 told me that changes the picture: ai-agent is not only the robot's mind
    *Default: A.*
    A:Default, the layer of verification will come from above. Later on will have a microservice of cognito to verify identities
 
-2. **Who calls ai-agent from the web chat, and with what?** The web chat will call `POST /session/message`. That answer carries `directives` and `flow` fields meant for Brain, and the request has `speak_movements`.
+2. **Who calls ai-agent from the web chat, and with what?** The web chat will call `POST /session/message`. That answer carries `directives` and `flow` fields meant for Orchestrator, and the request has `speak_movements`.
    - [ ] A: the same API for every client; the web chat ignores what it does not need
    - [ ] B: a way for a client to say it is not a robot, so ai-agent does not plan movements or gestures for it (a new request field and a change in the contracts wheel; a separate epic)
    *Default: A for this epic; B is written down as a later task.*

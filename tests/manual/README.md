@@ -27,7 +27,7 @@ python scripts/run_profile.py special --label after --yes     # does not ask (on
 ```
 
 - Use `--label before` and `--label after` around a change (T-06 rule: one change at a time, both reports kept). The report is `tests/output/profile_run_<profile>_<date>[_<label>].md`.
-- A `--mock` run is not a real run: its report says so, and **it still writes `tested: <date>` in the profile file** (the script marks a profile when every message got an answer). Run it with `--root <copy>` or revert `profiles/<name>.json` afterwards.
+- A `--mock` run is not a real run: its report says so, and **it never writes `tested: <date>` in the profile file** (only a real run where every message got an answer does). The scripted model (`scripts/mock_llm.py`) has no tools, so the fast profiles (`dynamics_fast`, `dynamics_fast_triage`) cannot be run with `--mock`.
 - A real run needs the keys of `.env` (their values are never printed) and, for the Dynamics messages, the service running.
 
 ## Reading the result
@@ -37,4 +37,4 @@ python scripts/run_profile.py special --label after --yes     # does not ask (on
 3. Worse: the change is reverted, not tuned in place. Write what changed in the Notes of the task.
 4. A profile that answers with no text (`identification`) shows what the triage decided in a `**Classified as:**` line (domain, type, complexity, next step, the questions it asks). A model varies between runs: before judging a message that looks worse, run that one message several times, before and after (`--messages <file>` with only that message).
 
-The other scripts here (`full_flow_real_llm.py`, `budget_run.py`, `chat_session.py`, ...) were written before the redesign and were not re-run after it.
+The other manual scripts of the old layout (`full_flow_real_llm.py`, `budget_run.py`, `chat_session.py`, ...) stay in `old/tests/manual/` as a reference; they are not ported.

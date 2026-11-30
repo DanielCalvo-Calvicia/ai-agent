@@ -1,6 +1,6 @@
 # Tasks
 
-Hierarchical task plan, same format as `dynamics_microservice/docs/tasks`. Epics so far: **T-01 use the `dynamics_microservice` MCP tools from ai-agent** (done: T-01.9, the first real run, on 2026-10-29) and **T-03 Claude as a provider** (done on 2026-10-30; `docs/decisions/ADR-013-claude-through-sanitized-structured-outputs.md`) and **T-02 refresh the model catalog: no GitHub Models, Google free tier by default** (done on 2026-10-30; created 2026-10-27, plan in `docs/proposals/PR-004-model-catalog-gemini-free-tier.md`). **T-08 a fast tool path as a common module, profiles choose its MCP servers and steps** was planned on 2026-11-11 (`docs/decisions/ADR-019-fast-tool-path.md`, proposed; nothing built). **T-07 the follow-up of an MCP job is code, chosen per server** was planned on 2026-11-11 (`docs/decisions/ADR-018-mcp-job-follow-up-per-server.md`, accepted the same day; nothing built). Two epics were added on 2026-11-02: **T-05 structure: profiles, flows and steps as three pluggable layers** (plan in `docs/proposals/PR-005-flows-steps-profiles.md`, `docs/decisions/ADR-015-profiles-flows-steps.md`) and **T-06 redesign: the new flows, steps, prompts and profiles**, which starts after T-05 and after the maintainer's specification (T-06.1). It is written to be executed step by step: every leaf task states what to create or change, what it must not do and how to prove it is done.
+Hierarchical task plan, same format as `dynamics_microservice/docs/tasks`. Epics so far: **T-01 use the `dynamics_microservice` MCP tools from ai-agent** (done: T-01.9, the first real run, on 2026-10-29) and **T-03 Claude as a provider** (done on 2026-10-30; `docs/decisions/ADR-013-claude-through-sanitized-structured-outputs.md`) and **T-02 refresh the model catalog: no GitHub Models, Google free tier by default** (done on 2026-10-30; created 2026-10-27, plan in `docs/proposals/PR-004-model-catalog-gemini-free-tier.md`). **T-08 a fast tool path as a common module, profiles choose its MCP servers and steps** was planned on 2026-11-11 (`docs/decisions/ADR-019-fast-tool-path.md`, proposed; nothing built). **T-07 the follow-up of an MCP job is code, chosen per server** was planned on 2026-11-11 (`docs/decisions/ADR-018-mcp-job-follow-up-per-server.md`, accepted the same day; nothing built). Two epics were added on 2026-11-02: **T-05 structure: profiles, flows and steps as three pluggable layers** (plan in `docs/proposals/PR-005-flows-steps-profiles.md`, `docs/decisions/ADR-015-profiles-flows-steps.md`) and **T-06 redesign: the new flows, steps, prompts and profiles**, which starts after T-05 and after the maintainer's specification (T-06.1). **T-09 the domain layer as base objects** was planned on 2026-11-16 (`docs/decisions/ADR-020-domain-base-objects.md`, accepted; the code is in `old/` and the domain is written from scratch; branch `feature_full_reorganitzation`). It is written to be executed step by step: every leaf task states what to create or change, what it must not do and how to prove it is done.
 
 The order, with the state and date of each task, is in [ORDER.md](ORDER.md). The board is in section 5. The prompts to start or resume the build in another session are in [PROMPTS.md](PROMPTS.md).
 
@@ -39,6 +39,18 @@ docs/tasks/
 └── T-08_fast-tool-path/                        epic (planned 2026-11-11)
     ├── T-08_fast-tool-path.md
     └── T-08.1_decisions.md ... T-08.11_triage-profile.md                  leaves
+├── T-09_domain-base-objects/                   epic (planned 2026-11-16)
+    ├── T-09_domain-base-objects.md
+    ├── domain-layout.md                        the agreed layout of domain/
+    └── T-09.1_decisions.md ... T-09.13_fresh-start-preparation.md         leaves (T-09.10 cancelled)
+└── T-10_application-layer/                     epic (planned 2026-11-18)
+    ├── T-10_application-layer.md
+    ├── application-layout.md                   the proposed tree of application/
+    └── T-10.1_decisions.md ... T-10.20_domain-additions.md                 leaves
+└── T-12_three-module-layout/                   epic (planned 2026-11-24)
+    ├── T-12_three-module-layout.md
+    ├── old-to-new.md                           the 339 files that move
+    └── T-12.1_decisions.md ... T-12.24_verification.md                     leaves
 ```
 
 ## 2. Execution protocol
@@ -51,7 +63,7 @@ docs/tasks/
 6. Never edit generated files by hand (the schema tree, `docs/models/*`).
 7. All work of epic T-01 goes on the one branch `feature_dynamics_mcp` (no branch per task, Q04-5). Do not commit, push or open a pull request unless the user asks. Do not run anything that calls a real LLM or the real service without asking: it costs money.
 
-Status values: `todo`, `awaiting-user`, `blocked`, `in-progress`, `done`.
+Status values: `todo`, `awaiting-user`, `blocked`, `in-progress`, `done`, `cancelled` (not going to be done; the file stays, the ID is never reused).
 
 ## 3. Baseline definition of done (every code task)
 
@@ -183,3 +195,72 @@ Verified on 2026-10-27 against both projects.
 | [T-08.9](T-08_fast-tool-path/T-08.9_first-real-run.md) | First real run of the profile | manual | done |
 | [T-08.10](T-08_fast-tool-path/T-08.10_profile-own-steps.md) | A profile's own steps run | code | done (2026-11-11) |
 | [T-08.11](T-08_fast-tool-path/T-08.11_triage-profile.md) | The profile with the triage (`dynamics_fast_triage`) | code | done |
+| [T-09](T-09_domain-base-objects/T-09_domain-base-objects.md) | **The domain layer as base objects, written from scratch (epic)** | epic | done (2026-11-17; every task but the cancelled T-09.10 done, [ADR-020](../decisions/ADR-020-domain-base-objects.md) accepted: 218 modules and 1972 tests under `domain/` and `tests/domain/`; the pull request and the `application/` redesign are next) |
+| [T-09.1](T-09_domain-base-objects/T-09.1_decisions.md) | Decisions | decision | done (2026-11-16) |
+| [T-09.13](T-09_domain-base-objects/T-09.13_fresh-start-preparation.md) | Fresh-start preparation | code | done (2026-11-16) |
+| [T-09.2](T-09_domain-base-objects/T-09.2_layer-and-shape-test.md) | The guard tests (layers, shape, schema, purity) | test | done (2026-11-16) |
+| [T-09.3](T-09_domain-base-objects/T-09.3_foundation-layers.md) | `_shared`, `user`, `llm/_shared`, `prompt`, `movement` | code | done (2026-11-17) |
+| [T-09.4](T-09_domain-base-objects/T-09.4_llm-request-response.md) | `llm/request` and `llm/response` | code | done (2026-11-17) |
+| [T-09.5](T-09_domain-base-objects/T-09.5_model-set-and-mcp.md) | `model_set` and `mcp` | code | done (2026-11-17) |
+| [T-09.6](T-09_domain-base-objects/T-09.6_step-and-flow.md) | `step` and `flow` | code | done (2026-11-17) |
+| [T-09.7](T-09_domain-base-objects/T-09.7_profile-and-agent.md) | `profile` and `agent_configuration` | code | done (2026-11-17) |
+| [T-09.8](T-09_domain-base-objects/T-09.8_session.md) | `session` | code | done (2026-11-17) |
+| [T-09.9](T-09_domain-base-objects/T-09.9_operations.md) | `operations` | code | done (2026-11-17) |
+| [T-09.11](T-09_domain-base-objects/T-09.11_documentation.md) | Documentation and ADR | docs | done (2026-11-17) |
+| [T-09.12](T-09_domain-base-objects/T-09.12_verification.md) | Verification | test | done (2026-11-17) |
+| [T-09.10](T-09_domain-base-objects/T-09.10_remove-shims.md) | Remove the shims | code | cancelled (2026-11-16) |
+| [T-10](T-10_application-layer/T-10_application-layer.md) | **The application layer, infrastructure and composition root, written from scratch (epic)** | epic | planned (2026-11-18; T-10.1 done, 20 task files written, [ADR-021](../decisions/ADR-021-application-layer.md) accepted; nothing built; no real run until the maintainer asks) |
+| [T-10.1](T-10_application-layer/T-10.1_decisions.md) | Decisions | decision | done (2026-11-18) |
+| [T-10.20](T-10_application-layer/T-10.20_domain-additions.md) | Domain additions (requests R1 to R6) | code | done (2026-11-18) |
+| [T-10.2](T-10_application-layer/T-10.2_guard-tests.md) | The guard tests and the empty skeleton | test | done (2026-11-18) |
+| [T-10.3](T-10_application-layer/T-10.3_dtos-ports-settings.md) | L0 to L2: `dtos`, `ports`, `settings`, `messages`, `mappers` | code | done (2026-11-18) |
+| [T-10.4](T-10_application-layer/T-10.4_tools-and-metrics.md) | L3: `tools` and `metrics` | code | done (2026-11-18) |
+| [T-10.5](T-10_application-layer/T-10.5_llm-call.md) | L4: `llm_call` | code | done (2026-11-18) |
+| [T-10.6](T-10_application-layer/T-10.6_llm-steps.md) | L5 part 1: `steps` that call a model | code | done (2026-11-18) |
+| [T-10.7](T-10_application-layer/T-10.7_code-steps.md) | L5 part 2: `steps/code` | code | done (2026-11-18) |
+| [T-10.8](T-10_application-layer/T-10.8_flow-run.md) | L6: `flow_run` | code | done (2026-11-18) |
+| [T-10.9](T-10_application-layer/T-10.9_assembly.md) | L6: `assembly` | code | done (2026-11-18) |
+| [T-10.10](T-10_application-layer/T-10.10_profile-run.md) | L7: `profile_run` | code | done (2026-11-18) |
+| [T-10.11](T-10_application-layer/T-10.11_service.md) | L8: `service` and `inspection` | code | done (2026-11-18) |
+| [T-10.12](T-10_application-layer/T-10.12_infra-outbound-core.md) | `infrastructure/outbound`: config, clock, ids, random, LLM, usage | code | done (2026-11-18) |
+| [T-10.13](T-10_application-layer/T-10.13_infra-mcp.md) | `infrastructure/outbound/mcp` | code | done (2026-11-18) |
+| [T-10.14](T-10_application-layer/T-10.14_infra-inbound-and-composition.md) | `infrastructure/inbound` and `composition_root` | code | done (2026-11-18) |
+| [T-10.15](T-10_application-layer/T-10.15_scripts.md) | Scripts | code | done (2026-11-18) |
+| [T-10.16](T-10_application-layer/T-10.16_golden-and-behaviour.md) | The golden file and the behaviour check | test | done (2026-11-19) |
+| [T-10.17](T-10_application-layer/T-10.17_documentation.md) | Documentation | docs | done (2026-11-19) |
+| [T-10.18](T-10_application-layer/T-10.18_first-real-run.md) | The first real run | test | done (2026-11-20) |
+| [T-10.19](T-10_application-layer/T-10.19_verification.md) | Verification and the end of `old/` | test | checks done (2026-11-20); old/ waits for the maintainer |
+| [T-11.1](T-11_application-regroup/T-11.1_engine-and-gateways.md) | `application/` regrouped in `engine/`, `gateways/` and `service/` | code | done (2026-11-23) |
+| [T-11.2](T-11_application-regroup/T-11.2_pure-objects-to-domain.md) | What is pure in `application/` goes to `domain/` | code | done (2026-11-23) |
+| [T-11.3](T-11_application-regroup/T-11.3_fewer-objects.md) | Fewer objects in `application/` (low-risk merges) | code | done (2026-11-23) |
+| [T-11.4](T-11_application-regroup/T-11.4_readable-code.md) | Readable explicit code enforced on `application/` and `domain/` | code | done (2026-11-23) |
+| [T-11.5](T-11_application-regroup/T-11.5_class-usage-comments.md) | Where each class is used, written above it | code | done (2026-11-23) |
+| [T-11.6](T-11_application-regroup/T-11.6_no-service-folder.md) | No `service/` folder: each file in the folder that fits | code | done (2026-11-23) |
+| [T-11.7](T-11_application-regroup/T-11.7_functions-not-objects.md) | An object only where something is stored: functions in `application/` | code | done (2026-11-23) |
+| [T-11.8](T-11_application-regroup/T-11.8_helpers-folders.md) | The modules of functions are in `helpers/` folders | code | done (2026-11-23) |
+| [T-11.9](T-11_application-regroup/T-11.9_helper-function-comments.md) | The usage comment above each helper function | code | done (2026-11-24) |
+| [T-12](T-12_three-module-layout/T-12_three-module-layout.md) | **Three modules: engine, session_runtime and client_connection** (epic) | epic | in-progress (planned 2026-11-24; T-12.1 done, Q14 answered; plan in [PR-006](../proposals/PR-006_engine-and-session-runtime-tree.md)) |
+| [T-12.1](T-12_three-module-layout/T-12.1_decisions.md) | Decisions | decision | done (2026-11-24, Q14) |
+| [T-12.2](T-12_three-module-layout/T-12.2_guard-tests.md) | The guard tests of the plan | test | done (2026-11-24) |
+| [T-12.3](T-12_three-module-layout/T-12.3_layout-tools.md) | The tools: `check_layout.py` and `move_layout.py` | code | done (2026-11-24) |
+| [T-12.4](T-12_three-module-layout/T-12.4_engine-domain.md) | Move: `engine/domain` | code | done (2026-11-24, not committed) |
+| [T-12.5](T-12_three-module-layout/T-12.5_runtime-domain.md) | Move: `session_runtime/domain` | code | done (2026-11-24) |
+| [T-12.6](T-12_three-module-layout/T-12.6_engine-application.md) | Move: `engine/application` | code | done (2026-11-24) |
+| [T-12.7](T-12_three-module-layout/T-12.7_runtime-application.md) | Move: `session_runtime/application` | code | done (2026-11-24) |
+| [T-12.8](T-12_three-module-layout/T-12.8_infrastructure-moves.md) | Move: the adapters | code | done (2026-11-24) |
+| [T-12.9](T-12_three-module-layout/T-12.9_resources-to-root.md) | `resources/` at the root | code | done (2026-11-24; Dockerfile not built) |
+| [T-12.10](T-12_three-module-layout/T-12.10_composition-root.md) | `composition_root` in the layout of the Go project | code | done (2026-11-25; Dockerfile not built) |
+| [T-12.11](T-12_three-module-layout/T-12.11_decouple-names-and-pauses.md) | `KnownNames` and the pause conditions | code | done (2026-11-25) |
+| [T-12.12](T-12_three-module-layout/T-12.12_generic-response.md) | `GenericResponse` and the default response | code | done (2026-11-25) |
+| [T-12.13](T-12_three-module-layout/T-12.13_engine-catalog-and-reload.md) | Engine: the catalog and the reload | code | done (2026-11-25) |
+| [T-12.14](T-12_three-module-layout/T-12.14_engine-inbound-doors.md) | Engine: the inbound doors | code | done (2026-11-25) |
+| [T-12.15](T-12_three-module-layout/T-12.15_runtime-outbound-platform.md) | Runtime: the platform ports | code | done (2026-11-25) |
+| [T-12.16](T-12_three-module-layout/T-12.16_runtime-outbound-model.md) | Runtime: the model port | code | done (2026-11-25) |
+| [T-12.17](T-12_three-module-layout/T-12.17_runtime-outbound-tools-and-usage.md) | Runtime: the tools and usage ports | code | done (2026-11-25) |
+| [T-12.18](T-12_three-module-layout/T-12.18_selector-and-snapshot.md) | The selector reads the current snapshot | code | done (2026-11-25) |
+| [T-12.19](T-12_three-module-layout/T-12.19_client-link.md) | The link client to runtime | code | done (2026-11-25) |
+| [T-12.20](T-12_three-module-layout/T-12.20_definitions-and-admin.md) | Definitions that change while running, and the admin door | code | done (2026-11-25) |
+| [T-12.21](T-12_three-module-layout/T-12.21_tests-and-golden.md) | Tests tree and golden file | test | done (2026-11-25) |
+| [T-12.22](T-12_three-module-layout/T-12.22_scripts-and-usage-comments.md) | Scripts and the usage comments | code | done (2026-11-26) |
+| [T-12.23](T-12_three-module-layout/T-12.23_documentation.md) | Documentation and ADR | docs | done (2026-11-26) |
+| [T-12.24](T-12_three-module-layout/T-12.24_verification.md) | Verification | test | todo |

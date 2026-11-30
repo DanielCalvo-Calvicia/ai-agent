@@ -18,7 +18,7 @@ Today a flow is Python with a hard-coded list of steps, a "profile" is a table o
 
 ## Consequences
 
-- Brain must chain profiles; until it does, the robot has no movement and no gesture. Nothing is in production.
+- Orchestrator must chain profiles; until it does, the robot has no movement and no gesture. Nothing is in production.
 - The API gains `profile`, `token`, `inputs`, `return`, `pause_id`, `client` and `profile`, `output`, `pause_id`, `discarded_pause`; the `contracts` repository changes later, by the owner.
 - The data policy is not built; the fields to apply it are reserved.
 - Many files and paths change (stage S1); the golden file must stay identical through S1, S3 and S7.
@@ -31,7 +31,7 @@ Epic T-05 built decisions 1 to 6; decision 7 continues in T-06. What differs fro
 - **The flow files keep the names of the old Python flows** (`conversation`, `expression`): the `flow` field of an answer and the metrics do not change. The profiles `chat` and `gesture` name them.
 - **Ten LLM steps are declarations; the answer check (phase 9) and the clarification (phase 99) stay in Python**, because the engine runs them itself and they are not steps of a flow. The code steps (`action_executor`, `motion_validator`, `gesture_builder`) are declared for their `reads` and `writes` and name their Python function.
 - **The tokens in the profile files are placeholders** (64 zeros): the maintainer writes the real hashes. The first real run (T-05.11, 2026-11-03) used a token made for the run, in memory.
-- **Brain and the `contracts` repository are not changed**: Brain still makes one call with no profile and gets `default`, so the robot has no movement and no gesture until Brain chains the profiles.
+- **Orchestrator and the `contracts` repository are not changed**: Orchestrator still makes one call with no profile and gets `default`, so the robot has no movement and no gesture until Orchestrator chains the profiles.
 - **Not built, as decided:** the data policy (the fields `data.reads` and `data_allowed` are reserved and nothing reads them) and other config sources than files (the port exists).
 
 - **Note 2026-11-09 (T-06.4, first uses of a prompt override):** `special` and `dynamics` append `prompts/profiles/tools/draft_writer.txt` and `prompts/profiles/tools/project_manager.txt` (the rules for a tool answer and for picking a tool), so `chat` and `default`, which have no tools, no longer carry them. The decision of this ADR did not change: a profile changes the prompt of a step with `prompt_append`, never its schema. The two files are shared by both profiles on purpose (a profile that needs other rules gets its own). T-06 added no step, flow or profile; the editor's declaration reads `user_message` (a field of the catalog the writer already reads).

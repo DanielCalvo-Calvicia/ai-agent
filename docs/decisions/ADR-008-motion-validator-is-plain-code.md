@@ -8,5 +8,5 @@ Phase 21 `motion_validator` makes no LLM call. It checks the arm and the directi
 
 ## Consequences
 
-- Positive: what reaches Brain is checked by deterministic code, not by a model.
+- Positive: what reaches Orchestrator is checked by deterministic code, not by a model.
 - Negative: the limits are a judgement and were never tried on the real hardware.

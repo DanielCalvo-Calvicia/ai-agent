@@ -56,7 +56,7 @@ Previous questionnaire: [Q09](Q09_profiles-per-message.md).
 
 7. **What the user hears while it waits.** Today the robot is silent until the reply.
    - [ ] A: nothing different (the reply is spoken when the answer is ready)
-   - [ ] B: a short spoken "one moment" when a job is found (needs Brain to ask for it; a change outside this repository)
+   - [ ] B: a short spoken "one moment" when a job is found (needs Orchestrator to ask for it; a change outside this repository)
    *Default: A.*
    A:Default
 

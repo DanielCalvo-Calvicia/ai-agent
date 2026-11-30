@@ -1,8 +1,8 @@
 # HTTP API of the service
 
-ai-agent answers over HTTP on port `7998` (`HTTP_ADDR`). Only **Brain** (`brain_microservice`) calls it, once per utterance. Everything below was checked against `infrastructure/inbound/http/fastapi.py` and `contracts.api.microservices.ai_agent.session`. Swagger UI is served at `/docs`.
+ai-agent answers over HTTP on port `7998` (`HTTP_ADDR`). Only **Orchestrator** (`orchestrator_microservice`) calls it, once per utterance. Everything below was checked against `client_connection/infrastructure/inbound/rest/` (`routes/session_routes.py`, `routes/health_routes.py`, `routes/admin_routes.py`, `response/envelope.py`, `response/session_answers.py`) and `contracts.api.microservices.ai_agent.session`. Swagger UI is served at `/docs`.
 
-The service **decides and answers**; it never controls hardware (see [ADR-002](../decisions/ADR-002-agent-decides-brain-acts.md)). It is not an MCP server: it is an MCP **client** (see [architecture](../architecture/architecture.md), section 10).
+The service **decides and answers**; it never controls hardware (see [ADR-002](../decisions/ADR-002-agent-decides-orchestrator-acts.md)). It is not an MCP server: it is an MCP **client** (see [architecture](../architecture/architecture.md), section 10).
 
 ## Routes
 
@@ -14,12 +14,13 @@ The service **decides and answers**; it never controls hardware (see [ADR-002](.
 | `GET /health` | Liveness; calls no LLM | Built |
 | `GET /available` | Whether a provider key or `OLLAMA_URL` is configured; calls no LLM, so it cannot tell if a key is valid. Its answer does not depend on the MCP servers; `AI_AGENT_CHECK_MCP_<NAME>=1` only makes it log (see [monitoring](../operations/monitoring.md)) | Built |
 | `GET /docs` | Swagger UI | Built |
+| `PUT`, `GET`, `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}`, `POST /admin/reload` | The admin door (T-12.20): add, replace, read and remove a definition of the agent while it runs, list a kind, load the files again. **They exist only when `AI_AGENT_ADMIN_TOKEN` is set**; see [Admin routes](#admin-routes) | Built |
 
-Every request carries a `user_id` (3 to 128 characters).
+Every request carries a `user_id` (3 to 128 characters) and may carry a `correlation_id`: when it has none, the service uses the id of the trace the request belongs to (`traceparent`). A body with a field the request does not have, or without a required one, is a `422` of FastAPI before the service sees it.
 
 ## Envelope
 
-Every answer uses the same envelope, built in `infrastructure/inbound/http/responses.py`:
+Every answer uses the same envelope, built in `client_connection/infrastructure/inbound/rest/response/envelope.py`:
 
 ```text
 action / status / status_code / message / data / timestamp
@@ -29,7 +30,7 @@ action / status / status_code / message / data / timestamp
 
 ## `POST /session/message`
 
-Request: `session_id`, `message`, `speak_movements` (Brain's setting, default `true`) and, since T-05.9, these **optional** fields (the vendored `contracts` wheel does not have them yet: ai-agent reads them from its own request model, `application/dtos/inbound/session.py`, until the maintainer changes the `contracts` repository):
+Request: `session_id`, `message`, `speak_movements` (Orchestrator's setting, default `true`) and, since T-05.9, these **optional** fields (the vendored `contracts` wheel does not have them yet: ai-agent reads them from its own request model, `session_runtime/application/dtos/inbound/message/message_received_request_dto.py`, until the maintainer changes the `contracts` repository):
 
 | Field | Meaning |
 |---|---|
@@ -66,6 +67,8 @@ Answer (`AIAgentMessageResponse`, plus the fields of a profile request, which ap
 | `PROFILE_MISMATCH` | the `pause_id` belongs to a question of another profile | The question stays waiting and keeps its `pause_id` |
 | `PAUSE_NOT_FOUND` | the `pause_id` is not the waiting one (unknown, used, or nothing waits) | Treat the message as a new one |
 | `SESSION_NOT_FOUND` | the session does not exist | As before |
+| `INVALID_REQUEST` | a field the domain refuses: a blank `message` or `session_id`, a blank `username`, a bad `email` | **New (T-10, Q13-3).** No model is called. On `/session/start` it comes with `session_id: ""` |
+| `AUTH`, `RATE_LIMIT`, `TIMEOUT`, `CONNECTION`, `NOT_FOUND`, `BAD_REQUEST`, `BAD_ANSWER`, `REPORTED_ERROR`, `UNKNOWN` | the message failed in a step: the kind of the failure, in upper case | Since T-10 the code is the kind of the failure (the old service said `UNKNOWN` for every failure of a step). `BAD_ANSWER`: the model answered something the domain refuses, after the retries |
 
 **A question the user must answer.** When a run asks the user (`awaiting_user_input: true`) and the request named a profile, the answer carries a `pause_id`. Send the answer with the **same profile** and that `pause_id`: the answer is judged and the step that waited runs again (`inputs` is ignored; the token is checked again; the id is consumed). One question waits per session; it is lost when the service restarts. A message that names a profile and has **no** `pause_id` is a new message: the waiting question is discarded (`discarded_pause: true`), which is also how a user leaves a question. A **legacy** request (no `profile` and no `pause_id`) still answers the waiting question, as before: a client that does not know the new fields keeps working.
 
@@ -83,17 +86,17 @@ Answer (`AIAgentMessageResponse`, plus the fields of a profile request, which ap
 | `dynamics_fast` | tool selector, tool caller (code), answer writer: **one read-only tool call**, 2 model calls | only `dynamics_microservice` | `user_goal`, `task_category` (accepts the rest of the classification) | `text` |
 | `dynamics_fast_triage` | triage, then the three steps of `dynamics_fast` | only `dynamics_microservice` | none | `text` |
 
-A client that wants the old behaviour chains them: ask `identification` with `return: full`; read `output.task_category.domain`; `communication` -> `chat` with `inputs = output`; `movement` -> `movement`; anything else -> `special` or `dynamics` (they classify again: the service allows it and says nothing, so a client that wants to avoid the extra call asks them directly); then `gesture` with `inputs = {reply}` for a spoken reply (not after `movement`). `tests/brain_chain.py` is that chain, in the tests.
+A client that wants the old behaviour chains them: ask `identification` with `return: full`; read `output.task_category.domain`; `communication` -> `chat` with `inputs = output`; `movement` -> `movement`; anything else -> `special` or `dynamics` (they classify again: the service allows it and says nothing, so a client that wants to avoid the extra call asks them directly); then `gesture` with `inputs = {reply}` for a spoken reply (not after `movement`). `tests/session_runtime/golden/scenarios.py` runs that chain in the tests.
 
-The flow runs in a worker thread; one request is one `MessageFlowService`.
+The flow runs in a worker thread (`SessionRoutes`); one request is one `MessageService.handle` call.
 
 
 ## Sessions
 
-- Sessions are held **in process memory only** (`SessionService.sessions`). They are lost when the service restarts, and nothing expires them: they live until `/session/end`.
+- Sessions are held **in process memory only** (`SessionRegistry`). They are lost when the service restarts, and nothing expires them: they live until `/session/end`.
 - Use one session per conversation, reused across utterances, so the history (`AI_AGENT_HISTORY_TURNS`) means something.
 - `error_code == "SESSION_NOT_FOUND"` on `/session/message` or `/session/end` means exactly that the session no longer exists here: open a new one and, for a message, resend it once.
-- Any other `error_code` (`CONNECTION`, `TIMEOUT`, `AUTH`, `UNKNOWN`, ...) is a real failure of that one message, not a reason to reconnect.
+- Any other `error_code` (`CONNECTION`, `TIMEOUT`, `AUTH`, `INVALID_REQUEST`, `UNKNOWN`, ...) is a real failure of that one message, not a reason to reconnect.
 
 ## Tools consumed (`dynamics_microservice`)
 
@@ -108,8 +111,26 @@ ai-agent is a **client** of the MCP endpoint of `dynamics_microservice` (Go, rea
 | An error | a tool error (`isError`) whose text, since 2026-11-11, starts with `status: error` and has the line `error (<kind>): <message>` second, kind `input`, `not_found`, `retry_later`, `source_problem` or `internal` |
 | What ai-agent does with them | a call is limited to `AI_AGENT_MCP_CALL_TIMEOUT_SECONDS` and the calls of one message to 60 s in total; one retry only after a transport error or `retry_later`; an answer that carries a job is followed to its result **by the MCP adapter in code** (T-07, ADR-018; not by a model): the `job_protocol` of the server file (`dynamics_v1` for this service, `dynamics_pending` for the older shape, `none` for a server with no jobs) finds the job of each table, the adapter reads each with `get_job_result` (a wait of 1 s doubling to 5 s between reads, inside the 60 s of the message) and the answer the operator gets is the final one. With several jobs in one answer it is **all or nothing**: if one does not end in time the ones still running are cancelled with `cancel_job` and no table is given, only a plain "still running"; an answer that cannot be understood fails that action with a reason. A tool of `job_recall_tools` (the shipment tools: a composed answer whose job is one inner query) is called again after 3 s instead of reading its job (T-07.11). A result that is a first page (`complete: no`, `next_offset`) is given as it is with its hint: the other pages are not read; no row limit of its own |
 
-The names and parameters are pinned by a snapshot, `tests/fixtures/dynamics_tools_snapshot.json`, taken from those documents; a test checks that every allowed tool is in it and that the local fake server used by the tests has the same parameters. **Refresh it by hand** from the real `tools/list` when the Go project changes or at the first real run (T-01.9).
+The names and parameters are pinned by a snapshot, `tests/fixtures/dynamics_tools_snapshot.json`, taken from those documents; a test (`tests/engine/infrastructure/outbound/mcp/test_dynamics_contract.py`) checks that every allowed tool is in it and that no file names a host. **Refresh it by hand** from the real `tools/list` when the Go project changes or at the first real run (T-01.9).
+
+## Admin routes
+
+Registered **only when `AI_AGENT_ADMIN_TOKEN` is set** (T-12.20); without it these paths answer `404` and are not in `/openapi.json`. Every call needs `Authorization: Bearer <token>`; a missing or wrong token (or another scheme) is a `401` with an error envelope. The token is compared in constant time and is never logged or answered. The admin routes use the same envelope as the others (`status` is `success` or `error`; both answer HTTP `200` except `401` and an internal failure `500`).
+
+`{kind}` is one of `profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields`, `price_list`. A definition is a file: a JSON object (a prompt is a text). `{name}` is the name of the file without `.json` (letters, digits, `_`, `-`, up to 64, not starting with `_` or `-`), the name of the server for `mcp_server`, the path under `prompts/` for a prompt (`prompts/7_drawf_writter.txt`), `state_fields` for the catalog of the fields and `gemini_models` or `other_models` for a price list.
+
+| Call | Does | `data` |
+|---|---|---|
+| `PUT /admin/definitions/{kind}/{name}` with `{"content": ...}` | Adds or replaces a definition | `success`, `message`, `error_code`, `version` (the configuration after it), `problems` |
+| `DELETE /admin/definitions/{kind}/{name}` | Removes it | the same |
+| `GET /admin/definitions/{kind}/{name}` | Reads it as it is stored | the same, with `content` |
+| `GET /admin/definitions/{kind}` | Lists the names of a kind | the same, with `names` |
+| `POST /admin/reload` | Loads the files again | `success`, `status` (`swapped`, `unchanged` or `refused`), `version`, `error_code` |
+
+A change is **assembled in memory with the same checks as the start before any file is written**: it is accepted only if it brings no problem the current configuration does not have, the definition itself has none and `default` can still run. One that does not validate changes nothing and answers `status: error`, `error_code: INVALID_DEFINITION` and `problems` (what is wrong, by file). So a profile cannot be removed while it is `default`, a flow while a profile runs it, a step while a flow lists it, a model set while a profile uses it, a prompt while a step reads it, an MCP server while a profile names its tools. The next message that starts after a change is served by the new configuration; a message that is running, and a question that waits for the user, keep the one they began with. The price list is checked as a price list and is read again on every message.
+
+Error codes of the admin routes: `INVALID_DEFINITION` (it does not validate, or the name or the body is not allowed), `DEFINITION_NOT_FOUND` (no such definition to read or remove), `UNKNOWN_KIND`, `RELOAD_REFUSED` (the files cannot be used: the current configuration stays). A definition lives in its file: see the limit on a restart in [deployment](../deployment/deployment.md).
 
 ## Authentication
 
-There is none in this service: it is called inside the OBLIVION workspace by Brain only. See [security](../security/security.md).
+The session routes have none in this service: it is called inside the robot workspace by Orchestrator only. The admin routes, when they exist, need the admin token above. See [security](../security/security.md).

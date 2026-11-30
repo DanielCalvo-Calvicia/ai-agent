@@ -2,13 +2,13 @@
 
 Audience: a developer (or a Claude session) working in **another project**, a web with a built-in chat, that must send the user's messages to `ai-agent` and show its answers. It combines the API reference ([api.md](api.md)) with how to use the service from a web chat, and it describes **every field of every route**, so you can decide what to use and what to ignore. If the two documents disagree, `api.md` wins.
 
-Written 2026-11-10 from `api.md`, `infrastructure/inbound/http/fastapi.py`, `application/dtos/inbound/session.py`, `application/dtos/inbound/base_request.py`, the vendored `contracts` wheel (`contracts.api.microservices.ai_agent.*`), `schema/response/general/full.schema.json` and `profiles/README.md`. Nothing here was run against a web client: the examples are checked against the code, not against a live call.
+Written 2026-11-10 from `api.md`, `client_connection/infrastructure/inbound/rest/` (the layout of 2026-11-26; at the time of writing the routes were in `infrastructure/inbound/http/fastapi.py`), `session_runtime/application/dtos/inbound/message/message_received_request_dto.py`, `session_runtime/application/dtos/inbound/base/base_request_dto.py`, the vendored `contracts` wheel (`contracts.api.microservices.ai_agent.*`), `schema/response/general/full.schema.json` and `profiles/README.md`. Nothing here was run against a web client: the examples are checked against the code, not against a live call.
 
 Contents: 1 What the service is · 2 Constraints · 3 The flow · 4 Conventions common to every call · 5 Routes (`start`, `message`, `end`, `health`, `available`) · 6 Profiles · 7 Chaining profiles and `output` · 8 Questions the agent asks · 9 Errors · 10 Backend example · 11 Checklist · 12 Known gaps
 
 ## 1. What the service is, and what a web chat does with it
 
-- ai-agent is the "mind" of OBLIVION: it receives what the user said and returns **a text to say** (`data.response`). It never controls hardware: the robot's arm movements are returned as data (`directives`) for another service (Brain) to act on.
+- ai-agent is the "mind" of the robot: it receives what the user said and returns **a text to say** (`data.response`). It never controls hardware: the robot's arm movements are returned as data (`directives`) for another service (Orchestrator) to act on.
 - A web chat only needs **three routes**: `POST /session/start`, `POST /session/message`, `POST /session/end`. The robot fields (`directives`, `gesture`, `speak_movements`) and the `movement` and `gesture` profiles are documented below so you know what they are, but a web chat ignores them.
 - Port `7998` (`HTTP_ADDR`). Swagger UI at `/docs`. `GET /health` and `GET /available` are for monitoring; neither calls an LLM.
 
@@ -271,7 +271,7 @@ Profile behaviour to know:
 
 ## 7. Chaining profiles, `inputs` and `output` (advanced, not needed for a web chat)
 
-The robot's client (Brain) chains profiles: it asks `identification` with `return: full`, reads `output.task_category.domain`, and asks the profile that answers (`communication` -> `chat` with `inputs = output`; `movement` -> `movement`; anything else -> `special` or `dynamics`), then `gesture` with `inputs = {reply}` for a spoken reply. A web chat does not need this: `default` and `dynamics` classify and answer on their own.
+The robot's client (Orchestrator) chains profiles: it asks `identification` with `return: full`, reads `output.task_category.domain`, and asks the profile that answers (`communication` -> `chat` with `inputs = output`; `movement` -> `movement`; anything else -> `special` or `dynamics`), then `gesture` with `inputs = {reply}` for a spoken reply. A web chat does not need this: `default` and `dynamics` classify and answer on their own.
 
 `output` (when `return` is `full`) is the model's structured plan of the run, **without** `tokens_usage` and `raw`:
 

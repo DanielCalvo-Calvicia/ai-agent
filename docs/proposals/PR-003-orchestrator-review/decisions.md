@@ -32,7 +32,7 @@ AI_AGENT_MODEL_PHASE_1=gemini-2.5-flash   (and the same for phases 2, 3, 4, 5, 6
 
 | Q | Your answer | How I read it | Status |
 |---|---|---|---|
-| Q1 | B and C combined | The result is the reply text plus a structured part: the intent, the `next_step.status` and a list of actions for Brain. | Changed by P3: Brain does nothing, so the reply is the text, plus `status` (and maybe the intent). Not started. |
+| Q1 | B and C combined | The result is the reply text plus a structured part: the intent, the `next_step.status` and a list of actions for Orchestrator. | Changed by P3: Orchestrator does nothing, so the reply is the text, plus `status` (and maybe the intent). Not started. |
 | Q2 | English for now. Later the last phase answers in the user's language. Length and tone: free. | No constraints for now, language English. Later, the final phase writes in the language of the user's message. | Not started (finding E). Free length is what happens today. |
 | Q3 | Depends on `task_category.complexity`. If low it can pass. Otherwise the orchestrator makes subactions until each one is low. At most 10 subactions. | Decomposition is driven by complexity: an action that is not low is split until every leaf is low. | Subactions work now (limit 10). The complexity-driven loop is not built. Needs P2. |
 | Q4 | A | Follow the schema: `requested_user_input`, `subactions`. | **Done.** |
@@ -72,10 +72,10 @@ AI_AGENT_MODEL_PHASE_1=gemini-2.5-flash   (and the same for phases 2, 3, 4, 5, 6
 |---|---|---|
 | P1 | Use Gemini | Ran the real test with `gemini-2.5-flash` (results above). `AI_AGENT_MODEL_PHASE_<n>` now accepts any model of the catalog. |
 | P2 | Yes; the limit is 10 subactions per action | Kept as the only limit. I will still add a small internal guard so a model that never says "low" cannot loop forever (I suggest 3 splitting rounds). Not built yet. |
-| P3 | Brain does nothing. It asks the agent and receives the answer. | The agent returns text (Q1 B is dropped). Whether to add `status` and `intent` next to the text is open. |
+| P3 | Orchestrator does nothing. It asks the agent and receives the answer. | The agent returns text (Q1 B is dropped). Whether to add `status` and `intent` next to the text is open. |
 | P4 | You did not understand | Asked again below, in plain words. |
 | P5 | One setting | `AI_AGENT_MAX_ATTEMPTS` (default 3, the first try included). It controls: a failed LLM call, an MCP tool that gives no result, and a phase that answers "retry" or "error". |
-| P6 | A custom apology that says what happened and why | Done. When something fails, the reply is a sentence like the one above: what happened, in which step, why, and what to do. It is built from a fixed text for each kind of failure (no LLM call, so it works even when the LLM is what failed) and never includes raw error text. `data.success` is `false` and `status` is `"error"`, so Brain can tell. |
+| P6 | A custom apology that says what happened and why | Done. When something fails, the reply is a sentence like the one above: what happened, in which step, why, and what to do. It is built from a fixed text for each kind of failure (no LLM call, so it works even when the LLM is what failed) and never includes raw error text. `data.success` is `false` and `status` is `"error"`, so Orchestrator can tell. |
 
 Also done because of P5 and P6: an unknown session gets its own apology, and a failed call that cannot get better (a 400, 401, 403 or 404 from the provider) is not tried again.
 
@@ -87,7 +87,7 @@ Also done because of P5 and P6: an unknown session gets its own apology, and a f
 
 What I did with them:
 
-- **Capabilities:** `prompts/capabilities.txt` says what the robot can and cannot do. Every phase sees it, in the system prompt, before its own instructions. Edit that file to change what the agent believes about the robot. I wrote that the robot can move its arms but the assistant has **no tool to order it yet**, because Brain does nothing with the agent's answer except speak it (P3). If you want the agent to handle "raise your left arm 30 degrees", tell me how the command should reach the robot.
+- **Capabilities:** `prompts/capabilities.txt` says what the robot can and cannot do. Every phase sees it, in the system prompt, before its own instructions. Edit that file to change what the agent believes about the robot. I wrote that the robot can move its arms but the assistant has **no tool to order it yet**, because Orchestrator does nothing with the agent's answer except speak it (P3). If you want the agent to handle "raise your left arm 30 degrees", tell me how the command should reach the robot.
 - **Today's date and time** are in every phase (`CURRENT DATE AND TIME: Monday, 2026-01-05, 09:00 (UTC+01:00)`).
 - **Small talk and refusals:** triage no longer asks the user for details on a greeting or a general question, or on something the robot cannot do (files, email, jumping...). The planner plans one "generation" step that answers, or says honestly that it cannot be done.
 - **Pause and resume:** when a step needs the user (triage, planner or the safety gate), the run is saved in the session. The next message goes to a new small step, the answer checker (phase 9), which decides:

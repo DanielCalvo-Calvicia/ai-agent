@@ -136,7 +136,7 @@ Same format as Q01 to Q05: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
 
 ## D. The client and the API
 
-16. **(!) Is changing the API contract allowed?** `/session/start` and `/session/message` are built from `contracts.api.microservices.ai_agent.session.*`, which comes from a **different repository** (`../contracts`), bundled into `vendor/` as a wheel; Brain is the current client. A `profile` field needs a new version of the contract, a bundle and a change in each client.
+16. **(!) Is changing the API contract allowed?** `/session/start` and `/session/message` are built from `contracts.api.microservices.ai_agent.session.*`, which comes from a **different repository** (`../contracts`), bundled into `vendor/` as a wheel; Orchestrator is the current client. A `profile` field needs a new version of the contract, a bundle and a change in each client.
     - [ ] A: yes, I own `contracts` and will release it; the field goes in `/session/start` (the profile is fixed for the session)
     - [ ] B: yes, in `/session/message` (a client may change it at any time)
     - [ ] C: both, `/session/start` sets the default and `/session/message` may override it
@@ -144,9 +144,9 @@ Same format as Q01 to Q05: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
     *Default: A.*
     A:Default, it needs to update the docs apis so later on i can modify the contracts
 
-17. **(!) What does the robot do today, and what happens to Brain until it sends a profile?** Brain sends no profile now and the robot **uses movement and gestures today**. Under your definition `default` has no movement.
-    - [ ] A: a client with no profile gets the profile named in a config file (`"default_profile": "robot"` for now), so Brain keeps working untouched; `default` stays the name of the plain conversation + special profile
-    - [ ] B: a client with no profile gets an error (`UNKNOWN_PROFILE`) and Brain must be changed first
+17. **(!) What does the robot do today, and what happens to Orchestrator until it sends a profile?** Orchestrator sends no profile now and the robot **uses movement and gestures today**. Under your definition `default` has no movement.
+    - [ ] A: a client with no profile gets the profile named in a config file (`"default_profile": "robot"` for now), so Orchestrator keeps working untouched; `default` stays the name of the plain conversation + special profile
+    - [ ] B: a client with no profile gets an error (`UNKNOWN_PROFILE`) and Orchestrator must be changed first
     - [ ] C: the profile called `default` is the one used with no profile, and I make it the same as today (all flows incl. movement and gestures); `robot` is then the same, with another name
     *Why it matters: it is the difference between "nothing breaks" and "the robot stops moving until another repository is released". Today nothing is in production (Q05-22), so B is possible.*
     *Default: A.*
@@ -155,7 +155,7 @@ Same format as Q01 to Q05: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
 18. **May any client use any profile?** You answered "all can be used". Two risks: a profile with expensive models, and a profile that reaches the Business Central tools (customer and order data, Q01-2: "there will be multiple users").
     - [ ] A: yes, any client, any profile (a profile that reaches business data is the author's responsibility, like question 6)
     - [ ] B: each profile says `"public": true/false`; a client may only pick public ones, others need a key or a list (the service knows who calls)
-    - [ ] C: the same as B, and Brain and the web chat get only the profiles you list
+    - [ ] C: the same as B, and Orchestrator and the web chat get only the profiles you list
     *Default: B; the profile with Dynamics is not public.*
     A:There will be a token for each profile, so it can verify that the selected profile has the token that its really doing, so its like an extra verification
 

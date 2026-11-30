@@ -57,6 +57,6 @@ The median of 5 real runs of the simple message on the fast profile is 20 s or l
 
 ## Open points
 
-- **Which client uses the fast profiles today** was not said (Q11-4): the client is one thing and uses one profile. Brain sends no profile yet, so until it chains `identification`, the profile that works for it is `dynamics_fast_triage`.
+- **Which client uses the fast profiles today** was not said (Q11-4): the client is one thing and uses one profile. Orchestrator sends no profile yet, so until it chains `identification`, the profile that works for it is `dynamics_fast_triage`.
 - Whether two model calls are enough for 20 s: the estimate (8 to 14 s) is **not measured**; T-08.2 gives the seconds.
 - Reading more than the first page of a result, and a request that needs two tools, stay out of scope.

@@ -4,6 +4,7 @@
 
 # Files written by the debugging tools of the tests
 tests/output/
+old/tests/output/
 
 # Python bytecode
 __pycache__/

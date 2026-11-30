@@ -182,7 +182,7 @@ Same format as Q01 to Q04: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
     *Default: A, with a pause after S2 to decide if the rest is still wanted.*
     A:Default
 
-22. **Is there something that must not break while this is done?** The robot (Brain calls `/session/message` once per utterance), the web chat when it exists, any demo with a date.
+22. **Is there something that must not break while this is done?** The robot (Orchestrator calls `/session/message` once per utterance), the web chat when it exists, any demo with a date.
     - Say what is in use and when the next demo or delivery is. *Never write hosts or credentials.*
     *Default: nothing is in production; the API and the answer do not change.*
     A:Default

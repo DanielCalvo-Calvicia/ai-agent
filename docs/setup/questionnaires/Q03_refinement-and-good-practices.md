@@ -41,7 +41,7 @@ Previous questionnaires: [Q01](Q01_dynamics-mcp.md), [Q02](Q02_after-q01.md) (bo
    *Default: A, with the listing cached for a short time (60 s) so a down server costs at most one 10 s wait per minute.*
    A:Default
 
-6. **Total time of one message.** A request that reaches the tool goes through triage, project manager, safety gate, MCP operator, data engineer, writer and editor (several model calls) plus the tool wait (up to 20 s on the Go side, 60 s total with the follow-up). The caller (the web chat or Brain) has its own timeout for `POST /session/message`.
+6. **Total time of one message.** A request that reaches the tool goes through triage, project manager, safety gate, MCP operator, data engineer, writer and editor (several model calls) plus the tool wait (up to 20 s on the Go side, 60 s total with the follow-up). The caller (the web chat or Orchestrator) has its own timeout for `POST /session/message`.
    - What is the longest the caller waits for an answer (seconds)? If you do not know, say `UNKNOWN` and I will measure it in T-01.9.
    *Default: UNKNOWN; the number is recorded in `docs/operations/monitoring.md` after the first real run.*
    A:Default

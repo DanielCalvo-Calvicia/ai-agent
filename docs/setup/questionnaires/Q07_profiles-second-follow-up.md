@@ -138,10 +138,10 @@ Same format as Q01 to Q06: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
     *Default: A. The tokens are compared in constant time and never written to a log.*
     A:For now will be on the json, there is no problem to leave it there because it only for verifying that the requested profile is the one that it was really selected, like a validation for internal verification, not a security risk
 
-14. **(!) What does a client that sends no profile get?** In Q06-17 you chose C, but your note says the robot has its own profile separate from `default`. Those two do not fit: under C `default` would also be the robot. I need a rule for Brain, which sends nothing today and uses movement and gestures.
-    - [ ] A: no profile = an error; Brain must send `robot` and its token before it works again (nothing is in production, Q05-22)
-    - [ ] B: no profile = the profile called `default` (conversation + special, **no movement**), without a token; Brain's robot loses movement until it sends `robot`
-    - [ ] C: no profile = `default`, but until Brain is updated I make `default` the same as `robot` (movement and gestures), and I separate them when Brain sends a profile
+14. **(!) What does a client that sends no profile get?** In Q06-17 you chose C, but your note says the robot has its own profile separate from `default`. Those two do not fit: under C `default` would also be the robot. I need a rule for Orchestrator, which sends nothing today and uses movement and gestures.
+    - [ ] A: no profile = an error; Orchestrator must send `robot` and its token before it works again (nothing is in production, Q05-22)
+    - [ ] B: no profile = the profile called `default` (conversation + special, **no movement**), without a token; Orchestrator's robot loses movement until it sends `robot`
+    - [ ] C: no profile = `default`, but until Orchestrator is updated I make `default` the same as `robot` (movement and gestures), and I separate them when Orchestrator sends a profile
     *Default: A. It is the only one where nothing silently changes behaviour or skips the token.*
     A:B,  a defaulr ptofile will do conversation + special, the robot one will be separated into multiple flows.
 
@@ -187,7 +187,7 @@ Same format as Q01 to Q06: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
 
 20. **The folder layout and the hexagonal layering (Q06-28 A).** Today `application/orchestration/` is one layer of the application (the tests in `test_orchestration_layout.py` keep the folders' dependencies one way). The proposal moves `steps/`, `flows/`, `profiles/` and `engine/` to the repository root.
     - [ ] A: root folders as in Q06-28; `application/` keeps the ports, the use cases (`SessionService`) and the domain; the new folders are **plain-data folders** (JSON, prompts) and the engine/steps code, which then import `application` and `domain`, never the reverse
-    - [ ] B: the code goes under `application/` (`application/engine/`, `application/steps/`) and the JSON/prompt folders go at the root
+    - [ ] B: the code goes under `application/` (`application/engine/`, `application/engine/steps/`) and the JSON/prompt folders go at the root
     *Why it matters: A puts code at the root outside the `application` layer you have today, and the test of the folder layout must be rewritten; B keeps one place for code. The data folders (JSON, prompts) can be at the root either way.*
     *Default: B.*
     A:Default

@@ -6,12 +6,12 @@ into docs or tests); this file names variables and never shows a value.
 ## 1. Where settings come from
 
 1. The process environment (what the Kubernetes Secret of the deploy or your shell exports) always wins.
-2. `.env` in the ai-agent folder, loaded at startup by `python-dotenv` with `override=False`. Copy `.env.example` to `.env`.
+2. `.env` in the ai-agent folder, loaded at startup by `composition_root/config/project_paths.py` (`python-dotenv`, `override=False`). Copy `.env.example` to `.env`. **The application never reads a variable itself**: `engine/infrastructure/outbound/config/environment_settings.py` (`EnvironmentSettings`) gives them through `SettingsPort`, read each time they are needed, so a test gives its own.
 3. The code defaults listed below.
 4. Files under `config/` (models, prices, budget) and `mcps/` (MCP servers).
 
 `.env.example` and the code agree on every variable below; when you add one, add it to both and to this file, **and to `.env.github` and the `env:` block of `.github/workflows/~step-6-deploy.yml`** if it should be settable in a deployed environment (section 7). In the
-OBLIVION workspace, a sibling `deployment/` project used to regenerate its settings files from `.env.example` (`deployment/scripts/env_inventory.py --write`); it is not in this repository.
+Robot workspace, a sibling `deployment/` project used to regenerate its settings files from `.env.example` (`deployment/scripts/env_inventory.py --write`); it is not in this repository.
 
 ## 2. Environment variables
 
@@ -19,7 +19,9 @@ OBLIVION workspace, a sibling `deployment/` project used to regenerate its setti
 |---|---|---|
 | `HTTP_ADDR` | `:7998` | address the server listens on: `host:port`, or `:port` for every interface (the name and format of `dynamics_microservice`; it replaced `AI_AGENT_HOST` and `AI_AGENT_PORT`, which are no longer read). A wrong value stops the start |
 | `AI_AGENT_RELOAD` | `1` | `1` = uvicorn auto-reload (development), `0` for a stable run (the image and the deploy set `0`) |
-| `AI_AGENT_HISTORY_TURNS` | `6` | requests remembered per session: the last N entries (T-05.8), each with the user's words, the reply that was sent and the structured `Response` of the run; the steps read them as a user message and its reply (none when the reply is empty). A request whose run has no `user_goal` (the `gesture` profile, a movement nobody classified) adds no entry. Only triage and the project manager read them |
+| `AI_AGENT_ADMIN_TOKEN` | unset (no admin routes) | the token of the admin door (T-12.20): **unset, the `/admin` routes do not exist**; set, they exist and every call needs `Authorization: Bearer <token>` (compared in constant time, never logged or answered). It is a secret (a GitHub Secret, not a Variable). The routes add, replace, remove, read and list the definitions of the agent while it runs and ask for a reload (`docs/api/api.md`) |
+| `AI_AGENT_WATCH_CONFIG` | unset (off) | `1` = a thread compares a fingerprint of the configuration files (`profiles/`, `flows/`, `step_defs/`, `model_sets/`, `mcps/`, `config/state_fields.json`, `prompts/`) every 5 seconds and reloads them when it changes (T-12.13). A result where `default` cannot run is refused and the old snapshot stays. The service does not USE the new snapshot yet: the runtime switches to it in T-12.18 |
+| `AI_AGENT_HISTORY_TURNS` | `6` (a profile's `settings.history_turns` wins; a value that is not a whole number of zero or more is `6`) | requests remembered per session: the last N entries (T-05.8), each with the user's words, the reply that was sent and the structured `Response` of the run; the steps read them as a user message and its reply (none when the reply is empty). A request whose run has no `user_goal` (the `gesture` profile, a movement nobody classified) adds no entry. Only triage and the project manager read them |
 | `AI_AGENT_PARALLEL_ACTIONS` | `1` | independent actions of a plan that run together (`1` = one by one; tool calls stay sequential). Keep `1` on providers with a tokens-per-minute limit |
 | `AI_AGENT_MAX_ATTEMPTS` | `3` | tries (the first included) of a failed LLM call, MCP tool or `retry` answer |
 | `AI_AGENT_RETRY_WAIT_SECONDS` | `1` | seconds to wait before the second try of an LLM call that failed for lack of capacity (429, 5xx, timeout, no connection); it doubles on every try up to 8 times this value; `0` = no wait |
@@ -38,8 +40,8 @@ OBLIVION workspace, a sibling `deployment/` project used to regenerate its setti
 | `APP_ENV` (also `ENVIRONMENT`) | `development` | the `environment` field of every log line, read by the same package. The deploy sets it to `development` or `production` |
 
 Not settings any more: `AI_AGENT_FAST_PATH_ENABLED` (removed with the four-flow redesign: `task_category.domain` decides which
-flow answers) and Brain's `AI_AGENT_FLOWS` (Brain makes one call per utterance). Brain's `AI_AGENT_SPEAK_MOVEMENTS` is
-Brain's own setting and arrives with every message as `speak_movements`.
+flow answers) and Orchestrator's `AI_AGENT_FLOWS` (Orchestrator makes one call per utterance). Orchestrator's `AI_AGENT_SPEAK_MOVEMENTS` is
+Orchestrator's own setting and arrives with every message as `speak_movements`.
 
 `GET /available` only checks that a provider key or `OLLAMA_URL` is configured. It never calls an LLM, so it cannot tell
 whether the key is valid or the provider reachable.
@@ -47,11 +49,11 @@ whether the key is valid or the provider reachable.
 ## 3. Which model answers each step
 
 **No environment variable chooses a model** (`AI_AGENT_MODEL_PHASE_<n>`, `AI_AGENT_MODELS_FILE` and `AI_AGENT_FALLBACK_MODELS` were removed in T-05.5, and
-`config/step_models.json` with them). A model change is a file change and a new start: nothing is read again while the service runs.
+the old `step_models.json` with them). A model change is a file change and a new start: nothing is read again while the service runs.
 
 A step has an **ordered list** of model ids: the first one answers and the next ones are tried, once each, when it is out of capacity (ADR-014). The list comes
 from a **model set** (`model_sets/<name>.json`, a table with `default` and one entry per step) or from a profile, and the most specific value wins and replaces the broader
-one as a whole (PR-005 section 5). For a step of a flow, in the profile that is asked, first match wins (`runtime/step/model_selection.py`, `ModelResolver`):
+one as a whole (PR-005 section 5). For a step of a flow, in the profile that is asked, first match wins (`session_runtime/domain/operations/models/model_chooser.py`, `ModelChooser`):
 
 1. `flows.<flow>.steps.<step>.models`: that step, in that flow;
 2. `overrides.<step>.models`: that step, in every flow;
@@ -72,7 +74,7 @@ service runs on one model set, `proven` (`DEFAULT_MODEL_SET`). A model set file:
 Step names: `triage_specialist`, `project_manager`, `safety_quality_gatekeeper`, `cognitive_worker`, `mcp_operator`,
 `data_engineer`, `draft_writer`, `editor_in_chief`, `answer_checker`, `user_clarification`, `motion_planner` and `emotion_reader`. An unknown
 step, model set or model fails when the model set is used (at start for the one the service runs on), with the file and the key in the message. A model id must exist in
-`domain/value_objects/llm_request/model_catalog.py`.
+`engine/domain/base_objects/llm/_shared/value_objects/known_models.py`.
 
 Model sets shipped (the ten tables of the old `step_models.json`, with the fallbacks of each written in its lists): `proven` (**the one the service runs on**: every step on `gemini-3.1-flash-lite`, which has an end-to-end run of 2026-09-21 and answered 10 free-tier calls in a row, then `gemini-3.5-flash-lite` and `gemini-3-flash-preview` as fallback; it replaces `gemini-2.5-flash`, which Google no longer gives to new keys), `budget`, `balanced`,
 `quality`, `budget50`, `budget50_groq`, `claude_sonnet`, `claude_haiku` (Claude through Anthropic's OpenAI-compatible endpoint, ADR-013: `claude-haiku-4-5` on every step and `claude-sonnet-5-5` for the planner; needs `ANTHROPIC_API_KEY`; run once on 2026-10-28), `claude_mixed` (`claude-haiku-4-5` on every step except the planner, the writer and the editor, which use `claude-sonnet-5-5`; run on 2026-10-28) and `google_free` (`gemini-3.1-flash-lite` for triage, cleaning, checker, question and emotion reader, `gemini-3.6-flash` for the
@@ -106,13 +108,13 @@ flow's project manager is still told which servers exist, so it may plan an acti
 that are unreachable offer no tools (listing times out after 10 s). A successful listing is kept for the life of the process; a **failed** one is not tried again for 60 s, so a server that is down costs one 10 s wait per minute, and one that comes back is picked up after that minute. A server that offers no tools is **left out for the message**: the planner is neither told it exists nor allowed to name it (`server_names`, `describe_servers`). That applies when the agent has a tools port (always, in the running service).
 
 - `mcps/dynamics_microservice.json` is `streamable_http` and takes its URL from `DYNAMICS_MCP_URL`. No environment or company is configured or sent: the Go service uses its defaults (the sandbox).
-- A server whose `url` still holds a `${NAME}` (the variable is not set) is **skipped with a warning** naming the server and the variable; the other servers keep working.
+- A server whose `url` still holds a `${NAME}` (the variable is not set), whose type the client cannot speak (`stdio`) or whose job protocol does not exist is **left out when the MCP adapter is built** and logged as `MCP server left out` with the server name and the reason (never a URL); the other servers keep working, and a profile that names it stays enabled and is simply not offered its tools.
 - `allowed_tools` (optional list in the server file): the catalog offers only those tools; any other tool the server lists is hidden, never callable, and logged as a warning with its name. A file without the list offers every tool. `mcps/dynamics_microservice.json` allows the workflows `customer_orders`, `order_status` and `customer_card`, the three SEUR shipment workflows (`shipment_tracking`, `order_shipments`, `shipment_status`; T-07.10) and the helpers (`get_guidance`, `list_workflows`, `get_job_result`, `cancel_job`). It also declares `job_protocol` (`dynamics_v1`), `job_read_tool` and `job_cancel_tool` (ADR-018): which protocol finds and follows a job in an answer; each of the three must name a tool of `allowed_tools`.
 
 ## 5. Retries, failures and what the user hears
 
 - An MCP **tool call** is tried once more (once, not `AI_AGENT_MAX_ATTEMPTS` times) only after a transport error (the server could not be reached or the connection broke) or `error (retry_later)`. A timeout, `error (input)`, `error (not_found)`, `error (source_problem)` and `error (internal)` are final. A timeout says so in its message, so the planner can tell it from a tool error. The retry is logged with the tool name and the reason only, never an argument or an answer. The tool calls of one message may wait **60 s in total** (a fixed budget, not a setting: `MAX_TOOL_WAIT_SECONDS` in `action_executor.py`), the follow-up of a query that is still running included: each call gets what is left of it, and when nothing is left the call is not made and answers a timeout. When a tool failed for good (including a retry that failed again), the step that used it is **not asked again** by the action loop, whatever `AI_AGENT_MAX_ATTEMPTS` says; a step that produced nothing for another reason still is.
-- A failed LLM call is retried up to `AI_AGENT_MAX_ATTEMPTS` unless the provider answered HTTP 400, 401, 403 or 404 (a bad request, bad credentials, not allowed, unknown model: trying again cannot help). After a lack of capacity (429, 5xx, timeout, no connection) it waits `AI_AGENT_RETRY_WAIT_SECONDS` first (doubling), and a 429 that says "per day" stops the tries on that model. Then the `fallback_models` of the active profile (a list in `config/step_models.json`, or `AI_AGENT_FALLBACK_MODELS`) are tried once each; the Claude profiles have none (ADR-014).
+- A failed LLM call is retried up to `AI_AGENT_MAX_ATTEMPTS` unless the provider answered HTTP 400, 401, 403 or 404 (a bad request, bad credentials, not allowed, unknown model: trying again cannot help). After a lack of capacity (429, 5xx, timeout, no connection) it waits `AI_AGENT_RETRY_WAIT_SECONDS` first (doubling), and a 429 that says "per day" stops the tries on that model. Then the `fallback_models` of the active profile (a list in the old `step_models.json`, or `AI_AGENT_FALLBACK_MODELS`) are tried once each; the Claude profiles have none (ADR-014).
 - A step whose answer says `retry` or `error` runs again, up to the same limit.
 - When it still fails, `/session/message` answers `success = false` with a speakable apology in `response` (what happened, in
   which activity, why) and the technical reason in `message`.
@@ -122,7 +124,7 @@ that are unreachable offer no tools (listing times out after 10 s). A successful
 ## 6. Langfuse (optional)
 
 With both keys set, every message is a trace and every LLM call a `generation` (model, tokens with the thinking tokens
-counted, cost from `infrastructure/outbound/usage/prices.py`). **The generations also carry the payload sent and the answer
+counted, cost from the price files of `config/` read by `engine/application/services/files/price_list_loader.py`). **The generations also carry the payload sent and the answer
 received, so the user's text and the prompts reach Langfuse.** Use a project you trust with them, or leave the keys empty.
 A failure of the reporter never breaks a call. A chat can be named with `session_name` at `/session/start`: its messages
 are grouped under it.
