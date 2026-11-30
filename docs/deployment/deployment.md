@@ -66,7 +66,7 @@ To switch the deploy off or on, in GitHub: Settings > Secrets and variables > Ac
 
 ## State
 
-Sessions are in process memory only. A restart loses every session; Brain handles it by opening a new session and resending the message once (`SESSION_NOT_FOUND`, see [api](../api/api.md)). With more than one instance a session is only known to the one that created it.
+Sessions are in process memory only. A restart loses every session; Orchestrator handles it by opening a new session and resending the message once (`SESSION_NOT_FOUND`, see [api](../api/api.md)). With more than one instance a session is only known to the one that created it.
 
 ## Definitions changed while the service runs (T-12.20)
 

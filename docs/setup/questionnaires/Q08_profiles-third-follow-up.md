@@ -8,7 +8,7 @@ This file is short on purpose. After Q07 the model is clear; what is left are th
 
 ## 0. What Q07 settled (tell me only if wrong)
 
-- A request with no profile gets `default` (conversation + special), with no token (Q07-14 B). The robot is **not** one profile: it is several (Q07-1), and until Brain sends a profile its robot loses movement and gestures.
+- A request with no profile gets `default` (conversation + special), with no token (Q07-14 B). The robot is **not** one profile: it is several (Q07-1), and until Orchestrator sends a profile its robot loses movement and gestures.
 - Precedence of models: the most specific value replaces the broader one, the whole list is replaced; tools: the narrowest limit intersects. Model sets can be named at any level (Q07-10, Q07-11).
 - Every step is converted to JSON (Q07-6 B), with **no new state fields made by non-coders**: the existing domain is the closed catalog; a developer adds fields.
 - Files are loaded at start only; sources of the future: SQL, S3, LangChain services; every file has a `schema_version`; the Python steps stay in the repository (Q07-17).
@@ -19,14 +19,14 @@ This file is short on purpose. After Q07 the model is clear; what is left are th
 
 ## A. Who picks between the flows (the one thing I cannot guess)
 
-1. **(!) The robot "will use multiple profiles", and a profile has one flow. Who picks the profile for each thing the user says?** Today Brain makes **one call per utterance** (ADR-003) and ai-agent decides inside (identification, then conversation, special, movement, and then a gesture). With several robot profiles one of these happens:
-   - [ ] A: **Brain picks** the profile for each utterance (Brain must know whether it is a chat, a task or a movement); the session may use **a different profile on each message**
-   - [ ] B: a **front-door profile** (`robot_triage`) only classifies and answers with the domain; Brain then calls the profile for that domain (two calls per utterance; ADR-003 changes)
+1. **(!) The robot "will use multiple profiles", and a profile has one flow. Who picks the profile for each thing the user says?** Today Orchestrator makes **one call per utterance** (ADR-003) and ai-agent decides inside (identification, then conversation, special, movement, and then a gesture). With several robot profiles one of these happens:
+   - [ ] A: **Orchestrator picks** the profile for each utterance (Orchestrator must know whether it is a chat, a task or a movement); the session may use **a different profile on each message**
+   - [ ] B: a **front-door profile** (`robot_triage`) only classifies and answers with the domain; Orchestrator then calls the profile for that domain (two calls per utterance; ADR-003 changes)
    - [ ] C: ai-agent decides inside: a flow may hold a **branch** (after a step, continue with one of several sub-flows by a field the step wrote, for example `task_category.domain`); the robot profiles differ in other things (steps, tools, models, prompts), not in which kind of answer they give
-   - [ ] D: other (describe how an utterance travels from Brain to the right flow)
-   *Why it matters: A and B move the choice to the client and make a session change its profile (so the profile is **not** fixed per session, Q06-16). C keeps ADR-003 and Brain simple, and the flows of today (conversation, special, movement) become reusable parts of one bigger flow. Your answer in Q07-1 ("do not worry about how the robot will use it") says the robot side is not my concern, but the engine needs one of these rules.*
+   - [ ] D: other (describe how an utterance travels from Orchestrator to the right flow)
+   *Why it matters: A and B move the choice to the client and make a session change its profile (so the profile is **not** fixed per session, Q06-16). C keeps ADR-003 and Orchestrator simple, and the flows of today (conversation, special, movement) become reusable parts of one bigger flow. Your answer in Q07-1 ("do not worry about how the robot will use it") says the robot side is not my concern, but the engine needs one of these rules.*
    *Default: C.*
-   A:Brain will decide. The agent is just a passive way. The brain will asks a profile like robot-triage ,to generate the first separation, then depending on the aswear will go to one flow or another. That is made because there will be more than one of the selections and will be ebtter for reusability and managing.
+   A:Orchestrator will decide. The agent is just a passive way. The orchestrator will asks a profile like robot-triage ,to generate the first separation, then depending on the aswear will go to one flow or another. That is made because there will be more than one of the selections and will be ebtter for reusability and managing.
 
 2. **The `default` profile does "conversation + special" (Q07-14). Is the choice between them automatic?** A greeting is a plain reply; "create a document of this" needs a plan.
    - [ ] A: automatic, by the triage step, as today (this needs the branch of question 1 C)
@@ -58,16 +58,16 @@ This file is short on purpose. After Q07 the model is clear; what is left are th
 
    *Tools:* `special` has **all** MCP servers; `dynamics` has **only** the Dynamics tools; `default` has the same tools as `special` (change it if `default` must have none). `chat`, `triage`, `movement` and `gesture` have none.
 
-   *Filled by the assistant on 2026-10-30 from your answers Q08-1 (Brain asks a `robot-triage` profile first, then the profile of the answer) and Q08-2 (B: `default` always plans and writes, `chat` is the plain reply) and from today's flows; **you modify it**.* How I read it:
-   - **`triage`** = today's identification flow alone (one step). It is the `robot-triage` profile of your Q08-1: it answers with the domain and Brain picks the next profile. It writes no reply.
-   - **`chat`** = today's `conversation` flow (writer + editor). **`default`** = today's `special` with the triage at the front, because a client with no profile must get a complete answer in one call (Q07-14 B). **`special`** = the same steps without being the default (the profile Brain asks after the triage said "task"). **`dynamics`** = `special` with only the Dynamics tools; its triage is kept (Q07-3 said "all the steps 1 to 9").
+   *Filled by the assistant on 2026-10-30 from your answers Q08-1 (Orchestrator asks a `robot-triage` profile first, then the profile of the answer) and Q08-2 (B: `default` always plans and writes, `chat` is the plain reply) and from today's flows; **you modify it**.* How I read it:
+   - **`triage`** = today's identification flow alone (one step). It is the `robot-triage` profile of your Q08-1: it answers with the domain and Orchestrator picks the next profile. It writes no reply.
+   - **`chat`** = today's `conversation` flow (writer + editor). **`default`** = today's `special` with the triage at the front, because a client with no profile must get a complete answer in one call (Q07-14 B). **`special`** = the same steps without being the default (the profile Orchestrator asks after the triage said "task"). **`dynamics`** = `special` with only the Dynamics tools; its triage is kept (Q07-3 said "all the steps 1 to 9").
    - **`movement`** = today's movement flow: planner + validator. Your Q07-3 listed triage, planner, worker, writer and editor for it; I did not follow that list because the planner of the movement is `motion_planner` (20), not `project_manager` (2). If you want the text steps in it, mark them.
    - **`gesture`** = today's expression flow (the emotion reader and the gesture builder). Your `motion` and `emotion` were two lists; in the code they are **one** flow, so I put both steps in one column. Split it if you want two profiles.
    - **9 and 99** are not steps of a flow today: the engine runs them when a step stops to ask the user (99) and when the next message answers that question (9). I marked them `hook` in every flow that has a step that can ask (triage, planner, gate, motion planner). In the new design they would be declared in the flow (`"on_pause": "user_clarification"`, `"on_resume": "answer_checker"`), so a flow with no asking step carries neither.
 
    **Two things this table makes visible (answer them, they change the design):**
-   - **(!) The state between the two calls.** With Brain calling `triage` first and `chat` or `special` second, the second call starts with nothing: today the writer and the planner read `user_goal`, `task_category` and `constraints`, which the triage wrote in memory. Either (a) the session **keeps the result of the last triage** and passes it as the initial state of the next profile (the service remembers, Brain sends only the next message), (b) Brain **sends the triage answer back** in the second request (a new field), or (c) the second profile runs its **own light triage** (`chat` and `special` get a column X in row 1; one more model call, and the nothing-is-classified-twice rule goes). *Default: (a), it is how a session works today (`SessionService.sessions`).*
-   - **Gestures:** today the router adds the gesture to the reply of `conversation` and `special`. Now Brain would ask `gesture` as another profile with the reply and the user message. Is that what you want? Or does the `chat` profile list the gesture steps at its end (one call, a longer flow)?
+   - **(!) The state between the two calls.** With Orchestrator calling `triage` first and `chat` or `special` second, the second call starts with nothing: today the writer and the planner read `user_goal`, `task_category` and `constraints`, which the triage wrote in memory. Either (a) the session **keeps the result of the last triage** and passes it as the initial state of the next profile (the service remembers, Orchestrator sends only the next message), (b) Orchestrator **sends the triage answer back** in the second request (a new field), or (c) the second profile runs its **own light triage** (`chat` and `special` get a column X in row 1; one more model call, and the nothing-is-classified-twice rule goes). *Default: (a), it is how a session works today (`SessionService.sessions`).*
+   - **Gestures:** today the router adds the gesture to the reply of `conversation` and `special`. Now Orchestrator would ask `gesture` as another profile with the reply and the user message. Is that what you want? Or does the `chat` profile list the gesture steps at its end (one call, a longer flow)?
    - Do you want **new steps**? (for example the tool caller of Q07-4; a translator; a summarizer.) Name them and say where they go.
    A:Table filled by the assistant; answer here only what you change (the two bold points above and any cell).
 
@@ -138,7 +138,7 @@ This file is short on purpose. After Q07 the model is clear; what is left are th
 ## E. Things only you can answer
 
 11. **What would you hate to find out late?** (third time asked, in other words.) Pick or write:
-    - [ ] the robot stops moving when Brain is not updated yet
+    - [ ] the robot stops moving when Orchestrator is not updated yet
     - [ ] the golden file changes without anyone noticing
     - [ ] a profile costs far more than expected
     - [ ] a profile reaches business data it should not

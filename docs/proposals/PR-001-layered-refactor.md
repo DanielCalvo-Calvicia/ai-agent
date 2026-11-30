@@ -198,16 +198,16 @@ These look like quirks but the golden test depends on them. Change them later, o
 | 5 | `GET /health` | Workspace rule. | Same envelope as the other services. |
 | 6 | MCP wiring | `tool_executor` is never set, so phase 5 gets a mock result. `fetch` and `filesystem` are stdio, which the client cannot run. | Build `MCPClientManager` + `MCPToolExecutor` in `main.py` and pass it in `VercelAIConfig`. Add stdio support or drop those two configs. Make the filesystem path configurable. |
 | 7 | Memory | Every message starts from zero. Paused flows (`awaiting_user_input`) are not resumed. | Use `FlowState.history`, store it per session, feed it to phases 1 and 2. Resume a paused flow on the next message. |
-| 8 | Error handling | Exception text is returned as the reply text. Brain could speak it. | Return an error status and an empty reply, log the details. |
+| 8 | Error handling | Exception text is returned as the reply text. Orchestrator could speak it. | Return an error status and an empty reply, log the details. |
 | 9 | Config for models | Model ids are hardcoded per phase. | Read overrides from env variables. Defaults stay the same. See `docs/reference/model_recomended_per_phase.md`. |
 | 10 | Paths | Prompts and `mcps/` are found relative to the current directory. | Resolve from the project root (`Path(__file__)`). Open files with `encoding="utf-8"`. |
 | 11 | Convention gaps | No `.env.example`, unpinned `requirements.txt`, tests mixed with manual scripts. | Add `.env.example` (names only), pin versions, move manual scripts to `tests/manual/`. |
 
-## 6. After that: Brain integration
+## 6. After that: Orchestrator integration
 
 - Latency: six or more sequential LLM calls is too slow for voice. Consider a fast path for simple chit-chat (skip phases 2 to 6 when triage says no actions are needed). This changes behavior, so it is a decision for later.
 - Contract: decide whether the session API moves into `contracts.api`. Do not change it unasked.
-- Brain calls `POST /session/message` between STT and TTS. Brain keeps the only coordination role. `ai-agent` only returns text.
+- Orchestrator calls `POST /session/message` between STT and TTS. Orchestrator keeps the only coordination role. `ai-agent` only returns text.
 
 ## 7. Done means
 

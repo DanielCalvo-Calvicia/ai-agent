@@ -7,7 +7,7 @@
 //              infrastructure/outbound/config/file_source.py, checked and built by
 //              application/assembly/assemble.py (PROFILE_KEYS), run by application/runtime/profile/runner.py (ProfileRunner).
 //              Token check: application/runtime/profile/access.py. Inputs: application/runtime/profile/inputs.py.
-// WHO CHOOSES IT : the CLIENT (Brain / web backend) with the `profile` + `token` fields of POST /session/message.
+// WHO CHOOSES IT : the CLIENT (Orchestrator / web backend) with the `profile` + `token` fields of POST /session/message.
 //              No `profile` in the request => the profile `default` runs. The service NEVER routes between profiles.
 // HOW TO READ THIS FILE:
 //   * It is an ARRAY of the TWO possible shapes of a profile (they exclude each other):

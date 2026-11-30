@@ -11,7 +11,7 @@ into docs or tests); this file names variables and never shows a value.
 4. Files under `config/` (models, prices, budget) and `mcps/` (MCP servers).
 
 `.env.example` and the code agree on every variable below; when you add one, add it to both and to this file, **and to `.env.github` and the `env:` block of `.github/workflows/~step-6-deploy.yml`** if it should be settable in a deployed environment (section 7). In the
-OBLIVION workspace, a sibling `deployment/` project used to regenerate its settings files from `.env.example` (`deployment/scripts/env_inventory.py --write`); it is not in this repository.
+Robot workspace, a sibling `deployment/` project used to regenerate its settings files from `.env.example` (`deployment/scripts/env_inventory.py --write`); it is not in this repository.
 
 ## 2. Environment variables
 
@@ -40,8 +40,8 @@ OBLIVION workspace, a sibling `deployment/` project used to regenerate its setti
 | `APP_ENV` (also `ENVIRONMENT`) | `development` | the `environment` field of every log line, read by the same package. The deploy sets it to `development` or `production` |
 
 Not settings any more: `AI_AGENT_FAST_PATH_ENABLED` (removed with the four-flow redesign: `task_category.domain` decides which
-flow answers) and Brain's `AI_AGENT_FLOWS` (Brain makes one call per utterance). Brain's `AI_AGENT_SPEAK_MOVEMENTS` is
-Brain's own setting and arrives with every message as `speak_movements`.
+flow answers) and Orchestrator's `AI_AGENT_FLOWS` (Orchestrator makes one call per utterance). Orchestrator's `AI_AGENT_SPEAK_MOVEMENTS` is
+Orchestrator's own setting and arrives with every message as `speak_movements`.
 
 `GET /available` only checks that a provider key or `OLLAMA_URL` is configured. It never calls an LLM, so it cannot tell
 whether the key is valid or the provider reachable.

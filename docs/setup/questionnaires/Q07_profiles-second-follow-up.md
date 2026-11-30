@@ -138,10 +138,10 @@ Same format as Q01 to Q06: write your answer after `A:`; `UNKNOWN`, `NOT APPLICA
     *Default: A. The tokens are compared in constant time and never written to a log.*
     A:For now will be on the json, there is no problem to leave it there because it only for verifying that the requested profile is the one that it was really selected, like a validation for internal verification, not a security risk
 
-14. **(!) What does a client that sends no profile get?** In Q06-17 you chose C, but your note says the robot has its own profile separate from `default`. Those two do not fit: under C `default` would also be the robot. I need a rule for Brain, which sends nothing today and uses movement and gestures.
-    - [ ] A: no profile = an error; Brain must send `robot` and its token before it works again (nothing is in production, Q05-22)
-    - [ ] B: no profile = the profile called `default` (conversation + special, **no movement**), without a token; Brain's robot loses movement until it sends `robot`
-    - [ ] C: no profile = `default`, but until Brain is updated I make `default` the same as `robot` (movement and gestures), and I separate them when Brain sends a profile
+14. **(!) What does a client that sends no profile get?** In Q06-17 you chose C, but your note says the robot has its own profile separate from `default`. Those two do not fit: under C `default` would also be the robot. I need a rule for Orchestrator, which sends nothing today and uses movement and gestures.
+    - [ ] A: no profile = an error; Orchestrator must send `robot` and its token before it works again (nothing is in production, Q05-22)
+    - [ ] B: no profile = the profile called `default` (conversation + special, **no movement**), without a token; Orchestrator's robot loses movement until it sends `robot`
+    - [ ] C: no profile = `default`, but until Orchestrator is updated I make `default` the same as `robot` (movement and gestures), and I separate them when Orchestrator sends a profile
     *Default: A. It is the only one where nothing silently changes behaviour or skips the token.*
     A:B,  a defaulr ptofile will do conversation + special, the robot one will be separated into multiple flows.
 

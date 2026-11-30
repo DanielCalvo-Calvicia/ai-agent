@@ -4,7 +4,7 @@
 
 > **2026-11-19: the service runs on the new layers.** The new `domain/` (epic T-09, [ADR-020](docs/decisions/ADR-020-domain-base-objects.md), [docs/architecture/domain.md](docs/architecture/domain.md)) and the new `application/`, `infrastructure/` and `composition_root/` (epic T-10, [ADR-021](docs/decisions/ADR-021-application-layer.md), [docs/architecture/application.md](docs/architecture/application.md), plan and differences in [application-layout.md](docs/tasks/T-10_application-layer/application-layout.md)) were written from scratch; `tests/` (about 3,800, scripted models only) is the suite that runs. **`old/`** holds the code and tests of before (staged with `git mv`, not committed): it is read, never edited, run or imported, and T-10.19 deletes it last. **First real run (T-10.18, 2026-11-20): nine profiles on real models, 75 messages, about $1.28, with the real Dynamics service (orders of the test customer answered with real data); 2 messages failed (the fast profiles on a shipments question, because the service behind `DYNAMICS_MCP_URL` does not offer the SEUR shipment tools today); a job followed to its result has still not occurred against the real service;** `python scripts/check_docs.py` checks that every path the documents name exists.
 
-Port **7998** (`HTTP_ADDR`, default `:7998`). Python/FastAPI. The "mind" of OBLIVION: it receives what the user said and **decides what to do**.
+Port **7998** (`HTTP_ADDR`, default `:7998`). Python/FastAPI. The "mind" of the robot: it receives what the user said and **decides what to do**.
 Status: prototype. Read `README.md` first, then `docs/architecture/architecture.md` (how it works), `docs/rules/schemas-and-prompts.md`,
 `docs/configuration/environment-variables.md` and `../CLAUDE.md` (workspace rules). Each doc says which parts are generated or historical (`docs/README.md`).
 
@@ -34,20 +34,20 @@ Use dated notes in history (ADRs, proposals); correct the text in documents that
 
 ## Role
 
-- Only decides and returns a structured answer. It **never controls hardware** and never calls stepper, TTS or speaker; **Brain** acts on
-  its answer (speaks it, moves the arms). Brain makes **one call per utterance today** (`../brain_microservice/CLAUDE.md`): it sends no profile, so it gets `default`; the client is meant to chain profiles (ADR-015, Brain's change is the maintainer's, later).
+- Only decides and returns a structured answer. It **never controls hardware** and never calls stepper, TTS or speaker; **Orchestrator** acts on
+  its answer (speaks it, moves the arms). Orchestrator makes **one call per utterance today** (`../orchestrator_microservice/CLAUDE.md`): it sends no profile, so it gets `default`; the client is meant to chain profiles (ADR-015, Orchestrator's change is the maintainer's, later).
 - **Profiles, flows and steps** (PR-005, ADR-015; built in epic T-05, T-05.1 to T-05.18): a request runs **ONE profile**, and a profile
   is one flow (`profiles/<name>.json`): `identification` (the triage alone), `chat` (`conversation` flow: draft writer, editor), `special` and
   `dynamics` (triage, project manager, safety gate, action executor, draft writer, editor; `dynamics` with only the Dynamics tools), `default`
   (the `special` flow with no tools; what a request with no profile gets), `movement` (motion planner, motion validator) and `gesture` (emotion
-  reader, gesture builder). **The service no longer routes**: the client (Brain) asks `identification`, reads the domain and asks the profile
+  reader, gesture builder). **The service no longer routes**: the client (Orchestrator) asks `identification`, reads the domain and asks the profile
   that answers, then `gesture` for the reply; asking `identification` and then `special` runs the triage twice and the service says nothing
   (PR-005 section 3.3). `session_runtime/application/runtime/profile/profile_runner.py` (`ProfileRunner`) runs one profile; `tests/session_runtime/golden/scenarios.py` runs the client's chain in the tests.
-  A request with no `profile` runs `default`, so **the robot has no movement and no gesture** until Brain chains the profiles
+  A request with no `profile` runs `default`, so **the robot has no movement and no gesture** until Orchestrator chains the profiles
   (accepted, Q07-14); a request that names a profile (with its token) runs that one. A run that asked the user a question is resumed by the next message of the same profile (`PausedRun.flow`).
 - **Gestures**: the `gesture` profile (`emotion_reader`, one cheap model call, then `gesture_builder`, plain code) turns the emotion of an exchange into random
   arm movements (`session_runtime/domain/operations/gesture/build_gesture.py`), with `pause_seconds` between them, about as long as the speech, every arm back where it started. The
-  service does not add one to a reply any more (`AI_AGENT_EXPRESSION` is gone): Brain asks the profile with the reply. Brain starts a gesture when the robot starts to speak.
+  service does not add one to a reply any more (`AI_AGENT_EXPRESSION` is gone): Orchestrator asks the profile with the reply. Orchestrator starts a gesture when the robot starts to speak.
 
 - Reads Business Central data (orders, customer card, SEUR shipments), **read-only**, from `dynamics_microservice` through MCP in the special flow (Streamable HTTP; a query that answers with a job is followed to its result **in code** by the MCP adapter, `job_protocol` of the server file: `dynamics_v1`, ADR-018;
   `mcps/dynamics_microservice.json`, its URL in `DYNAMICS_MCP_URL`, only the tools of its `allowed_tools`; `docs/api/api.md` "Tools consumed", ADR-011).
@@ -58,7 +58,7 @@ Use dated notes in history (ADRs, proposals); correct the text in documents that
 `POST /session/{start,message,end}`, `GET /health`, `GET /available`, `/docs`. Envelope `action / status / status_code / message / data / timestamp`,
 `data` built from `contracts.api.microservices.ai_agent.session.*` (`client_connection/infrastructure/inbound/rest/`).
 
-- `/message` takes `session_id`, `message`, `speak_movements` (default true, Brain's setting) and, optional since T-05.9, `profile`, `token`, `inputs`, `return`, `pause_id`, `client` (read from ai-agent's own
+- `/message` takes `session_id`, `message`, `speak_movements` (default true, Orchestrator's setting) and, optional since T-05.9, `profile`, `token`, `inputs`, `return`, `pause_id`, `client` (read from ai-agent's own
   request model until the `contracts` repository has them; `docs/api/api.md`), and answers `response` (what to say; always speakable,
   an apology on failure), `directives` (movements in order, only the movement flow; `degrees` is signed), `awaiting_user_input` and `flow`, plus `profile`, `output`, `pause_id`, `discarded_pause` when they apply. A body with none of the new fields gets today's answer and runs `default`.
   Errors: `INVALID_PROFILE` (one generic answer for an unknown profile and a wrong token), `MISSING_INPUT`, `INVALID_INPUT`, `PROFILE_MISMATCH`, `PAUSE_NOT_FOUND`, `INVALID_REQUEST` (a field the domain refuses: no model is called); the `error_code` of a failed step is its kind (`AUTH`, `RATE_LIMIT`, `TIMEOUT`, `BAD_ANSWER`...).
@@ -132,7 +132,7 @@ Use dated notes in history (ADRs, proposals); correct the text in documents that
 & windows\Scripts\python.exe scripts\describe_class_usage.py --write   # the three comment lines above every class: where it is used and what for (T-11.5)
 ```
 
-`tests/` is all mock-based and needs no keys (`tests/conftest.py` puts the wheel of `shared_logging` in `vendor/` on the path when it is not installed). `tests/output/` holds the reports of `run_profile.py`, not documentation. `tests/manual/` holds the fixed messages of `run_profile.py`, which on the REAL models costs money: ask first (`--mock` costs nothing). The cross-service e2e tests are in `../contracts/tests/e2e/`.
+`tests/` is all mock-based and needs no keys (`tests/conftest.py` puts the wheel of `shared_logging` in `vendor/` on the path when it is not installed). `tests/e2e/` talks HTTP to a service you started by hand and is skipped when none answers `/health`. `tests/output/` holds the reports of `run_profile.py`, not documentation. `tests/manual/` holds the fixed messages of `run_profile.py`, which on the REAL models costs money: ask first (`--mock` costs nothing). The cross-service e2e tests are in `../contracts/tests/e2e/`.
 
 ## Delivery (2026-11-10, branch `feature_deployment`, ADR-017, written and never run)
 

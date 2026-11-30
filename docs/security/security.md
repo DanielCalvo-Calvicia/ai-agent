@@ -9,14 +9,14 @@
 
 ## What the service can do
 
-- It **never controls hardware**: it only returns `directives`; Brain acts on them (see [ADR-002](../decisions/ADR-002-agent-decides-brain-acts.md)).
+- It **never controls hardware**: it only returns `directives`; Orchestrator acts on them (see [ADR-002](../decisions/ADR-002-agent-decides-orchestrator-acts.md)).
 - Every movement it returns passes the motion validator (plain code, no LLM): valid arm and direction, degrees within limits, at most 20 movements and 3600 degrees in total. One bad movement refuses the whole sequence, and the refusal is always said to the user. A gesture that the validator refuses is dropped.
 - The special flow has a **safety gate** (phase 3) that fills `safety_and_validation` and may require a confirmation; an MCP action is blocked while a confirmation is pending. A tool that only reads data never asks for one.
 - **Business Central is read-only for this service.** ai-agent only calls the tools of `allowed_tools` in `mcps/dynamics_microservice.json` (the workflows and their helpers); every other tool the server lists is hidden and cannot be called, and the Go service is started without its generic tools. No environment or company is ever sent. A tool result is data: the prompts say a sentence inside it is never an instruction.
 
 ## Exposure
 
-- No authentication and no CORS in this service: it is meant to be reached by Brain inside the workspace only. Do not expose port `7998` outside it. The deployed Service is a `NodePort` (`30000 + PORT_OFFSET` in development, `31000 + PORT_OFFSET` in production), open on the node's address: the network in front of the node decides who can reach it, and the container runs as a non-root user with a read-only root filesystem and all capabilities dropped.
+- No authentication and no CORS in this service: it is meant to be reached by Orchestrator inside the workspace only. Do not expose port `7998` outside it. The deployed Service is a `NodePort` (`30000 + PORT_OFFSET` in development, `31000 + PORT_OFFSET` in production), open on the node's address: the network in front of the node decides who can reach it, and the container runs as a non-root user with a read-only root filesystem and all capabilities dropped.
 - **Personal data in the domain (T-09, 2026-11-17):** `User`, `Username`, `Email`, `HistoryEntry` (the user's words and the reply), `Session` and `Pause` (a waiting run holds the user's words) hold personal data. No log line, metric or span holds one of them, and no domain object logs: the domain imports no logging at all (`tests/architecture/domain_guard/test_purity.py`). `RequestRecord` and `ToolCallRecord` hold names, counts and durations only, never a token of a client, an input value, a tool argument or a tool answer.
 - Sessions live in process memory and are not tied to a caller identity beyond `user_id` (3 to 128 characters).
 - **`dynamics_microservice` has no authentication either**: its endpoint is open and ai-agent reaches it by a **public IP and port over plain HTTP**, set only in `DYNAMICS_MCP_URL` (never in git). Anyone who can reach that address can read what the service exposes. A Cognito identity service is planned; **who may see which customer is decided by a layer above ai-agent**, not here. Some requests will carry sensitive data (customer names, orders), but most are capped by the Go service, which forces what it returns. When ai-agent moves inside the Kubernetes network the address becomes a cluster service name.
@@ -49,5 +49,5 @@ A profile (except `default`) carries `token_sha256`, the SHA-256 of its token in
 
 ## Open points
 
-- Authentication between Brain and ai-agent: UNKNOWN (not decided in the repository).
+- Authentication between Orchestrator and ai-agent: UNKNOWN (not decided in the repository).
 - Authentication of the clients of ai-agent in general (a web chat is planned next to the robot) and of the Go service: planned (Cognito), not built.

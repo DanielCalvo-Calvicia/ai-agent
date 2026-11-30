@@ -24,13 +24,13 @@ The new domain checks sensible values (Q12-11 B). The old service accepted some 
 2. **A file of the configuration that the domain refuses at start** (a profile with a bad key, a flow that lists a step twice...). Today "a profile with a problem is disabled and logged, the others serve" and the strict mode is for the tests and `check_agent.py` (`old/application/assembly/assemble.py`).
    - [ ] A: the same: disable only what uses the bad file, log it, serve the rest
    - [ ] B: strict: any problem stops the start (a broken file never reaches production)
-   - [ ] C: A, but **the service does not start when the `default` profile is unusable** (a request with no profile runs `default`; Brain asks `default` today, so the robot would be mute with no sign of it)
+   - [ ] C: A, but **the service does not start when the `default` profile is unusable** (a request with no profile runs `default`; Orchestrator asks `default` today, so the robot would be mute with no sign of it)
    Why it matters: with A a typo in `profiles/default.json` deploys a service that answers every message with `INVALID_PROFILE` and still says `/health` is fine.
    *Default: C. The pod then fails to start and the deploy shows it; the other profiles still degrade gracefully.*
    A:Default
 
 3. **A request field the domain refuses** (an empty `message`, an empty `username`, a bad email, a blank `session_id`). The old service accepted a blank message and ran it. The new `HistoryEntry` refuses a blank message, so the run would fail **after** the models were paid; and the old `classify` would give the error code `BAD_ANSWER`, which is wrong for a bad request.
-   - [ ] A: a **new `error_code` `INVALID_REQUEST`** (success `false`, an apology to say, the technical reason in `message`); the models are not called. This changes `docs/api/api.md` and `requirements.md` (one new code); Brain must treat it like any other failure
+   - [ ] A: a **new `error_code` `INVALID_REQUEST`** (success `false`, an apology to say, the technical reason in `message`); the models are not called. This changes `docs/api/api.md` and `requirements.md` (one new code); Orchestrator must treat it like any other failure
    - [ ] B: no new code: a blank message is trimmed and refused with the existing `INVALID_INPUT`; a bad username or email on `start` is refused with `INVALID_INPUT` too
    - [ ] C: keep accepting blanks: a blank message runs and is not remembered; a blank username starts a session named by its id. Nothing changes for the client; the domain is not used as the rule
    *Default: A. A blank message is probably a failed speech-to-text; running a model on it costs money and says something odd.*

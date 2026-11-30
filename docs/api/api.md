@@ -1,8 +1,8 @@
 # HTTP API of the service
 
-ai-agent answers over HTTP on port `7998` (`HTTP_ADDR`). Only **Brain** (`brain_microservice`) calls it, once per utterance. Everything below was checked against `infrastructure/inbound/http/` (`session_routes.py`, `health_routes.py`, `envelope.py`, `message_answer.py`) and `contracts.api.microservices.ai_agent.session`. Swagger UI is served at `/docs`.
+ai-agent answers over HTTP on port `7998` (`HTTP_ADDR`). Only **Orchestrator** (`orchestrator_microservice`) calls it, once per utterance. Everything below was checked against `client_connection/infrastructure/inbound/rest/` (`routes/session_routes.py`, `routes/health_routes.py`, `routes/admin_routes.py`, `response/envelope.py`, `response/session_answers.py`) and `contracts.api.microservices.ai_agent.session`. Swagger UI is served at `/docs`.
 
-The service **decides and answers**; it never controls hardware (see [ADR-002](../decisions/ADR-002-agent-decides-brain-acts.md)). It is not an MCP server: it is an MCP **client** (see [architecture](../architecture/architecture.md), section 10).
+The service **decides and answers**; it never controls hardware (see [ADR-002](../decisions/ADR-002-agent-decides-orchestrator-acts.md)). It is not an MCP server: it is an MCP **client** (see [architecture](../architecture/architecture.md), section 10).
 
 ## Routes
 
@@ -30,7 +30,7 @@ action / status / status_code / message / data / timestamp
 
 ## `POST /session/message`
 
-Request: `session_id`, `message`, `speak_movements` (Brain's setting, default `true`) and, since T-05.9, these **optional** fields (the vendored `contracts` wheel does not have them yet: ai-agent reads them from its own request model, `session_runtime/application/dtos/inbound/message/message_received_request_dto.py`, until the maintainer changes the `contracts` repository):
+Request: `session_id`, `message`, `speak_movements` (Orchestrator's setting, default `true`) and, since T-05.9, these **optional** fields (the vendored `contracts` wheel does not have them yet: ai-agent reads them from its own request model, `session_runtime/application/dtos/inbound/message/message_received_request_dto.py`, until the maintainer changes the `contracts` repository):
 
 | Field | Meaning |
 |---|---|
@@ -133,4 +133,4 @@ Error codes of the admin routes: `INVALID_DEFINITION` (it does not validate, or 
 
 ## Authentication
 
-The session routes have none in this service: it is called inside the OBLIVION workspace by Brain only. The admin routes, when they exist, need the admin token above. See [security](../security/security.md).
+The session routes have none in this service: it is called inside the robot workspace by Orchestrator only. The admin routes, when they exist, need the admin token above. See [security](../security/security.md).

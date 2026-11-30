@@ -14,6 +14,25 @@
             "env": {
                 "AI_AGENT_RELOAD": "0"
             }
+        },
+        {
+            "name": "e2e: debug the live-service test",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": [
+                "tests/e2e",
+                "-s",
+                "-v"
+            ],
+            "python": "${workspaceFolder}/windows/Scripts/python.exe",
+            "linux": { "python": "${workspaceFolder}/windows/bin/python" },
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": {
+                "E2E_BASE_URL": "http://127.0.0.1:7998"
+            }
         }
     ]
 }

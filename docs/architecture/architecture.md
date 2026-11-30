@@ -6,7 +6,7 @@ Related: [domain.md](domain.md) (the objects and their rules), [application.md](
 
 ## 1. The big picture
 
-ai-agent is the "mind" of OBLIVION. It receives what the user said (text), decides, and returns a structured answer: what to say, which arm movements to run, and whether it is waiting for the user. **It never controls hardware** and never calls another service except the LLM providers and MCP tool servers. Brain acts on its answer.
+ai-agent is the "mind" of the robot. It receives what the user said (text), decides, and returns a structured answer: what to say, which arm movements to run, and whether it is waiting for the user. **It never controls hardware** and never calls another service except the LLM providers and MCP tool servers. Orchestrator acts on its answer.
 
 ```text
 POST /session/message
@@ -118,7 +118,7 @@ reply -> gesture(reply, message)             (not after movement: the user asked
 - `special` and `dynamics` start with their own triage: a client that asks `identification` and then `special` classifies twice, and the service does not report it.
 - A run that stopped to ask the user is resumed by the next message **of the same profile**; another profile gets `PROFILE_MISMATCH`.
 - The domain comes from the triage (`task_category.domain`, nine values, defined in the schema and in `session_runtime/domain/base_objects/default_response/task_category/`); the triage prompt tells the model what each value means.
-- `speak_movements` is Brain's setting; it is put in the movement flow's state for the message (also for a resumed run).
+- `speak_movements` is Orchestrator's setting; it is put in the movement flow's state for the message (also for a resumed run).
 - A message that mixes a reply and a movement ("hello, now raise your arm") goes to one flow only: the domain decides.
 - `docs/api/api.md` has the table from domain to profile and the whole request.
 
@@ -269,7 +269,8 @@ Each module has its own adapters: the engine's (`engine/infrastructure/outbound/
 | `tests/session_runtime/application/runtime/profile/` | every profile runs end to end with a scripted model; a new profile, model set, flow or step is files only; the fast flows pause and resume |
 | `tests/scripts/` | the scripts, the generated documents (`docs/models/`, the trees of the three module documents) and the paths the documents name |
 | `tests/composition_root/`, `tests/engine/infrastructure/`, `tests/client_connection/` | the wiring with a fake for every port, the adapters (local MCP servers, no real service) and the HTTP routes |
-| `contracts/tests/e2e/` (workspace) | a real ai-agent process driven over HTTP and by Brain, with a scripted LLM |
+| `tests/e2e/` | 3 tests of a RUNNING service over HTTP only (`test_live_service.py`, steps in `e2e_settings.json`, tokens from the variables named by `token_env`); skipped when nothing answers `/health`; real models cost money; VS Code: "e2e: debug the live-service test" |
+| `contracts/tests/e2e/` (workspace) | a real ai-agent process driven over HTTP and by Orchestrator, with a scripted LLM |
 
 ## 13. How to extend it
 

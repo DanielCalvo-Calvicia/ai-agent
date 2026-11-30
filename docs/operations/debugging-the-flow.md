@@ -54,4 +54,4 @@ The best place for "where the full response is allocated" is `ModelCaller` (the 
 
 Each LLM call is one INFO line (`LLM call`: profile, flow, step, model, client, tokens, cost, duration and the profile hash); no line holds a tool argument, a tool answer, a token or the user's words (see [monitoring](monitoring.md)). The trace of a request is its `x-trace-id` header.
 
-A real process over HTTP with a scripted LLM, and Brain's chain: `contracts/tests/e2e/` (workspace root).
+A real process over HTTP with a scripted LLM, and Orchestrator's chain: `contracts/tests/e2e/` (workspace root).

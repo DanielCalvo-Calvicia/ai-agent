@@ -1,0 +1,31 @@
+{
+  "base_url": "http://127.0.0.1:7998",
+  "timeout_seconds": 120,
+  "username": "e2e-tester",
+  "email": "",
+  "session_name": "e2e-debug",
+  "client": "e2e",
+  "speak_movements": true,
+  "steps": [
+    {
+      "label": "greeting-default",
+      "message": "Hola, ¿cómo estás?",
+      "profile": null,
+      "token_env": null,
+      "return": null,
+      "inputs": null,
+      "expect_success": true,
+      "expect_response": true
+    },
+    {
+      "label": "classify-only",
+      "message": "Levanta el brazo derecho 45 grados",
+      "profile": "identification",
+      "token_env": "E2E_TOKEN_IDENTIFICATION",
+      "return": "full",
+      "inputs": null,
+      "expect_success": true,
+      "expect_response": false
+    }
+  ]
+}

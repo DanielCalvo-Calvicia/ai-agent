@@ -18,7 +18,7 @@ Fills: [T-01.1](../../tasks/T-01_dynamics-mcp/T-01.1_decisions.md) (questions 1 
 
 2. **Who may ask about customers and orders?** The robot talks to whoever is in front of it. Today ai-agent has no notion of who the speaker is beyond `user_id` and `username`, and the Go service has no authentication, so anyone who talks to the robot could ask for the orders of any customer.
    - [ ] A: anyone who talks to the robot (no restriction)
-   - [ ] B: only some users (say how ai-agent knows them: the `user_id` of Brain, a list, ...)
+   - [ ] B: only some users (say how ai-agent knows them: the `user_id` of Orchestrator, a list, ...)
    - [ ] C: LATER (not decided; keep it for a trusted demo only)
    *Default: C, and the first version is documented as for a trusted environment only.*
    A:Default, there will be multiple users
@@ -69,7 +69,7 @@ Fills: [T-01.1](../../tasks/T-01_dynamics-mcp/T-01.1_decisions.md) (questions 1 
    *Default: A, against the sandbox.*
    A:Default
 
-9. **Authentication.** The Go endpoint has none today; a common middleware for all Snow Factory projects is planned (Go project, Q33-8). ai-agent has none either (Brain calls it inside the workspace). OK to build without any now?
+9. **Authentication.** The Go endpoint has none today; a common middleware for all Snow Factory projects is planned (Go project, Q33-8). ai-agent has none either (Orchestrator calls it inside the workspace). OK to build without any now?
    - [ ] A: yes, build without authentication and document it as a known limit
    - [ ] B: no, wait until the common middleware exists
    *Default: A.*

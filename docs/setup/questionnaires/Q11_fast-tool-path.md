@@ -20,8 +20,8 @@ How T-08.1 maps to this file: its questions 1 to 8 are Q11-1, Q11-3, Q11-5, Q11-
    *Default: A. A profile for another MCP server later would be `<server>_fast` on the same flow.*
    A:Default
 
-2. **Who will call the fast profile, and how.** Today Brain makes **one call per utterance and sends no profile**, so it gets `default`. ADR-015 meant Brain to chain profiles (`identification`, then the profile of the answer), and that change is yours, later.
-   - [ ] A: Brain will chain: it asks `identification`, reads the classification and asks `dynamics_fast` with it as `inputs`
+2. **Who will call the fast profile, and how.** Today Orchestrator makes **one call per utterance and sends no profile**, so it gets `default`. ADR-015 meant Orchestrator to chain profiles (`identification`, then the profile of the answer), and that change is yours, later.
+   - [ ] A: Orchestrator will chain: it asks `identification`, reads the classification and asks `dynamics_fast` with it as `inputs`
    - [ ] B: a client that sends only the message (a web chat, the portal) must be able to use it too
    - [ ] C: both
    Why it matters: a profile that **requires** the classification (`inputs`) answers `MISSING_INPUT` to a client that does not send it, so it cannot be used until that client chains.
@@ -39,7 +39,7 @@ How T-08.1 maps to this file: its questions 1 to 8 are Q11-1, Q11-3, Q11-5, Q11-
    - [ ] A: by the classification: `domain` data and low complexity go to the fast profile, anything else to `dynamics`
    - [ ] B: always the fast profile first, and `dynamics` when the fast one says it cannot (see question 6)
    - [ ] C: the client is one thing today (say which) and always uses one profile; the choice is not needed yet
-   *Default: C for now, A when Brain chains.*
+   *Default: C for now, A when Orchestrator chains.*
    A:C
 
 ## B. What it may do
@@ -55,7 +55,7 @@ How T-08.1 maps to this file: its questions 1 to 8 are Q11-1, Q11-3, Q11-5, Q11-
    - [ ] A: the reply says it plainly and briefly; the client picks `dynamics`
    - [ ] B: as A, plus a structured line in `output` (for example `{"needs": "dynamics"}`) so the client can retry by itself; it adds a field to the API and its documents
    - [ ] C: the fast profile hands the request to the full flow itself (it is a router inside the service, which ADR-015 rejected; I would not do it)
-   *Default: A; B later if Brain wants it.*
+   *Default: A; B later if Orchestrator wants it.*
    A:If Default
 
 ## C. How the steps and the servers are switched
@@ -123,7 +123,7 @@ How T-08.1 maps to this file: its questions 1 to 8 are Q11-1, Q11-3, Q11-5, Q11-
     *Default: A.*
     A:Default
 
-16. **The token of the new profile.** A profile needs a client token; the file holds only its SHA-256, and the token must reach the client (Brain, the portal) once.
+16. **The token of the new profile.** A profile needs a client token; the file holds only its SHA-256, and the token must reach the client (Orchestrator, the portal) once.
     - [ ] A: I generate a random token and show it to you **once, in this chat**; only the hash goes in the file
     - [ ] B: you generate it (I give you the command) and send me the hash
     *Default: A.*

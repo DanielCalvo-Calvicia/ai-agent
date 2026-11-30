@@ -14,17 +14,17 @@ Vocabulary (owner, Q06-5): **profile** (also called *agent*) is what a client as
 
 ## 2. What changes for the client (read this first)
 
-The robot's Brain used to make **one call per utterance** and the service decided inside which flow answered (ADR-003, ADR-004). In the new design **the client decides**: it asks a profile, reads its result and asks the next profile. The service no longer routes (Q08-1, Q09-7).
+The robot's Orchestrator used to make **one call per utterance** and the service decided inside which flow answered (ADR-003, ADR-004). In the new design **the client decides**: it asks a profile, reads its result and asks the next profile. The service no longer routes (Q08-1, Q09-7).
 
 ```text
-Brain ──"hola"──> profile identification ──> output: Response (intent, user_goal, task_category, ...)
-Brain ──"hola" + inputs=<that Response>──> profile chat ──> response: "¡Hola! ¿En qué puedo ayudarte?"
-Brain ──inputs={reply, user message}──> profile gesture ──> directives: [arm movements]
+Orchestrator ──"hola"──> profile identification ──> output: Response (intent, user_goal, task_category, ...)
+Orchestrator ──"hola" + inputs=<that Response>──> profile chat ──> response: "¡Hola! ¿En qué puedo ayudarte?"
+Orchestrator ──inputs={reply, user message}──> profile gesture ──> directives: [arm movements]
 ```
 
 A client that knows what it wants calls one profile directly (a web chat asks `chat`; a test asks `special`). A client that sends no profile gets `default` (Q07-14 B).
 
-**This is a breaking change for Brain**: until Brain chains the profiles the robot gets no movement and no gesture (the profile `default` has neither). Nothing is in production (Q05-22), so it is accepted; the change is listed in `docs/api/api.md` and the contract change is the owner's, later (Q06-16).
+**This is a breaking change for Orchestrator**: until Orchestrator chains the profiles the robot gets no movement and no gesture (the profile `default` has neither). Nothing is in production (Q05-22), so it is accepted; the change is listed in `docs/api/api.md` and the contract change is the owner's, later (Q06-16).
 
 ## 3. The model
 
@@ -177,9 +177,9 @@ A request with none of the new fields gets exactly today's answer.
 
 One paused run per session; lost on restart (ADR-009). `inputs` is ignored on a resume; the token is still checked.
 
-*(Dated note 2026-11-03, T-05.9, three differences from this text. (1) A request with **no `profile` and no `pause_id`** (a legacy client) still answers the waiting question, so Brain keeps working until it is updated: the "no `pause_id` discards" row applies when the request names a profile. (2) The refusals are an error status with `data.error_code`, the transport status 200 like every other error of the route, not 401/403. (3) `INVALID_INPUT` was added for an input the profile does not take or one that is not valid; and the request fields live in ai-agent's own request DTO, since the vendored contract only holds the answer.)*
+*(Dated note 2026-11-03, T-05.9, three differences from this text. (1) A request with **no `profile` and no `pause_id`** (a legacy client) still answers the waiting question, so Orchestrator keeps working until it is updated: the "no `pause_id` discards" row applies when the request names a profile. (2) The refusals are an error status with `data.error_code`, the transport status 200 like every other error of the route, not 401/403. (3) `INVALID_INPUT` was added for an input the profile does not take or one that is not valid; and the request fields live in ai-agent's own request DTO, since the vendored contract only holds the answer.)*
 
-**Which profile next** is the client's rule, written in `docs/api/api.md` so it does not live only in Brain: `task_category.domain` of the `identification` output: `communication` -> `chat`, `movement` -> `movement`. Any other domain: `special` (or `dynamics`). These two have their own triage, so after `identification` they classify again; the service allows it and says nothing, and a client that wants to avoid the extra call asks them directly. The table is the client's choice, not a rule of the service. `gesture` is asked with the reply and the user's message, never with the identification result.
+**Which profile next** is the client's rule, written in `docs/api/api.md` so it does not live only in Orchestrator: `task_category.domain` of the `identification` output: `communication` -> `chat`, `movement` -> `movement`. Any other domain: `special` (or `dynamics`). These two have their own triage, so after `identification` they classify again; the service allows it and says nothing, and a client that wants to avoid the extra call asks them directly. The table is the client's choice, not a rule of the service. `gesture` is asked with the reply and the user's message, never with the identification result.
 
 ## 7. Sessions and history
 
@@ -252,7 +252,7 @@ Documents to update, per stage and in the same change (`CLAUDE.md`): `architectu
 
 | Risk (owner's list, Q08-11: all of them) | How it is handled |
 |---|---|
-| The robot stops moving until Brain is updated | Accepted (section 2). `movement` and `gesture` exist from S2; the chaining rule is in `api.md`. Nothing is in production. |
+| The robot stops moving until Orchestrator is updated | Accepted (section 2). `movement` and `gesture` exist from S2; the chaining rule is in `api.md`. Nothing is in production. |
 | The golden file changes without anyone noticing | One block per profile; `UPDATE_GOLDEN=1` stays a deliberate act; S1, S3 and S7 must leave it identical. |
 | A profile costs far more than expected | `check_agent --explain` prints the cost of a full plan per profile; no limit is enforced (Q05-11). |
 | A profile reaches business data it should not | Only `special` and `dynamics` have the Dynamics tools (Q09-5 B); `default` has none; tools are the intersection of the three levels; tokens; `data` fields reserved for the policy of Q07-16. Langfuse still receives prompts and answers (`CLAUDE.md`). |
@@ -276,10 +276,10 @@ Documents to update, per stage and in the same change (`CLAUDE.md`): `architectu
 - The data policy itself (Q07-16: later; the fields are reserved).
 - A limit of cost at run time, hot reload of any file, a `GET /profiles` list (refused, Q06-20), profile inheritance (`extends`, Q06-8 B).
 - Changing any prompt, schema or message in T-05 (that is T-06).
-- The change of the `contracts` repository and of Brain.
+- The change of the `contracts` repository and of Orchestrator.
 
 ## As built (note of 2026-11-04, T-05.18)
 
-Epic T-05 (T-05.1 to T-05.18) built this proposal; the dated notes above say, per task, where the text and the code differ. In short: the flow files keep the old flow names; ten LLM steps are declarations and the answer check and the clarification stay in Python; the tokens in the files are placeholders; Brain and `contracts` are unchanged (Brain gets `default`); the data policy and other config sources are not built. The redesign of the flows and prompts (Q08-3) is epic T-06, which waits for the maintainer's specification table (T-06.1).
+Epic T-05 (T-05.1 to T-05.18) built this proposal; the dated notes above say, per task, where the text and the code differ. In short: the flow files keep the old flow names; ten LLM steps are declarations and the answer check and the clarification stay in Python; the tokens in the files are placeholders; Orchestrator and `contracts` are unchanged (Orchestrator gets `default`); the data policy and other config sources are not built. The redesign of the flows and prompts (Q08-3) is epic T-06, which waits for the maintainer's specification table (T-06.1).
 
 - **Note 2026-11-09 (T-06):** the redesign added no flow, step or profile (T-06.1: the seven profiles stay, the tool caller is `mcp_operator`). Seven prompt changes were made one at a time with a before and after run on the real models (`docs/tasks/T-06_redesign/T-06.4_refine-prompts.md`); the first real use of `prompt_append` is `special` and `dynamics` (ADR-015, note of this date).
