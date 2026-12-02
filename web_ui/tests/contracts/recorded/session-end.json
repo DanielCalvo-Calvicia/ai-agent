@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "json": {
+    "action": "end_session",
+    "status": "success",
+    "status_code": 200,
+    "message": "Session ended successfully.",
+    "timestamp": 1796210044.983053,
+    "data": {
+      "success": true,
+      "message": "Session ended successfully.",
+      "error_code": null
+    }
+  }
+}

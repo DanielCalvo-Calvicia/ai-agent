@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"] }, "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "strict": true },
+  "include": ["src"]
+}

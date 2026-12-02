@@ -10,6 +10,7 @@ def engine_definition_of(definition: DefinitionDTO) -> EngineDefinitionDTO:
         kind=definition.kind,
         name=definition.name,
         content=definition.content,
+        create_only=definition.create_only,
     )
 
 

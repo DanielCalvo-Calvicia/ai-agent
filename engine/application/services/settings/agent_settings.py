@@ -30,9 +30,23 @@ PARALLEL_VARIABLE = "AI_AGENT_PARALLEL_ACTIONS"
 # ---- the configuration watcher (off unless asked for)
 WATCH_CONFIG_VARIABLE = "AI_AGENT_WATCH_CONFIG"
 
+# ---- the internal routes: each group is off unless its own variable is `1` (ADR-023, T-13.2); no deployed environment sets them
+INTERNAL_ADMIN_VARIABLE = "AI_AGENT_INTERNAL_ADMIN"
+INTERNAL_DOCS_VARIABLE = "AI_AGENT_INTERNAL_DOCS"
+INTERNAL_DASHBOARD_VARIABLE = "AI_AGENT_INTERNAL_DASHBOARD"
+INTERNAL_TRACES_VARIABLE = "AI_AGENT_INTERNAL_TRACES"
+DEFAULT_TRACE_MAX_MESSAGES = 50
+TRACE_MAX_MESSAGES_VARIABLE = "AI_AGENT_TRACE_MAX_MESSAGES"
+DEFAULT_TRACE_MAX_BYTES = 2_000_000
+TRACE_MAX_BYTES_VARIABLE = "AI_AGENT_TRACE_MAX_BYTES"
+ENVIRONMENT_VARIABLE = "APP_ENV"
 
-# Used by: `config_watcher()`, `new_config_watcher()`, `PlatformService`; the tests also use it.
-# Path: composition_root/containers/engine/configuration_container.py, composition_root/dependencies/engine/watcher_dependencies.py,
+
+# Used by: `config_watcher()`, `create_app()`, `trace_container()`, `new_config_watcher()`, `new_trace_store()`, `InternalSwitches`, `PlatformService`; the
+# tests also use it.
+# Path: composition_root/containers/engine/configuration_container.py, composition_root/containers/service_container.py,
+# composition_root/containers/session_runtime/trace_container.py, composition_root/dependencies/engine/watcher_dependencies.py,
+# composition_root/dependencies/session_runtime/trace_dependencies.py, composition_root/startup/internal_switches.py,
 # engine/application/services/platform/platform_service.py
 # Used for: Every setting the agent reads from the variables, in one place, through the settings port: how many requests a session remembers (`history_limit`),
 # the tries and the wait between them (`max_attempts`, `retry_wait_seconds`), the ...
@@ -135,6 +149,42 @@ class AgentSettings:
     def watch_config(self) -> bool:
         """Whether the files of the configuration are watched and reloaded when they change (`AI_AGENT_WATCH_CONFIG=1`; off when unset)."""
         return (self._settings.get(WATCH_CONFIG_VARIABLE) or "").strip() == "1"
+
+    # -------------------------------------------------------------------------------------------------- the internal routes
+
+    def internal_switch(self, variable: str) -> bool:
+        """Whether an internal group is on: only the value `1` turns it on; unset, empty or anything else is off."""
+        return (self._settings.get(variable) or "").strip() == "1"
+
+    def trace_max_messages(self) -> int:
+        """How many messages the trace store keeps (the oldest is dropped); one or more; a value that is not a number is the default."""
+        return self._positive_number(
+            TRACE_MAX_MESSAGES_VARIABLE,
+            DEFAULT_TRACE_MAX_MESSAGES,
+        )
+
+    def trace_max_bytes(self) -> int:
+        """How many bytes one message of the trace store may hold; one or more; a value that is not a number is the default."""
+        return self._positive_number(
+            TRACE_MAX_BYTES_VARIABLE,
+            DEFAULT_TRACE_MAX_BYTES,
+        )
+
+    def environment(self) -> str:
+        """The environment the service runs in (`APP_ENV`, the one `shared_logging` reads), lower case; empty when unset."""
+        return (self._settings.get(ENVIRONMENT_VARIABLE) or "").strip().lower()
+
+    def _positive_number(self, variable: str, default: int) -> int:
+        raw = (self._settings.get(variable) or "").strip()
+        if not raw:
+            return default
+        try:
+            number = int(raw)
+        except ValueError:
+            return default
+        if number < 1:
+            return default
+        return number
 
     def parallel_actions(self) -> int:
         """How many independent actions may run at the same time (1 = one after another)."""

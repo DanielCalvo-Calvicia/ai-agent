@@ -42,13 +42,27 @@ def _profile(**changes):
 
 
 class TestNamesAndSmallValues:
-    @pytest.mark.parametrize("name", ["default", "chat", "dynamics_fast", "a1", "0x"])
-    def test_a_profile_name_is_lower_case_letters_digits_and_underscore(self, name):
+    @pytest.mark.parametrize(
+        "name",
+        ["default", "chat", "dynamics_fast", "a1", "0x", "special_v1-0", "my-profile"],
+    )
+    def test_a_profile_name_is_lower_case_letters_digits_underscore_and_hyphen(self, name):
         assert ProfileName(name).value == name
 
     @pytest.mark.parametrize(
         "name",
-        ["", "  ", "Special", "my-profile", "_hidden", "with space", "ñ", 3, "chat" + chr(10)],
+        [
+            "",
+            "  ",
+            "Special",
+            "-hidden",
+            "_hidden",
+            "special_v1.0",
+            "with space",
+            "ñ",
+            3,
+            "chat" + chr(10),
+        ],
     )
     def test_any_other_name_is_refused(self, name):
         with pytest.raises(InvalidValue):
@@ -243,6 +257,36 @@ class TestProfile:
         with pytest.raises(InvalidValue, match="64 lower-case hex"):
             _profile(token_sha256="short")
 
+    def test_a_profile_may_hold_the_token_its_hash_was_made_from_and_nothing_else(self):
+        token = "a-development-token"
+        digest = TokenHash.of_token(token).value
+        profile = _profile(token_sha256=digest, token=token)
+        assert profile.token == token and profile.token_hash.matches(token)
+        assert profile.to_dict()["token"] == token and profile.to_dict()["token_sha256"] == digest
+        assert Profile.from_dict(profile.to_dict()).token == token
+        for wrong in ("another token", "", 5):
+            with pytest.raises(InvalidValue):
+                _profile(token_sha256=digest, token=wrong)
+        with pytest.raises(InvalidValue):
+            Profile.from_dict({"name": "default", "flow": "special", "token": token})
+
+    def test_the_token_it_holds_never_changes_the_hash_of_the_profile(self):
+        token = "a-development-token"
+        digest = TokenHash.of_token(token).value
+        without = _profile(token_sha256=digest)
+        with_token = _profile(token_sha256=digest, token=token)
+        flows = {"special": {"name": "special"}}
+        sets = {"claude_mixed": {"name": "claude_mixed"}}
+        assert without.compute_hash(
+            flows,
+            sets,
+            {},
+        ).value == with_token.compute_hash(
+            flows,
+            sets,
+            {},
+        ).value
+
     def test_no_tools_key_is_no_limit_and_an_empty_object_is_no_tool(self):
         assert _profile(tools=...).tools is None
         assert _profile(tools={}).tools.servers == frozenset() and _profile(tools={"servers": []}).tools.tools == frozenset()
@@ -387,6 +431,7 @@ class TestProfile:
             "name",
             "about",
             "token_sha256",
+            "token",
             "flow",
             "steps",
             "inputs",

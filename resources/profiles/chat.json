@@ -2,7 +2,8 @@
   "schema_version": 1,
   "name": "chat",
   "about": "A plain reply: the draft writer and the editor. Reads the classification the `identification` profile made (inputs).",
-  "token_sha256": "5aa89b04c7467df5352c697d6bef9572fe0cbbe9bf6daecdd5e21c121d064ce3",
+  "token_sha256": "8379978d0467bdbe8cffb95ef06fb70517738f16bb5fcc69a16706e7f10c9f38",
+  "token": "429fc561cd7a8cd60e1dfca53fd71770951cb333d54eefa7fdf91a56a3bb9451",
   "flow": "conversation",
   "models": "claude_haiku",
   "tools": {

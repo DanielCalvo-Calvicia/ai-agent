@@ -1,0 +1,3 @@
+# Development
+
+`npm run dev`, `npm run check`, `npm run build`. Tests: `tests/guards` (the rules), `tests/composition-root` (settings and shell), `tests/launcher`. The journeys of `tests/e2e` run with `npm run e2e` (Playwright on the installed Google Chrome; `E2E_BROWSER_CHANNEL` changes it): it starts a fake of the service made of the recorded answers (`tests/e2e/support/fake-agent-server.mjs`) and the project against it, so no model and no real service are involved. `python web_ui/scripts/record_agent_answers.py` (from the repository root) records the answers again from the real service app.

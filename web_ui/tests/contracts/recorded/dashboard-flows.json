@@ -1,0 +1,676 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.0565093,
+    "data": {
+      "view": "flows",
+      "content": [
+        {
+          "name": "conversation",
+          "steps": [
+            "draft_writer",
+            "editor_in_chief"
+          ],
+          "declaration": {
+            "name": "conversation",
+            "about": "A plain spoken reply: the draft writer and the editor.",
+            "steps": [
+              {
+                "step": "draft_writer"
+              },
+              {
+                "step": "editor_in_chief",
+                "retry_on_status": true
+              }
+            ],
+            "result_from": "editor_in_chief"
+          },
+          "data_flow": [
+            {
+              "step": "draft_writer",
+              "reads": [
+                {
+                  "key": "user_message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "task_category",
+                  "field": "task_category",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "actions",
+                  "field": "actions",
+                  "optional": true,
+                  "from": "input"
+                },
+                {
+                  "key": "constraints",
+                  "field": "constraints",
+                  "optional": true,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "user_goal"
+              ]
+            },
+            {
+              "step": "editor_in_chief",
+              "reads": [
+                {
+                  "key": "user_message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "draft_writer"
+                },
+                {
+                  "key": "constraints",
+                  "field": "constraints",
+                  "optional": true,
+                  "from": "input"
+                },
+                {
+                  "key": "next_step",
+                  "field": "next_step",
+                  "optional": true,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "user_goal",
+                "next_step"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "expression",
+          "steps": [
+            "emotion_reader",
+            "gesture_builder"
+          ],
+          "declaration": {
+            "name": "expression",
+            "about": "The gesture that goes with a reply: the emotion reader, then the gesture builder (plain code).",
+            "steps": [
+              {
+                "step": "emotion_reader"
+              },
+              {
+                "step": "gesture_builder"
+              }
+            ],
+            "result_from": "gesture_builder"
+          },
+          "data_flow": [
+            {
+              "step": "emotion_reader",
+              "reads": [
+                {
+                  "key": "message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "reply",
+                  "field": "reply",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "emotion",
+                "intensity",
+                "improvised"
+              ]
+            },
+            {
+              "step": "gesture_builder",
+              "reads": [
+                {
+                  "key": "emotion",
+                  "field": "emotion",
+                  "optional": false,
+                  "from": "emotion_reader"
+                },
+                {
+                  "key": "intensity",
+                  "field": "intensity",
+                  "optional": false,
+                  "from": "emotion_reader"
+                },
+                {
+                  "key": "improvised",
+                  "field": "improvised",
+                  "optional": false,
+                  "from": "emotion_reader"
+                },
+                {
+                  "key": "speech_seconds",
+                  "field": "speech_seconds",
+                  "optional": true,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "movements"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fast",
+          "steps": [
+            "tool_selector",
+            "tool_caller",
+            "answer_writer"
+          ],
+          "declaration": {
+            "name": "fast",
+            "about": "A request that needs at most one read-only tool call: choose the call, make it in code, write the reply. It knows no MCP server: a profile gives the servers and the prompts.",
+            "steps": [
+              {
+                "step": "tool_selector",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              {
+                "step": "tool_caller"
+              },
+              {
+                "step": "answer_writer"
+              }
+            ],
+            "on_pause": "user_clarification",
+            "on_resume": "answer_checker",
+            "result_from": "answer_writer"
+          },
+          "data_flow": [
+            {
+              "step": "tool_selector",
+              "reads": [
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "task_category",
+                  "field": "task_category",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "history",
+                  "field": "history",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "actions",
+                "next_step"
+              ]
+            },
+            {
+              "step": "tool_caller",
+              "reads": [
+                {
+                  "key": "actions",
+                  "field": "actions",
+                  "optional": false,
+                  "from": "tool_selector"
+                }
+              ],
+              "writes": [
+                "actions"
+              ]
+            },
+            {
+              "step": "answer_writer",
+              "reads": [
+                {
+                  "key": "user_message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "task_category",
+                  "field": "task_category",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "actions",
+                  "field": "actions",
+                  "optional": true,
+                  "from": "tool_caller"
+                },
+                {
+                  "key": "constraints",
+                  "field": "constraints",
+                  "optional": true,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "user_goal"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "identification",
+          "steps": [
+            "triage_specialist"
+          ],
+          "declaration": {
+            "name": "identification",
+            "about": "Classifies the message (the triage): intent, goal, task category. It never answers.",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              }
+            ],
+            "on_pause": "user_clarification",
+            "on_resume": "answer_checker",
+            "result_from": "triage_specialist"
+          },
+          "data_flow": [
+            {
+              "step": "triage_specialist",
+              "reads": [
+                {
+                  "key": "message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "history",
+                  "field": "history",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "intent",
+                "user_goal",
+                "mcp_routing",
+                "task_category",
+                "actions",
+                "missing_information",
+                "constraints",
+                "safety_and_validation",
+                "next_step"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "movement",
+          "steps": [
+            "motion_planner",
+            "motion_validator"
+          ],
+          "declaration": {
+            "name": "movement",
+            "about": "Arm movements: the motion planner (asks when the arm or the degrees are missing) and the motion validator (plain code).",
+            "steps": [
+              {
+                "step": "motion_planner",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              {
+                "step": "motion_validator"
+              }
+            ],
+            "on_pause": "user_clarification",
+            "on_resume": "answer_checker",
+            "result_from": "motion_validator"
+          },
+          "data_flow": [
+            {
+              "step": "motion_planner",
+              "reads": [
+                {
+                  "key": "message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "history",
+                  "field": "history",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "motion_requested",
+                "movements",
+                "spoken_reply",
+                "next_step"
+              ]
+            },
+            {
+              "step": "motion_validator",
+              "reads": [
+                {
+                  "key": "motion_requested",
+                  "field": "motion_requested",
+                  "optional": false,
+                  "from": "motion_planner"
+                },
+                {
+                  "key": "movements",
+                  "field": "movements",
+                  "optional": false,
+                  "from": "motion_planner"
+                }
+              ],
+              "writes": [
+                "movements",
+                "motion_rejection"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "special",
+          "steps": [
+            "triage_specialist",
+            "project_manager",
+            "safety_quality_gatekeeper",
+            "action_executor",
+            "draft_writer",
+            "editor_in_chief"
+          ],
+          "declaration": {
+            "name": "special",
+            "about": "A task that needs a plan: triage, plan, check safety, execute the actions, write, edit.",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              {
+                "step": "project_manager",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              {
+                "step": "action_executor"
+              },
+              {
+                "step": "draft_writer"
+              },
+              {
+                "step": "editor_in_chief",
+                "retry_on_status": true
+              }
+            ],
+            "on_pause": "user_clarification",
+            "on_resume": "answer_checker",
+            "result_from": "editor_in_chief"
+          },
+          "data_flow": [
+            {
+              "step": "triage_specialist",
+              "reads": [
+                {
+                  "key": "message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "history",
+                  "field": "history",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "intent",
+                "user_goal",
+                "mcp_routing",
+                "task_category",
+                "actions",
+                "missing_information",
+                "constraints",
+                "safety_and_validation",
+                "next_step"
+              ]
+            },
+            {
+              "step": "project_manager",
+              "reads": [
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "triage_specialist"
+                },
+                {
+                  "key": "task_category",
+                  "field": "task_category",
+                  "optional": false,
+                  "from": "triage_specialist"
+                },
+                {
+                  "key": "history",
+                  "field": "history",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "actions",
+                "next_step"
+              ]
+            },
+            {
+              "step": "safety_quality_gatekeeper",
+              "reads": [
+                {
+                  "key": "actions",
+                  "field": "actions",
+                  "optional": false,
+                  "from": "project_manager"
+                },
+                {
+                  "key": "next_step",
+                  "field": "next_step",
+                  "optional": false,
+                  "from": "project_manager"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "safety_and_validation",
+                "next_step"
+              ]
+            },
+            {
+              "step": "action_executor",
+              "reads": [
+                {
+                  "key": "actions",
+                  "field": "actions",
+                  "optional": false,
+                  "from": "project_manager"
+                },
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "triage_specialist"
+                },
+                {
+                  "key": "safety_and_validation",
+                  "field": "safety_and_validation",
+                  "optional": false,
+                  "from": "safety_quality_gatekeeper"
+                },
+                {
+                  "key": "answers",
+                  "field": "answers",
+                  "optional": false,
+                  "from": "input"
+                }
+              ],
+              "writes": [
+                "actions"
+              ]
+            },
+            {
+              "step": "draft_writer",
+              "reads": [
+                {
+                  "key": "user_message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "triage_specialist"
+                },
+                {
+                  "key": "task_category",
+                  "field": "task_category",
+                  "optional": false,
+                  "from": "triage_specialist"
+                },
+                {
+                  "key": "actions",
+                  "field": "actions",
+                  "optional": true,
+                  "from": "action_executor"
+                },
+                {
+                  "key": "constraints",
+                  "field": "constraints",
+                  "optional": true,
+                  "from": "triage_specialist"
+                }
+              ],
+              "writes": [
+                "user_goal"
+              ]
+            },
+            {
+              "step": "editor_in_chief",
+              "reads": [
+                {
+                  "key": "user_message",
+                  "field": "message",
+                  "optional": false,
+                  "from": "input"
+                },
+                {
+                  "key": "user_goal",
+                  "field": "user_goal",
+                  "optional": false,
+                  "from": "draft_writer"
+                },
+                {
+                  "key": "constraints",
+                  "field": "constraints",
+                  "optional": true,
+                  "from": "triage_specialist"
+                },
+                {
+                  "key": "next_step",
+                  "field": "next_step",
+                  "optional": true,
+                  "from": "safety_quality_gatekeeper"
+                }
+              ],
+              "writes": [
+                "user_goal",
+                "next_step"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

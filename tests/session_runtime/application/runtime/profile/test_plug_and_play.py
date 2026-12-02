@@ -19,6 +19,7 @@ def _assembled(change):
 def _new_chat(name, **changes):
     profile = copy.deepcopy(real_items()["profiles"]["chat"])
     profile.pop("tested", None)
+    profile.pop("token", None)      # this copy has another hash
     profile.update({"name": name, "token_sha256": TOKEN_HASH, **changes})
     return profile
 

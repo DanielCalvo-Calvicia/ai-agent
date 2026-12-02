@@ -2,7 +2,8 @@
   "schema_version": 1,
   "name": "dynamics",
   "about": "The same steps as `special`, with only the Business Central tools of dynamics_microservice. It reaches customer data.",
-  "token_sha256": "0e4d84a1c703012121a57eeb06718610c1004835d7fc9462aedca4db4052de1e",
+  "token_sha256": "5fbcbb884a184dea4665866f653e420ba3c6c991d5c64de8ecfb8311c37c4d23",
+  "token": "48b077beeafc4cac25f4ac724fc23a64ba7ad26bcace8cd079b59a2a51fe8e19",
   "flow": "special",
   "models": "claude_mixed",
   "tools": {

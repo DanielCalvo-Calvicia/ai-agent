@@ -117,11 +117,12 @@ def test_the_session_forgets_the_oldest_requests_beyond_the_limit_of_the_variabl
 def test_a_number_a_profile_sets_for_itself_wins_over_the_variable():
     import dataclasses
     from engine.domain.base_objects.profile.profile import Profile
-    from tests.support.session import TOKEN_HASH
+    from tests.support.session import TOKEN, TOKEN_HASH
     profile = Profile.from_dict(
         {
             **CONFIG.profiles["identification"].to_dict(),
             "token_sha256": TOKEN_HASH,
+            "token": TOKEN,
             "settings": {"history_turns": 1},
         },
         "identification",

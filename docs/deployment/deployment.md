@@ -13,7 +13,7 @@ copy .env.example .env          # fill in at least one provider key and its URL;
 - Entry point: `main.py` at the root (it only re-exports `app` and `run()` of `composition_root/main.py`, `composition_root.main:app`, which also runs on its own as `python composition_root/main.py`; it puts the project on the path and reads `.env`, and the files of `resources/` are opened from `ProjectPaths.resources_root` by `FileResources`, so it works from any folder; nothing changes the working directory). **It does not start when the `default` profile is unusable** (`StartupError` with the advice to run `scripts/check_agent.py`); a server whose URL is unset is left out and logged, not an error.
 - Bind: `HTTP_ADDR` (`host:port` or `:port`, default `:7998`: the name and the format `dynamics_microservice` reads; it replaced `AI_AGENT_HOST` and `AI_AGENT_PORT`, so an old `.env` that sets those is ignored).
 - `AI_AGENT_RELOAD` defaults to `1` (uvicorn auto-reload, for development). Use `0` for a stable run; the image and the deploy set `0`.
-- Check it with `GET /health`; open `/docs` for Swagger.
+- Check it with `GET /health`. Swagger (`/docs`) exists only on a developer machine that sets `AI_AGENT_INTERNAL_DOCS=1`: no deployed environment sets it (T-13.2, ADR-023).
 
 ## Image
 
@@ -24,11 +24,16 @@ docker build --target production -t ai-agent .
 docker run --rm -p 7998:7998 --env-file .env ai-agent      # the file is read at run time, it is not in the image
 ```
 
+## `web_ui/` is not deployed (ADR-023)
+
+The developer page `web_ui/` is not in the image (`.dockerignore`), has no Dockerfile, no manifest in `k8s/` and no deploy workflow, and refuses to answer (404) when built for production. No deployed environment sets an `AI_AGENT_INTERNAL_*` switch, and the service refuses to start with one on when `APP_ENV=production`. The only workflow it has is `verify-web-ui.yml` below: `npm run check` when something under `web_ui/` changes, with no secret.
+
 ## CI/CD (GitHub Actions, `.github/`)
 
 | Workflow | When | What it does |
 |---|---|---|
 | `verify-topic-branch.yml` | push to `feature_*` | secret scan and lint only (fast feedback) |
+| `verify-web-ui.yml` | a pull request or a push (not `main`) that changes `web_ui/**` | `npm run check` in `web_ui/` (lint, typecheck, core compile, import boundaries, tests); no secret, no deploy. The workflows above ignore a change that is only under `web_ui/`, and Super-Linter skips that folder |
 | `verify-pr.yml` | pull request to `main` or `feature` | secret scan, lint **and tests**: the merge gate (mark its jobs as required checks in branch protection) |
 | `deploy-to-dev.yml` | push to `feature`, or by hand | build and push the image, deploy to namespace `development` |
 | `deploy-to-prod.yml` | push to `main`, or by hand | the same for namespace `production`; a running production deploy is never cancelled |
@@ -70,7 +75,7 @@ Sessions are in process memory only. A restart loses every session; Orchestrator
 
 ## Definitions changed while the service runs (T-12.20)
 
-The admin routes (`AI_AGENT_ADMIN_TOKEN`, [api](../api/api.md)) write a changed definition to its FILE in `resources/` inside the container. **On K3s the files of a container are lost when the pod restarts or is replaced**: the service then starts again with the files of the image, and every change made through the admin routes is gone. Mounting `resources/` as a volume would keep them; that is LATER and not part of the three-module epic (Q14-11 A). Until then treat the admin routes as a way to try a change and read what the service holds, and commit what must stay to the repository. With more than one instance a change is made in the one that received it only.
+The admin routes (`AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN`, [api](../api/api.md); a deployed environment sets neither switch today) write a changed definition to its FILE in `resources/` inside the container. **On K3s the files of a container are lost when the pod restarts or is replaced**: the service then starts again with the files of the image, and every change made through the admin routes is gone. Mounting `resources/` as a volume would keep them; that is LATER and not part of the three-module epic (Q14-11 A). Until then treat the admin routes as a way to try a change and read what the service holds, and commit what must stay to the repository. With more than one instance a change is made in the one that received it only.
 
 ## Tests before a release
 

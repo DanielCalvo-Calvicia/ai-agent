@@ -16,6 +16,44 @@
             }
         },
         {
+            "name": "ai-agent: with the developer switches (for web_ui)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/composition_root/main.py",
+            "python": "${workspaceFolder}/windows/Scripts/python.exe",
+            "linux": { "python": "${workspaceFolder}/windows/bin/python" },
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "AI_AGENT_RELOAD": "0",
+                "PYTHONPATH": "${workspaceFolder}/vendor/shared_logging-0.1.0-py3-none-any.whl",
+                "AI_AGENT_ADMIN_TOKEN": "dev-local-admin-token",
+                "AI_AGENT_INTERNAL_ADMIN": "1",
+                "AI_AGENT_INTERNAL_DASHBOARD": "1",
+                "AI_AGENT_INTERNAL_TRACES": "1"
+            }
+        },
+        {
+            "name": "web_ui: the developer page (127.0.0.1:9003)",
+            "type": "node",
+            "request": "launch",
+            "program": "${workspaceFolder}/web_ui/scripts/dev.mjs",
+            "cwd": "${workspaceFolder}/web_ui",
+            "console": "integratedTerminal",
+            "env": {
+                "AI_AGENT_BASE_URL": "http://127.0.0.1:7998",
+                "AI_AGENT_ADMIN_TOKEN": "dev-local-admin-token",
+                "WEB_UI_HOST": "127.0.0.1",
+                "WEB_UI_PORT": "9003"
+            },
+            "serverReadyAction": {
+                "pattern": "web_ui \\(dev\\) on (https?://[^\\s]+)",
+                "uriFormat": "%s/dashboard",
+                "action": "openExternally"
+            }
+        },
+        {
             "name": "e2e: debug the live-service test",
             "type": "debugpy",
             "request": "launch",
@@ -33,6 +71,16 @@
             "env": {
                 "E2E_BASE_URL": "http://127.0.0.1:7998"
             }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "ai-agent + web_ui (switches on)",
+            "configurations": [
+                "ai-agent: with the developer switches (for web_ui)",
+                "web_ui: the developer page (127.0.0.1:9003)"
+            ],
+            "stopAll": true
         }
     ]
 }

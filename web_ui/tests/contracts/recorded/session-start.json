@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "json": {
+    "action": "start_session",
+    "status": "success",
+    "status_code": 200,
+    "message": "Session started successfully.",
+    "timestamp": 1796210042.121421,
+    "data": {
+      "success": true,
+      "session_id": "session-1",
+      "message": "Session started successfully.",
+      "error_code": null
+    }
+  }
+}

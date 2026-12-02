@@ -18,9 +18,10 @@ class ConfigurationAdminLinkAdapter:
     def __init__(self, port: ConfigurationAdminPort) -> None:
         self._port = port
 
-    def upsert_definition(self, kind: str, name: str, content: object) -> AdminAnswerDTO:
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
         self._check(kind, name)
-        return self._port.upsert_definition(kind, name, content)
+        require_type(create_only, bool, "create_only is true or false.")
+        return self._port.upsert_definition(kind, name, content, create_only)
 
     def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
         self._check(kind, name)
@@ -33,6 +34,10 @@ class ConfigurationAdminLinkAdapter:
     def list_definitions(self, kind: str) -> AdminAnswerDTO:
         self._check(kind, "-")
         return self._port.list_definitions(kind)
+
+    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
+        self._check(kind, name)
+        return self._port.dependents_of(kind, name)
 
     def reload_configuration(self) -> AdminAnswerDTO:
         return self._port.reload_configuration()

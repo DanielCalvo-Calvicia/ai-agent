@@ -4,11 +4,11 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
 # Used by: `tool_answer_dto_of()`, `tool_answer_of()`, `McpToolsPort`, `MCPToolExecutor`, `_refusal()`, `_give_up()`, `follow_up()`, `follow_up`,
-# `tool_answer_of_dto()`, `ToolsPort` and 2 more; the tests also use it.
+# `tool_answer_of_dto()`, `ToolsPort` and 3 more; the tests also use it.
 # Path: engine/application/mappers/inbound/tools/tool_mappers.py, engine/application/mappers/outbound/tools/tool_answer_mapper.py,
 # engine/application/ports/outbound/mcp_tools_port.py, engine/infrastructure/outbound/mcp/execution/tool_executor.py,
 # engine/infrastructure/outbound/mcp/jobs/follow_up.py, session_runtime/application/mappers/outbound/tools/tool_link_mappers.py,
-# session_runtime/application/ports/outbound/tools_port.py, session_runtime/application/runtime/tools/scoped_tools.py and 1 more files
+# session_runtime/application/ports/outbound/tools_port.py, session_runtime/application/runtime/tools/scoped_tools.py and 2 more files
 # Used for: What a tool call gave back: its text and whether it is an error.
 @dataclass(frozen=True)
 class ToolAnswer:

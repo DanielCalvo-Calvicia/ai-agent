@@ -1,0 +1,86 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.677959,
+    "data": {
+      "view": "usage",
+      "content": {
+        "total": {
+          "calls": 5,
+          "prompt_tokens": 50,
+          "completion_tokens": 25,
+          "total_tokens": 75,
+          "cost_usd": 5e-05
+        },
+        "by_profile": {
+          "default": {
+            "calls": 5,
+            "prompt_tokens": 50,
+            "completion_tokens": 25,
+            "total_tokens": 75,
+            "cost_usd": 5e-05
+          }
+        },
+        "by_flow": {
+          "special": {
+            "calls": 5,
+            "prompt_tokens": 50,
+            "completion_tokens": 25,
+            "total_tokens": 75,
+            "cost_usd": 5e-05
+          }
+        },
+        "by_step": {
+          "triage_specialist": {
+            "calls": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15,
+            "cost_usd": 1e-05
+          },
+          "project_manager": {
+            "calls": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15,
+            "cost_usd": 1e-05
+          },
+          "safety_quality_gatekeeper": {
+            "calls": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15,
+            "cost_usd": 1e-05
+          },
+          "draft_writer": {
+            "calls": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15,
+            "cost_usd": 1e-05
+          },
+          "editor_in_chief": {
+            "calls": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15,
+            "cost_usd": 1e-05
+          }
+        },
+        "by_model": {
+          "gemini-3.1-flash-lite": {
+            "calls": 5,
+            "prompt_tokens": 50,
+            "completion_tokens": 25,
+            "total_tokens": 75,
+            "cost_usd": 5e-05
+          }
+        }
+      }
+    }
+  }
+}

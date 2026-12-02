@@ -19,6 +19,7 @@ from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter 
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
 from session_runtime.infrastructure.outbound.engine_link.clock_adapter import ClockLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.configuration_adapter import ConfigurationLinkAdapter
+from session_runtime.infrastructure.outbound.engine_link.configuration_overview_adapter import ConfigurationOverviewLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.definitions_adapter import DefinitionsLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.ids_adapter import IdsLinkAdapter
 from session_runtime.infrastructure.outbound.engine_link.model_adapter import ModelLinkAdapter
@@ -96,6 +97,11 @@ def usage_link(capabilities: CapabilitiesContainer) -> UsageLinkAdapter:
 def configuration_link(service: ConfigurationService) -> ConfigurationLinkAdapter:
     """The runtime's configuration port: the current snapshot of the engine, answered by the engine's configuration door."""
     return ConfigurationLinkAdapter(ConfigurationAdapter(service))
+
+
+def configuration_overview_link(service: ConfigurationService) -> ConfigurationOverviewLinkAdapter:
+    """The runtime's overview port (for the dashboard): when the configuration was loaded, the versions kept, why a profile is disabled and the MCP servers, answered by the engine's configuration door."""
+    return ConfigurationOverviewLinkAdapter(ConfigurationAdapter(service))
 
 
 def definitions_link(service: DefinitionsService) -> DefinitionsLinkAdapter:

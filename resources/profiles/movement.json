@@ -2,7 +2,8 @@
   "schema_version": 1,
   "name": "movement",
   "about": "The arm movements the user asked for: the motion planner and the motion validator (plain code).",
-  "token_sha256": "d846585e17d163759bd4fb819b28cc74d573f27f90c7f002a1db35679f245905",
+  "token_sha256": "09b9188a40e170bfa33967c97f6a05761b3f7834a8975ebcfc8a73688661ba22",
+  "token": "832ce445ea18901ad243631bcd04e7beeb8a9bda8fc2c267b4e2bd5c177c0604",
   "flow": "movement",
   "models": "proven",
   "tools": {

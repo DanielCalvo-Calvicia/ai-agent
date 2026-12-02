@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210042.9181187,
+    "data": {
+      "view": "sessions",
+      "content": [
+        {
+          "session_id": "session-1",
+          "user_name": "ann",
+          "session_name": "web ui",
+          "waiting_for_an_answer": false,
+          "waiting_profile": null,
+          "started_at": "2026-11-18T10:00:00+01:00",
+          "messages": 1,
+          "failed_messages": 0,
+          "profiles": [
+            "default"
+          ],
+          "prompt_tokens": 50,
+          "completion_tokens": 25,
+          "total_tokens": 75,
+          "cost_usd": 5e-05
+        }
+      ]
+    }
+  }
+}

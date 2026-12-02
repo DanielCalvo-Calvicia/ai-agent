@@ -156,7 +156,7 @@ class Run:
     builder: FlowBuilder
     runner: FlowRunner
 
-    def __init__(self, profile_, *script, tools=None, server_names=(SERVER,), settings=None, overrides=None, config=None):
+    def __init__(self, profile_, *script, tools=None, server_names=(SERVER,), settings=None, overrides=None, config=None, trace=None):
         self.llm = ScriptedLLM(*script)
         self.settings = settings or FakeSettings({"AI_AGENT_RETRY_WAIT_SECONDS": "0"})
         self.clock = FakeClock()
@@ -182,7 +182,7 @@ class Run:
             FakeRandom(1),
             overrides,
         )
-        self.runner = self.builder.build(profile_, self.metrics)
+        self.runner = self.builder.build(profile_, self.metrics, trace)
 
     def steps_called(self):
         return [record.phase_name for record in self.metrics.request_log]

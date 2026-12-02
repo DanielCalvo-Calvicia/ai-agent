@@ -1,4 +1,4 @@
-"""T-10.2, T-11: the shape of `application/`: the 17 units, their sub-folders, one public class per file, the names."""
+"""T-10.2, T-11, T-13.3: the shape of `application/`: the 19 units, their sub-folders, one public class per file, the names."""
 import pytest
 
 from tests.architecture.application_guard.layout_rules import PACKAGES, shape_violations, real_tree
@@ -21,9 +21,9 @@ def test_the_real_application_has_the_shape():
     assert shape_violations(real_tree()) == []
 
 
-def test_the_real_application_has_the_seventeen_units():
+def test_the_real_application_has_the_nineteen_units():
     tree = real_tree()
-    assert len(PACKAGES) == 17 and all(tree.is_dir(package) for package in PACKAGES)
+    assert len(PACKAGES) == 19 and all(tree.is_dir(package) for package in PACKAGES)
 
 
 def test_a_correct_small_application_passes():

@@ -12,11 +12,11 @@ def _not_read_only() -> ReadOnly:
 
 
 # Used by: `request_of()`, `tool_definition_dto_of()`, `McpToolsPort`, `Request`, `read_only_refusal()`, `resolve_tool_specs()`, `resolve_tools()`,
-# `MCPToolCatalog`, `MCPToolExecutor`, `tool_definition_of_dto()` and 8 more; the tests also use it.
+# `MCPToolCatalog`, `MCPToolExecutor`, `tool_definition_of_dto()` and 9 more; the tests also use it.
 # Path: engine/application/mappers/inbound/model_call/model_call_mappers.py, engine/application/mappers/inbound/tools/tool_mappers.py,
 # engine/application/ports/outbound/mcp_tools_port.py, engine/domain/base_objects/llm/request/request.py,
 # engine/domain/base_objects/mcp/helpers/read_only_check.py, engine/infrastructure/outbound/llm/shared/tools/resolver.py,
-# engine/infrastructure/outbound/llm/vercel/tool_adapter.py, engine/infrastructure/outbound/mcp/catalog/tool_catalog.py and 10 more files
+# engine/infrastructure/outbound/llm/vercel/tool_adapter.py, engine/infrastructure/outbound/mcp/catalog/tool_catalog.py and 11 more files
 # Used for: What the model is told about a tool: its name, what it does, the JSON schema of its arguments, and whether the server says it changes nothing.
 @dataclass(frozen=True)
 class ToolDefinition:

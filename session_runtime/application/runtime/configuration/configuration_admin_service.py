@@ -9,6 +9,7 @@ _ERROR_CODES = {
     "refused": "INVALID_DEFINITION",
     "not_found": "DEFINITION_NOT_FOUND",
     "unknown_kind": "UNKNOWN_KIND",
+    "exists": "DEFINITION_EXISTS",
 }
 
 
@@ -27,13 +28,14 @@ class ConfigurationAdminService(ConfigurationAdminPort):
         self._definitions = definitions
         self._configuration = configuration
 
-    def upsert_definition(self, kind: str, name: str, content: object) -> AdminAnswerDTO:
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
         return self._answer(
             self._definitions.upsert(
                 DefinitionDTO(
                     kind,
                     name,
                     content,
+                    create_only,
                 ),
             ),
         )
@@ -46,6 +48,9 @@ class ConfigurationAdminService(ConfigurationAdminPort):
 
     def list_definitions(self, kind: str) -> AdminAnswerDTO:
         return self._answer(self._definitions.names(kind))
+
+    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
+        return self._answer(self._definitions.dependents(kind, name))
 
     def reload_configuration(self) -> AdminAnswerDTO:
         reloaded = self._configuration.reload()

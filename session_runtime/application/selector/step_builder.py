@@ -39,7 +39,18 @@ class StepBuilder:
             run = code_function
         else:
             run = self._llm_function(step, servers)
-        return RunnableStep(step.name.value, run, ref.pause_if, ref.retry_on_status, step.id.value)
+        declared_reads = []
+        for declared in step.reads:
+            declared_reads.append((declared.key, declared.field.value))
+        return RunnableStep(
+            step.name.value,
+            run,
+            ref.pause_if,
+            ref.retry_on_status,
+            step.id.value,
+            tuple(declared_reads),
+            tuple(servers.names()),
+        )
 
     def _llm_function(self, step: Step, servers: ToolServers) -> Callable[[FlowState], None]:
         """The work of a step that calls a model: it builds what the model is told (the function the declaration names, or its list of fields), asks, and writes the

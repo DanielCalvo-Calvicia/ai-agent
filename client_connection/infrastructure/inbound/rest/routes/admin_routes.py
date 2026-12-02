@@ -15,6 +15,14 @@ from session_runtime.application.dtos.inbound.configuration.definition_content_d
 # Used by: `RestHandler`.
 # Path: client_connection/infrastructure/inbound/rest/rest_handler.py
 # Used for: The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`.
+CONFLICT = 409
+DEFINITION_EXISTS = "DEFINITION_EXISTS"
+CREATE_ONLY_HEADER = "if-none-match"       # `If-None-Match: *` on a PUT means: create it, never replace one
+
+
+# Used by: `RestHandler`.
+# Path: client_connection/infrastructure/inbound/rest/rest_handler.py
+# Used for: The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`.
 class AdminRoutes:
     """The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`. They are registered ONLY when
     `AI_AGENT_ADMIN_TOKEN` is set (without it the routes do not exist). Every call must carry `Authorization: Bearer <token>`; the token is compared in constant time and is never
@@ -39,11 +47,15 @@ class AdminRoutes:
             return unauthorized()
         try:
             answer = await anyio.to_thread.run_sync(call)
+            status_code = 200
+            if answer.error_code == DEFINITION_EXISTS:
+                status_code = CONFLICT
             return Envelope.success(
                 action,
                 answer.message,
                 asdict(answer),
                 ok=answer.success,
+                code=status_code,
             )
         except Exception as handling_error:
             return map_error(
@@ -58,13 +70,15 @@ class AdminRoutes:
             summary="Add or replace a definition",
             description="Adds or replaces a definition of the agent while it runs (kind: profile, flow, step, model_set, mcp_server, prompt, state_fields or price_list). The body is "
                         "`{\"content\": ...}`. The definition is checked with the rules of the start before any file changes; one that does not validate changes nothing and "
-                        "`data.problems` says why. Needs `Authorization: Bearer <AI_AGENT_ADMIN_TOKEN>`.",
+                        "`data.problems` says why. With `If-None-Match: *` it only CREATES: when a definition of that name exists the answer is `409` with `error_code` "
+                        "`DEFINITION_EXISTS` and nothing changes. Needs `Authorization: Bearer <AI_AGENT_ADMIN_TOKEN>`.",
         )
         async def upsert_definition(kind: str, name: str, body: DefinitionContentDTO, request: Request):
+            create_only = request.headers.get(CREATE_ONLY_HEADER, "").strip() == "*"
             return await self._handle(
                 request,
                 "upsert_definition",
-                partial(self.admin_port.upsert_definition, kind, name, body.content),
+                partial(self.admin_port.upsert_definition, kind, name, body.content, create_only),
             )
 
         @self.app.delete(
@@ -78,6 +92,20 @@ class AdminRoutes:
                 request,
                 "remove_definition",
                 partial(self.admin_port.remove_definition, kind, name),
+            )
+
+        @self.app.get(
+            "/admin/definitions/{kind}/{name:path}/dependents",
+            tags=["Admin"],
+            summary="The definitions that use this one",
+            description="`data.names` lists, as `<kind>/<name>`, what uses the definition: a prompt its steps, a step the flows and the profiles with their own steps that list it, a flow the "
+                        "profiles that run it, a model set or an MCP server the profiles and flows that name it. `DEFINITION_NOT_FOUND` when there is no such definition.",
+        )
+        async def dependents_of(kind: str, name: str, request: Request):
+            return await self._handle(
+                request,
+                "dependents_of",
+                partial(self.admin_port.dependents_of, kind, name),
             )
 
         @self.app.get(

@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "json": {
+    "action": "upsert_definition",
+    "status": "success",
+    "status_code": 200,
+    "message": "The definition was written.",
+    "timestamp": 1796210044.4387064,
+    "data": {
+      "success": true,
+      "message": "The definition was written.",
+      "error_code": null,
+      "version": 2,
+      "problems": [],
+      "names": [],
+      "content": null,
+      "status": null
+    }
+  }
+}

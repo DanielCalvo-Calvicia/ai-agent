@@ -2,8 +2,9 @@ from dataclasses import dataclass
 from typing import Dict
 
 
-# Used by: `total_by()`, `MessageMetrics`; the tests also use it.
-# Path: engine/domain/operations/metrics/total_by.py, session_runtime/application/runtime/metrics/message_metrics.py
+# Used by: `total_by()`, `MessageMetrics`, `MessageService`, `ended_event_data()`; the tests also use it.
+# Path: engine/domain/operations/metrics/total_by.py, session_runtime/application/runtime/metrics/message_metrics.py,
+# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/trace/helpers/message_events.py
 # Used for: Accumulated token counts plus a request counter.
 @dataclass
 class TokenCount:

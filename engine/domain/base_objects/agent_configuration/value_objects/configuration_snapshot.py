@@ -18,6 +18,7 @@ class ConfigurationSnapshot:
     version: int
     assembly: AssemblyResult
     fingerprint: str
+    loaded_at: str = ""                 # when it was loaded (ISO time); the dashboard shows it, nothing decides by it
 
     def __post_init__(self) -> None:
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:

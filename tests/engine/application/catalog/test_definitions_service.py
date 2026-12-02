@@ -254,3 +254,96 @@ def test_every_change_is_made_before_the_next_message_so_the_watcher_has_nothing
     world.upsert("profile", "chat_copy", {**chat, "name": "chat_copy"})
     watcher._last_fingerprint = world.copy.source.fingerprint()
     assert watcher.check_once() is False and world.version == 2
+
+
+# ---- T-13.7: create-only and the dependents ------------------------------------------------------------------------------------------------------------------
+
+def _create(fixture, kind, name, content):
+    return fixture.definitions.upsert_definition(DefinitionDTO(kind, name, content, True))
+
+
+def _create_it(fixture, original, outcomes, lock):
+    answer = _create(fixture, "profile", "chat_v2-0", {**original, "name": "chat_v2-0"})
+    with lock:
+        outcomes.append(answer.outcome)
+
+
+def test_a_create_only_request_writes_a_new_definition_and_a_second_one_with_the_same_name_is_refused_as_existing(tmp_path):
+    fixture = Fixture(tmp_path)
+    original = fixture.json("profiles", "chat.json")
+    first = _create(fixture, "profile", "chat_v1-0", {**original, "name": "chat_v1-0"})
+    assert first.accepted is True and first.outcome == "written" and fixture.version == 2
+    taken = _create(
+        fixture,
+        "profile",
+        "chat_v1-0",
+        {**original, "name": "chat_v1-0", "about": "Other."},
+    )
+    assert (
+        taken.accepted,
+        taken.outcome,
+        taken.version,
+    ) == (
+        False,
+        "exists",
+        2,
+    ) and "already" in taken.message
+    assert fixture.json("profiles", "chat_v1-0.json").get("about") == original.get("about")
+
+
+def test_create_only_on_an_original_leaves_it_and_the_version_alone(tmp_path):
+    fixture = Fixture(tmp_path)
+    before = fixture.json("profiles", "chat.json")
+    version = fixture.version
+    refused = _create(fixture, "profile", "chat", {**before, "about": "x"})
+    assert refused.outcome == "exists" and fixture.json(
+        "profiles",
+        "chat.json",
+    ) == before and fixture.version == version
+
+
+def test_two_create_only_requests_for_the_same_name_at_the_same_time_create_it_once(tmp_path):
+    import threading
+
+    fixture = Fixture(tmp_path)
+    original = fixture.json("profiles", "chat.json")
+    outcomes = []
+    lock = threading.Lock()
+    threads = []
+    for worker in range(6):
+        threads.append(threading.Thread(
+            target=_create_it,
+            args=(fixture, original, outcomes, lock),
+        ))
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(outcomes) == ["exists"] * 5 + ["written"] and fixture.version == 2
+
+
+def test_a_create_only_request_for_a_new_name_that_does_not_validate_is_refused_and_writes_nothing(tmp_path):
+    fixture = Fixture(tmp_path)
+    bad = {**fixture.json("profiles", "chat.json"), "name": "chat_v3-0", "flow": "no_such_flow"}
+    answer = _create(fixture, "profile", "chat_v3-0", bad)
+    assert answer.outcome == "refused" and answer.problems and not fixture.path(
+        "profiles",
+        "chat_v3-0.json",
+    ).exists()
+
+
+def test_the_dependents_of_a_definition_are_its_users_sorted_and_a_missing_one_is_not_found(tmp_path):
+    fixture = Fixture(tmp_path)
+    answer = fixture.definitions.dependents_of("step", "triage_specialist")
+    assert answer.accepted is True and answer.outcome == "dependents" and "flow/special" in answer.names and list(answer.names) == sorted(answer.names)
+    assert fixture.definitions.dependents_of("step", "nothing").outcome == "not_found"
+    assert fixture.definitions.dependents_of("cheese", "x").outcome == "unknown_kind"
+    created = _create(
+        fixture,
+        "flow",
+        "conversation_v1-0",
+        {**fixture.json("flows", "conversation.json"), "name": "conversation_v1-0"},
+    )
+    assert created.accepted is True
+    assert fixture.definitions.dependents_of("flow", "conversation_v1-0").names == ()
+    assert fixture.definitions.dependents_of("flow", "conversation").names == ("profile/chat",)

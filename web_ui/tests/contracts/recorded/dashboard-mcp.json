@@ -1,0 +1,561 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.6005595,
+    "data": {
+      "view": "mcp",
+      "content": {
+        "servers": [
+          {
+            "name": "aws_microservice",
+            "transport": "sse",
+            "host": "localhost",
+            "allowed_tools": null,
+            "job_protocol": "none"
+          },
+          {
+            "name": "dynamics_microservice",
+            "transport": "streamable_http",
+            "host": "",
+            "allowed_tools": [
+              "customer_orders",
+              "order_status",
+              "customer_card",
+              "order_shipments",
+              "shipment_status",
+              "shipment_tracking",
+              "get_guidance",
+              "list_workflows",
+              "get_job_result",
+              "cancel_job"
+            ],
+            "job_protocol": "dynamics_v1"
+          },
+          {
+            "name": "fetch",
+            "transport": "stdio",
+            "host": "",
+            "allowed_tools": null,
+            "job_protocol": "none"
+          },
+          {
+            "name": "filesystem",
+            "transport": "stdio",
+            "host": "",
+            "allowed_tools": null,
+            "job_protocol": "none"
+          }
+        ],
+        "left_out": [],
+        "profiles": [
+          {
+            "profile": "chat",
+            "servers": {},
+            "steps": [
+              {
+                "step": "draft_writer",
+                "servers": {}
+              },
+              {
+                "step": "editor_in_chief",
+                "servers": {}
+              }
+            ]
+          },
+          {
+            "profile": "default",
+            "servers": {},
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "servers": {}
+              },
+              {
+                "step": "project_manager",
+                "servers": {}
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "servers": {}
+              },
+              {
+                "step": "action_executor",
+                "servers": {}
+              },
+              {
+                "step": "draft_writer",
+                "servers": {}
+              },
+              {
+                "step": "editor_in_chief",
+                "servers": {}
+              }
+            ]
+          },
+          {
+            "profile": "dynamics",
+            "servers": {
+              "dynamics_microservice": [
+                "customer_orders",
+                "order_status",
+                "customer_card",
+                "order_shipments",
+                "shipment_status",
+                "shipment_tracking",
+                "get_guidance",
+                "list_workflows",
+                "get_job_result",
+                "cancel_job"
+              ]
+            },
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "project_manager",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "action_executor",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "draft_writer",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "editor_in_chief",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "profile": "dynamics_fast",
+            "servers": {
+              "dynamics_microservice": [
+                "customer_orders",
+                "order_status",
+                "customer_card",
+                "order_shipments",
+                "shipment_status",
+                "shipment_tracking",
+                "get_guidance",
+                "list_workflows",
+                "get_job_result",
+                "cancel_job"
+              ]
+            },
+            "steps": [
+              {
+                "step": "tool_selector",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "tool_caller",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "answer_writer",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "profile": "dynamics_fast_triage",
+            "servers": {
+              "dynamics_microservice": [
+                "customer_orders",
+                "order_status",
+                "customer_card",
+                "order_shipments",
+                "shipment_status",
+                "shipment_tracking",
+                "get_guidance",
+                "list_workflows",
+                "get_job_result",
+                "cancel_job"
+              ]
+            },
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "tool_selector",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "tool_caller",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              },
+              {
+                "step": "answer_writer",
+                "servers": {
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "profile": "gesture",
+            "servers": {},
+            "steps": [
+              {
+                "step": "emotion_reader",
+                "servers": {}
+              },
+              {
+                "step": "gesture_builder",
+                "servers": {}
+              }
+            ]
+          },
+          {
+            "profile": "identification",
+            "servers": {},
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "servers": {}
+              }
+            ]
+          },
+          {
+            "profile": "movement",
+            "servers": {},
+            "steps": [
+              {
+                "step": "motion_planner",
+                "servers": {}
+              },
+              {
+                "step": "motion_validator",
+                "servers": {}
+              }
+            ]
+          },
+          {
+            "profile": "special",
+            "servers": {
+              "aws_microservice": null,
+              "dynamics_microservice": [
+                "customer_orders",
+                "order_status",
+                "customer_card",
+                "order_shipments",
+                "shipment_status",
+                "shipment_tracking",
+                "get_guidance",
+                "list_workflows",
+                "get_job_result",
+                "cancel_job"
+              ],
+              "fetch": null,
+              "filesystem": null
+            },
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "servers": {
+                  "aws_microservice": null,
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ],
+                  "fetch": null,
+                  "filesystem": null
+                }
+              },
+              {
+                "step": "project_manager",
+                "servers": {
+                  "aws_microservice": null,
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ],
+                  "fetch": null,
+                  "filesystem": null
+                }
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "servers": {
+                  "aws_microservice": null,
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ],
+                  "fetch": null,
+                  "filesystem": null
+                }
+              },
+              {
+                "step": "action_executor",
+                "servers": {
+                  "aws_microservice": null,
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ],
+                  "fetch": null,
+                  "filesystem": null
+                }
+              },
+              {
+                "step": "draft_writer",
+                "servers": {
+                  "aws_microservice": null,
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ],
+                  "fetch": null,
+                  "filesystem": null
+                }
+              },
+              {
+                "step": "editor_in_chief",
+                "servers": {
+                  "aws_microservice": null,
+                  "dynamics_microservice": [
+                    "customer_orders",
+                    "order_status",
+                    "customer_card",
+                    "order_shipments",
+                    "shipment_status",
+                    "shipment_tracking",
+                    "get_guidance",
+                    "list_workflows",
+                    "get_job_result",
+                    "cancel_job"
+                  ],
+                  "fetch": null,
+                  "filesystem": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

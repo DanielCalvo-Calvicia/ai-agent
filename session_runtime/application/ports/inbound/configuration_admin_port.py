@@ -14,7 +14,8 @@ class ConfigurationAdminPort(ABC):
     reload of the files. A definition that does not validate changes nothing and the answer says why."""
 
     @abstractmethod
-    def upsert_definition(self, kind: str, name: str, content: object) -> AdminAnswerDTO:
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
+        """Adds or replaces a definition; with `create_only` it is refused (`DEFINITION_EXISTS`, nothing changes) when one of that name already exists."""
         raise NotImplementedError
 
     @abstractmethod
@@ -27,6 +28,11 @@ class ConfigurationAdminPort(ABC):
 
     @abstractmethod
     def list_definitions(self, kind: str) -> AdminAnswerDTO:
+        raise NotImplementedError
+
+    @abstractmethod
+    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
+        """The definitions that use this one, as `<kind>/<name>` in `names`."""
         raise NotImplementedError
 
     @abstractmethod

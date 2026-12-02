@@ -27,3 +27,6 @@ class DefinitionsLinkAdapter(DefinitionsPort):
 
     def names(self, kind: str) -> DefinitionResultDTO:
         return definition_result_of(self._door.names(kind))
+
+    def dependents(self, kind: str, name: str) -> DefinitionResultDTO:
+        return definition_result_of(self._door.dependents(kind, name))

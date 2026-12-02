@@ -15,3 +15,5 @@ docs
 scripts
 k8s
 *.md
+
+web_ui

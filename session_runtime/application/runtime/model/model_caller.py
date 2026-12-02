@@ -8,6 +8,7 @@ from session_runtime.application.runtime.model.fallback_caller import FallbackCa
 from session_runtime.application.runtime.model.model_answer import ModelAnswer
 from session_runtime.application.runtime.model.retrying_caller import RetryingCaller
 from session_runtime.application.ports.outbound.clock_port import ClockPort
+from session_runtime.application.ports.outbound.model_call_observer_port import ModelCallObserverPort
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from engine.domain.operations.failure.classify_failure import classify_failure
@@ -41,10 +42,10 @@ class ModelCaller:
         )
 
     def send(self, request: Request, step_name: str, phase_id: int, model: SelectedModel, fallbacks: Sequence[SelectedModel] = (),
-             tools: Optional[ToolsPort] = None) -> ModelAnswer:
+             tools: Optional[ToolsPort] = None, observer: Optional[ModelCallObserverPort] = None) -> ModelAnswer:
         started_ns, began = self._clock.time_ns(), self._clock.monotonic()
 
-        answer, failure = self._retrying.ask(request, tools, step_name, phase_id)
+        answer, failure = self._retrying.ask(request, tools, step_name, phase_id, observer)
         answered_by = model
         if answer is None:
             fallen_back = self._fallback.ask(
@@ -55,6 +56,7 @@ class ModelCaller:
                 failure,
                 step_name,
                 phase_id,
+                observer,
             )
             if fallen_back is not None:
                 answer, answered_by = fallen_back

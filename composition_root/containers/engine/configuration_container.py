@@ -23,11 +23,13 @@ def configuration_service(platform: PlatformContainer, known_names: KnownNames, 
     catalog = new_catalog(
         first_assembly,
         platform.config_source.fingerprint(),
+        platform.clock.now().isoformat(),
     )
     return new_configuration_service(
         assembler,
         platform.config_source,
         catalog,
+        platform.clock,
     )
 
 

@@ -4,6 +4,7 @@ from typing import Any, List, Optional
 from engine.application.catalog.candidate_assembly import CandidateAssembly
 from engine.application.catalog.configuration_catalog import ConfigurationCatalog
 from engine.application.catalog.configuration_reloader import ConfigurationReloader
+from engine.application.catalog.helpers.dependents_of import dependents_of
 from engine.application.catalog.overlay_config_source import OverlayConfigSource
 from engine.application.catalog.reload_status import ReloadStatus
 from engine.application.dtos.inbound.definitions.definition_dto import DefinitionDTO
@@ -92,7 +93,32 @@ class DefinitionsService(DefinitionsPort):
         if problem:
             return self._refused(f"{known.value}/{definition.name}", [problem])
         with self._lock:
+            if definition.create_only:
+                taken = self._taken(known, definition.name)
+                if taken is not None:
+                    return taken
             return self._change(known, definition.name, definition.content)
+
+    def dependents_of(self, kind: str, name: str) -> DefinitionResultDTO:
+        known = self._kind_of(kind)
+        if known is None:
+            return self._unknown(kind)
+        try:
+            existing = self._source.read_definition(known.value, name)
+        except ConfigError as error:
+            return self._refused(
+                f"{known.value}/{name}",
+                [str(error)],
+            )
+        if existing is None:
+            return self._not_found(known, name)
+        snapshot = self._catalog.current()
+        return DefinitionResultDTO(
+            True,
+            "dependents",
+            snapshot.version,
+            names=tuple(dependents_of(snapshot.assembly.configuration, known.value, name)),
+        )
 
     def remove_definition(self, kind: str, name: str) -> DefinitionResultDTO:
         known = self._kind_of(kind)
@@ -109,6 +135,25 @@ class DefinitionsService(DefinitionsPort):
             if existing is None:
                 return self._not_found(known, name)
             return self._change(known, name, None)
+
+    def _taken(self, kind: DefinitionKind, name: str) -> Optional[DefinitionResultDTO]:
+        """The answer to a create-only request when a definition of that name already exists (nothing is written), else None. Called with the lock held, so two requests for the same
+        name cannot both create it."""
+        try:
+            existing = self._source.read_definition(kind.value, name)
+        except ConfigError as error:
+            return self._refused(
+                f"{kind.value}/{name}",
+                [str(error)],
+            )
+        if existing is None:
+            return None
+        return DefinitionResultDTO(
+            False,
+            "exists",
+            self._catalog.current().version,
+            message=f"there is already a {kind.value} named {name!r}; nothing was changed",
+        )
 
     def _change(self, kind: DefinitionKind, name: str, content: Optional[Any]) -> DefinitionResultDTO:
         label = f"{kind.value}/{name}"

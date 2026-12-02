@@ -7,8 +7,8 @@ from session_runtime.domain.base_objects.default_response.response import Respon
 MAX_REPORTED_CHARS = 100_000
 
 
-# Used by: `CallRecorder`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/call_recorder.py
+# Used by: `CallRecorder`, `RecordingModelCaller`; the tests also use it.
+# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py
 # Used for: What was sent to the model, as the usage report shows it: the system prompt and the message, as chat messages, cut at 100,000 characters.
 def reported_input_text(request: Optional[Request]) -> Optional[str]:
     """What was sent to the model, as the usage report shows it: the system prompt and the message, as chat messages, cut at 100,000 characters. They hold the user's words
@@ -22,8 +22,8 @@ def reported_input_text(request: Optional[Request]) -> Optional[str]:
     return json.dumps(messages, ensure_ascii=False)[:MAX_REPORTED_CHARS]
 
 
-# Used by: `CallRecorder`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/call_recorder.py
+# Used by: `CallRecorder`, `RecordingModelCaller`; the tests also use it.
+# Path: session_runtime/application/runtime/llm/call_recorder.py, session_runtime/application/runtime/llm/recording_model_caller.py
 # Used for: What the model answered, as the usage report shows it: its JSON object, or its text, cut at 100,000 characters.
 def reported_output_text(response: Response) -> Optional[str]:
     """What the model answered, as the usage report shows it: its JSON object, or its text, cut at 100,000 characters. It was `ReportedTexts.output_of`."""

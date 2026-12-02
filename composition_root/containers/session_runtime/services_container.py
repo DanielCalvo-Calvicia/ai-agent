@@ -6,6 +6,9 @@ from composition_root.dependencies.engine.catalog_dependencies import new_fixed_
 from composition_root.dependencies.session_runtime.profile_dependencies import new_profile_runner
 from composition_root.dependencies.session_runtime.session_dependencies import new_session_service
 from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
+from session_runtime.application.ports.outbound.activity_port import ActivityPort
+from session_runtime.application.ports.outbound.trace_port import TracePort
+from session_runtime.application.runtime.session.session_registry import SessionRegistry
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import AssemblyResult
 from session_runtime.application.runtime.profile.profile_runner import ProfileRunner
 from session_runtime.application.runtime.session.session_service import SessionService
@@ -44,6 +47,9 @@ def session_service(
     activity: ContextToolActivity,
     mcp: McpAdapters,
     configuration: Optional[ConfigurationService] = None,
+    trace: Optional[TracePort] = None,
+    registry: Optional[SessionRegistry] = None,
+    dashboard_activity: Optional[ActivityPort] = None,
 ) -> SessionService:
     """The application, wired: the `SessionService` that serves the CURRENT configuration snapshot of the engine (`configuration`; when none is given, the assembly it is given as a
     snapshot that never changes). Nothing here is a singleton: one `ContextToolActivity` is made and given both to the MCP adapter (which reports into it) and to the flows (which read
@@ -70,4 +76,8 @@ def session_service(
         link.prices,
         link.ids,
         usage_link(capabilities),
+        trace,
+        link.clock,
+        registry,
+        dashboard_activity,
     )

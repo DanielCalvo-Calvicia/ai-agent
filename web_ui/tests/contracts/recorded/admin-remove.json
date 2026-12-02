@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "json": {
+    "action": "remove_definition",
+    "status": "success",
+    "status_code": 200,
+    "message": "The definition was removed.",
+    "timestamp": 1796210044.9399307,
+    "data": {
+      "success": true,
+      "message": "The definition was removed.",
+      "error_code": null,
+      "version": 3,
+      "problems": [],
+      "names": [],
+      "content": null,
+      "status": null
+    }
+  }
+}

@@ -2,7 +2,8 @@
   "schema_version": 1,
   "name": "dynamics_fast",
   "about": "A request that needs at most one read-only Business Central tool call, answered in two model calls and one code step (ADR-019). Reads the classification the `identification` profile made (inputs). It reaches customer data.",
-  "token_sha256": "4d0ba1813960708339f14e408a657ce00635cc1eeb60674f61be1842e887812d",
+  "token_sha256": "419bff008fa55b06a539b40490b49c5099b7587fcf62b8d0152c6da107d61d03",
+  "token": "aba61d4bfbb10f28bcfd8ceabaecec1496f58d6fd215cefc9b3ce95dfc679911",
   "flow": "fast",
   "models": "claude_fast",
   "tools": {

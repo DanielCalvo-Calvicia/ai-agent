@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "json": {
+    "action": "message_received",
+    "status": "success",
+    "status_code": 200,
+    "message": null,
+    "timestamp": 1796210042.4141078,
+    "data": {
+      "success": true,
+      "response": "The final answer.",
+      "message": null,
+      "error_code": null,
+      "directives": [],
+      "awaiting_user_input": false,
+      "flow": "special",
+      "gesture": false
+    }
+  }
+}

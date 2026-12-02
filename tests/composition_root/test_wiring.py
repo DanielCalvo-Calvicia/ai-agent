@@ -93,6 +93,8 @@ def test_the_two_inbound_ports_are_served_by_the_service_and_the_context_activit
         "PlatformPort",
         "DefinitionsPort",
         "ConfigurationAdminPort",
+        "TraceReaderPort",
+        "DashboardReaderPort",
     }
 
 

@@ -51,6 +51,9 @@ docs/tasks/
     ├── T-12_three-module-layout.md
     ├── old-to-new.md                           the 339 files that move
     └── T-12.1_decisions.md ... T-12.24_verification.md                     leaves
+└── T-13_web-ui/                                epic (planned 2026-11-30)
+    ├── T-13_web-ui.md
+    └── T-13.1_decisions.md ... T-13.15_verification.md                     leaves
 ```
 
 ## 2. Execution protocol
@@ -263,4 +266,20 @@ Verified on 2026-10-27 against both projects.
 | [T-12.21](T-12_three-module-layout/T-12.21_tests-and-golden.md) | Tests tree and golden file | test | done (2026-11-25) |
 | [T-12.22](T-12_three-module-layout/T-12.22_scripts-and-usage-comments.md) | Scripts and the usage comments | code | done (2026-11-26) |
 | [T-12.23](T-12_three-module-layout/T-12.23_documentation.md) | Documentation and ADR | docs | done (2026-11-26) |
-| [T-12.24](T-12_three-module-layout/T-12.24_verification.md) | Verification | test | todo |
+| [T-12.24](T-12_three-module-layout/T-12.24_verification.md) | Verification | test | done (2026-12-02) |
+| [T-13](T-13_web-ui/T-13_web-ui.md) | **`web_ui`: a developer web project to see the configuration and follow every message live** (epic) | epic | planned (2026-11-30; T-13.1 done, [ADR-023](../decisions/ADR-023-web-ui.md) accepted; nothing built; no real run until the maintainer asks) |
+| [T-13.1](T-13_web-ui/T-13.1_decisions.md) | Decisions | decision | done (2026-11-30) |
+| [T-13.2](T-13_web-ui/T-13.2_service-switches.md) | The switches of the service | code | done (2026-11-30) |
+| [T-13.3](T-13_web-ui/T-13.3_trace-model-and-store.md) | The trace: events, port and store | code | done (2026-11-30) |
+| [T-13.4](T-13_web-ui/T-13.4_trace-emission.md) | Emission in the runner | code | done (2026-11-30) |
+| [T-13.5](T-13_web-ui/T-13.5_trace-routes.md) | The trace routes | code | done (2026-11-30) |
+| [T-13.6](T-13_web-ui/T-13.6_dashboard-views.md) | The dashboard views of the service | code | done (2026-11-30) |
+| [T-13.7](T-13_web-ui/T-13.7_admin-versions.md) | Admin routes: create-only and dependents | code | done (2026-11-30) |
+| [T-13.8](T-13_web-ui/T-13.8_web-scaffold.md) | `web_ui/`: the project and its guards | code | done (2026-12-01) |
+| [T-13.9](T-13_web-ui/T-13.9_web-domain-and-application.md) | `web_ui/`: domain and application | code | done (2026-12-01) |
+| [T-13.10](T-13_web-ui/T-13.10_web-contracts-and-bff.md) | `web_ui/`: contracts, handlers, clients and composition roots | code | done (2026-12-01) |
+| [T-13.11](T-13_web-ui/T-13.11_dashboard-screens.md) | `web_ui/`: the Dashboard screens | code | done (2026-12-01) |
+| [T-13.12](T-13_web-ui/T-13.12_testing-screens.md) | `web_ui/`: the Testing screens | code | done (2026-12-01) |
+| [T-13.13](T-13_web-ui/T-13.13_definition-forms.md) | `web_ui/`: new tagged versions of definitions | code | done (2026-12-01) |
+| [T-13.14](T-13_web-ui/T-13.14_deployment-and-documents.md) | Deployment files, scripts, CI and documents | docs | done (2026-12-02) |
+| [T-13.15](T-13_web-ui/T-13.15_verification.md) | Verification | test | todo |

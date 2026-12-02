@@ -43,6 +43,11 @@ class ConfigurationCatalog:
         with self._lock:
             return tuple(sorted([self._current.version, *self._older]))
 
+    def pins(self) -> Tuple[Tuple[int, int], ...]:
+        """How many runs and pauses refer to each version that is referred to, as `(version, count)`, the oldest first."""
+        with self._lock:
+            return tuple(sorted(self._pins.items()))
+
     def swap(self, snapshot: ConfigurationSnapshot) -> Tuple[int, ...]:
         """Makes `snapshot` the current one, at once. Its version must be higher than the current. Returns the versions that were dropped while a run or a pause still referred
         to them (the oldest, beyond the cap)."""

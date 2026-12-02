@@ -4,8 +4,10 @@ from session_runtime.domain.operations.failure.apology import STEP_ACTIVITIES, a
 from engine.domain.operations.failure.failure_kind import FailureKind
 
 
-# Used by: `StepAttempts`, `ModelCaller`, `MessageService`, `ActionExecutor`, `apology_for_unexpected()`; the tests also use it.
-# Path: session_runtime/application/runtime/flow/step_attempts.py, session_runtime/application/runtime/model/model_caller.py,
+# Used by: `FlowRunner`, `StepAttempts`, `RecordingModelCaller`, `ModelCaller`, `MessageService`, `ActionExecutor`, `apology_for_unexpected()`; the tests also
+# use it.
+# Path: session_runtime/application/runtime/flow/flow_runner.py, session_runtime/application/runtime/flow/step_attempts.py,
+# session_runtime/application/runtime/llm/recording_model_caller.py, session_runtime/application/runtime/model/model_caller.py,
 # session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/action_executor.py,
 # session_runtime/domain/operations/failure/agent_failure.py
 # Used for: A step could not be completed.

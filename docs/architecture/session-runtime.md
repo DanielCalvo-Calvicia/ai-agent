@@ -173,6 +173,8 @@ session_runtime/application/
             configuration/
                 admin_answer_dto.py          The answer to a request of the admin door: whether it was done, a message, the error code when it was not (`INVALID_DEFINITION`, `DEFINITION_NOT_FO...
                 definition_content_dto.py    The body of a request to add or replace a definition: its content, a JSON object (or, for a prompt, the text).
+            dashboard/
+                dashboard_view_dto.py        One view of the dashboard: its name, whether it exists (`found`: false for a view or an entry that is not there, with the reason in `message`) and...
             end_session/
                 end_session_request_dto.py
                 end_session_response_dto.py
@@ -182,9 +184,17 @@ session_runtime/application/
             start_session/
                 start_session_request_dto.py
                 start_session_response_dto.py
+            trace/
+                trace_event_dto.py           One event of the trace of a message, as the client reads it: the message, its place in the order (`sequence`, 1, 2, 3 for a message), the milliseco...
+                trace_events_dto.py          The events of a message after a sequence number: whether the message is kept at all (`found`), whether it has ended, the last sequence number it ha...
+                trace_forgotten_dto.py       How many messages a deletion forgot.
+                trace_list_dto.py            The kept messages, newest first.
+                trace_summary_dto.py         One kept message in a list: its id, the session and the profile, when it began, whether it is `running` or `ended`, and how many events it has.
         outbound/
             configuration/
+                configuration_overview_dto.py  The state of the configuration of the agent as the runtime holds it for the dashboard: the current version, when it was loaded, the files' fingerpr...
                 configuration_snapshot_dto.py  One configuration of the agent as the runtime holds it to serve a message: its version, the configuration (profiles, flows, steps, model sets and p...
+                mcp_server_summary_dto.py    An MCP server as the dashboard shows it: its name, how it is reached, **the host name only**, which of its tools may be used (None: every tool it l...
                 reload_result_dto.py         How a reload of the configuration came out, as the runtime holds it: `swapped`, `unchanged` or `refused`, the version that is current after it, why...
             definitions/
                 definition_dto.py            One definition of the agent as the runtime sends it to the engine: its kind, its name and its content (a JSON object, or the text of a prompt).
@@ -201,6 +211,7 @@ session_runtime/application/
                 message_response_mapper.py
         outbound/
             configuration/
+                configuration_overview_mapper.py  The state of the configuration of the engine as the runtime holds it for the dashboard.
                 configuration_snapshot_mapper.py  The snapshot of the engine as the runtime holds it.
                 reload_result_mapper.py      The result of a reload as the runtime holds it, from what the engine's door says.
             definitions/
@@ -216,22 +227,41 @@ session_runtime/application/
     ports/
         inbound/
             configuration_admin_port.py      What the client calls to change what the agent is made of while it runs (the admin door): add or replace a definition, remove one, read one, list a...
+            dashboard_reader_port.py         What the client calls to read what the service is configured with and has running (the dashboard routes, only when the dashboard switch is on): one...
             session_port.py                  What the HTTP layer calls: the three operations of a session and whether the service can attempt a message.
+            trace_reader_port.py             What the client calls to read the traces (the trace routes, only when the traces switch is on): the kept messages, the events of one after a sequen...
         outbound/
+            activity_port.py                 What the runtime tells whoever counts what the service has been doing, for the dashboard (ADR-023): a session began or ended and a message finished...
+            activity_store_port.py           What the dashboard reads of what the service has been doing: the counters of each session that is open and the usage totals since start.
             clock_port.py                    Time, and the wait, as the runtime needs them.
+            configuration_overview_port.py   What the runtime asks the engine about the state of its configuration, for the dashboard: when it was loaded, which versions are kept and how many...
             configuration_port.py            What the runtime asks the engine for the configuration of the agent: the current snapshot, and a way to keep one while a run or a pause refers to it.
             definitions_port.py              What the runtime asks of the engine to change what the agent is made of while it runs: add or replace a definition, remove one, read one, list a kind.
             ids_port.py                      Makes the ids the runtime hands out, so a test can know them.
+            message_trace_port.py            The trace of ONE message, as the code that runs it sees it: it says whether anybody records (`active`: build an event's data only when it is true)...
+            model_call_observer_port.py      What the code that asks a model tells whoever watches the call (the trace, ADR-023): a try that failed and will be repeated, and a fallback model t...
             model_port.py                    What the runtime asks of the engine to call a model: ONE call to ONE named model.
+            open_sessions_port.py            What the dashboard asks of whoever holds the sessions: which ones are open, as plain data (the id, the user name and the name of the session, wheth...
             prices_port.py                   What the models the service knows cost (USD per 1M tokens), as the runtime reads them for the metrics of a message: read again on every message, be...
             random_port.py                   Where the randomness of the runtime comes from (the arm gestures).
             resource_port.py                 The files that ship with the project that the runtime reads (the system prompt files), by a path relative to the project root written with `/`.
             settings_port.py                 The settings the runtime reads.
             tools_port.py                    What the runtime asks of the engine about tools: which tools each server offers and a way to call one inside a scope.
+            trace_port.py                    Where the trace of a message begins (ADR-023): the runtime asks for the trace of one message and writes its events into it.
+            trace_store_port.py              What the runtime reads back of the traces it kept: the messages, the events of one of them after a sequence number, a wait for new events and the d...
             usage_port.py                    What the runtime hands to the engine to record usage: one LLM call and one tool call of a message.
     runtime/
         configuration/
             configuration_admin_service.py   The admin door of the runtime: it forwards each request to the engine (the definitions and the reload) and gives the answer with the error code the...
+        dashboard/
+            dashboard_service.py             What the dashboard shows (ADR-023, T-13.6): everything the service is configured with and has running, read-only and as plain JSON-ready data, one...
+            helpers/
+                declaration_views.py
+                mcp_views.py
+                model_views.py
+                prompt_views.py
+                schema_views.py
+                system_views.py
         flow/
             answer_checker.py                The user replied to a question of the assistant.
             clarifier.py                     When a flow must pause, turns what the user must give (`FlowState.items_to_ask`) into one short, clear message for them.
@@ -270,6 +300,7 @@ session_runtime/application/
             profile_runner.py                Runs one message through the flow of ONE profile.
         session/
             message_service.py               One message of a session, from the request to the answer: the request must be valid, the session must exist, the profile must be allowed, the waiti...
+            registry_sessions.py             The sessions that are open as the dashboard may see them: it reads the registry and gives plain data (the id, the user name, the name of the sessio...
             session_registry.py              The started sessions, in memory (lost when the service restarts).
             session_service.py               What the HTTP layer calls: start and end a session, send a message, and whether the service can attempt one.
         settings/
@@ -298,6 +329,20 @@ session_runtime/application/
             tool_servers.py                  The MCP servers a step may use and how they are shown to the model (it was `mcp_servers.py`).
             tool_wait_limit.py
             wait_budget_holder.py            The budget of one message, shared by the threads that call tools: the domain budget is immutable, so a lock guards the one that is current.
+        trace/
+            flow_trace.py                    The trace of ONE message as the code that runs it uses it: the step and the attempt that are running (so an event of a model call or a tool call kn...
+            redacting_message_trace.py       The trace of one message with the secrets taken out of every event before it reaches the store (so a secret is never stored).
+            redacting_trace.py               The trace with the secrets taken out: every message it begins redacts its events (`redact_data`) before the store keeps them.
+            silent_message_trace.py          The trace of a message when nobody records: it is never active and keeps nothing.
+            trace_event_type.py              The closed list of the types of event of the trace of a message (PR-007 section 2.5).
+            trace_reader_service.py          What the client reads of the traces: it asks the store and gives the answers as the client's own plain data.
+            tracing_model_observer.py        Writes into the trace what happens inside ONE model call: a try that failed and will be repeated, and a fallback model that was tried.
+            tracing_tools.py                 The tools port of a step with its calls written into the trace: the tool, its arguments and, when it ends, its full answer, how it ended, how many...
+            helpers/
+                diff_state.py
+                message_events.py
+                plain_state.py
+                redact_data.py
     selector/
         configuration_selector.py            Gives a message what it needs from a configuration snapshot of the engine: which profile it may run (`ProfileGate`) and the runner of that profile'...
         flow_builder.py                      Builds, for ONE message, the runner of the flow a profile runs: the models of the profile for each step, the tools each step may use (every level t...
@@ -308,16 +353,21 @@ session_runtime/application/
 session_runtime/infrastructure/
     inbound/
         client_link/
-            client_link_handler.py           Declares the doors of the session runtime the client calls: the session door, and the admin door only when the admin routes are on.
+            client_link_handler.py           Declares the doors of the session runtime the client calls: the session door, the admin door only when the admin routes are on, the trace door only...
             helpers/
                 require_type.py              Refuses a call to a door of the session runtime that was not given the request object of its operation.
             routes/
                 configuration_admin_adapter.py  The door the client calls to change the definitions of the agent while it runs.
+                dashboard_adapter.py         The door the client calls to read the dashboard views (only when the dashboard switch is on).
                 session_adapter.py           The door the client calls to start a session, end it, send it a message and know whether the service can attempt one.
+                trace_adapter.py             The door the client calls to read the traces (only when the traces switch is on).
     outbound/
+        dashboard/
+            memory_activity.py               What the service has been doing, in memory and lost on restart, for the dashboard (ADR-023): per open session when it began, how many messages, whi...
         engine_link/
             clock_adapter.py                 The runtime's clock, asked of the engine's platform door.
             configuration_adapter.py         The runtime's configuration port, answered by the engine's configuration door: it asks and maps the snapshot.
+            configuration_overview_adapter.py  The runtime's overview port, answered by the engine's configuration door: it asks the description and maps it.
             definitions_adapter.py           The runtime's definitions port, answered by the engine's definitions door: it maps the call and the answer and holds no other logic.
             ids_adapter.py                   The ids of the runtime, asked of the engine's platform door.
             model_adapter.py                 The runtime's model port, answered by the engine's model door: it maps the request, makes the one call and maps the answer.
@@ -327,5 +377,12 @@ session_runtime/infrastructure/
             settings_adapter.py              The settings of the runtime, asked of the engine's platform door and given as the runtime's own plain data, read again on every call.
             tools_adapter.py                 The runtime's tools port, answered by the engine's tools door: it maps the call (with the limits of its scope), calls the door and maps the answer.
             usage_adapter.py                 The runtime's usage port, answered by the engine's usage door.
+        trace/
+            memory_message_trace.py          The trace of one message kept in memory: every event goes into its record.
+            memory_trace_store.py            The traces of the last messages, in memory and lost on restart (ADR-023): at most `max_messages` messages (the oldest is dropped) and at most `max_...
+            no_trace.py                      The trace when the traces switch is off: no store, no lock, no copy of any data.
+            trace_record.py                  The kept events of ONE message and its bounds.
+            helpers/
+                cut_data.py
 ```
 <!-- layers:end session_runtime -->
