@@ -29,6 +29,7 @@ KNOWN_KEYS = (
     "name",
     "about",
     "token_sha256",
+    "token",
     "flow",
     "steps",
     "inputs",
@@ -52,6 +53,7 @@ OWN_FLOW_KEYS = (
 SCHEMA_VERSION = 1
 NOT_HASHED = (
     "token_sha256",
+    "token",
     "tested",
 )      # the token is a check against a mistake and `tested` is a note: neither changes what a client gets
 
@@ -70,7 +72,8 @@ class Profile:
     A profile runs one flow, either a flow file it names (`flow`) or its own steps written in the profile (`own_flow`, an anonymous flow named like the
     profile); never both. Around the flow it holds the models (`models`, a set name or a list), the tools it may reach (`tools`; nothing means no limit,
     an empty object means no tool at all), the inputs a client may send (`inputs`), what its answer carries by default (`default_return`) and the changes
-    for one step (`overrides`) or one flow (`flows`). The token is only the SHA-256 of what a client must send: every profile but `default` has one.
+    for one step (`overrides`) or one flow (`flows`). The token is the SHA-256 of what a client must send: every profile but `default` has one. A profile may also hold the token itself (`token`, a development convenience: the Dashboard shows it and the
+    Testing page fills it in): it must be the one the hash was made from, so the file stays a check that the profile asked is the profile that runs.
 
     It holds a ModelSet by NAME, never a resolver: choosing the model of a step and reading the files are the application's. It runs nothing.
     """
@@ -78,6 +81,7 @@ class Profile:
     flow: Optional[FlowName] = None
     own_flow: Optional[Flow] = None
     token_hash: Optional[TokenHash] = None
+    token: Optional[str] = None
     about: str = ""
     models: Optional[ModelChoice] = None
     tools: Optional[ToolLimit] = None
@@ -96,6 +100,11 @@ class Profile:
             raise InvalidValue(f"the flow of a profile's own steps is named like the profile: {self.name.value!r}, not {self.own_flow.name.value!r}")
         if not self.name.is_default and self.token_hash is None:
             raise InvalidValue("token_sha256 must be the SHA-256 of the token, in 64 hex characters (every profile but `default` has one)")
+        if self.token is not None:
+            if not isinstance(self.token, str) or not self.token:
+                raise InvalidValue("token must be a non-empty text (the one whose SHA-256 is token_sha256)")
+            if self.token_hash is None or not self.token_hash.matches(self.token):
+                raise InvalidValue("token is not the token that token_sha256 is the SHA-256 of")
         for step in self.overrides:
             StepName(step)
         for flow_name in self.flows:
@@ -222,6 +231,9 @@ class Profile:
         token_hash = None
         if profile_data.get("token_sha256") is not None:
             token_hash = TokenHash(profile_data["token_sha256"])
+        token = profile_data.get("token")
+        if token is not None and not isinstance(token, str):
+            raise InvalidValue("token must be a text")
         models = None
         if profile_data.get("models") is not None:
             models = ModelChoice.from_value(profile_data["models"])
@@ -243,6 +255,7 @@ class Profile:
             flow=flow_name,
             own_flow=own_flow,
             token_hash=token_hash,
+            token=token,
             about=about,
             models=models,
             tools=tools,
@@ -286,6 +299,8 @@ class Profile:
             profile_data["about"] = self.about
         if self.token_hash is not None:
             profile_data["token_sha256"] = self.token_hash.value
+        if self.token is not None:
+            profile_data["token"] = self.token
         if self.flow is not None:
             profile_data["flow"] = self.flow.value
         else:

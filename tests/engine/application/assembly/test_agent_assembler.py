@@ -67,6 +67,7 @@ def test_a_profile_with_an_unknown_key_is_disabled_and_the_others_serve():
 def test_a_non_default_profile_with_no_token_is_disabled():
     def change(items, prompts):
         items["profiles"]["chat"].pop("token_sha256")
+        items["profiles"]["chat"].pop("token", None)
     assembly_result = _result(change)
     assert _disabled(assembly_result) == ["chat"]
 

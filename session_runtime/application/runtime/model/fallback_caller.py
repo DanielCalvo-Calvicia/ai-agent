@@ -8,6 +8,7 @@ from engine.domain.base_objects.llm.request.request import Request
 from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.mappers.outbound.model.default_response_mapper import default_response_of
 from session_runtime.application.mappers.outbound.model.model_request_mapper import model_request_of
+from session_runtime.application.ports.outbound.model_call_observer_port import ModelCallObserverPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
@@ -31,7 +32,8 @@ class FallbackCaller:
         self._model = model
 
     def ask(self, request: Request, tools: Optional[ToolsPort], chosen: SelectedModel, fallbacks: Sequence[SelectedModel],
-            failure: Optional[BaseException], step_name: str, phase_id: int) -> Optional[Tuple[ParsedAnswer, SelectedModel]]:
+            failure: Optional[BaseException], step_name: str, phase_id: int,
+            observer: Optional[ModelCallObserverPort] = None) -> Optional[Tuple[ParsedAnswer, SelectedModel]]:
         """`(the answer, the model that gave it)` of the first fallback that answers, or None."""
         if failure is None or not capacity_problem(failure):
             return None
@@ -57,6 +59,13 @@ class FallbackCaller:
                     fallback_model=other.id,
                     error_type=type(error).__name__,
                 )
+                if observer is not None:
+                    observer.fell_back(
+                        chosen.id,
+                        other.id,
+                        True,
+                        type(error).__name__,
+                    )
                 continue
             logger.warning(
                 "Answered by a fallback model",
@@ -65,5 +74,7 @@ class FallbackCaller:
                 chosen_model=chosen.id,
                 fallback_model=other.id,
             )
+            if observer is not None:
+                observer.fell_back(chosen.id, other.id, False, "")
             return answer, other
         return None

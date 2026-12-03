@@ -16,11 +16,11 @@ from engine.application.ports.outbound.settings_port import SettingsPort
 
 
 # Used by: `CapabilitiesContainer`, `assemble_configuration()`, `config_watcher()`, `configuration_service()`, `session_runtime_link()`, `create_app()`,
-# `configuration_admin()`, `engine_link()`, `profile_runner()`, `session_service()` and 4 more; the tests also use it.
+# `configuration_admin()`, `dashboard_container()`, `engine_link()`, `profile_runner()` and 6 more; the tests also use it.
 # Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/engine/configuration_container.py,
 # composition_root/containers/engine/session_runtime_link_container.py, composition_root/containers/service_container.py,
-# composition_root/containers/session_runtime/admin_container.py, composition_root/containers/session_runtime/engine_link_container.py,
-# composition_root/containers/session_runtime/services_container.py, scripts/check_agent.py and 2 more files
+# composition_root/containers/session_runtime/admin_container.py, composition_root/containers/session_runtime/dashboard_container.py,
+# composition_root/containers/session_runtime/engine_link_container.py, composition_root/containers/session_runtime/services_container.py and 4 more files
 # Used for: What every part needs to run and nothing depends on what was assembled: the settings, the files of `resources/`, the source of the configuration,
 # the clock, the ids and the randomness.
 @dataclass(frozen=True)

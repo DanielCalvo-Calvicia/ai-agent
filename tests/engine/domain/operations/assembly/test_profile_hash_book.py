@@ -43,6 +43,7 @@ def test_it_is_the_hash_of_the_domain_and_it_is_the_same_every_time():
 
 
 def _other_token(items):
+    items["profiles"]["special"].pop("token", None)
     items["profiles"]["special"].update(token_sha256="b" * 64)
 
 

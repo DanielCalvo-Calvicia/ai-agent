@@ -204,16 +204,30 @@ END_PARAMETER = "<" + "/parameter>"
 
 
 class TestTheFinalText:
-    def test_it_is_the_expected_outcome_the_last_step_wrote(self):
+    def test_it_is_the_agent_response_the_last_step_wrote(self):
         assert FlowState(
             message="hi",
-            user_goal=UserGoal.of("s", "You have 17 orders."),
+            user_goal=UserGoal.of("s", "o", "You have 17 orders."),
         ).final_text() == "You have 17 orders."
+
+    def test_it_never_falls_back_to_the_expected_outcome(self):
+        state = FlowState(
+            message="hi",
+            user_goal=UserGoal.of("s", "The user hears the order count."),
+        )
+        assert state.final_text() == ""
+
+    def test_it_ignores_the_expected_outcome_when_the_agent_response_is_there(self):
+        state = FlowState(
+            message="hi",
+            user_goal=UserGoal.of("s", "The user hears the order count.", "You have 17 orders."),
+        )
+        assert state.final_text() == "You have 17 orders."
 
     def test_the_final_text_of_a_flow_has_no_stray_markup(self):
         state = FlowState(
             message="hi",
-            user_goal=UserGoal.of("s", "Seventeen orders." + END_PARAMETER),
+            user_goal=UserGoal.of("s", "o", "Seventeen orders." + END_PARAMETER),
         )
         assert state.final_text() == "Seventeen orders."
 
@@ -232,7 +246,7 @@ class TestTheResultOfAFlow:
     def test_the_final_text_is_the_default_result(self):
         state_result = reply_of_the_state(FlowState(
             message="hi",
-            user_goal=UserGoal.of("s", "Done."),
+            user_goal=UserGoal.of("s", "o", "Done."),
         ))
         assert state_result == FlowResult(reply="Done.") and result_builder("editor_in_chief") is reply_of_the_state and result_builder(None) is reply_of_the_state
 

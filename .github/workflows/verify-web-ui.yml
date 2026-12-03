@@ -1,0 +1,59 @@
+# ==============================================================================
+# PIPELINE: Verify web_ui
+# ==============================================================================
+# `web_ui/` is an optional developer project (ADR-023): it is never built into the
+# image, never deployed and has no Dockerfile. This workflow only runs its own
+# check (`npm run check`: lint, typecheck, core compile, import boundaries and
+# tests) when something under `web_ui/` changes. It has no secret and no deploy
+# step; it calls no service and no model (the tests run on recorded answers).
+# ==============================================================================
+
+name: Verify - web_ui
+
+on:
+  pull_request:
+    branches:
+      - main
+      - feature
+    paths:
+      - "web_ui/**"
+      - ".github/workflows/verify-web-ui.yml"
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - "web_ui/**"
+      - ".github/workflows/verify-web-ui.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: verify-web-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: "web_ui: npm run check"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web_ui
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web_ui/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Check (lint, typecheck, core compile, import boundaries, tests)
+        run: npm run check

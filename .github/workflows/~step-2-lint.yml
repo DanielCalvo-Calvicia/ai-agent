@@ -84,4 +84,4 @@ jobs:
           # output of the manual runs.
           # ai-agent-docs-combined.md is the generated concatenation of all the
           # documents, so its headings repeat by design.
-          FILTER_REGEX_EXCLUDE: .*/(docs/models|vendor|tests/output)/.*|.*/ai-agent-docs-combined\.md
+          FILTER_REGEX_EXCLUDE: .*/(docs/models|vendor|tests/output|web_ui)/.*|.*/ai-agent-docs-combined\.md

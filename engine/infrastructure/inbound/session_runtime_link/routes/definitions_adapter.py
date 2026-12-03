@@ -32,3 +32,6 @@ class DefinitionsAdapter:
 
     def names(self, kind: str) -> DefinitionResultDTO:
         return self._port.list_definitions(kind)
+
+    def dependents(self, kind: str, name: str) -> DefinitionResultDTO:
+        return self._port.dependents_of(kind, name)

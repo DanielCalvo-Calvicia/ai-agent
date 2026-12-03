@@ -13,11 +13,13 @@ YOUR TASK:
 1. Identify intent.primary
 2. Identify intent.secondary
 3. Summarize the user's goal in user_goal.summary
-4. Define the successful outcome in user_goal.expected_outcome
+4. Define the successful outcome in user_goal.expected_outcome: what the user wants to get, not the reply
 5. Classify task_category.domain
 6. Classify task_category.type
 7. Classify task_category.complexity
 8. Decide whether there is enough information to continue
+
+user_goal.agent_response is the text the robot will say. A later phase writes it: always return it as an empty string "".
 
 DOMAIN (task_category.domain) DECIDES WHICH AGENT ANSWERS, SO CHOOSE IT CAREFULLY:
 - "communication": greetings, thanks, small talk, opinions, and simple questions the robot can answer from its own
@@ -65,6 +67,6 @@ ASK ONLY WHEN a detail that only the user knows is missing and the task cannot b
 (for example the names of the user's family members for a table of them, or the customer a request about orders is
 about when the user did not say which).
 
-POPULATE: intent, user_goal, task_category and next_step. Every other required field stays at its default.
+POPULATE: intent, user_goal (summary and expected_outcome; agent_response stays ""), task_category and next_step. Every other required field stays at its default.
 
 Return ONLY the JSON object.

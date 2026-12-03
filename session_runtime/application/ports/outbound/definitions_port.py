@@ -28,3 +28,8 @@ class DefinitionsPort(ABC):
     @abstractmethod
     def names(self, kind: str) -> DefinitionResultDTO:
         raise NotImplementedError
+
+    @abstractmethod
+    def dependents(self, kind: str, name: str) -> DefinitionResultDTO:
+        """The definitions that use this one, as `<kind>/<name>` in `names`."""
+        raise NotImplementedError

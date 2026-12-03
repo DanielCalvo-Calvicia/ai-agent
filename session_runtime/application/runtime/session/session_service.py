@@ -8,6 +8,7 @@ from session_runtime.application.dtos.inbound.start_session.start_session_reques
 from session_runtime.application.dtos.inbound.start_session.start_session_response_dto import StartSessionResponseDTO
 from session_runtime.application.runtime.messages.messages import INVALID_REQUEST, REFUSALS
 from session_runtime.application.ports.inbound.session_port import SessionInboundPort
+from session_runtime.application.ports.outbound.activity_port import ActivityPort
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.session.message_service import MessageService
@@ -29,12 +30,14 @@ class SessionService(SessionInboundPort):
     _registry: SessionRegistry
     _messages: MessageService
     _ids: IdsPort
+    _activity: Optional[ActivityPort]
 
-    def __init__(self, model: ModelPort, registry: SessionRegistry, messages: MessageService, ids: IdsPort) -> None:
+    def __init__(self, model: ModelPort, registry: SessionRegistry, messages: MessageService, ids: IdsPort, activity: Optional[ActivityPort] = None) -> None:
         self._model = model
         self._registry = registry
         self._messages = messages
         self._ids = ids
+        self._activity = activity
 
     def start_session(self, request: StartSessionRequestDTO) -> StartSessionResponseDTO:
         try:
@@ -45,6 +48,8 @@ class SessionService(SessionInboundPort):
                 request.email,
                 request.session_name,
             ))
+            if self._activity is not None:
+                self._activity.session_started(session_id)
             return StartSessionResponseDTO(
                 session_id=session_id,
                 message="Session started successfully.",
@@ -69,6 +74,8 @@ class SessionService(SessionInboundPort):
         ending = self._registry.get(request.session_id)
         if ending is not None:
             self._messages.release_session(ending)
+        if self._activity is not None:
+            self._activity.session_ended(request.session_id)
         if not self._registry.remove(request.session_id):
             return EndSessionResponseDTO(
                 success=False,

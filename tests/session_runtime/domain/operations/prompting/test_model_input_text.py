@@ -30,7 +30,11 @@ def test_an_object_is_written_by_its_to_dict_never_by_its_repr():
         "next_step": state.next_step,
     })
     decoded = json.loads(text)
-    assert decoded["user_goal"] == {"summary": "the summary", "expected_outcome": "the outcome"}
+    assert decoded["user_goal"] == {
+        "summary": "the summary",
+        "expected_outcome": "the outcome",
+        "agent_response": "",
+    }
     assert decoded["task_category"] == {"domain": "data", "type": "analysis", "complexity": "low"}
     assert decoded["next_step"]["status"] == "proceed"
     for old_repr in ("UserGoal(", "Summary(", "value=", "<", "Domains"):

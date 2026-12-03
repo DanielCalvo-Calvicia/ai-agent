@@ -21,6 +21,7 @@ on:
     paths-ignore:
       - "**/*.md"
       - "docs/**"
+      - "web_ui/**"
 
 # Cancel older PR runs on the same ref when a new commit is pushed.
 concurrency:

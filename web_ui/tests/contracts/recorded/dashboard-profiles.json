@@ -1,0 +1,295 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.0095856,
+    "data": {
+      "view": "profiles",
+      "content": [
+        {
+          "name": "chat",
+          "enabled": true,
+          "flow": "conversation",
+          "profile_hash": "2a01866b3d20de54c82a9bd8e4094c806a43df842caae86ebe92145dd50517a5",
+          "needs_token": true,
+          "declaration": {
+            "name": "chat",
+            "about": "A plain reply: the draft writer and the editor. Reads the classification the `identification` profile made (inputs).",
+            "token_sha256": "8379978d0467bdbe8cffb95ef06fb70517738f16bb5fcc69a16706e7f10c9f38",
+            "token": "429fc561cd7a8cd60e1dfca53fd71770951cb333d54eefa7fdf91a56a3bb9451",
+            "flow": "conversation",
+            "models": "claude_haiku",
+            "tools": {
+              "servers": []
+            },
+            "inputs": {
+              "requires": [
+                "user_goal",
+                "task_category"
+              ],
+              "accepts": [
+                "intent",
+                "constraints",
+                "missing_information",
+                "next_step"
+              ]
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "default",
+          "enabled": true,
+          "flow": "special",
+          "profile_hash": "dbb2f783b76209d42fca9a38da6af3881b02ea79cca9ebe10391977ebb4ce65e",
+          "needs_token": false,
+          "declaration": {
+            "name": "default",
+            "about": "What a request with no profile gets (no token): triage, plan, check, execute, write, edit, with no tools. A plain conversation is the `chat` profile.",
+            "flow": "special",
+            "models": "proven",
+            "tools": {
+              "servers": []
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "dynamics",
+          "enabled": true,
+          "flow": "special",
+          "profile_hash": "332bad7b307903d094b76fe36dbcf6dbd6a6a00cd6cc9335e406fdd5f1f68ad6",
+          "needs_token": true,
+          "declaration": {
+            "name": "dynamics",
+            "about": "The same steps as `special`, with only the Business Central tools of dynamics_microservice. It reaches customer data.",
+            "token_sha256": "5fbcbb884a184dea4665866f653e420ba3c6c991d5c64de8ecfb8311c37c4d23",
+            "token": "48b077beeafc4cac25f4ac724fc23a64ba7ad26bcace8cd079b59a2a51fe8e19",
+            "flow": "special",
+            "models": "claude_mixed",
+            "tools": {
+              "servers": [
+                "dynamics_microservice"
+              ]
+            },
+            "overrides": {
+              "draft_writer": {
+                "prompt_append": {
+                  "file": "prompts/profiles/tools/draft_writer.txt"
+                }
+              },
+              "project_manager": {
+                "prompt_append": {
+                  "file": "prompts/profiles/tools/project_manager.txt"
+                }
+              }
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "dynamics_fast",
+          "enabled": true,
+          "flow": "fast",
+          "profile_hash": "3c9bf435f2d6a70c6814321ccae619693751f20de73f1835de172f790b7508cd",
+          "needs_token": true,
+          "declaration": {
+            "name": "dynamics_fast",
+            "about": "A request that needs at most one read-only Business Central tool call, answered in two model calls and one code step (ADR-019). Reads the classification the `identification` profile made (inputs). It reaches customer data.",
+            "token_sha256": "419bff008fa55b06a539b40490b49c5099b7587fcf62b8d0152c6da107d61d03",
+            "token": "aba61d4bfbb10f28bcfd8ceabaecec1496f58d6fd215cefc9b3ce95dfc679911",
+            "flow": "fast",
+            "models": "claude_fast",
+            "tools": {
+              "servers": [
+                "dynamics_microservice"
+              ]
+            },
+            "inputs": {
+              "requires": [
+                "user_goal",
+                "task_category"
+              ],
+              "accepts": [
+                "intent",
+                "constraints",
+                "missing_information",
+                "next_step"
+              ]
+            },
+            "overrides": {
+              "tool_selector": {
+                "prompt_append": {
+                  "file": "prompts/profiles/dynamics_fast/tool_selector.txt"
+                }
+              },
+              "answer_writer": {
+                "prompt_append": {
+                  "file": "prompts/profiles/tools/draft_writer.txt"
+                }
+              }
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "dynamics_fast_triage",
+          "enabled": true,
+          "flow": "dynamics_fast_triage",
+          "profile_hash": "3af5715507c698736ba5fa43b9c0da535eb77f94cfc9a87f117cdf05270a831f",
+          "needs_token": true,
+          "declaration": {
+            "name": "dynamics_fast_triage",
+            "about": "The fast tool path for a client that sends only the message: the triage first, then the same three steps as `dynamics_fast` (ADR-019, Q11-3). It needs no `identification` call. It reaches customer data.",
+            "token_sha256": "a3541e504d1dc9d3e7ab5f45a7456251549a75dc3efa178d2e267a4ed2aedca2",
+            "token": "ef2a3999a59858966f75bbf52d1160ddbb03015282b5224ea803fa0a337215f8",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              {
+                "step": "tool_selector",
+                "pause_if": "needs_user_input",
+                "retry_on_status": true
+              },
+              "tool_caller",
+              "answer_writer"
+            ],
+            "on_pause": "user_clarification",
+            "on_resume": "answer_checker",
+            "result_from": "answer_writer",
+            "models": "claude_fast",
+            "tools": {
+              "servers": [
+                "dynamics_microservice"
+              ]
+            },
+            "overrides": {
+              "tool_selector": {
+                "prompt_append": {
+                  "file": "prompts/profiles/dynamics_fast/tool_selector.txt"
+                }
+              },
+              "answer_writer": {
+                "prompt_append": {
+                  "file": "prompts/profiles/tools/draft_writer.txt"
+                }
+              }
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "gesture",
+          "enabled": true,
+          "flow": "expression",
+          "profile_hash": "762d911451e3b7bacf08336743d12e97a28cc32c8de416288d7f46e612b61460",
+          "needs_token": true,
+          "declaration": {
+            "name": "gesture",
+            "about": "The gesture that goes with a reply: the emotion reader and the gesture builder (plain code). Input: the reply (and the user's message).",
+            "token_sha256": "a8b4e6151fa0e31cc142c68b21ef9af7bed76689473105577bb1f757ace3e7a7",
+            "token": "29cbca247cdf9a987b1eba470a2d0bf01be33e9b2023f6f2749407481acb8368",
+            "flow": "expression",
+            "models": "proven",
+            "tools": {
+              "servers": []
+            },
+            "inputs": {
+              "requires": [
+                "reply"
+              ],
+              "accepts": [
+                "speech_seconds"
+              ]
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "identification",
+          "enabled": true,
+          "flow": "identification",
+          "profile_hash": "9483fb721074c26d98f8756ed776df4544ea8cc91cea9b09674c8500fd590448",
+          "needs_token": true,
+          "declaration": {
+            "name": "identification",
+            "about": "Only the triage: what is this message? Answers with the classification and no text (the whole Response, default_return full).",
+            "token_sha256": "46b563dfdae19797635cb1a3ccd15694763f157a0fa64d354301890aad5d8540",
+            "token": "54d82180c9e4aa5a3dfd6838025e74787f46900f55986f95c9be91982c0bbeb4",
+            "flow": "identification",
+            "models": "proven",
+            "tools": {
+              "servers": []
+            },
+            "default_return": "full",
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "movement",
+          "enabled": true,
+          "flow": "movement",
+          "profile_hash": "b7bafa0e916758a2577f0798add8734c212f12d1dc953e7a317ef85ba128d2cb",
+          "needs_token": true,
+          "declaration": {
+            "name": "movement",
+            "about": "The arm movements the user asked for: the motion planner and the motion validator (plain code).",
+            "token_sha256": "09b9188a40e170bfa33967c97f6a05761b3f7834a8975ebcfc8a73688661ba22",
+            "token": "832ce445ea18901ad243631bcd04e7beeb8a9bda8fc2c267b4e2bd5c177c0604",
+            "flow": "movement",
+            "models": "proven",
+            "tools": {
+              "servers": []
+            },
+            "inputs": {
+              "requires": [],
+              "accepts": [
+                "intent",
+                "user_goal",
+                "task_category",
+                "constraints",
+                "missing_information",
+                "next_step"
+              ]
+            },
+            "tested": "2026-11-26"
+          }
+        },
+        {
+          "name": "special",
+          "enabled": true,
+          "flow": "special",
+          "profile_hash": "ae4fa6b7d69629543d76d52fb21e89f03600ae7999f34cef0cfb31a8324a063e",
+          "needs_token": true,
+          "declaration": {
+            "name": "special",
+            "about": "Triage, plan, check safety, execute with every MCP server, write, edit. It does its own triage.",
+            "token_sha256": "661bd586ef299892621037bd61baed6b4fdc4c3956b9dc31f722916066be297f",
+            "token": "56efdc3101f8fecc82ee985941233ee9cf072876d235ce62a2829d00005e9764",
+            "flow": "special",
+            "models": "claude_mixed",
+            "overrides": {
+              "draft_writer": {
+                "prompt_append": {
+                  "file": "prompts/profiles/tools/draft_writer.txt"
+                }
+              },
+              "project_manager": {
+                "prompt_append": {
+                  "file": "prompts/profiles/tools/project_manager.txt"
+                }
+              }
+            },
+            "tested": "2026-11-26"
+          }
+        }
+      ]
+    }
+  }
+}

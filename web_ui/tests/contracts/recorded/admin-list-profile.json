@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "json": {
+    "action": "list_definitions",
+    "status": "success",
+    "status_code": 200,
+    "message": "The definition was listed.",
+    "timestamp": 1796210043.7692375,
+    "data": {
+      "success": true,
+      "message": "The definition was listed.",
+      "error_code": null,
+      "version": 1,
+      "problems": [],
+      "names": [
+        "chat",
+        "default",
+        "dynamics",
+        "dynamics_fast",
+        "dynamics_fast_triage",
+        "gesture",
+        "identification",
+        "movement",
+        "special"
+      ],
+      "content": null,
+      "status": null
+    }
+  }
+}

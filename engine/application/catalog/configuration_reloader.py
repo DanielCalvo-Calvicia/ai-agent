@@ -4,6 +4,9 @@ from engine.application.assembly.agent_assembler import AgentAssembler
 from engine.application.catalog.configuration_catalog import ConfigurationCatalog
 from engine.application.catalog.reload_outcome import ReloadOutcome
 from engine.application.catalog.reload_status import ReloadStatus
+from typing import Optional
+
+from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
 from engine.domain.base_objects.agent_configuration.value_objects.assembly_result import DEFAULT_PROFILE
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
@@ -23,11 +26,13 @@ class ConfigurationReloader:
     _assembler: AgentAssembler
     _source: ConfigSourcePort
     _catalog: ConfigurationCatalog
+    _clock: Optional[ClockPort]
 
-    def __init__(self, assembler: AgentAssembler, source: ConfigSourcePort, catalog: ConfigurationCatalog) -> None:
+    def __init__(self, assembler: AgentAssembler, source: ConfigSourcePort, catalog: ConfigurationCatalog, clock: Optional[ClockPort] = None) -> None:
         self._assembler = assembler
         self._source = source
         self._catalog = catalog
+        self._clock = clock
 
     def reload(self) -> ReloadOutcome:
         current = self._catalog.current()
@@ -66,10 +71,14 @@ class ConfigurationReloader:
                 current.version,
             )
 
+        loaded_at = ""
+        if self._clock is not None:
+            loaded_at = self._clock.now().isoformat()
         snapshot = ConfigurationSnapshot(
             current.version + 1,
             assembly,
             fingerprint,
+            loaded_at,
         )
         dropped = self._catalog.swap(snapshot)
         for name in assembly.configuration.disabled():

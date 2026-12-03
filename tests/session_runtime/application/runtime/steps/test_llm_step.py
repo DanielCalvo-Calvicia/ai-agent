@@ -116,7 +116,11 @@ def test_the_writer_is_told_the_words_of_the_user_the_goal_the_category_and_the_
     state = full_state()
     chain = _run(
         name,
-        ScriptedLLM(response(user_goal={"summary": "s", "expected_outcome": "The stock is 4."})),
+        ScriptedLLM(response(user_goal={
+            "summary": "s",
+            "expected_outcome": "the outcome",
+            "agent_response": "The stock is 4.",
+        })),
         state,
     )
     told = sent(chain)
@@ -128,7 +132,7 @@ def test_the_writer_is_told_the_words_of_the_user_the_goal_the_category_and_the_
         "constraints",
     ] and told["user_message"] == "what the user said"
     assert told["constraints"]["language"] == "en" and told["actions"][0]["id"] == "a1"
-    assert state.final_text() == "The stock is 4."
+    assert state.final_text() == "The stock is 4." and state.user_goal.expected_outcome.value == "the outcome"
 
 
 def test_the_editor_is_told_the_goal_and_writes_the_goal_and_the_next_step():
@@ -136,7 +140,11 @@ def test_the_editor_is_told_the_goal_and_writes_the_goal_and_the_next_step():
     chain = _run(
         "editor_in_chief",
         ScriptedLLM(response(
-            user_goal={"summary": "s", "expected_outcome": "Edited."},
+            user_goal={
+                "summary": "s",
+                "expected_outcome": "the outcome",
+                "agent_response": "Edited.",
+            },
             next_step={"status": "complete"},
         )),
         state,
@@ -198,13 +206,15 @@ def test_a_failed_call_stops_the_step_and_writes_nothing():
     from session_runtime.domain.operations.failure.agent_failure import AgentFailure
     from tests.support.llm import HttpError
     state = full_state()
+    goal_before = state.user_goal.to_dict()
     with pytest.raises(AgentFailure):
         _run(
             "draft_writer",
             ScriptedLLM(HttpError(401)),
             state,
         )
-    assert state.final_text() == "the outcome"
+    assert state.user_goal.to_dict() == goal_before
+    assert state.final_text() == "" and state.user_goal.expected_outcome.value == "the outcome"
 
 
 def test_the_servers_are_worked_out_at_every_run_so_a_server_that_goes_down_is_not_named():

@@ -98,7 +98,11 @@ class GoldenLLM(LLMOutboundPort):
         if name == "triage_specialist_phase1_response_format":
             return {
                 "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
-                "user_goal": {"summary": "goal summary", "expected_outcome": "initial outcome"},
+                "user_goal": {
+                    "summary": "goal summary",
+                    "expected_outcome": "initial outcome",
+                    "agent_response": "",
+                },
                 "task_category": {"domain": "system", "type": "analysis", "complexity": "low"},
                 "next_step": {**NEXT, "recommended_action": "plan"},
             }
@@ -153,10 +157,18 @@ class GoldenLLM(LLMOutboundPort):
                 "output": f"out-p{match.group(1)}-{action_id}",
             }]}
         if name == "draft_writer_phase7_response_format":
-            return {"user_goal": {"summary": "s", "expected_outcome": "draft answer"}}
+            return {"user_goal": {
+                "summary": "s",
+                "expected_outcome": "initial outcome",
+                "agent_response": "draft answer",
+            }}
         if name == "editor_in_chief_phase8_response_format":
             return {
-                "user_goal": {"summary": "s", "expected_outcome": "final answer"},
+                "user_goal": {
+                    "summary": "s",
+                    "expected_outcome": "initial outcome",
+                    "agent_response": "final answer",
+                },
                 "next_step": {**NEXT, "status": "complete"},
             }
         if name == "motion_planner_phase20_response_format":

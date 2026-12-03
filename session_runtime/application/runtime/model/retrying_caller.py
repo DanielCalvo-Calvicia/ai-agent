@@ -6,11 +6,13 @@ from engine.domain.base_objects.llm.request.request import Request
 from session_runtime.application.dtos.outbound.model.model_answer_dto import ModelAnswerDTO
 from session_runtime.application.mappers.outbound.model.default_response_mapper import default_response_of
 from session_runtime.application.mappers.outbound.model.model_request_mapper import model_request_of
+from session_runtime.application.ports.outbound.model_call_observer_port import ModelCallObserverPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.runtime.model.parsed_answer import ParsedAnswer
 from session_runtime.application.runtime.model.retry_wait import RetryWait
 from session_runtime.application.ports.outbound.tools_port import ToolsPort
 from session_runtime.application.runtime.settings.runtime_settings import RuntimeSettings
+from engine.domain.operations.failure.classify_failure import classify_failure
 from session_runtime.domain.operations.failure.retry_rules import daily_quota_used_up, worth_retrying
 
 logger = get_logger(__name__)
@@ -33,7 +35,8 @@ class RetryingCaller:
         self._settings = settings
         self._wait = retry_wait
 
-    def ask(self, request: Request, tools: Optional[ToolsPort], step_name: str, phase_id: int) -> Tuple[Optional[ParsedAnswer], Optional[BaseException]]:
+    def ask(self, request: Request, tools: Optional[ToolsPort], step_name: str, phase_id: int,
+            observer: Optional[ModelCallObserverPort] = None) -> Tuple[Optional[ParsedAnswer], Optional[BaseException]]:
         """`(the answer, None)` or `(None, the last error)`. The answer is read INSIDE the attempt: one the domain refuses is retried on this same model."""
         attempts = self._settings.max_attempts()
         failure: Optional[BaseException] = None
@@ -60,6 +63,13 @@ class RetryingCaller:
                     attempt=attempt,
                     error_type=type(error).__name__,
                 )
+                if observer is not None:
+                    observer.retrying(
+                        request.model.id,
+                        attempt,
+                        type(error).__name__,
+                        classify_failure(error).value,
+                    )
                 self._wait.wait(attempt, error)
                 continue
             return answer, None

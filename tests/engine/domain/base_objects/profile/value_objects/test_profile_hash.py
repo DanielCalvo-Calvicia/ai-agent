@@ -25,7 +25,7 @@ def old_algorithm(profile_fields, flow_file, model_set_file, prompts):
     models = profile_fields.get("models")
     profile_without_token = {}
     for key, field_value in profile_fields.items():
-        if key not in ("token_sha256", "tested"):
+        if key not in ("token_sha256", "token", "tested"):
             profile_without_token[key] = field_value
     prompt_texts = {}
     for step, override in sorted(prompts.items()):

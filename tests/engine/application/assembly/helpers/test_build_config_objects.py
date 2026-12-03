@@ -15,6 +15,7 @@ def _add_surprise(profile):
 
 def _drop_token(profile):
     profile.pop("token_sha256")
+    profile.pop("token", None)
 
 
 def _default_return_everything(profile):

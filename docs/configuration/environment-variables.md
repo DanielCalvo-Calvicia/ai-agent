@@ -19,7 +19,14 @@ Robot workspace, a sibling `deployment/` project used to regenerate its settings
 |---|---|---|
 | `HTTP_ADDR` | `:7998` | address the server listens on: `host:port`, or `:port` for every interface (the name and format of `dynamics_microservice`; it replaced `AI_AGENT_HOST` and `AI_AGENT_PORT`, which are no longer read). A wrong value stops the start |
 | `AI_AGENT_RELOAD` | `1` | `1` = uvicorn auto-reload (development), `0` for a stable run (the image and the deploy set `0`) |
-| `AI_AGENT_ADMIN_TOKEN` | unset (no admin routes) | the token of the admin door (T-12.20): **unset, the `/admin` routes do not exist**; set, they exist and every call needs `Authorization: Bearer <token>` (compared in constant time, never logged or answered). It is a secret (a GitHub Secret, not a Variable). The routes add, replace, remove, read and list the definitions of the agent while it runs and ask for a reload (`docs/api/api.md`) |
+| `AI_AGENT_ADMIN_TOKEN` | unset | the bearer token of every internal route that holds data (ADR-023, T-13.2): every call needs `Authorization: Bearer <token>` (compared in constant time, never logged or answered). **It enables nothing alone**: each internal group needs its own switch below. A switch of a group that holds data that is on while this is unset is not enabled and one WARNING says so. It is a secret (a GitHub Secret, not a Variable) |
+| `AI_AGENT_INTERNAL_ADMIN` | unset (off) | `1` = the `/admin` routes exist (T-12.20: add, replace, remove, read and list the definitions of the agent while it runs, and ask for a reload; `docs/api/api.md`); they need the token too. **Before T-13.2 the token alone enabled them** |
+| `AI_AGENT_INTERNAL_DOCS` | unset (off) | `1` = `/docs`, `/redoc` and `/openapi.json` exist (no token: a browser cannot send one, and they hold no data). **Before T-13.2 they always existed** |
+| `AI_AGENT_INTERNAL_DASHBOARD` | unset (off) | `1` = the read-only dashboard views (`/internal/dashboard/*`, T-13.6) and the counters of sessions and usage they show (built only with this switch); needs the token |
+| `AI_AGENT_INTERNAL_TRACES` | unset (off) | `1` = the trace of every message, kept in memory, and its routes (`/internal/traces/*`, planned in T-13.3 to T-13.5); needs the token. The trace holds the user's words, prompts and tool answers |
+| `AI_AGENT_TRACE_MAX_MESSAGES`, `AI_AGENT_TRACE_MAX_BYTES` | 50, 2,000,000 | only read when the traces switch is on: how many messages the trace keeps (the oldest is dropped) and the most one message may hold (a longer value is cut and marked). Not a positive whole number = the default |
+
+**The four `AI_AGENT_INTERNAL_*` switches are never set in a deployed environment** (not in `.env.github`, not in the deploy workflow, not in `k8s/`; a test reads those files): with `APP_ENV=production` and any of them on the service **refuses to start**, and in every environment one WARNING at start names the switches that are on (names only). Only the value `1` turns one on.
 | `AI_AGENT_WATCH_CONFIG` | unset (off) | `1` = a thread compares a fingerprint of the configuration files (`profiles/`, `flows/`, `step_defs/`, `model_sets/`, `mcps/`, `config/state_fields.json`, `prompts/`) every 5 seconds and reloads them when it changes (T-12.13). A result where `default` cannot run is refused and the old snapshot stays. The service does not USE the new snapshot yet: the runtime switches to it in T-12.18 |
 | `AI_AGENT_HISTORY_TURNS` | `6` (a profile's `settings.history_turns` wins; a value that is not a whole number of zero or more is `6`) | requests remembered per session: the last N entries (T-05.8), each with the user's words, the reply that was sent and the structured `Response` of the run; the steps read them as a user message and its reply (none when the reply is empty). A request whose run has no `user_goal` (the `gesture` profile, a movement nobody classified) adds no entry. Only triage and the project manager read them |
 | `AI_AGENT_PARALLEL_ACTIONS` | `1` | independent actions of a plan that run together (`1` = one by one; tool calls stay sequential). Keep `1` on providers with a tokens-per-minute limit |
@@ -45,6 +52,10 @@ Orchestrator's own setting and arrives with every message as `speak_movements`.
 
 `GET /available` only checks that a provider key or `OLLAMA_URL` is configured. It never calls an LLM, so it cannot tell
 whether the key is valid or the provider reachable.
+
+### The developer page `web_ui/` (its own `.env`, not the service's)
+
+`web_ui/` reads its own variables, listed in [`web_ui/.env.example`](../../web_ui/.env.example) and [web_ui/docs/configuration](../../web_ui/docs/configuration/README.md): `WEB_UI_HOST` (default `127.0.0.1`, must be a local address), `WEB_UI_PORT` (default `9003`), `AI_AGENT_BASE_URL` (the service; local unless `WEB_UI_ALLOW_REMOTE_AGENT=1`), `AI_AGENT_ADMIN_TOKEN` (the same value as the service's, server side only) and `WEB_UI_ALLOW_PRODUCTION` (with `NODE_ENV=production` every route answers 404 unless it is `1`). None of them is a repository Variable or Secret, and no deployment sets them.
 
 ## 3. Which model answers each step
 

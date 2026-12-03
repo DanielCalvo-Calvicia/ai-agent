@@ -327,9 +327,10 @@ class TestT0906:
 # T-09.7: profile and agent_configuration
 # ---------------------------------------------------------------------------------------------------------------------
 class TestT0907:
-    def test_01_a_profile_name_is_lower_case_letters_digits_and_underscore(self):
+    def test_01_a_profile_name_is_lower_case_letters_digits_underscore_and_hyphen(self):
         refused(ProfileName, "Special")
-        refused(ProfileName, "my-profile")
+        refused(ProfileName, "-hidden")
+        refused(ProfileName, "special_v1.0")
         refused(ProfileName, "chat\n")
         refused(
             Profile.from_dict,

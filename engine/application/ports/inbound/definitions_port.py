@@ -26,3 +26,9 @@ class DefinitionsPort(ABC):
     @abstractmethod
     def list_definitions(self, kind: str) -> DefinitionResultDTO:
         raise NotImplementedError
+
+    @abstractmethod
+    def dependents_of(self, kind: str, name: str) -> DefinitionResultDTO:
+        """The definitions that use this one, as `<kind>/<name>` in `names` (a prompt to its steps, a step to the flows and the profiles with their own steps that list it, a flow to the
+        profiles that run it, a model set or an MCP server to the profiles and flows that name it); `not_found` when there is no such definition."""
+        raise NotImplementedError

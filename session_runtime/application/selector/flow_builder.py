@@ -35,6 +35,8 @@ from session_runtime.application.selector.step_builder import StepBuilder
 from session_runtime.application.runtime.tools.context_tool_activity import ContextToolActivity
 from session_runtime.application.selector.tool_scopes import ToolScopes
 from session_runtime.application.runtime.tools.tool_servers import ToolServers
+from session_runtime.application.runtime.trace.flow_trace import FlowTrace
+from session_runtime.application.runtime.trace.tracing_tools import TracingTools
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.movement_limits import DEFAULT_MOVEMENT_LIMITS, MovementLimits
 from engine.domain.base_objects.profile.profile import Profile
@@ -83,12 +85,17 @@ class FlowBuilder:
         self._limits = limits
         self._loader = SchemaLoader(resources)           # one cache for every message: the schemas do not change while the service runs
 
-    def build(self, profile: Profile, metrics: MessageMetrics) -> FlowRunner:
+    def build(self, profile: Profile, metrics: MessageMetrics, trace: Optional[FlowTrace] = None) -> FlowRunner:
+        if trace is None:
+            trace = FlowTrace.silent()
         flow = self._config.flow_of(profile)
         scopes = ToolScopes(profile, flow)
         flow_servers = ToolServers(
             scopes.server_names(self._server_names),
-            scopes.tools_for(self._tools),
+            self._traced(
+                scopes.tools_for(self._tools),
+                trace,
+            ),
         )
         retry_wait = RetryWait(self._settings, self._clock)
         model_caller = RecordingModelCaller(
@@ -98,6 +105,7 @@ class FlowBuilder:
                 self._clock,
             ),
             CallRecorder(metrics),
+            trace,
         )
         chooser = ModelChooser(profile, self._config.model_sets)
         builder = RequestBuilder(SystemPromptBuilder(
@@ -121,7 +129,10 @@ class FlowBuilder:
         context = CodeStepContext(
             caller,
             flow_servers,
-            scopes.tools_for(self._tools),
+            self._traced(
+                scopes.tools_for(self._tools),
+                trace,
+            ),
             self._activity,
             metrics,
             self._settings,
@@ -136,7 +147,10 @@ class FlowBuilder:
             declared = self._config.step(ref.step.value)
             step_servers = ToolServers(
                 scopes.server_names(self._server_names, declared.name.value),
-                scopes.tools_for(self._tools, declared.name.value),
+                self._traced(
+                    scopes.tools_for(self._tools, declared.name.value),
+                    trace,
+                ),
             )
             code_function = None
             if declared.kind is StepKind.CODE:
@@ -145,7 +159,10 @@ class FlowBuilder:
                     replace(
                         context,
                         servers=step_servers,
-                        tools=scopes.tools_for(self._tools, declared.name.value),
+                        tools=self._traced(
+                            scopes.tools_for(self._tools, declared.name.value),
+                            trace,
+                        ),
                     ),
                 )
             runnable.append(steps.build(declared, ref, step_servers, code_function))
@@ -160,7 +177,14 @@ class FlowBuilder:
                 flow,
                 tuple(runnable),
             ),
-            StepAttempts(self._settings),
+            StepAttempts(self._settings, trace),
             PauseMaker(clarifier, flow),
             ResumeHandler(checker, flow),
+            trace,
         )
+
+    def _traced(self, tools: Optional[ToolsPort], trace: FlowTrace) -> Optional[ToolsPort]:
+        """The tools of a step with their calls written into the trace; the same tools when the trace is off or there are none."""
+        if tools is None or not trace.active:
+            return tools
+        return TracingTools(tools, trace, self._activity)

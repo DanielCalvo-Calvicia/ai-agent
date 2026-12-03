@@ -1,0 +1,64 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Same palette as the other web projects of the company. */
+    --background: 195 20% 97%;
+    --foreground: 200 6% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 200 6% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 6% 12%;
+    --primary: 191 80% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 195 25% 93%;
+    --secondary-foreground: 200 6% 12%;
+    --muted: 195 20% 94%;
+    --muted-foreground: 200 3% 40%;
+    --accent: 188 78% 41%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 195 15% 88%;
+    --input: 195 15% 85%;
+    --ring: 191 80% 31%;
+    --radius: 0.5rem;
+    /* Dark surfaces of the brand: header, footer and the brand panel of the public pages. */
+    --brand-ink: 200 8% 7%;
+    --brand-graphite: 200 2% 28%;
+  }
+
+  .dark {
+    --background: 200 8% 7%;
+    --foreground: 0 0% 96%;
+    --card: 200 6% 10%;
+    --card-foreground: 0 0% 96%;
+    --popover: 200 6% 10%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 188 70% 45%;
+    --primary-foreground: 200 8% 7%;
+    --secondary: 200 5% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 200 5% 16%;
+    --muted-foreground: 200 4% 65%;
+    --accent: 188 70% 45%;
+    --accent-foreground: 200 8% 7%;
+    --destructive: 0 62.8% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 200 5% 18%;
+    --input: 200 5% 18%;
+    --ring: 188 70% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+}

@@ -7,12 +7,12 @@ from session_runtime.domain.base_objects.session_objects.movement.movement impor
 
 
 # Used by: `SessionRuntimePort`, `SessionRuntimeAdapter`, `message_response_of()`, `SessionInboundPort`, `failed_answer()`, `refused_answer()`,
-# `MessageService`, `SessionService`, `SessionLinkAdapter`; the tests also use it.
+# `MessageService`, `SessionService`, `response_event_data()`, `SessionLinkAdapter`; the tests also use it.
 # Path: client_connection/application/ports/outbound/session_runtime_port.py,
 # client_connection/infrastructure/outbound/session_runtime_link/session_runtime_adapter.py,
 # session_runtime/application/mappers/inbound/message/message_response_mapper.py, session_runtime/application/ports/inbound/session_port.py,
 # session_runtime/application/runtime/messages/helpers/failure_answers.py, session_runtime/application/runtime/session/message_service.py,
-# session_runtime/application/runtime/session/session_service.py, session_runtime/infrastructure/inbound/client_link/routes/session_adapter.py
+# session_runtime/application/runtime/session/session_service.py, session_runtime/application/runtime/trace/helpers/message_events.py and 1 more files
 # Used for: the answer of `POST /session/message`: what to say, the movements and whether the agent waits for the user.
 class MessageReceivedResponseDTO(BaseResponseDTO):
     response: str

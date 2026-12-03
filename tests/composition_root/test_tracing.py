@@ -17,7 +17,7 @@ TRACEPARENT = f"00-{TRACE_ID}-b7ad6b7169203331-01"
 def test_app_continues_the_incoming_trace_and_logs_the_service_name():
     app = app_of(adapters())
     with capture("ai-agent") as logs:
-        response = TestClient(app).get("/openapi.json", headers={"traceparent": TRACEPARENT})
+        response = TestClient(app).get("/health", headers={"traceparent": TRACEPARENT})
     assert response.status_code == 200 and response.headers["x-trace-id"] == TRACE_ID
     request_logs = []
     for log_record in logs.records:

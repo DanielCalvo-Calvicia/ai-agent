@@ -1,0 +1,20 @@
+{
+  "status": 409,
+  "json": {
+    "action": "upsert_definition",
+    "status": "error",
+    "status_code": 409,
+    "message": "there is already a profile named 'chat_v1-0'; nothing was changed",
+    "timestamp": 1796210044.5688407,
+    "data": {
+      "success": false,
+      "message": "there is already a profile named 'chat_v1-0'; nothing was changed",
+      "error_code": "DEFINITION_EXISTS",
+      "version": 2,
+      "problems": [],
+      "names": [],
+      "content": null,
+      "status": null
+    }
+  }
+}

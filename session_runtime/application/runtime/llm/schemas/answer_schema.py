@@ -7,8 +7,9 @@ from engine.domain.base_objects.step.value_objects.answer_pieces import AnswerPi
 ACTIONS_SCHEMA_FILE = "general/actions/actions.schema.json"      # every step that plans or processes actions names it in its declaration
 
 
-# Used by: `StepCaller`, `AnswerCheckerPrompt`, `FlowBuilder`; the tests also use it.
-# Path: session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py,
+# Used by: `DashboardService`, `schemas_view()`, `StepCaller`, `AnswerCheckerPrompt`, `FlowBuilder`; the tests also use it.
+# Path: session_runtime/application/runtime/dashboard/dashboard_service.py, session_runtime/application/runtime/dashboard/helpers/schema_views.py,
+# session_runtime/application/runtime/llm/step_caller.py, session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py,
 # session_runtime/application/selector/flow_builder.py
 # Used for: The JSON schema of the whole answer a step must give, built from the pieces of `schema/response/` its declaration names (or from the actions
 # schema).

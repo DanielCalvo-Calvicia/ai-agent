@@ -1,0 +1,44 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.7083685,
+    "data": {
+      "view": "profiles",
+      "content": {
+        "name": "chat",
+        "enabled": true,
+        "flow": "conversation",
+        "profile_hash": "2a01866b3d20de54c82a9bd8e4094c806a43df842caae86ebe92145dd50517a5",
+        "needs_token": true,
+        "declaration": {
+          "name": "chat",
+          "about": "A plain reply: the draft writer and the editor. Reads the classification the `identification` profile made (inputs).",
+          "token_sha256": "8379978d0467bdbe8cffb95ef06fb70517738f16bb5fcc69a16706e7f10c9f38",
+          "token": "429fc561cd7a8cd60e1dfca53fd71770951cb333d54eefa7fdf91a56a3bb9451",
+          "flow": "conversation",
+          "models": "claude_haiku",
+          "tools": {
+            "servers": []
+          },
+          "inputs": {
+            "requires": [
+              "user_goal",
+              "task_category"
+            ],
+            "accepts": [
+              "intent",
+              "constraints",
+              "missing_information",
+              "next_step"
+            ]
+          },
+          "tested": "2026-11-26"
+        }
+      }
+    }
+  }
+}

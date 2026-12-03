@@ -1,8 +1,9 @@
 """Lists how the golden file of the new application differs from `old/tests/golden/flow_golden.json`, scenario by scenario and field by field (T-10.16). It reads the old file as DATA (the
 old code is never run or imported). Run it after a regeneration:  python tests/session_runtime/golden/compare_with_old.py
 
-Each difference is one of the kinds that Q13 and the layout allow (A3 what the models are told, D5 the tools of a call, a deliberate fix); anything else is printed as UNEXPLAINED and
-is a defect of the new application until it is explained."""
+Each difference is one of the kinds that Q13 and the layout allow (A3 what the models are told, D5 the tools of a call, a deliberate fix) or the one change of T-14 (AGENT_RESPONSE:
+the prompt and the schema of four steps name the new field `user_goal.agent_response`, which the old code, never changed, does not know, and the draft the editor is told is in
+`agent_response` instead of `expected_outcome`); anything else is printed as UNEXPLAINED and is a defect of the new application until it is explained."""
 import json
 import os
 import re
@@ -26,6 +27,9 @@ SAME = (
     "seed",
     "reasoning",
 )
+# T-14: the four steps whose prompt and schema name `user_goal.agent_response`, and the three fields that say a prompt or a schema changed. Nothing else is explained by it.
+AGENT_RESPONSE_STEPS = ("triage_specialist", "draft_writer", "editor_in_chief", "answer_writer")
+AGENT_RESPONSE_KEYS = ("system_prompt_sha", "system_prompt_len", "schema_sha")
 
 
 def _load(path: str) -> Dict[str, Any]:
@@ -104,6 +108,30 @@ def same_content(old: str, new: str) -> bool:
         return False
 
 
+def same_content_when_the_reply_moved(old: str, new: str) -> bool:
+    """T-14: the only difference is that the draft the old code kept in `user_goal.expected_outcome` is `user_goal.agent_response` now (and `expected_outcome` keeps the outcome the
+    triage wrote, which the old message no longer had). The summary and every other part are the same."""
+    try:
+        old_content = old_message(old)
+        new_content = new_message(new)
+        old_goal = old_content["user_goal"]
+        new_goal = new_content["user_goal"]
+    except Exception:
+        return False
+    if not isinstance(old_goal, dict) or not isinstance(new_goal, dict):
+        return False
+    if old_goal.get("expected_outcome") != new_goal.get("agent_response"):
+        return False
+    old_rest = {key: part for key, part in old_content.items() if key != "user_goal"}
+    new_rest = {key: part for key, part in new_content.items() if key != "user_goal"}
+    old_goal_rest = {key: part for key, part in old_goal.items() if key != "expected_outcome"}
+    new_goal_rest = {key: part for key, part in new_goal.items() if key not in (
+        "expected_outcome",
+        "agent_response",
+    )}
+    return old_rest == new_rest and old_goal_rest == new_goal_rest
+
+
 def compare(old: Dict[str, Any], new: Dict[str, Any]) -> List[str]:
     out: List[str] = []
     for name in sorted(set(old) | set(new)):
@@ -122,10 +150,14 @@ def compare(old: Dict[str, Any], new: Dict[str, Any]) -> List[str]:
             out.append(f"{name}: CALLS {steps_before} -> {steps_after}")
             continue
         for index, (old_call, new_call) in enumerate(zip(before["calls"], after["calls"])):
-            label = f"{name}[{index}] {old_call['format'].split('_phase')[0]}"
+            step = old_call["format"].split("_phase")[0]
+            label = f"{name}[{index}] {step}"
             for key in SAME:
                 if old_call[key] != new_call[key]:
-                    out.append(f"{label}: {key} {old_call[key]!r} -> {new_call[key]!r}")
+                    if step in AGENT_RESPONSE_STEPS and key in AGENT_RESPONSE_KEYS:
+                        out.append(f"{label}: AGENT_RESPONSE (T-14: the prompt and the schema name the new field) {key} {old_call[key]!r} -> {new_call[key]!r}")
+                    else:
+                        out.append(f"{label}: {key} {old_call[key]!r} -> {new_call[key]!r}")
             if old_intent(old_call["intent"]) != new_call["intent"]:
                 out.append(f"{label}: intent {old_call['intent']} -> {new_call['intent']}")
             if old_call["tools"] != new_call["tools"]:
@@ -134,6 +166,11 @@ def compare(old: Dict[str, Any], new: Dict[str, Any]) -> List[str]:
                 verdict = "USER_MESSAGE CONTENT DIFFERS"
                 if same_content(old_call["user_message"], new_call["user_message"]):
                     verdict = "WORDING (A3: the same content, written from to_dict())"
+                elif same_content_when_the_reply_moved(
+                    old_call["user_message"],
+                    new_call["user_message"],
+                ):
+                    verdict = "AGENT_RESPONSE (T-14: the draft is in agent_response, the outcome of the triage is kept)"
                 out.append(f"{label}: {verdict}")
         if before["metrics"] != after["metrics"]:
             for key in sorted(set(before["metrics"]) | set(after["metrics"])):
@@ -143,7 +180,7 @@ def compare(old: Dict[str, Any], new: Dict[str, Any]) -> List[str]:
 
 
 def _kind_of(line: str) -> str:
-    for kind in ("WORDING", "CONTENT", "TOOLS"):
+    for kind in ("WORDING", "CONTENT", "TOOLS", "AGENT_RESPONSE"):
         if kind in line:
             return kind
     return "OTHER"

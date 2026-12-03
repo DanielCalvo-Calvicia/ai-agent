@@ -126,7 +126,7 @@ reply -> gesture(reply, message)             (not after movement: the user asked
 
 | Flow | `reply` | `movements` |
 |---|---|---|
-| conversation, special, fast | `user_goal.expected_outcome` after the last step | none |
+| conversation, special, fast | `user_goal.agent_response` after the last step (never `user_goal.expected_outcome`, which stays the outcome the triage wrote; [ADR-024](../decisions/ADR-024-agent-response.md)) | none |
 | movement | the validator's refusal (always said), else the planner's `spoken_reply`; **empty** when movements go ahead and `speak_movements` is off. When nothing moves and nothing was refused (triage was wrong about the domain), the planner's line is said so the user always hears something | the validated sequence, in order (`degrees` is signed) |
 | expression | empty | the gesture, with its pauses (`gesture` is true) |
 | identification (paused) | the question for the user | none |
@@ -155,14 +155,14 @@ An LLM step is a JSON declaration, `step_defs/<name>.json` (the domain `Step`); 
 
 | Id | Step name | Declaration | Used by | What it does |
 |---|---|---|---|---|
-| 1 | `triage_specialist` | `step_defs/triage_specialist.json` | identification, special, dynamics_fast_triage | Classifies: `intent`, `user_goal`, `task_category` (its `domain` picks the profile) and `next_step` (asks the user when a detail is missing) |
+| 1 | `triage_specialist` | `step_defs/triage_specialist.json` | identification, special, dynamics_fast_triage | Classifies: `intent`, `user_goal` (`summary` and `expected_outcome`, the outcome the user wants; `agent_response`, the reply, stays empty), `task_category` (its `domain` picks the profile) and `next_step` (asks the user when a detail is missing) |
 | 2 | `project_manager` | `step_defs/project_manager.json` | special | Splits the goal into a tree of `actions` (with subactions) and sets `next_step`. Sees the MCP servers and the history |
 | 3 | `safety_quality_gatekeeper` | `step_defs/safety_quality_gatekeeper.json` | special | Fills `safety_and_validation`; may require a confirmation |
 | 4 | `cognitive_worker` | `step_defs/cognitive_worker.json` | special | Runs one non-MCP action given the outputs it depends on |
 | 5 | `mcp_operator` | `step_defs/mcp_operator.json` | special | Runs one `mcp_tool_call` action with the tools of the MCP servers (blocked if a confirmation is pending). **Only for an action that depends on another** or whose `mcp_context` is incomplete, or when the tools port cannot call a tool: an independent action with a complete plan is called by code (`session_runtime/application/runtime/tools/direct_tool_call.py`); a job in its answer is read to its result before the answer reaches it, by the MCP adapter, within the 60 s the tool calls of a message share |
 | 6 | `data_engineer` | `step_defs/data_engineer.json` | special | Cleans the result of an MCP action **that does not start with the `key: value` lines of the tool contract**; a contract answer is already clean and goes on as it is |
-| 7 | `draft_writer` | `step_defs/draft_writer.json` | conversation, special | Writes the first user-facing answer into `user_goal.expected_outcome`; reads the user's own words (`user_message`) so it answers in their language, short and speakable |
-| 8 | `editor_in_chief` | `step_defs/editor_in_chief.json` | conversation, special | Polishes it; the reply is `user_goal.expected_outcome`. It reads `user_message` only so the reply stays in the user's language |
+| 7 | `draft_writer` | `step_defs/draft_writer.json` | conversation, special | Writes the first user-facing answer into `user_goal.agent_response` (it returns `summary` and `expected_outcome` as it got them); reads the user's own words (`user_message`) so it answers in their language, short and speakable |
+| 8 | `editor_in_chief` | `step_defs/editor_in_chief.json` | conversation, special | Polishes it; the reply is `user_goal.agent_response`. It reads `user_message` only so the reply stays in the user's language |
 | 9 | `answer_checker` | `session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py` | the runtime | Reads the next message of a session with a saved run (answer / yes / no / not an answer / stop) |
 | 20 | `motion_planner` | `step_defs/motion_planner.json` | movement | Writes the ordered movement list, `is_motion_request` and a short `spoken_reply`; asks the user when the arm or the degrees are missing |
 | 21 | `motion_validator` | `session_runtime/application/runtime/steps/code/motion_validator.py` | movement | **No LLM call.** Valid arm and direction, degrees within limits, at most 20 movements and 3600 degrees in total; one bad movement refuses the whole sequence (`domain/operations/movement/`) |
@@ -240,7 +240,7 @@ Each module has its own adapters: the engine's (`engine/infrastructure/outbound/
 
 | Folder | Job |
 |---|---|
-| `inbound/rest/` | `rest_handler.py` (`RestHandler`); `routes/`: `HealthRoutes` (`/health`, `/available`), `SessionRoutes` (`/session/start`, `/session/message`, `/session/end`), `AdminRoutes` (`/admin/...`, only with `AI_AGENT_ADMIN_TOKEN`); `errors/map_error.py`; `helpers/`: `HttpAddress` (`HTTP_ADDR`), the bearer-token check, `openapi_responses`; `response/`: `Envelope` (the `contracts.api` envelope) and the session answers. `MessageAnswer` (the `data` of `/message`) and `with_correlation_id` (read from `shared_logging`, put in the request) are mappers in `client_connection/application/mappers/` |
+| `inbound/rest/` | `rest_handler.py` (`RestHandler`); `routes/`: `HealthRoutes` (`/health`, `/available`), `SessionRoutes` (`/session/start`, `/session/message`, `/session/end`), `AdminRoutes` (`/admin/...`, only with `AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN`); `errors/map_error.py`; `helpers/`: `HttpAddress` (`HTTP_ADDR`), the bearer-token check, `openapi_responses`; `response/`: `Envelope` (the `contracts.api` envelope) and the session answers. `MessageAnswer` (the `data` of `/message`) and `with_correlation_id` (read from `shared_logging`, put in the request) are mappers in `client_connection/application/mappers/` |
 | `outbound/config/` | `FileResources` (the files of the project; a path that leaves it is refused), `EnvironmentSettings` (the variables, read each time), `FileConfigSource` (reads `profiles/`, `flows/`, `step_defs/`, `model_sets/`, `mcps/`, the catalog of fields and the prompts; a file that cannot be read is reported by name and the others still load; a name that starts with `_` is skipped, except in `mcps/`; `${NAME}` is expanded in the MCP files) |
 | `outbound/clock/`, `ids/`, `random/` | `SystemClock`, `UuidIds`, `SystemRandom` |
 | `outbound/llm/vercel/` | the only code that imports `ai_sdk`: `adapter.py` (`VercelAIAdapter.ask`: one stateless call, a `Response` out; an answer the domain refuses raises), `messages.py`, `options.py` (seed, response format, tools), `models.py`, `tool_adapter.py` |
@@ -256,6 +256,10 @@ Each module has its own adapters: the engine's (`engine/infrastructure/outbound/
 - **Metrics:** `MessageMetrics` records, for each message, the tokens, cost and duration of every LLM call (with profile, flow, step, model, client and the profile hash) and the MCP tool calls (tool, outcome, duration, tries; never a value); `totals()` and `message_cost()` read them (the domain function `total_by` sums records by any key).
 - **No value in any log, metric or span:** a tool argument or a tool answer is never logged, measured or traced; the libraries under the MCP client are kept at WARNING for that reason (see [monitoring](../operations/monitoring.md)).
 - **Langfuse (optional, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set):** each message is a trace and each LLM call a `generation` named after its step, with model, tokens (thinking tokens included), cost, **and the text sent and received, which include the user's text and the prompts**. Use a Langfuse project you trust with them. A failure of the reporter never breaks a call.
+
+## 11b. The developer page `web_ui/`
+
+Not part of the service's layers. `web_ui/` is a separate Next.js project (a pure API client with its own hexagonal layout and guards, described in [`web_ui/docs/architecture`](../../web_ui/docs/architecture/README.md)). What the service gives it is optional and off by default: the public routes, `/admin/*`, `/docs`, `/internal/dashboard/*` and `/internal/traces/*` (the last three groups and the first only with their own `AI_AGENT_INTERNAL_*` switch and the admin token), and, with the trace switch on, a recorder of the events of every message (`TracePort`, `session_runtime/application/runtime/trace/`, a bounded in-memory store). With every switch unset the service behaves as before: the answer and the golden file do not change.
 
 ## 12. Tests that guard the structure
 

@@ -1,0 +1,11 @@
+{
+  "status": 401,
+  "json": {
+    "action": "admin",
+    "status": "error",
+    "status_code": 401,
+    "message": "Unauthorized.",
+    "timestamp": 1796210044.960588,
+    "data": null
+  }
+}

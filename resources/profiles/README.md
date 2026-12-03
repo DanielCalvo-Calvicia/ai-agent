@@ -37,14 +37,14 @@ Read at start by `infrastructure/outbound/config/file_source.py` and checked by 
 ## 3. The token
 
 - `default` is the **only** profile with no token: it is what a request with **no `profile`** runs. Every other profile needs `token_sha256`.
-- The service never stores the token: it stores the **SHA-256**; the client sends the token; the service hashes it and compares in constant time. A wrong token, an unknown profile and a disabled profile give the **same** generic `INVALID_PROFILE` answer (the reason is only in the log).
-- The files hold a **placeholder of 64 zeros** (no token has that hash, so nobody can use those profiles). Before a client can use a profile, put the real hash there. Make the token long and random, keep it in the client's secrets, never write it in a file:
+- The service uses the **SHA-256** (`token_sha256`): the client sends the token; the service hashes it and compares in constant time. A profile file may also hold the token itself (`token`, development only): it must be the one whose hash is `token_sha256`, or the profile is refused at start. A wrong token, an unknown profile and a disabled profile give the **same** generic `INVALID_PROFILE` answer (the reason is only in the log).
+- The files hold a **placeholder of 64 zeros** (no token has that hash, so nobody can use those profiles). Before a client can use a profile, put the real hash there. Make the token long and random and keep it in the client's secrets; write it in the file (`token`) only for a development profile, where the `web_ui` Dashboard shows it and the Testing menu fills it in:
 
 ```bash
 python -c "import secrets,hashlib; t=secrets.token_hex(32); print('token (give it to the client):', t); print('token_sha256 (goes in the file):', hashlib.sha256(t.encode()).hexdigest())"
 ```
 
-- **State (2026-11-10, development):** the six profiles with a token (`identification`, `chat`, `special`, `dynamics`, `movement`, `gesture`) hold the real SHA-256 of a random development token, each its own; the placeholder is only what a new profile starts with. The plain tokens are not in the repository: whoever generated them gave them to the web's backend. Production needs its own tokens (change the hash, redeploy).
+- **State (2026-11-10, development):** the six profiles with a token (`identification`, `chat`, `special`, `dynamics`, `movement`, `gesture`) hold the real SHA-256 of a random development token, each its own; the placeholder is only what a new profile starts with. **2026-12-02:** the eight profiles with a token got a NEW random development token each, written in the file as `token` next to its `token_sha256` (so the old tokens, held by the portal's backend, no longer work: update its `ASSISTANT_PROFILE_TOKEN`). Production needs its own tokens (change the hash, delete `token`, redeploy).
 
 - The token is a check against a mistake, **not access control** (Q08-8). Anyone who can reach the port and knows the token can use the profile; do not rely on it to protect customer data.
 - Changing a token does **not** change `profile_hash`; changing anything else does.

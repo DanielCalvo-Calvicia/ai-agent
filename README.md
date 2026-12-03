@@ -45,7 +45,7 @@ copy .env.example .env                  # fill in at least one provider key and 
 & windows\Scripts\python.exe composition_root\main.py
 ```
 
-Then open `http://<host>:7998/docs` or call `GET /health`. It works from any folder (the files are opened from the project root). **It does not start when the `default` profile is unusable**: run `scripts\check_agent.py` to see why.
+Then call `GET /health` (and, with `AI_AGENT_INTERNAL_DOCS=1` in your `.env`, open `http://<host>:7998/docs`). It works from any folder (the files are opened from the project root). **It does not start when the `default` profile is unusable**: run `scripts\check_agent.py` to see why.
 `AI_AGENT_RELOAD` defaults to `1` (auto-reload); set `0` for a stable run. Which model answers each step is chosen in the model sets of
 `model_sets/` (an ordered list per step; see [`docs/configuration/environment-variables.md`](docs/configuration/environment-variables.md)); no environment variable chooses a model.
 
@@ -62,7 +62,7 @@ Then open `http://<host>:7998/docs` or call `GET /health`. It works from any fol
 | POST | `/session/end` | end the session |
 | GET | `/health` | liveness (calls no LLM) |
 | GET | `/available` | whether a provider key (or `OLLAMA_URL`) is configured (calls no LLM) |
-| GET | `/docs` | Swagger UI |
+| GET | `/docs` | Swagger UI; only with `AI_AGENT_INTERNAL_DOCS=1` (404 otherwise) |
 
 Every request carries a `user_id` (3 to 128 characters). Responses use the envelope
 `action / status / status_code / message / data / timestamp`, with `data` built from `contracts.api`.
@@ -94,6 +94,7 @@ composition_root/   create_app() wires the three modules; main.py runs it (HTTP_
 resources/          the configuration, one JSON file each: profiles/ flows/ step_defs/ model_sets/ mcps/ (every folder has a README); prompts/ (one per step, the generic rules and capabilities.txt); schema/response/ (JSON Schemas of the answers); config/ (prices, budget, the catalog of state fields)
 scripts/            check_agent.py (assembles everything; `--explain <profile>`), check_docs.py, check_layout.py, describe_class_usage.py, describe_layers.py, model_tables.py, run_profile.py (the fixed messages on a profile; asks first; `--mock`), split_schemas.py
 docs/               documentation (index: docs/README.md)
+web_ui/             an optional developer page (Next.js): a Dashboard of what the service is configured with and has running, and a Testing menu that follows every message step by step (web_ui/README.md). Local use only, not served by the service, never deployed
 Dockerfile k8s/ .github/ .env.github   delivery: the image, the Kubernetes manifests, the GitHub Actions workflows and the names of the repository Variables and Secrets (docs/deployment/deployment.md)
 tests/              pytest (all mock-based); tests/manual holds the fixed messages of run_profile.py
 old/                the code and tests of before epic T-10, read-only, until T-10.19

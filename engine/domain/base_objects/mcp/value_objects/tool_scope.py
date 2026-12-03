@@ -5,12 +5,12 @@ from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 from engine.domain.base_objects.mcp.value_objects.tool_limit import ToolLimit
 
 
-# Used by: `scope_of()`, `McpToolsPort`, `MCPToolExecutor`, `_refusal()`, `engine_tool_call_of()`, `ToolsPort`, `ScopedTools`, `ToolScopes`, `ToolsLinkAdapter`;
-# the tests also use it.
+# Used by: `scope_of()`, `McpToolsPort`, `MCPToolExecutor`, `_refusal()`, `engine_tool_call_of()`, `ToolsPort`, `ScopedTools`, `TracingTools`, `ToolScopes`,
+# `ToolsLinkAdapter`; the tests also use it.
 # Path: engine/application/mappers/inbound/tools/tool_mappers.py, engine/application/ports/outbound/mcp_tools_port.py,
 # engine/infrastructure/outbound/mcp/execution/tool_executor.py, session_runtime/application/mappers/outbound/tools/tool_link_mappers.py,
 # session_runtime/application/ports/outbound/tools_port.py, session_runtime/application/runtime/tools/scoped_tools.py,
-# session_runtime/application/selector/tool_scopes.py, session_runtime/infrastructure/outbound/engine_link/tools_adapter.py
+# session_runtime/application/runtime/trace/tracing_tools.py, session_runtime/application/selector/tool_scopes.py and 1 more files
 # Used for: The limits that apply to a step, one per level that is set.
 @dataclass(frozen=True)
 class ToolScope:

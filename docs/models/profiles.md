@@ -6,7 +6,7 @@ The cost is an **estimate** of one message with a big plan (5 actions x 5 subact
 
 ## `chat`
 
-- Flow `conversation`, models `claude_haiku`, answers with `text`, requires `user_goal`, `task_category`, tested 2026-11-26.
+- Flow `conversation`, models `claude_haiku`, answers with `text`, requires `user_goal`, `task_category`, tested 2026-12-03.
 - Hash of the assembled profile: `2a01866b3d20` (the first 12 characters).
 
 | Step | Kind | Model | Comes from | Tools | Prompt | Calls | Visible | With thinking |
@@ -35,7 +35,7 @@ The cost is an **estimate** of one message with a big plan (5 actions x 5 subact
 
 ## `dynamics`
 
-- Flow `special`, models `claude_mixed`, answers with `text`, requires nothing, tested 2026-11-26.
+- Flow `special`, models `claude_mixed`, answers with `text`, requires nothing, tested 2026-12-03.
 - Hash of the assembled profile: `332bad7b3079` (the first 12 characters).
 
 | Step | Kind | Model | Comes from | Tools | Prompt | Calls | Visible | With thinking |
@@ -53,7 +53,7 @@ The cost is an **estimate** of one message with a big plan (5 actions x 5 subact
 
 ## `dynamics_fast`
 
-- Flow `fast`, models `claude_fast`, answers with `text`, requires `user_goal`, `task_category`, tested 2026-11-26.
+- Flow `fast`, models `claude_fast`, answers with `text`, requires `user_goal`, `task_category`, tested 2026-12-03.
 - Hash of the assembled profile: `3c9bf435f2d6` (the first 12 characters).
 
 | Step | Kind | Model | Comes from | Tools | Prompt | Calls | Visible | With thinking |
@@ -65,7 +65,7 @@ The cost is an **estimate** of one message with a big plan (5 actions x 5 subact
 
 ## `dynamics_fast_triage`
 
-- Flow `(its own steps)`, models `claude_fast`, answers with `text`, requires nothing, tested 2026-11-26.
+- Flow `(its own steps)`, models `claude_fast`, answers with `text`, requires nothing, tested 2026-12-03.
 - Hash of the assembled profile: `3af5715507c6` (the first 12 characters).
 
 | Step | Kind | Model | Comes from | Tools | Prompt | Calls | Visible | With thinking |
@@ -110,7 +110,7 @@ The cost is an **estimate** of one message with a big plan (5 actions x 5 subact
 
 ## `special`
 
-- Flow `special`, models `claude_mixed`, answers with `text`, requires nothing, tested 2026-11-26.
+- Flow `special`, models `claude_mixed`, answers with `text`, requires nothing, tested 2026-12-03.
 - Hash of the assembled profile: `ae4fa6b7d696` (the first 12 characters).
 
 | Step | Kind | Model | Comes from | Tools | Prompt | Calls | Visible | With thinking |

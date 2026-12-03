@@ -8,11 +8,11 @@ from engine.domain.base_objects.mcp.entities.tool_failures import ToolFailures
 
 
 # Used by: `create_app()`, `profile_runner()`, `session_service()`, `new_profile_runner()`, `ProfileRuns`, `ActionExecutor`, `CodeStepContext`, `McpAction`,
-# `OperatorAttempts`, `ToolCaller` and 2 more; the tests also use it.
+# `OperatorAttempts`, `ToolCaller` and 3 more; the tests also use it.
 # Path: composition_root/containers/service_container.py, composition_root/containers/session_runtime/services_container.py,
 # composition_root/dependencies/session_runtime/profile_dependencies.py, scripts/run_profile.py,
 # session_runtime/application/runtime/steps/code/action_executor.py, session_runtime/application/runtime/steps/code/code_step_context.py,
-# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py and 3 more files
+# session_runtime/application/runtime/steps/code/mcp_action.py, session_runtime/application/runtime/steps/code/operator_attempts.py and 4 more files
 # Used for: What the MCP adapter tells the step that is running, kept in two context variables (D8).
 class ContextToolActivity:
     """What the MCP adapter tells the step that is running, kept in two context variables (D8). A step wraps one attempt in `watch_attempt()` and the run of
@@ -62,6 +62,13 @@ class ContextToolActivity:
         failures = self._failures.get()
         if failures is not None:
             failures.report_final()
+
+    def last_call(self) -> Optional[ToolCallRecord]:
+        """The last tool call the adapter reported into the running attempt (its outcome and tries, never its arguments or answer), or None; the trace reads it right after a call."""
+        failures = self._failures.get()
+        if failures is None or not failures.calls:
+            return None
+        return failures.calls[-1]
 
     def remaining_wait_seconds(self) -> Optional[float]:
         holder = self._budget.get()

@@ -12,3 +12,4 @@ class DefinitionDTO:
     kind: str
     name: str
     content: Any
+    create_only: bool = False

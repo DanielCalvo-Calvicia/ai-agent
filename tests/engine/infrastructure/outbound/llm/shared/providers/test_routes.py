@@ -46,8 +46,10 @@ def test_available_says_whether_a_model_is_configured_and_never_calls_one():
     assert body["data"]["is_available"] is False and "provider" in body["data"]["reason"]
 
 
-def test_the_docs_and_the_openapi_file_are_served():
-    test_client = client()
+def test_the_docs_and_the_openapi_file_are_served_only_with_their_switch():
+    without_switch = client()
+    assert without_switch.get("/openapi.json").status_code == 404 and without_switch.get("/docs").status_code == 404
+    test_client = client(settings={"AI_AGENT_INTERNAL_DOCS": "1"})
     assert test_client.get("/openapi.json").status_code == 200 and test_client.get("/docs").status_code == 200
     paths = test_client.get("/openapi.json").json()["paths"]
     assert {

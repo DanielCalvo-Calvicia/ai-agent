@@ -33,6 +33,10 @@ class ScriptedDefinitions(DefinitionsPort):
         self.calls.append(("names", kind))
         return self.answer
 
+    def dependents(self, kind, name):
+        self.calls.append(("dependents", kind, name))
+        return self.answer
+
 
 class ScriptedConfiguration(ConfigurationPort):
     reload_result: ReloadResultDTO
@@ -79,6 +83,7 @@ def test_each_way_a_request_can_be_refused_has_its_error_code():
         "refused": "INVALID_DEFINITION",
         "not_found": "DEFINITION_NOT_FOUND",
         "unknown_kind": "UNKNOWN_KIND",
+        "exists": "DEFINITION_EXISTS",
     }
     for outcome, code in cases.items():
         service, _ = _service(DefinitionResultDTO(
@@ -156,3 +161,39 @@ def test_a_reload_that_swapped_is_a_success():
         "swapped",
         2,
     )
+
+
+def test_a_create_only_request_reaches_the_engine_with_its_flag_and_an_existing_name_is_its_own_error():
+    service, definitions = _service(DefinitionResultDTO(
+        False,
+        "exists",
+        1,
+        message="there is already one",
+    ))
+    answer = service.upsert_definition("profile", "x_v1.0", {"name": "x_v1.0"}, True)
+    assert (answer.success, answer.error_code) == (False, "DEFINITION_EXISTS")
+    assert definitions.calls[0][1].create_only is True and definitions.calls[0][1].name == "x_v1.0"
+    service.upsert_definition("profile", "y", {})
+    assert definitions.calls[1][1].create_only is False
+
+
+def test_the_dependents_of_a_definition_are_its_names_and_a_missing_one_is_not_found():
+    service, definitions = _service(DefinitionResultDTO(
+        True,
+        "dependents",
+        3,
+        names=("flow/special", "profile/chat"),
+    ))
+    answer = service.dependents_of("step", "triage_specialist")
+    assert (
+        answer.success,
+        answer.names,
+        answer.version,
+    ) == (
+        True,
+        ("flow/special", "profile/chat"),
+        3,
+    )
+    assert definitions.calls == [("dependents", "step", "triage_specialist")]
+    missing, _ = _service(DefinitionResultDTO(False, "not_found", 3, message="no"))
+    assert missing.dependents_of("step", "nothing").error_code == "DEFINITION_NOT_FOUND"

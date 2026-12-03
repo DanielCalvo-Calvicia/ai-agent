@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "json": {
+    "action": "forget_traces",
+    "status": "success",
+    "status_code": 200,
+    "message": "Trace forgotten.",
+    "timestamp": 1796210045.0527146,
+    "data": {
+      "count": 1
+    }
+  }
+}

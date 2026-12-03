@@ -92,6 +92,83 @@ def test_a_difference_in_a_reply_a_call_a_model_a_prompt_or_the_metrics_is_found
     assert any("only in" in line for line in compare.compare(base, {}))
 
 
+def _one_call(step, **changes):
+    call = {
+        "format": f"{step}_phase1_response_format",
+        "model": "m",
+        "system_prompt_sha": "a",
+        "system_prompt_len": 1,
+        "schema_sha": "b",
+        "temperature": 1.0,
+        "top_p": None,
+        "max_tokens": 1,
+        "seed": None,
+        "reasoning": "None",
+        "intent": {"primary": "x", "secondary": [], "confidence": 1.0},
+        "tools": "[]",
+        "user_message": "{}",
+    }
+    call.update(changes)
+    return {"s": {"reply": "r", "calls": [call], "metrics": {"total_requests": 1}}}
+
+
+def _old_of(new):
+    old_call = dict(new["s"]["calls"][0])
+    old_call["intent"] = "Intent(primary='x', secondary=(), confidence=1.0)"
+    return {"s": {**new["s"], "calls": [old_call]}}
+
+
+def test_t14_the_prompt_and_the_schema_of_the_four_steps_that_name_the_new_field_are_explained_and_nothing_else_is():
+    for step in compare.AGENT_RESPONSE_STEPS:
+        base = _old_of(_one_call(step))
+        changed = _one_call(
+            step,
+            system_prompt_sha="z",
+            system_prompt_len=2,
+            schema_sha="y",
+        )
+        lines = compare.compare(base, changed)
+        assert len(lines) == 3 and all("AGENT_RESPONSE" in line for line in lines), lines
+        for field, changed_value in (("model", "other"), ("temperature", 0.2), ("max_tokens", 9)):
+            other = _one_call(step, **{field: changed_value})
+            assert any(field in line and "AGENT_RESPONSE" not in line for line in compare.compare(
+                base,
+                other,
+            )), (
+                step,
+                field,
+            )
+
+
+def test_t14_a_change_of_a_prompt_in_any_other_step_is_still_unexplained():
+    base = _old_of(_one_call("project_manager"))
+    lines = compare.compare(
+        base,
+        _one_call("project_manager", system_prompt_sha="z"),
+    )
+    assert len(lines) == 1 and "AGENT_RESPONSE" not in lines[0] and "system_prompt_sha" in lines[0]
+
+
+def test_t14_the_draft_that_moved_from_the_outcome_to_the_agent_response_is_explained_and_another_change_is_not():
+    old_message = "{'user_goal': UserGoal(summary=Summary(value='s'), expected_outcome=ExpectedOutcome(value='draft answer')), 'next_step': None}"
+    moved = '{"user_goal": {"summary": "s", "expected_outcome": "initial outcome", "agent_response": "draft answer"}, "next_step": null}'
+    assert compare.same_content_when_the_reply_moved(old_message, moved)
+    other_draft = '{"user_goal": {"summary": "s", "expected_outcome": "initial outcome", "agent_response": "another"}, "next_step": null}'
+    other_summary = '{"user_goal": {"summary": "x", "expected_outcome": "initial outcome", "agent_response": "draft answer"}, "next_step": null}'
+    other_part = '{"user_goal": {"summary": "s", "expected_outcome": "o", "agent_response": "draft answer"}, "next_step": {"status": "proceed"}}'
+    for message in (other_draft, other_summary, other_part, "not json"):
+        assert not compare.same_content_when_the_reply_moved(old_message, message), message
+    base = _old_of(_one_call("editor_in_chief", user_message=old_message))
+    assert any("AGENT_RESPONSE" in line for line in compare.compare(
+        base,
+        _one_call("editor_in_chief", user_message=moved),
+    ))
+    assert any("CONTENT DIFFERS" in line for line in compare.compare(
+        base,
+        _one_call("editor_in_chief", user_message=other_draft),
+    ))
+
+
 @pytest.mark.skipif(
     not OLD_EXISTS,
     reason="old/ is gone: the comparison was read and written in the notes of T-10.16",
@@ -104,17 +181,23 @@ def test_the_new_golden_file_differs_from_the_old_only_in_the_wording_of_the_mes
     unexplained = []
     tools_lines = []
     wording_lines = []
+    agent_response_lines = []
     for line in differences:
         if "WORDING" in line:
             wording_lines.append(line)
         if "TOOLS" in line:
             tools_lines.append(line)
-        if "WORDING" not in line and "TOOLS" not in line:
+        if "AGENT_RESPONSE" in line:
+            agent_response_lines.append(line)
+        if "WORDING" not in line and "TOOLS" not in line and "AGENT_RESPONSE" not in line:
             unexplained.append(line)
     assert unexplained == [], "\n".join(unexplained)
     assert all("phase5_single_action_response_format" in line for line in tools_lines)
     # the messages of every step are written from to_dict()
     assert len(wording_lines) >= 50
+    # T-14: the new field is named by the prompt and the schema of these four steps, and by nothing else
+    for line in agent_response_lines:
+        assert any(f" {step}:" in line for step in compare.AGENT_RESPONSE_STEPS), line
 
 
 @pytest.mark.skipif(not OLD_EXISTS, reason="old/ is gone")

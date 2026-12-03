@@ -6,12 +6,12 @@ from session_runtime.application.dtos.inbound.base.base_request_dto import BaseR
 
 
 # Used by: `SessionRuntimePort`, `SessionRoutes`, `SessionRuntimeAdapter`, `message_response_of()`, `SessionInboundPort`, `resolve_waiting_question()`,
-# `MessageService`, `SessionService`, `ConfigurationSelector`, `ProfileGate` and 1 more; the tests also use it.
+# `MessageService`, `SessionService`, `accepted_event_data()`, `ConfigurationSelector` and 2 more; the tests also use it.
 # Path: client_connection/application/ports/outbound/session_runtime_port.py, client_connection/infrastructure/inbound/rest/routes/session_routes.py,
 # client_connection/infrastructure/outbound/session_runtime_link/session_runtime_adapter.py,
 # session_runtime/application/mappers/inbound/message/message_response_mapper.py, session_runtime/application/ports/inbound/session_port.py,
 # session_runtime/application/runtime/flow/helpers/resolve_waiting_question.py, session_runtime/application/runtime/session/message_service.py,
-# session_runtime/application/runtime/session/session_service.py and 3 more files
+# session_runtime/application/runtime/session/session_service.py and 4 more files
 # Used for: the body of `POST /session/message`: the session, the user's message and the optional profile fields.
 class MessageReceivedRequestDTO(BaseRequestDTO):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)

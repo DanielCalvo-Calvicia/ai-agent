@@ -14,8 +14,8 @@ class ConfigurationAdminRuntimeAdapter(ConfigurationAdminPort):
     def __init__(self, door: ConfigurationAdminLinkAdapter) -> None:
         self._door = door
 
-    def upsert_definition(self, kind: str, name: str, content: object) -> AdminAnswerDTO:
-        return self._door.upsert_definition(kind, name, content)
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
+        return self._door.upsert_definition(kind, name, content, create_only)
 
     def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
         return self._door.remove_definition(kind, name)
@@ -25,6 +25,9 @@ class ConfigurationAdminRuntimeAdapter(ConfigurationAdminPort):
 
     def list_definitions(self, kind: str) -> AdminAnswerDTO:
         return self._door.list_definitions(kind)
+
+    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
+        return self._door.dependents_of(kind, name)
 
     def reload_configuration(self) -> AdminAnswerDTO:
         return self._door.reload_configuration()

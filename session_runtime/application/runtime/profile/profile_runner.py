@@ -2,6 +2,7 @@ from typing import Any, List, Mapping, Optional
 
 from session_runtime.application.selector.flow_builder import FlowBuilder
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
+from session_runtime.application.runtime.trace.flow_trace import FlowTrace
 from session_runtime.application.selector.state_inputs import StateInputs
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
@@ -29,12 +30,12 @@ class ProfileRunner:
         self._state_inputs = state_inputs
 
     def run(self, profile_name: str, message: str, history: Optional[List[Message]], paused: Optional[PausedRun], metrics: MessageMetrics,
-            speak_movements: bool = True, inputs: Optional[Mapping[str, Any]] = None) -> FlowResult:
+            speak_movements: bool = True, inputs: Optional[Mapping[str, Any]] = None, trace: Optional[FlowTrace] = None) -> FlowResult:
         """The result of the last step of the profile's flow (`result.flow` says which flow ran). `inputs` are the values of state fields the client sent, already checked and
         read. `speak_movements` is the client's setting for this message. Raises `UnknownProfile` (no such profile, or it was disabled) and `ProfileMismatch` (the waiting
         run belongs to another flow)."""
         profile = self._config.profile(profile_name)
-        runner = self._flows.build(profile, metrics)
+        runner = self._flows.build(profile, metrics, trace)
         history = list(history or [])
 
         if paused is not None:

@@ -5,12 +5,12 @@ from engine.domain.base_objects.settings.value_objects.speech_rate import Speech
 from session_runtime.application.ports.outbound.settings_port import SettingsPort
 
 
-# Used by: `EngineLink`, `engine_link_of()`, `new_profile_runner()`, `new_session_service()`, `StepAttempts`, `RetryWait`, `RetryingCaller`, `MessageService`,
-# `ActionExecutor`, `CodeStepContext` and 6 more; the tests also use it.
-# Path: composition_root/containers/session_runtime/engine_link_container.py, composition_root/dependencies/session_runtime/profile_dependencies.py,
-# composition_root/dependencies/session_runtime/session_dependencies.py, session_runtime/application/runtime/flow/step_attempts.py,
-# session_runtime/application/runtime/model/retry_wait.py, session_runtime/application/runtime/model/retrying_caller.py,
-# session_runtime/application/runtime/session/message_service.py, session_runtime/application/runtime/steps/code/action_executor.py and 7 more files
+# Used by: `EngineLink`, `engine_link_of()`, `new_dashboard_reader()`, `new_profile_runner()`, `new_session_service()`, `DashboardService`, `StepAttempts`,
+# `RetryWait`, `RetryingCaller`, `MessageService` and 8 more; the tests also use it.
+# Path: composition_root/containers/session_runtime/engine_link_container.py, composition_root/dependencies/session_runtime/dashboard_dependencies.py,
+# composition_root/dependencies/session_runtime/profile_dependencies.py, composition_root/dependencies/session_runtime/session_dependencies.py,
+# session_runtime/application/runtime/dashboard/dashboard_service.py, session_runtime/application/runtime/flow/step_attempts.py,
+# session_runtime/application/runtime/model/retry_wait.py, session_runtime/application/runtime/model/retrying_caller.py and 9 more files
 # Used for: Every setting the runtime reads, through its settings port: how many requests a session remembers (`history_limit`), the tries and the wait between
 # them (`max_attempts`, `retry_wait_seconds`), the speech of the robot for its ...
 class RuntimeSettings:

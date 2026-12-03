@@ -3,7 +3,8 @@
     "type": "object",
     "required": [
       "summary",
-      "expected_outcome"
+      "expected_outcome",
+      "agent_response"
     ],
     "additionalProperties": false,
     "properties": {
@@ -14,6 +15,10 @@
       "expected_outcome": {
         "type": "string",
         "description": "Concrete description of the result that would satisfy the user's request"
+      },
+      "agent_response": {
+        "type": "string",
+        "description": "The text the agent says to the user: the reply, short and speakable. Empty until a step writes it"
       }
     }
   }

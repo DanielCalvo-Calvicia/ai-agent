@@ -77,10 +77,10 @@ class MessageMetrics:
             self.profile_hash,
         )
 
-    def record(self, phase_id: int, step_name: str, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int, action_id: Optional[str] = None,
-               input_text: Optional[str] = None, output_text: Optional[str] = None, started_ns: Optional[int] = None, ended_ns: Optional[int] = None,
-               duration_ms: Optional[int] = None) -> str:
-        """Records one LLM call and returns its id. The cost is `None` when the model has no price."""
+    def record_request(self, phase_id: int, step_name: str, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int, action_id: Optional[str] = None,
+                       input_text: Optional[str] = None, output_text: Optional[str] = None, started_ns: Optional[int] = None, ended_ns: Optional[int] = None,
+                       duration_ms: Optional[int] = None) -> RequestRecord:
+        """Records one LLM call and returns its record (the trace shows the same numbers). The cost is `None` when the model has no price."""
         cost = cost_of_call(
             self._prices.price_of(model),
             prompt_tokens,
@@ -112,7 +112,26 @@ class MessageMetrics:
             self.session_id,
             self._details(input_text, output_text, started_ns, ended_ns),
         )
-        return entry.request_id
+        return entry
+
+    def record(self, phase_id: int, step_name: str, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int, action_id: Optional[str] = None,
+               input_text: Optional[str] = None, output_text: Optional[str] = None, started_ns: Optional[int] = None, ended_ns: Optional[int] = None,
+               duration_ms: Optional[int] = None) -> str:
+        """Records one LLM call and returns its id."""
+        return self.record_request(
+            phase_id,
+            step_name,
+            model,
+            prompt_tokens,
+            completion_tokens,
+            total_tokens,
+            action_id,
+            input_text,
+            output_text,
+            started_ns,
+            ended_ns,
+            duration_ms,
+        ).request_id
 
     def record_tool_call(self, call: ToolCallRecord) -> None:
         """Records one tool call next to the tokens and hands it to the usage report (which may fail: it never breaks a call)."""

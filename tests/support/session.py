@@ -38,7 +38,7 @@ def _with_known_token(profile):
     if profile.name.is_default:
         return profile
     return Profile.from_dict(
-        {**profile.to_dict(), "token_sha256": TOKEN_HASH},
+        {**profile.to_dict(), "token_sha256": TOKEN_HASH, "token": TOKEN},
         profile.name.value,
     )
 

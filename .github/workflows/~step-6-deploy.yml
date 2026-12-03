@@ -168,6 +168,8 @@ jobs:
           # Langfuse (cost tracking; it receives the user's text and the prompts)
           LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
           LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          # AI_AGENT_INTERNAL_* (the switches of the internal routes) and AI_AGENT_TRACE_* are deliberately NOT passed: no deployed environment may expose them (ADR-023);
+          # the service refuses to start with one on when APP_ENV=production.
           AI_AGENT_ADMIN_TOKEN: ${{ secrets.AI_AGENT_ADMIN_TOKEN }}
           LANGFUSE_HOST: ${{ vars.LANGFUSE_HOST }}
           # Service behaviour

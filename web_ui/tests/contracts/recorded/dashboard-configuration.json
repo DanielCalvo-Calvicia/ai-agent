@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796230661.271447,
+    "data": {
+      "view": "configuration",
+      "content": {
+        "version": 1,
+        "loaded_at": "2026-11-18T10:00:00+01:00",
+        "fingerprint": "47e31a095f79d10613672cff661d3fd9c058fbc7258b34f3e7104dc52b7719ad",
+        "kept_versions": [
+          1
+        ],
+        "pinned": [],
+        "profiles_running": [
+          "chat",
+          "default",
+          "dynamics",
+          "dynamics_fast",
+          "dynamics_fast_triage",
+          "gesture",
+          "identification",
+          "movement",
+          "special"
+        ],
+        "disabled_profiles": [],
+        "problems": 0,
+        "settings": {
+          "history_turns": 6,
+          "max_attempts": 3,
+          "retry_wait_seconds": 0.0,
+          "parallel_actions": 1,
+          "max_mcp_calls_per_message": 5,
+          "speech_chars_per_second": 14.0,
+          "gesture_seed_set": false
+        },
+        "internal_groups": {
+          "admin": true,
+          "docs": true,
+          "dashboard": true,
+          "traces": true
+        }
+      }
+    }
+  }
+}

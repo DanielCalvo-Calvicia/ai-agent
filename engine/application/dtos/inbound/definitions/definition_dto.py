@@ -15,3 +15,4 @@ class DefinitionDTO:
     kind: str
     name: str
     content: Any
+    create_only: bool = False      # true: refuse it when a definition of that name already exists (nothing is overwritten)

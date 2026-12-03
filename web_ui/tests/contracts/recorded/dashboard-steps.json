@@ -1,0 +1,1160 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.159474,
+    "data": {
+      "view": "steps",
+      "content": [
+        {
+          "name": "action_executor",
+          "kind": "code",
+          "reads": [
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": false
+            },
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "safety_and_validation",
+              "field": "safety_and_validation",
+              "optional": false
+            },
+            {
+              "key": "answers",
+              "field": "answers",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions"
+          ],
+          "prompt_file": null,
+          "has_schema": false,
+          "used_by_flows": [
+            "special"
+          ],
+          "declaration": {
+            "name": "action_executor",
+            "about": "Runs the planned actions in dependency order with the worker, the MCP operator and the data engineer.",
+            "kind": "code",
+            "legacy_id": 40,
+            "group": "special",
+            "reads": [
+              "actions",
+              "user_goal",
+              "safety_and_validation",
+              "answers"
+            ],
+            "writes": [
+              "actions"
+            ],
+            "function": "action_executor"
+          }
+        },
+        {
+          "name": "answer_writer",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "user_message",
+              "field": "message",
+              "optional": false
+            },
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "task_category",
+              "field": "task_category",
+              "optional": false
+            },
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": true
+            },
+            {
+              "key": "constraints",
+              "field": "constraints",
+              "optional": true
+            }
+          ],
+          "writes": [
+            "user_goal"
+          ],
+          "prompt_file": "prompts/51_answer_writer.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "fast"
+          ],
+          "declaration": {
+            "name": "answer_writer",
+            "about": "The fast flow: writes the final spoken reply from the action of the tool call in one pass (the draft writer and the editor in one).",
+            "kind": "llm",
+            "legacy_id": 51,
+            "group": "fast",
+            "prompt": {
+              "file": "prompts/51_answer_writer.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "answer_writer_phase51_response_format",
+            "answer": {
+              "required": [
+                "user_goal"
+              ],
+              "pieces": [
+                {
+                  "name": "user_goal",
+                  "file": "general/user_goal/user_goal.schema.json",
+                  "key": "user_goal"
+                }
+              ]
+            },
+            "reads": [
+              {
+                "user_message": "message"
+              },
+              "user_goal",
+              "task_category",
+              "actions?",
+              "constraints?"
+            ],
+            "writes": [
+              "user_goal"
+            ]
+          }
+        },
+        {
+          "name": "cognitive_worker",
+          "kind": "llm_per_action",
+          "reads": [
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions"
+          ],
+          "prompt_file": "prompts/4_cognitive_worker.txt",
+          "has_schema": true,
+          "used_by_flows": [],
+          "declaration": {
+            "name": "cognitive_worker",
+            "about": "Does one planned action that needs no tool (one call per action).",
+            "kind": "llm_per_action",
+            "legacy_id": 4,
+            "group": "special",
+            "prompt": {
+              "file": "prompts/4_cognitive_worker.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [],
+              "confidence": 0.9
+            },
+            "format_name": "phase4_single_action_response_format",
+            "answer": {
+              "schema_file": "general/actions/actions.schema.json"
+            },
+            "reads": [
+              "user_goal",
+              "actions"
+            ],
+            "writes": [
+              "actions"
+            ],
+            "for_each": "actions",
+            "functions": {
+              "extra": "worker_extra"
+            }
+          }
+        },
+        {
+          "name": "data_engineer",
+          "kind": "llm_per_action",
+          "reads": [
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions"
+          ],
+          "prompt_file": "prompts/6_data_engineer.txt",
+          "has_schema": true,
+          "used_by_flows": [],
+          "declaration": {
+            "name": "data_engineer",
+            "about": "Cleans the raw result of a tool before other actions use it (one call per action).",
+            "kind": "llm_per_action",
+            "legacy_id": 6,
+            "group": "special",
+            "prompt": {
+              "file": "prompts/6_data_engineer.txt"
+            },
+            "default_models": [
+              "gemini-3.1-flash-lite"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [],
+              "confidence": 0.9
+            },
+            "format_name": "phase6_single_action_response_format",
+            "answer": {
+              "schema_file": "general/actions/actions.schema.json"
+            },
+            "reads": [
+              "actions"
+            ],
+            "writes": [
+              "actions"
+            ],
+            "for_each": "actions"
+          }
+        },
+        {
+          "name": "draft_writer",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "user_message",
+              "field": "message",
+              "optional": false
+            },
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "task_category",
+              "field": "task_category",
+              "optional": false
+            },
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": true
+            },
+            {
+              "key": "constraints",
+              "field": "constraints",
+              "optional": true
+            }
+          ],
+          "writes": [
+            "user_goal"
+          ],
+          "prompt_file": "prompts/7_drawf_writter.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "conversation",
+            "special"
+          ],
+          "declaration": {
+            "name": "draft_writer",
+            "about": "Synthesizes the action outputs into a first draft of the reply (the conversation flow runs it right after identification).",
+            "kind": "llm",
+            "legacy_id": 7,
+            "group": "common",
+            "prompt": {
+              "file": "prompts/7_drawf_writter.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "draft_writer_phase7_response_format",
+            "answer": {
+              "required": [
+                "user_goal"
+              ],
+              "pieces": [
+                {
+                  "name": "user_goal",
+                  "file": "general/user_goal/user_goal.schema.json",
+                  "key": "user_goal"
+                }
+              ]
+            },
+            "reads": [
+              {
+                "user_message": "message"
+              },
+              "user_goal",
+              "task_category",
+              "actions?",
+              "constraints?"
+            ],
+            "writes": [
+              "user_goal"
+            ]
+          }
+        },
+        {
+          "name": "editor_in_chief",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "user_message",
+              "field": "message",
+              "optional": false
+            },
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "constraints",
+              "field": "constraints",
+              "optional": true
+            },
+            {
+              "key": "next_step",
+              "field": "next_step",
+              "optional": true
+            }
+          ],
+          "writes": [
+            "user_goal",
+            "next_step"
+          ],
+          "prompt_file": "prompts/8_editor_in_chief.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "conversation",
+            "special"
+          ],
+          "declaration": {
+            "name": "editor_in_chief",
+            "about": "Polishes the draft into the final reply.",
+            "kind": "llm",
+            "legacy_id": 8,
+            "group": "common",
+            "prompt": {
+              "file": "prompts/8_editor_in_chief.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "editor_in_chief_phase8_response_format",
+            "answer": {
+              "required": [
+                "user_goal",
+                "next_step"
+              ],
+              "pieces": [
+                {
+                  "name": "user_goal",
+                  "file": "general/user_goal/user_goal.schema.json",
+                  "key": "user_goal"
+                },
+                {
+                  "name": "next_step",
+                  "file": "general/next_steps/next_step.schema.json",
+                  "key": "next_step"
+                }
+              ]
+            },
+            "reads": [
+              {
+                "user_message": "message"
+              },
+              "user_goal",
+              "constraints?",
+              "next_step?"
+            ],
+            "writes": [
+              "user_goal",
+              "next_step"
+            ]
+          }
+        },
+        {
+          "name": "emotion_reader",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "message",
+              "field": "message",
+              "optional": false
+            },
+            {
+              "key": "reply",
+              "field": "reply",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "emotion",
+            "intensity",
+            "improvised"
+          ],
+          "prompt_file": "prompts/30_emotion_reader.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "expression"
+          ],
+          "declaration": {
+            "name": "emotion_reader",
+            "about": "Names the emotion of the exchange, how strong it is and, maybe, a few movements of its own.",
+            "kind": "llm",
+            "legacy_id": 30,
+            "group": "expression",
+            "prompt": {
+              "file": "prompts/30_emotion_reader.txt"
+            },
+            "default_models": [
+              "gemini-3.1-flash-lite"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "emotion_reader_phase30_response_format",
+            "answer": {
+              "required": [
+                "emotion",
+                "intensity",
+                "improvised"
+              ],
+              "pieces": [
+                {
+                  "name": "emotion",
+                  "file": "expression/emotion.schema.json",
+                  "key": "emotion"
+                },
+                {
+                  "name": "intensity",
+                  "file": "expression/intensity.schema.json",
+                  "key": "intensity"
+                },
+                {
+                  "name": "improvised",
+                  "file": "expression/improvised/improvised.schema.json",
+                  "key": "improvised"
+                }
+              ]
+            },
+            "reads": [
+              "message",
+              "reply"
+            ],
+            "writes": [
+              "emotion",
+              "intensity",
+              "improvised"
+            ],
+            "functions": {
+              "input": "exchange_text",
+              "apply": "emotion_result"
+            }
+          }
+        },
+        {
+          "name": "gesture_builder",
+          "kind": "code",
+          "reads": [
+            {
+              "key": "emotion",
+              "field": "emotion",
+              "optional": false
+            },
+            {
+              "key": "intensity",
+              "field": "intensity",
+              "optional": false
+            },
+            {
+              "key": "improvised",
+              "field": "improvised",
+              "optional": false
+            },
+            {
+              "key": "speech_seconds",
+              "field": "speech_seconds",
+              "optional": true
+            }
+          ],
+          "writes": [
+            "movements"
+          ],
+          "prompt_file": null,
+          "has_schema": false,
+          "used_by_flows": [
+            "expression"
+          ],
+          "declaration": {
+            "name": "gesture_builder",
+            "about": "Builds the arm gesture from the emotion (plain code, random, shaped by the emotion).",
+            "kind": "code",
+            "legacy_id": 31,
+            "group": "expression",
+            "reads": [
+              "emotion",
+              "intensity",
+              "improvised",
+              "speech_seconds?"
+            ],
+            "writes": [
+              "movements"
+            ],
+            "function": "gesture_builder"
+          }
+        },
+        {
+          "name": "mcp_operator",
+          "kind": "llm_per_action",
+          "reads": [
+            {
+              "key": "safety_and_validation",
+              "field": "safety_and_validation",
+              "optional": false
+            },
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions"
+          ],
+          "prompt_file": "prompts/5_mcp_operator.txt",
+          "has_schema": true,
+          "used_by_flows": [],
+          "declaration": {
+            "name": "mcp_operator",
+            "about": "Runs one MCP tool action with the tools its scope allows (one call per action).",
+            "kind": "llm_per_action",
+            "legacy_id": 5,
+            "group": "special",
+            "prompt": {
+              "file": "prompts/5_mcp_operator.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [],
+              "confidence": 0.9
+            },
+            "format_name": "phase5_single_action_response_format",
+            "answer": {
+              "schema_file": "general/actions/actions.schema.json"
+            },
+            "reads": [
+              "safety_and_validation",
+              "actions"
+            ],
+            "writes": [
+              "actions"
+            ],
+            "for_each": "actions",
+            "functions": {
+              "extra": "operator_extra"
+            }
+          }
+        },
+        {
+          "name": "motion_planner",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "message",
+              "field": "message",
+              "optional": false
+            },
+            {
+              "key": "history",
+              "field": "history",
+              "optional": false
+            },
+            {
+              "key": "answers",
+              "field": "answers",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "motion_requested",
+            "movements",
+            "spoken_reply",
+            "next_step"
+          ],
+          "prompt_file": "prompts/20_motion_planner.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "movement"
+          ],
+          "declaration": {
+            "name": "motion_planner",
+            "about": "Writes the movement list and a short spoken line; asks when the arm or the degrees are missing.",
+            "kind": "llm",
+            "legacy_id": 20,
+            "group": "movement",
+            "prompt": {
+              "file": "prompts/20_motion_planner.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "motion_planner_phase20_response_format",
+            "answer": {
+              "required": [
+                "is_motion_request",
+                "movements",
+                "spoken_reply",
+                "next_step"
+              ],
+              "pieces": [
+                {
+                  "name": "is_motion_request",
+                  "file": "motion/is_motion_request.schema.json",
+                  "key": "is_motion_request"
+                },
+                {
+                  "name": "movements",
+                  "file": "motion/movements/movements.schema.json",
+                  "key": "movements"
+                },
+                {
+                  "name": "spoken_reply",
+                  "file": "motion/spoken_reply.schema.json",
+                  "key": "spoken_reply"
+                },
+                {
+                  "name": "next_step",
+                  "file": "general/next_steps/next_step.schema.json",
+                  "key": "next_step"
+                }
+              ]
+            },
+            "reads": [
+              "message",
+              "history",
+              "answers"
+            ],
+            "writes": [
+              "motion_requested",
+              "movements",
+              "spoken_reply",
+              "next_step"
+            ],
+            "functions": {
+              "input": "message_with_history",
+              "apply": "motion_plan_result"
+            }
+          }
+        },
+        {
+          "name": "motion_validator",
+          "kind": "code",
+          "reads": [
+            {
+              "key": "motion_requested",
+              "field": "motion_requested",
+              "optional": false
+            },
+            {
+              "key": "movements",
+              "field": "movements",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "movements",
+            "motion_rejection"
+          ],
+          "prompt_file": null,
+          "has_schema": false,
+          "used_by_flows": [
+            "movement"
+          ],
+          "declaration": {
+            "name": "motion_validator",
+            "about": "Checks the movement sequence (plain code); one bad movement refuses the whole sequence.",
+            "kind": "code",
+            "legacy_id": 21,
+            "group": "movement",
+            "reads": [
+              "motion_requested",
+              "movements"
+            ],
+            "writes": [
+              "movements",
+              "motion_rejection"
+            ],
+            "function": "motion_validator"
+          }
+        },
+        {
+          "name": "project_manager",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "task_category",
+              "field": "task_category",
+              "optional": false
+            },
+            {
+              "key": "history",
+              "field": "history",
+              "optional": false
+            },
+            {
+              "key": "answers",
+              "field": "answers",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions",
+            "next_step"
+          ],
+          "prompt_file": "prompts/2_project_manager.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "special"
+          ],
+          "declaration": {
+            "name": "project_manager",
+            "about": "Decomposes the goal into actions and says what each one needs; the planner is told which MCP servers and tools it may use.",
+            "kind": "llm",
+            "legacy_id": 2,
+            "group": "special",
+            "prompt": {
+              "file": "prompts/2_project_manager.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "project_manager_phase2_response_format",
+            "answer": {
+              "required": [
+                "actions",
+                "next_step",
+                "task_category_complexity"
+              ],
+              "pieces": [
+                {
+                  "name": "actions",
+                  "file": "general/actions/actions.schema.json",
+                  "key": "actions",
+                  "mcp_servers": true
+                },
+                {
+                  "name": "next_step",
+                  "file": "general/next_steps/next_step.schema.json",
+                  "key": "next_step"
+                },
+                {
+                  "name": "task_category_complexity",
+                  "file": "general/task_category/task_category.complexity.schema.json",
+                  "key": "complexity"
+                }
+              ]
+            },
+            "reads": [
+              "user_goal",
+              "task_category",
+              "history",
+              "answers"
+            ],
+            "writes": [
+              "actions",
+              "next_step"
+            ],
+            "write_always": true,
+            "functions": {
+              "input": "planner_input"
+            }
+          }
+        },
+        {
+          "name": "safety_quality_gatekeeper",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": false
+            },
+            {
+              "key": "next_step",
+              "field": "next_step",
+              "optional": false
+            },
+            {
+              "key": "answers",
+              "field": "answers",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "safety_and_validation",
+            "next_step"
+          ],
+          "prompt_file": "prompts/3_safety_quality_gatekeeper.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "special"
+          ],
+          "declaration": {
+            "name": "safety_quality_gatekeeper",
+            "about": "Validates the actions for safety and decides whether the user must confirm.",
+            "kind": "llm",
+            "legacy_id": 3,
+            "group": "special",
+            "prompt": {
+              "file": "prompts/3_safety_quality_gatekeeper.txt"
+            },
+            "default_models": [
+              "gemini-3.6-flash"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "safety_quality_gatekeeper_phase3_response_format",
+            "answer": {
+              "required": [
+                "safety_and_validation",
+                "next_step"
+              ],
+              "pieces": [
+                {
+                  "name": "safety_and_validation",
+                  "file": "general/safety_and_validation/safety_and_validation.schema.json",
+                  "key": "safety_and_validation"
+                },
+                {
+                  "name": "next_step",
+                  "file": "general/next_steps/next_step.schema.json",
+                  "key": "next_step"
+                }
+              ]
+            },
+            "reads": [
+              "actions",
+              "next_step",
+              "answers"
+            ],
+            "writes": [
+              "safety_and_validation",
+              "next_step"
+            ],
+            "write_always": true,
+            "functions": {
+              "input": "safety_input"
+            }
+          }
+        },
+        {
+          "name": "tool_caller",
+          "kind": "code",
+          "reads": [
+            {
+              "key": "actions",
+              "field": "actions",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions"
+          ],
+          "prompt_file": null,
+          "has_schema": false,
+          "used_by_flows": [
+            "fast"
+          ],
+          "declaration": {
+            "name": "tool_caller",
+            "about": "The fast flow: calls the tool the selector chose, in code, and keeps its answer as the output of the action. No model.",
+            "kind": "code",
+            "legacy_id": 52,
+            "group": "fast",
+            "reads": [
+              "actions"
+            ],
+            "writes": [
+              "actions"
+            ],
+            "function": "tool_caller"
+          }
+        },
+        {
+          "name": "tool_selector",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "user_goal",
+              "field": "user_goal",
+              "optional": false
+            },
+            {
+              "key": "task_category",
+              "field": "task_category",
+              "optional": false
+            },
+            {
+              "key": "history",
+              "field": "history",
+              "optional": false
+            },
+            {
+              "key": "answers",
+              "field": "answers",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "actions",
+            "next_step"
+          ],
+          "prompt_file": "prompts/50_tool_selector.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "fast"
+          ],
+          "declaration": {
+            "name": "tool_selector",
+            "about": "The fast flow: chooses the ONE read-only tool call that answers the request, or asks for the value it misses, or says no tool fits. It is shown only the read-only tools of its scope.",
+            "kind": "llm",
+            "legacy_id": 50,
+            "group": "fast",
+            "prompt": {
+              "file": "prompts/50_tool_selector.txt"
+            },
+            "default_models": [
+              "gemini-3.1-flash-lite"
+            ],
+            "intent": {
+              "primary": "decision_support",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 0.9
+            },
+            "format_name": "tool_selector_phase50_response_format",
+            "answer": {
+              "required": [
+                "actions",
+                "next_step"
+              ],
+              "pieces": [
+                {
+                  "name": "actions",
+                  "file": "general/actions/actions.schema.json",
+                  "key": "actions",
+                  "mcp_servers": "read_only"
+                },
+                {
+                  "name": "next_step",
+                  "file": "general/next_steps/next_step.schema.json",
+                  "key": "next_step"
+                }
+              ]
+            },
+            "reads": [
+              "user_goal",
+              "task_category",
+              "history",
+              "answers"
+            ],
+            "writes": [
+              "actions",
+              "next_step"
+            ],
+            "write_always": true,
+            "functions": {
+              "input": "selector_input"
+            }
+          }
+        },
+        {
+          "name": "triage_specialist",
+          "kind": "llm",
+          "reads": [
+            {
+              "key": "message",
+              "field": "message",
+              "optional": false
+            },
+            {
+              "key": "history",
+              "field": "history",
+              "optional": false
+            },
+            {
+              "key": "answers",
+              "field": "answers",
+              "optional": false
+            }
+          ],
+          "writes": [
+            "intent",
+            "user_goal",
+            "mcp_routing",
+            "task_category",
+            "actions",
+            "missing_information",
+            "constraints",
+            "safety_and_validation",
+            "next_step"
+          ],
+          "prompt_file": "prompts/1_triage_specialist.txt",
+          "has_schema": true,
+          "used_by_flows": [
+            "identification",
+            "special"
+          ],
+          "declaration": {
+            "name": "triage_specialist",
+            "about": "Classifies intent, extracts the user goal and the task category (the domain says which profile the client asks next).",
+            "kind": "llm",
+            "legacy_id": 1,
+            "group": "identification",
+            "prompt": {
+              "file": "prompts/1_triage_specialist.txt"
+            },
+            "default_models": [
+              "gemini-3.1-flash-lite"
+            ],
+            "intent": {
+              "primary": "clarification_request",
+              "secondary": [
+                "information_request"
+              ],
+              "confidence": 1.0
+            },
+            "format_name": "triage_specialist_phase1_response_format",
+            "answer": {
+              "required": [
+                "intent",
+                "user_goal",
+                "task_category",
+                "next_step"
+              ],
+              "pieces": [
+                {
+                  "name": "intent",
+                  "file": "general/intent/intent.schema.json",
+                  "key": "intent"
+                },
+                {
+                  "name": "user_goal",
+                  "file": "general/user_goal/user_goal.schema.json",
+                  "key": "user_goal"
+                },
+                {
+                  "name": "task_category",
+                  "file": "general/task_category/task_category.schema.json",
+                  "key": "task_category"
+                },
+                {
+                  "name": "next_step",
+                  "file": "general/next_steps/next_step.schema.json",
+                  "key": "next_step"
+                }
+              ]
+            },
+            "reads": [
+              "message",
+              "history",
+              "answers"
+            ],
+            "writes": [
+              "intent",
+              "user_goal",
+              "mcp_routing",
+              "task_category",
+              "actions",
+              "missing_information",
+              "constraints",
+              "safety_and_validation",
+              "next_step"
+            ],
+            "functions": {
+              "input": "message_with_history",
+              "apply": "load_from_response"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

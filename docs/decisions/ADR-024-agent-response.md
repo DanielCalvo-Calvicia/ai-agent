@@ -1,0 +1,32 @@
+# ADR-024 — `user_goal.agent_response`: the reply gets its own field
+
+**Status:** Accepted (2026-12-02, by the maintainer: `expected_outcome` stays as the outcome the user wants, and the new field is called `agent_response`; the other decisions are in [T-14.1](../tasks/T-14_agent-response/T-14.1_decisions.md)). Built in epic [T-14](../tasks/T-14_agent-response/T-14_agent-response.md) (T-14.2 to T-14.8, 2026-12-02). Checked with scripted models, and once on real models (the profiles `chat` and `special`, 16 fixed messages, about $0.52, approved by the maintainer): every message got a real reply and no provider refused the schema; and on 2026-12-03 the trace of one more real message (profile `default`) showed the triage returning `agent_response` as `""` and `expected_outcome` staying the triage's text through the draft writer and the editor (one sample; the report of [T-14.8](../tasks/T-14_agent-response/T-14.8_verification.md) says what was and was not checked).
+
+## Context
+
+`user_goal.expected_outcome` held two different things. The triage wrote there the outcome the user wants; the draft writer, the answer writer and the editor in chief then **overwrote it with the reply the robot says**, and `FlowState.final_text()` read the reply from it. The name said one thing and the content, after the first writer, was another; the triage's own text was lost for every later step. In the first real run on Claude (T-03.6, October 2026) one model copied the triage's outcome as the reply (`requirements.md`, known gap 13): the two meanings shared one field.
+
+## Decision
+
+1. **Two fields.** `user_goal.expected_outcome` is only the outcome the user wants: the triage writes it and no later step overwrites it. `user_goal.agent_response` is the text the agent says to the user: the draft writer, the answer writer and the editor in chief write it, and `FlowState.final_text()` reads the reply from it.
+2. **The name is `agent_response`.** `response` was refused: it clashes with the `response` of the API envelope and with the `Response` class of `default_response/`.
+3. **Required in the model schema, blank allowed in the domain.** `agent_response` is in `required` of `full.schema.json`, so the strict structured outputs of the providers always return the key; the value object `AgentResponse` accepts a blank (the triage runs before any reply exists and returns `""`) and hides its value from its `repr`, because it holds the user's words.
+4. **An answer without the key still loads.** `UserGoal.from_dict` reads a missing `agent_response` as `""`.
+5. **No fallback.** `final_text()` never returns `expected_outcome`: a step that forgets to write the reply gives an empty reply, which is visible, instead of the triage's outcome spoken as if it were the reply.
+6. **Each writer returns the other two fields as it received them.** The prompts of the three writers say only `agent_response` is theirs; the triage prompt says it always returns `agent_response` as `""`.
+
+## Consequences
+
+- **The public answer changes a little, and only by adding.** The `response` text a client says aloud is built from the same `FlowResult.reply` as before. The structured `output` a client gets with `return: full` is the run's `Response`, so `output.user_goal` now has a third key, `agent_response`. A client that sends `inputs.user_goal` without it still works (decision 4). The documented client chain reads `output.task_category.domain` and passes the output back as `inputs`; **the code of Orchestrator was not read** to check that nothing there takes `expected_outcome` for the reply.
+- **Prompts and schema:** the triage, draft writer, answer writer and editor prompts and the `user_goal` schema changed, so the hash of every profile that runs them changed and the golden file was regenerated on purpose (21 scenarios: the same replies, calls, models and metrics; only the schema and prompt hashes of those four steps and the text sent to the steps that receive `user_goal` differ). The comparison with the recording of the old code (`compare_with_old.py`, while `old/` exists) learned one narrow kind of explained difference for it.
+- **`web_ui/`:** only its recorded answers changed (the prompts, the schema, the trace events); its source never names either field.
+- **An empty reply is now a possible failure.** If a flow ends with no step that wrote `agent_response`, the robot says nothing. Every flow whose reply is the final text ends in one of the three writers (`conversation` and `special`: the editor; `fast`: the answer writer); `identification`, `movement` and `expression` do not use it.
+- **Checked on real models (T-14.8, 2026-12-02):** the strict schema with the new property was accepted by Claude (Haiku and the `claude_mixed` set) and by Google (the triage of the `identification` step); on 16 messages every reply came back non-empty, in the user's language and speakable, and none described a reply instead of being one (the failure of known gap 13). Against the run of 2026-11-26 the same calls cost more tokens, because the schema and prompts are larger: about 1 to 3 percent per message on `special` and about 6 percent over the five messages of `chat`.
+- **Observed on one real message (trace, 2026-12-03, profile `default`):** the triage returned `agent_response` as `""`; the draft writer filled it; `expected_outcome` was the same text after the triage and after the draft writer, and the editor, which changed nothing, left both fields as they were. Not observed: an editor that rewrites the draft, or a message that needs a plan or tools.
+- **All five Claude profiles ran for real on 2026-12-03 (T-14.8, asked first):** `chat`, `special`, `dynamics`, `dynamics_fast` and `dynamics_fast_triage`, 42 fixed messages in all, about $1.29: every message was answered with a real reply, the `dynamics` ones with the real Business Central data of the test customer, and the `fast` flow's answer writer wrote real replies on 16 messages. The `plan` message that made `special` ask the user a question on 2026-12-02 was answered directly in `special` and `dynamics` this time, so that was variance. **Still not run for real:** `default` beyond the one traced message, `movement` and `gesture`.
+
+## Not done
+
+- No fallback to `expected_outcome`, and no rename of `expected_outcome`.
+- No change to the `response` of the envelope, to the request fields or to any `error_code`.
+- No change to how a flow decides its reply for `movement` (`spoken_reply`) or `expression`.

@@ -2,12 +2,12 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 
 
-# Used by: `new_profile_runner()`, `SystemPromptBuilder`, `ModelCaller`, `RetryWait`, `ConfigurationSelector`, `FlowBuilder`, `ClockLinkAdapter`; the tests also
-# use it.
-# Path: composition_root/dependencies/session_runtime/profile_dependencies.py, session_runtime/application/runtime/llm/system_prompt_builder.py,
-# session_runtime/application/runtime/model/model_caller.py, session_runtime/application/runtime/model/retry_wait.py,
-# session_runtime/application/selector/configuration_selector.py, session_runtime/application/selector/flow_builder.py,
-# session_runtime/infrastructure/outbound/engine_link/clock_adapter.py
+# Used by: `new_activity()`, `new_dashboard_reader()`, `new_profile_runner()`, `new_session_service()`, `new_trace_store()`, `DashboardService`,
+# `SystemPromptBuilder`, `ModelCaller`, `RetryWait`, `MessageService` and 7 more; the tests also use it.
+# Path: composition_root/dependencies/session_runtime/dashboard_dependencies.py, composition_root/dependencies/session_runtime/profile_dependencies.py,
+# composition_root/dependencies/session_runtime/session_dependencies.py, composition_root/dependencies/session_runtime/trace_dependencies.py,
+# session_runtime/application/runtime/dashboard/dashboard_service.py, session_runtime/application/runtime/llm/system_prompt_builder.py,
+# session_runtime/application/runtime/model/model_caller.py, session_runtime/application/runtime/model/retry_wait.py and 8 more files
 # Used for: Time, and the wait, as the runtime needs them.
 class ClockPort(ABC):
     """Time, and the wait, as the runtime needs them. The runtime never reads the system clock or sleeps itself, so a test can run a retry with no real time."""

@@ -6,10 +6,12 @@ from engine.application.dtos.inbound.configuration.reload_result_dto import Relo
 from engine.application.ports.inbound.configuration_port import ConfigurationPort
 
 
-# Used by: `configuration_link()`, `new_configuration_adapter()`, `SessionRuntimeLinkHandler`, `ConfigurationLinkAdapter`; the tests also use it.
+# Used by: `configuration_link()`, `configuration_overview_link()`, `new_configuration_adapter()`, `SessionRuntimeLinkHandler`, `ConfigurationLinkAdapter`,
+# `ConfigurationOverviewLinkAdapter`; the tests also use it.
 # Path: composition_root/containers/session_runtime/engine_link_container.py, composition_root/dependencies/engine/session_runtime_link_dependencies.py,
 # engine/infrastructure/inbound/session_runtime_link/session_runtime_link_handler.py,
-# session_runtime/infrastructure/outbound/engine_link/configuration_adapter.py
+# session_runtime/infrastructure/outbound/engine_link/configuration_adapter.py,
+# session_runtime/infrastructure/outbound/engine_link/configuration_overview_adapter.py
 # Used for: The door the runtime calls to know the configuration of the engine and to reload it.
 class ConfigurationAdapter:
     """The door the runtime calls to know the configuration of the engine and to reload it. It receives the call and passes it to the port; it holds no logic."""

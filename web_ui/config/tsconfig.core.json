@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": [],
+    "plugins": [],
+    "jsx": "preserve",
+    "allowJs": false,
+    "noEmit": true,
+    "incremental": false
+  },
+  "include": ["../src/domain/**/*.ts", "../src/application/**/*.ts"],
+  "exclude": ["../node_modules", "../src/**/*.test.ts"]
+}

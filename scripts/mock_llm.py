@@ -6,14 +6,23 @@ from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.application.ports.outbound.mcp_tools_port import McpToolsPort
 
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
-GOAL = {"summary": "s", "expected_outcome": "A scripted answer."}
+TRIAGE_GOAL = {
+    "summary": "s",
+    "expected_outcome": "The user hears a scripted answer.",
+    "agent_response": "",
+}
+GOAL = {
+    "summary": "s",
+    "expected_outcome": "The user hears a scripted answer.",
+    "agent_response": "A scripted answer.",
+}
 PROCEED = {"status": "proceed", "ready_to_execute": True}
 
 # What a scripted model answers to each structured step, by the name of the format it is asked for (the `format_name` of `step_defs/`).
 ANSWERS = {
     "triage_specialist_phase1_response_format": {
         "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
-        "user_goal": GOAL,
+        "user_goal": TRIAGE_GOAL,
         "task_category": {"domain": "system", "type": "analysis", "complexity": "low"},
         "next_step": PROCEED,
     },

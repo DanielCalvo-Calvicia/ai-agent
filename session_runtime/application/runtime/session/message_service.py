@@ -7,8 +7,15 @@ from session_runtime.application.dtos.inbound.message.message_received_response_
 from session_runtime.application.mappers.inbound.message.message_response_mapper import message_response_of
 from session_runtime.application.runtime.messages.messages import INVALID_PROFILE, INVALID_REQUEST
 from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
+from engine.domain.base_objects.llm._shared.value_objects.token_count import TokenCount
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
 from session_runtime.application.ports.outbound.usage_port import UsagePort
+from session_runtime.application.ports.outbound.activity_port import ActivityPort
+from session_runtime.application.ports.outbound.clock_port import ClockPort
+from session_runtime.application.ports.outbound.trace_port import TracePort
+from session_runtime.application.runtime.trace.flow_trace import FlowTrace
+from session_runtime.application.runtime.trace.helpers.message_events import accepted_event_data, ended_event_data, response_event_data
+from session_runtime.application.runtime.trace.trace_event_type import TraceEventType
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.runtime.messages.helpers.failure_answers import failed_answer, refused_answer
 from session_runtime.domain.operations.inputs.inputs_reader import InputsReader
@@ -53,9 +60,13 @@ class MessageService:
     _prices: PricesPort
     _call_log: Callable[[RequestRecord], None]
     _usage_report: UsagePort
+    _trace: Optional[TracePort]
+    _clock: Optional[ClockPort]
+    _activity: Optional[ActivityPort]
 
     def __init__(self, registry: SessionRegistry, selector: ConfigurationSelector, inputs: InputsReader, history: RuntimeSettings, ids: IdsPort, prices: PricesPort,
-                 call_log: Callable[[RequestRecord], None], usage_report: UsagePort) -> None:
+                 call_log: Callable[[RequestRecord], None], usage_report: UsagePort, trace: Optional[TracePort] = None, clock: Optional[ClockPort] = None,
+                 activity: Optional[ActivityPort] = None) -> None:
         self._registry = registry
         self._selector = selector
         self._inputs = inputs
@@ -64,6 +75,9 @@ class MessageService:
         self._prices = prices
         self._call_log = call_log
         self._usage_report = usage_report
+        self._trace = trace
+        self._clock = clock
+        self._activity = activity
 
     def handle(self, request: MessageReceivedRequestDTO) -> MessageReceivedResponseDTO:
         if not request.message.strip() or not request.session_id.strip():
@@ -76,6 +90,10 @@ class MessageService:
                 "SESSION_NOT_FOUND",
             )
 
+        flow_trace = self._begin_trace(request)
+        message_started = flow_trace.now()
+        metrics: Optional[MessageMetrics] = None
+        failed = False
         pinned: Optional[int] = None
         try:
             current = self._selector.pin_current()
@@ -98,18 +116,19 @@ class MessageService:
 
             selection = self._selector.select(request, snapshot)
             if selection is None:
-                return refused_answer(INVALID_PROFILE)
+                return self._refuse(flow_trace, INVALID_PROFILE)
             profile = selection.profile
 
             resolution = resolve_waiting_question(session, request, profile.name)
             if resolution.refusal is not None:
-                return refused_answer(_REFUSAL_CODES[resolution.refusal])
+                return self._refuse(flow_trace, _REFUSAL_CODES[resolution.refusal])
 
             values = {}
             if resolution.run is None:
                 try:
                     values = self._inputs.read(profile, request.inputs)
                 except InputsError as error:
+                    self._stop_with(flow_trace, "refusal", error.code)
                     return failed_answer(
                         str(error),
                         str(error),
@@ -121,7 +140,19 @@ class MessageService:
                 session.name.value if session.name else request.session_id,
                 profile.name.value,
                 snapshot,
+                flow_trace.trace_id if flow_trace.active else None,
             )
+            if flow_trace.active:
+                flow_trace.emit(
+                    TraceEventType.MESSAGE_ACCEPTED,
+                    "message",
+                    self._accepted_data(
+                        request,
+                        profile.name.value,
+                        snapshot,
+                        resolution.run is not None,
+                    ),
+                )
             flow_result = self._selector.runner_for(snapshot).run(
                 profile.name.value,
                 request.message,
@@ -130,6 +161,7 @@ class MessageService:
                 metrics,
                 request.speak_movements,
                 values,
+                flow_trace,
             )
 
             response = flow_result.as_response()
@@ -161,15 +193,29 @@ class MessageService:
             output = None
             if mode == "full" and response is not None:
                 output = response.to_dict()
-            return message_response_of(
+            answer = message_response_of(
                 flow_result,
                 request,
                 pause_id,
                 output,
                 resolution.discarded or lost_pause,
             )
+            if flow_trace.active:
+                flow_trace.emit(
+                    TraceEventType.RESPONSE_BUILT,
+                    "message",
+                    response_event_data(answer),
+                )
+            return answer
         except Exception as error:
             logger.exception("Failed to process message", session_id=request.session_id)
+            failed = True
+            if flow_trace.active and not flow_trace.stopped:
+                self._stop_with(
+                    flow_trace,
+                    "failure",
+                    self._code_of(error),
+                )
             return failed_answer(
                 f"Failed to process message: {error}",
                 apology_for_unexpected(error),
@@ -178,6 +224,130 @@ class MessageService:
         finally:
             if pinned is not None:
                 self._selector.release(pinned)
+            self._end_trace(flow_trace, metrics, message_started)
+            self._report_activity(request.session_id, metrics, failed)
+
+    def _report_activity(self, session_id: str, metrics: Optional[MessageMetrics], failed: bool) -> None:
+        """Tells the dashboard's counters that a message ended, with the calls it made (the step, the model, the tokens and the cost: the records of its metrics). Nothing runs
+        when the dashboard is off; a failure to count never reaches the message."""
+        if self._activity is None or metrics is None:
+            return
+        calls = []
+        for record in metrics.request_log:
+            cost = None
+            if record.cost_usd is not None:
+                cost = float(record.cost_usd)
+            calls.append({
+                "step": record.phase_name,
+                "model": record.model,
+                "prompt_tokens": record.prompt_tokens,
+                "completion_tokens": record.completion_tokens,
+                "total_tokens": record.total_tokens,
+                "cost_usd": cost,
+            })
+        try:
+            self._activity.message_finished(
+                session_id,
+                metrics.profile,
+                metrics.flow,
+                calls,
+                failed,
+            )
+        except Exception as error:
+            logger.warning(
+                "Activity not counted",
+                error_type=type(error).__name__,
+            )
+
+    # ---- the trace of the message (ADR-023): nothing here runs when the traces are off ---------------------------------------------------------
+
+    def _begin_trace(self, request: MessageReceivedRequestDTO) -> FlowTrace:
+        """The trace of this message: the request id is its id (a message with none gets one); a silent trace when nobody records."""
+        if self._trace is None:
+            return FlowTrace.silent()
+        trace_id = ""
+        if request.request_id:
+            trace_id = str(request.request_id)
+        else:
+            trace_id = self._ids.new_trace_id()
+        profile_name = request.profile or "default"
+        try:
+            message_trace = self._trace.begin(trace_id, request.session_id, profile_name)
+        except Exception as error:
+            logger.warning(
+                "Trace not begun",
+                error_type=type(error).__name__,
+            )
+            return FlowTrace.silent()
+        return FlowTrace(
+            message_trace,
+            self._clock,
+        )
+
+    def _accepted_data(self, request: MessageReceivedRequestDTO, profile_name: str, snapshot: ConfigurationSnapshotDTO, resumed: bool) -> dict:
+        configuration = snapshot.configuration
+        flow = configuration.flow_of(configuration.profiles[profile_name])
+        step_names = []
+        for reference in flow.steps:
+            step_names.append(reference.step.value)
+        return accepted_event_data(
+            request,
+            profile_name,
+            flow.name.value,
+            step_names,
+            snapshot.version,
+            self._selector.hash_of(snapshot, profile_name),
+            resumed,
+        )
+
+    def _refuse(self, flow_trace: FlowTrace, code: str) -> MessageReceivedResponseDTO:
+        """A refusal that is the answer (an unknown profile, a question that is not there): the trace says the flow never ran."""
+        self._stop_with(flow_trace, "refusal", code)
+        return refused_answer(code)
+
+    @staticmethod
+    def _stop_with(flow_trace: FlowTrace, kind: str, reason: str) -> None:
+        if not flow_trace.active:
+            return
+        flow_trace.emit(
+            TraceEventType.FLOW_STOPPED,
+            "flow",
+            {
+                "kind": kind,
+                "reason": reason,
+            },
+            "",
+            0,
+        )
+        flow_trace.mark_stopped()
+
+    @staticmethod
+    def _end_trace(flow_trace: FlowTrace, metrics: Optional[MessageMetrics], started: float) -> None:
+        """The last event of every message: its time, tokens and cost, which are the sums of its metrics."""
+        if not flow_trace.active:
+            return
+        try:
+            totals = TokenCount()
+            cost = None
+            if metrics is not None:
+                totals = metrics.totals()
+                cost = metrics.message_cost()
+            flow_trace.emit(
+                TraceEventType.MESSAGE_ENDED,
+                "message",
+                ended_event_data(
+                    totals,
+                    cost,
+                    flow_trace.elapsed_milliseconds(started),
+                ),
+                "",
+                0,
+            )
+        except Exception as error:
+            logger.warning(
+                "Trace end not written",
+                error_type=type(error).__name__,
+            )
 
     def release_session(self, session: Session) -> None:
         """A session ends: the question it was waiting for, if any, no longer refers to a snapshot."""
@@ -203,7 +373,8 @@ class MessageService:
             failure_kind = classify_failure(error)
         return failure_kind.value.upper()
 
-    def _metrics_for(self, request: MessageReceivedRequestDTO, session_name: str, profile_name: str, snapshot: ConfigurationSnapshotDTO) -> MessageMetrics:
+    def _metrics_for(self, request: MessageReceivedRequestDTO, session_name: str, profile_name: str, snapshot: ConfigurationSnapshotDTO,
+                     traced_id: Optional[str] = None) -> MessageMetrics:
         configuration = snapshot.configuration
         profile = configuration.profiles[profile_name]
         metrics = MessageMetrics(
@@ -212,8 +383,11 @@ class MessageService:
             self._call_log,
             self._usage_report,
         )
+        metrics_trace_id = traced_id
+        if metrics_trace_id is None and request.request_id:
+            metrics_trace_id = str(request.request_id)
         metrics.begin_message(
-            str(request.request_id) if request.request_id else None,
+            metrics_trace_id,
             session_name,
             request.message,
             profile=profile_name,

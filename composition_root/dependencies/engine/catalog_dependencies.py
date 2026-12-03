@@ -1,4 +1,7 @@
+from typing import Optional
+
 from engine.application.assembly.agent_assembler import AgentAssembler
+from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.catalog.configuration_catalog import ConfigurationCatalog
 from engine.application.catalog.configuration_reloader import ConfigurationReloader
 from engine.application.catalog.candidate_assembly import CandidateAssembly
@@ -11,13 +14,14 @@ from engine.domain.base_objects.agent_configuration.value_objects.assembly_resul
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
 
 
-def new_catalog(first_assembly: AssemblyResult, fingerprint: str) -> ConfigurationCatalog:
+def new_catalog(first_assembly: AssemblyResult, fingerprint: str, loaded_at: str = "") -> ConfigurationCatalog:
     """The catalog of snapshots, holding the assembly made at start as version 1."""
     return ConfigurationCatalog(
         ConfigurationSnapshot(
             1,
             first_assembly,
             fingerprint,
+            loaded_at,
         ),
     )
 
@@ -33,7 +37,7 @@ def new_fixed_configuration_service(assembly: AssemblyResult) -> ConfigurationSe
     )
 
 
-def new_configuration_service(assembler: AgentAssembler, source: ConfigSourcePort, catalog: ConfigurationCatalog) -> ConfigurationService:
+def new_configuration_service(assembler: AgentAssembler, source: ConfigSourcePort, catalog: ConfigurationCatalog, clock: Optional[ClockPort] = None) -> ConfigurationService:
     """The configuration door of the engine: the catalog and the reloader that feeds it."""
     return ConfigurationService(
         catalog,
@@ -41,6 +45,7 @@ def new_configuration_service(assembler: AgentAssembler, source: ConfigSourcePor
             assembler,
             source,
             catalog,
+            clock,
         ),
     )
 

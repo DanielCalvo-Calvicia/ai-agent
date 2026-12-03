@@ -19,6 +19,7 @@ on:
     paths-ignore:
       - "**/*.md"
       - "docs/**"
+      - "web_ui/**"
   workflow_dispatch:
 
 # Do NOT cancel in-progress production deploys.

@@ -9,8 +9,8 @@ def test_the_real_application_respects_the_layers():
     assert layer_violations(real_tree()) == []
 
 
-def test_the_table_has_the_seventeen_units_and_imports_only_lower_layers():
-    assert len(PACKAGES) == 17 and set(ALLOWED_IMPORTS) == set(LAYER)
+def test_the_table_has_the_nineteen_units_and_imports_only_lower_layers():
+    assert len(PACKAGES) == 19 and set(ALLOWED_IMPORTS) == set(LAYER)
     for node, allowed in ALLOWED_IMPORTS.items():
         for target in allowed:
             assert LAYER[target] < LAYER[node], f"{node} (layer {LAYER[node]}) may not import {target} (layer {LAYER[target]})"

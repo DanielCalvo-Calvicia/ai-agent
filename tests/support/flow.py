@@ -78,8 +78,21 @@ def own_steps_profile(steps, **profile_fields):
     return Profile.from_dict({"steps": steps, "models": "proven", **profile_fields}, "default")
 
 
-def goal(outcome):
-    return {"user_goal": {"summary": "s", "expected_outcome": outcome}}
+TRIAGE_OUTCOME = "the triage outcome"
+
+
+def triage_goal():
+    """The `user_goal` the triage writes: the outcome the user wants, and no reply yet (`agent_response` is empty)."""
+    return {"user_goal": {"summary": "s", "expected_outcome": TRIAGE_OUTCOME, "agent_response": ""}}
+
+
+def goal(agent_response, expected_outcome=TRIAGE_OUTCOME):
+    """The `user_goal` a writer or the editor returns: the reply in `agent_response`, the outcome the triage wrote kept as it was."""
+    return {"user_goal": {
+        "summary": "s",
+        "expected_outcome": expected_outcome,
+        "agent_response": agent_response,
+    }}
 
 
 def ok(**parts):
@@ -96,7 +109,7 @@ def text(answer_text):
 
 TRIAGE = dict(
     intent={"primary": "information_request", "secondary": [], "confidence": 0.9},
-    **goal("the triage outcome"),
+    **triage_goal(),
     task_category={"domain": "data", "type": "analysis", "complexity": "low"},
     next_step={"status": "proceed", "ready_to_execute": True},
 )
@@ -156,7 +169,7 @@ class Run:
     builder: FlowBuilder
     runner: FlowRunner
 
-    def __init__(self, profile_, *script, tools=None, server_names=(SERVER,), settings=None, overrides=None, config=None):
+    def __init__(self, profile_, *script, tools=None, server_names=(SERVER,), settings=None, overrides=None, config=None, trace=None):
         self.llm = ScriptedLLM(*script)
         self.settings = settings or FakeSettings({"AI_AGENT_RETRY_WAIT_SECONDS": "0"})
         self.clock = FakeClock()
@@ -182,7 +195,7 @@ class Run:
             FakeRandom(1),
             overrides,
         )
-        self.runner = self.builder.build(profile_, self.metrics)
+        self.runner = self.builder.build(profile_, self.metrics, trace)
 
     def steps_called(self):
         return [record.phase_name for record in self.metrics.request_log]

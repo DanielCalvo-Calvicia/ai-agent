@@ -1,9 +1,13 @@
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.built_flow import BuiltFlow
 from session_runtime.application.runtime.flow.pause_maker import PauseMaker
 from session_runtime.application.runtime.flow.resume_handler import ResumeHandler
 from session_runtime.application.runtime.flow.step_attempts import StepAttempts
+from session_runtime.application.runtime.trace.flow_trace import FlowTrace
+from session_runtime.application.runtime.trace.trace_event_type import TraceEventType
+from session_runtime.domain.base_objects.session_objects.flow_run.value_objects.runnable_step import RunnableStep
+from session_runtime.domain.operations.failure.agent_failure import AgentFailure
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_result import FlowResult
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.flow_state import FlowState
 from session_runtime.domain.base_objects.session_objects.flow_run.entities.paused_run import PausedRun
@@ -24,12 +28,17 @@ class FlowRunner:
     _attempts: StepAttempts
     _pause_maker: PauseMaker
     _resume: ResumeHandler
+    _trace: FlowTrace
 
-    def __init__(self, built: BuiltFlow, attempts: StepAttempts, pause_maker: PauseMaker, resume_handler: ResumeHandler) -> None:
+    def __init__(self, built: BuiltFlow, attempts: StepAttempts, pause_maker: PauseMaker, resume_handler: ResumeHandler,
+                 trace: Optional[FlowTrace] = None) -> None:
         self._built = built
         self._attempts = attempts
         self._pause_maker = pause_maker
         self._resume = resume_handler
+        if trace is None:
+            trace = FlowTrace.silent()
+        self._trace = trace
 
     @property
     def flow_name(self) -> str:
@@ -62,16 +71,69 @@ class FlowRunner:
             len(steps),
         ):
             step = steps[index]
-            self._attempts.run(step, state)
+            try:
+                self._attempts.run(step, state)
+            except Exception as error:
+                self._stopped_by_failure(steps, index, error)
+                raise
             if step.pause_if is not None and pause_condition_holds(step.pause_if, state):
-                return self._tag(
-                    self._pause_maker.make(state, index, step.name),
-                    state,
-                )
+                paused_result = self._pause_maker.make(state, index, step.name)
+                self._stopped_waiting(steps, index)
+                return self._tag(paused_result, state)
         return self._tag(
             self._built.build_result(state),
             state,
         )
+
+    def _stopped_by_failure(self, steps: Sequence[RunnableStep], index: int, error: Exception) -> None:
+        """The trace says the flow stopped because a step failed, and which steps were not run."""
+        if not self._trace.active:
+            return
+        failure_kind = "error"
+        if isinstance(error, AgentFailure):
+            failure_kind = error.kind.value
+        self._trace.emit(
+            TraceEventType.FLOW_STOPPED,
+            "flow",
+            {
+                "kind": "failure",
+                "failure_kind": failure_kind,
+                "step": steps[index].name,
+            },
+            steps[index].name,
+        )
+        self._trace.mark_stopped()
+        self._skip_the_rest(steps, index + 1, "an earlier step failed")
+
+    def _stopped_waiting(self, steps: Sequence[RunnableStep], index: int) -> None:
+        """The trace says the flow stopped to ask the user, and which steps were not run."""
+        if not self._trace.active:
+            return
+        reason = ""
+        if steps[index].pause_if is not None:
+            reason = steps[index].pause_if.value
+        self._trace.emit(
+            TraceEventType.FLOW_STOPPED,
+            "flow",
+            {
+                "kind": "paused",
+                "reason": reason,
+                "step": steps[index].name,
+            },
+            steps[index].name,
+        )
+        self._trace.mark_stopped()
+        self._skip_the_rest(steps, index + 1, "the flow is waiting for the user")
+
+    def _skip_the_rest(self, steps: Sequence[RunnableStep], first: int, reason: str) -> None:
+        for later in steps[first:]:
+            self._trace.emit(
+                TraceEventType.STEP_SKIPPED,
+                self._trace.step_node(later.name, 0),
+                {"reason": reason},
+                later.name,
+                0,
+            )
 
     def _tag(self, flow_result: FlowResult, state: FlowState) -> FlowResult:
         """Says which flow produced the result and with which state."""

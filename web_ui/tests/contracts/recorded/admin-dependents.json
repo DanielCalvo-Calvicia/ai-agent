@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "json": {
+    "action": "dependents_of",
+    "status": "success",
+    "status_code": 200,
+    "message": "The definition was dependents.",
+    "timestamp": 1796210043.9220414,
+    "data": {
+      "success": true,
+      "message": "The definition was dependents.",
+      "error_code": null,
+      "version": 1,
+      "problems": [],
+      "names": [
+        "profile/chat"
+      ],
+      "content": null,
+      "status": null
+    }
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "status": 200,
+  "json": {
+    "action": "read_dashboard_view",
+    "status": "success",
+    "status_code": 200,
+    "message": "Dashboard view read.",
+    "timestamp": 1796210043.323862,
+    "data": {
+      "view": "models",
+      "content": {
+        "profiles": [
+          {
+            "profile": "chat",
+            "flow": "conversation",
+            "steps": [
+              {
+                "step": "draft_writer",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_haiku)"
+              },
+              {
+                "step": "editor_in_chief",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_haiku)"
+              }
+            ]
+          },
+          {
+            "profile": "default",
+            "flow": "special",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              },
+              {
+                "step": "project_manager",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              },
+              {
+                "step": "draft_writer",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              },
+              {
+                "step": "editor_in_chief",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              }
+            ]
+          },
+          {
+            "profile": "dynamics",
+            "flow": "special",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "project_manager",
+                "models": [
+                  "claude-sonnet-5-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "draft_writer",
+                "models": [
+                  "claude-sonnet-5-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "editor_in_chief",
+                "models": [
+                  "claude-sonnet-5-5"
+                ],
+                "source": "models (set claude_mixed)"
+              }
+            ]
+          },
+          {
+            "profile": "dynamics_fast",
+            "flow": "fast",
+            "steps": [
+              {
+                "step": "tool_selector",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_fast)"
+              },
+              {
+                "step": "answer_writer",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_fast)"
+              }
+            ]
+          },
+          {
+            "profile": "dynamics_fast_triage",
+            "flow": "dynamics_fast_triage",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_fast)"
+              },
+              {
+                "step": "tool_selector",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_fast)"
+              },
+              {
+                "step": "answer_writer",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_fast)"
+              }
+            ]
+          },
+          {
+            "profile": "gesture",
+            "flow": "expression",
+            "steps": [
+              {
+                "step": "emotion_reader",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              }
+            ]
+          },
+          {
+            "profile": "identification",
+            "flow": "identification",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              }
+            ]
+          },
+          {
+            "profile": "movement",
+            "flow": "movement",
+            "steps": [
+              {
+                "step": "motion_planner",
+                "models": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3-flash-preview"
+                ],
+                "source": "models (set proven)"
+              }
+            ]
+          },
+          {
+            "profile": "special",
+            "flow": "special",
+            "steps": [
+              {
+                "step": "triage_specialist",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "project_manager",
+                "models": [
+                  "claude-sonnet-5-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "safety_quality_gatekeeper",
+                "models": [
+                  "claude-haiku-4-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "draft_writer",
+                "models": [
+                  "claude-sonnet-5-5"
+                ],
+                "source": "models (set claude_mixed)"
+              },
+              {
+                "step": "editor_in_chief",
+                "models": [
+                  "claude-sonnet-5-5"
+                ],
+                "source": "models (set claude_mixed)"
+              }
+            ]
+          }
+        ],
+        "model_sets": {
+          "balanced": {
+            "default": [
+              "gemini-3.1-flash-lite"
+            ],
+            "project_manager": [
+              "gemini-3.8-flash"
+            ],
+            "cognitive_worker": [
+              "gemini-3.5-flash-lite"
+            ],
+            "mcp_operator": [
+              "gemini-3.8-flash"
+            ],
+            "draft_writer": [
+              "gemini-3.8-flash"
+            ]
+          },
+          "budget": {
+            "default": [
+              "gemini-3.1-flash-lite"
+            ],
+            "project_manager": [
+              "gemini-3.5-flash-lite"
+            ],
+            "mcp_operator": [
+              "gemini-3.5-flash-lite"
+            ]
+          },
+          "budget50": {
+            "default": [
+              "gemini-3.1-flash-lite"
+            ],
+            "project_manager": [
+              "gemini-3.5-flash-lite"
+            ]
+          },
+          "budget50_groq": {
+            "default": [
+              "gemini-3.1-flash-lite"
+            ],
+            "project_manager": [
+              "openai/gpt-oss-120b"
+            ],
+            "safety_quality_gatekeeper": [
+              "openai/gpt-oss-120b"
+            ],
+            "cognitive_worker": [
+              "openai/gpt-oss-120b"
+            ],
+            "draft_writer": [
+              "openai/gpt-oss-120b"
+            ],
+            "editor_in_chief": [
+              "openai/gpt-oss-120b"
+            ]
+          },
+          "claude_fast": {
+            "default": [
+              "claude-haiku-4-5"
+            ]
+          },
+          "claude_haiku": {
+            "default": [
+              "claude-haiku-4-5"
+            ],
+            "project_manager": [
+              "claude-sonnet-5-5"
+            ]
+          },
+          "claude_mixed": {
+            "default": [
+              "claude-haiku-4-5"
+            ],
+            "project_manager": [
+              "claude-sonnet-5-5"
+            ],
+            "draft_writer": [
+              "claude-sonnet-5-5"
+            ],
+            "editor_in_chief": [
+              "claude-sonnet-5-5"
+            ]
+          },
+          "claude_sonnet": {
+            "default": [
+              "claude-sonnet-5"
+            ]
+          },
+          "google_free": {
+            "default": [
+              "gemini-3.1-flash-lite",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "project_manager": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "safety_quality_gatekeeper": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "cognitive_worker": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "mcp_operator": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "draft_writer": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "editor_in_chief": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ],
+            "motion_planner": [
+              "gemini-3.6-flash",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ]
+          },
+          "proven": {
+            "default": [
+              "gemini-3.1-flash-lite",
+              "gemini-3.5-flash-lite",
+              "gemini-3-flash-preview"
+            ]
+          },
+          "quality": {
+            "default": [
+              "gemini-3.8-flash"
+            ],
+            "project_manager": [
+              "gemini-3.1-pro-preview"
+            ],
+            "triage_specialist": [
+              "gemini-3.5-flash-lite"
+            ],
+            "data_engineer": [
+              "gemini-3.1-flash-lite"
+            ],
+            "answer_checker": [
+              "gemini-3.5-flash-lite"
+            ],
+            "user_clarification": [
+              "gemini-3.5-flash-lite"
+            ]
+          }
+        },
+        "prices": {
+          "claude-haiku-4-5": {
+            "input_per_million": 1.0,
+            "output_per_million": 5.0
+          },
+          "claude-sonnet-5-5": {
+            "input_per_million": 2.0,
+            "output_per_million": 10.0
+          },
+          "gemini-3-flash-preview": {
+            "input_per_million": 0.5,
+            "output_per_million": 3.0
+          },
+          "gemini-3.1-flash-lite": {
+            "input_per_million": 0.25,
+            "output_per_million": 1.5
+          },
+          "gemini-3.5-flash-lite": {
+            "input_per_million": 0.3,
+            "output_per_million": 2.5
+          }
+        },
+        "budget": {
+          "_help": "The monthly budget the model choice must fit. Used by scripts/model_tables.py --budget to write docs/models/models_per_step_budget.md.",
+          "eur_per_month": 50,
+          "messages_per_month": 1000,
+          "usd_per_eur": 1.149,
+          "rate_date": "2026-09-21",
+          "rate_source": "ECB euro reference exchange rate (1 EUR = 1.1490 USD on 2026-09-21; it moved between 1.146 and 1.170 in the last 30 days)",
+          "big_plan": {
+            "actions": 5,
+            "subactions": 5,
+            "tools": 5
+          },
+          "small_plan": {
+            "actions": 2,
+            "subactions": 0,
+            "tools": 0
+          }
+        },
+        "retries": {
+          "max_attempts": 3,
+          "retry_wait_seconds": 0.0,
+          "wait_doubles_up_to_times": 8
+        }
+      }
+    }
+  }
+}

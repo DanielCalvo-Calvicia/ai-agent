@@ -1,6 +1,11 @@
+from typing import Optional
+
+from session_runtime.application.ports.outbound.activity_port import ActivityPort
+from session_runtime.application.ports.outbound.clock_port import ClockPort
 from session_runtime.application.ports.outbound.ids_port import IdsPort
 from session_runtime.application.ports.outbound.model_port import ModelPort
 from session_runtime.application.ports.outbound.prices_port import PricesPort
+from session_runtime.application.ports.outbound.trace_port import TracePort
 from session_runtime.application.ports.outbound.usage_port import UsagePort
 from session_runtime.application.runtime.metrics.helpers.log_llm_call import log_llm_call
 from session_runtime.application.runtime.session.message_service import MessageService
@@ -18,10 +23,15 @@ def new_session_service(
     prices: PricesPort,
     ids: IdsPort,
     usage: UsagePort,
+    trace: Optional[TracePort] = None,
+    clock: Optional[ClockPort] = None,
+    registry: Optional[SessionRegistry] = None,
+    activity: Optional[ActivityPort] = None,
 ) -> SessionService:
     """What the HTTP layer calls: the sessions in memory and the messages, which read the current configuration snapshot (through the selector) once each and keep it to the end of
     their run."""
-    registry = SessionRegistry()
+    if registry is None:
+        registry = SessionRegistry()
     messages = MessageService(
         registry,
         selector,
@@ -31,5 +41,8 @@ def new_session_service(
         prices,
         log_llm_call,
         usage,
+        trace,
+        clock,
+        activity,
     )
-    return SessionService(model, registry, messages, ids)
+    return SessionService(model, registry, messages, ids, activity)
