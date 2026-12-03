@@ -78,6 +78,7 @@ session_runtime/domain/
             user_goal/
                 user_goal.py                 schema: user_goal.
                 value_objects/
+                    agent_response.py        schema: user_goal.agent_response.
                     expected_outcome.py      schema: user_goal.expected_outcome.
                     summary.py               schema: user_goal.summary.
         session_objects/

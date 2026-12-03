@@ -126,7 +126,7 @@ reply -> gesture(reply, message)             (not after movement: the user asked
 
 | Flow | `reply` | `movements` |
 |---|---|---|
-| conversation, special, fast | `user_goal.expected_outcome` after the last step | none |
+| conversation, special, fast | `user_goal.agent_response` after the last step (never `user_goal.expected_outcome`, which stays the outcome the triage wrote; [ADR-024](../decisions/ADR-024-agent-response.md)) | none |
 | movement | the validator's refusal (always said), else the planner's `spoken_reply`; **empty** when movements go ahead and `speak_movements` is off. When nothing moves and nothing was refused (triage was wrong about the domain), the planner's line is said so the user always hears something | the validated sequence, in order (`degrees` is signed) |
 | expression | empty | the gesture, with its pauses (`gesture` is true) |
 | identification (paused) | the question for the user | none |
@@ -155,14 +155,14 @@ An LLM step is a JSON declaration, `step_defs/<name>.json` (the domain `Step`); 
 
 | Id | Step name | Declaration | Used by | What it does |
 |---|---|---|---|---|
-| 1 | `triage_specialist` | `step_defs/triage_specialist.json` | identification, special, dynamics_fast_triage | Classifies: `intent`, `user_goal`, `task_category` (its `domain` picks the profile) and `next_step` (asks the user when a detail is missing) |
+| 1 | `triage_specialist` | `step_defs/triage_specialist.json` | identification, special, dynamics_fast_triage | Classifies: `intent`, `user_goal` (`summary` and `expected_outcome`, the outcome the user wants; `agent_response`, the reply, stays empty), `task_category` (its `domain` picks the profile) and `next_step` (asks the user when a detail is missing) |
 | 2 | `project_manager` | `step_defs/project_manager.json` | special | Splits the goal into a tree of `actions` (with subactions) and sets `next_step`. Sees the MCP servers and the history |
 | 3 | `safety_quality_gatekeeper` | `step_defs/safety_quality_gatekeeper.json` | special | Fills `safety_and_validation`; may require a confirmation |
 | 4 | `cognitive_worker` | `step_defs/cognitive_worker.json` | special | Runs one non-MCP action given the outputs it depends on |
 | 5 | `mcp_operator` | `step_defs/mcp_operator.json` | special | Runs one `mcp_tool_call` action with the tools of the MCP servers (blocked if a confirmation is pending). **Only for an action that depends on another** or whose `mcp_context` is incomplete, or when the tools port cannot call a tool: an independent action with a complete plan is called by code (`session_runtime/application/runtime/tools/direct_tool_call.py`); a job in its answer is read to its result before the answer reaches it, by the MCP adapter, within the 60 s the tool calls of a message share |
 | 6 | `data_engineer` | `step_defs/data_engineer.json` | special | Cleans the result of an MCP action **that does not start with the `key: value` lines of the tool contract**; a contract answer is already clean and goes on as it is |
-| 7 | `draft_writer` | `step_defs/draft_writer.json` | conversation, special | Writes the first user-facing answer into `user_goal.expected_outcome`; reads the user's own words (`user_message`) so it answers in their language, short and speakable |
-| 8 | `editor_in_chief` | `step_defs/editor_in_chief.json` | conversation, special | Polishes it; the reply is `user_goal.expected_outcome`. It reads `user_message` only so the reply stays in the user's language |
+| 7 | `draft_writer` | `step_defs/draft_writer.json` | conversation, special | Writes the first user-facing answer into `user_goal.agent_response` (it returns `summary` and `expected_outcome` as it got them); reads the user's own words (`user_message`) so it answers in their language, short and speakable |
+| 8 | `editor_in_chief` | `step_defs/editor_in_chief.json` | conversation, special | Polishes it; the reply is `user_goal.agent_response`. It reads `user_message` only so the reply stays in the user's language |
 | 9 | `answer_checker` | `session_runtime/application/runtime/steps/runtime_prompts/answer_checker_prompt.py` | the runtime | Reads the next message of a session with a saved run (answer / yes / no / not an answer / stop) |
 | 20 | `motion_planner` | `step_defs/motion_planner.json` | movement | Writes the ordered movement list, `is_motion_request` and a short `spoken_reply`; asks the user when the arm or the degrees are missing |
 | 21 | `motion_validator` | `session_runtime/application/runtime/steps/code/motion_validator.py` | movement | **No LLM call.** Valid arm and direction, degrees within limits, at most 20 movements and 3600 degrees in total; one bad movement refuses the whole sequence (`domain/operations/movement/`) |

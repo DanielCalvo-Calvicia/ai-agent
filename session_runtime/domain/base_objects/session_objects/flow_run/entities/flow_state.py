@@ -172,7 +172,8 @@ class FlowState:
         return text
 
     def final_text(self) -> str:
-        """The reply for the user: the expected outcome the last step wrote, with no stray markup (it is spoken aloud). Empty when no step wrote one."""
+        """The reply for the user: the agent response the last step wrote, with no stray markup (it is spoken aloud). Empty when no step wrote one. It never
+        falls back to the expected outcome, which is what the user wants and not what the robot says."""
         if self.user_goal is not None:
-            return strip_markup(self.user_goal.expected_outcome.value)
+            return strip_markup(self.user_goal.agent_response.value)
         return ""

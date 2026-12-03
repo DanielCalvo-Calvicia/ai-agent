@@ -77,6 +77,16 @@ schema/response/motion/
   movements/movements.schema.json, movements.item.schema.json, movements.arm..., movements.degrees..., movements.direction...
 ```
 
+### 2.2 `user_goal`: three fields, three meanings (T-14, [ADR-024](../decisions/ADR-024-agent-response.md))
+
+| Field | Means | Written by | Read by |
+|---|---|---|---|
+| `summary` | what the user wants, in one line (always English) | the triage | every step that receives `user_goal` |
+| `expected_outcome` | the outcome the user wants, the result that would satisfy them | the triage; **no later step overwrites it** | the writers and the editor, as context |
+| `agent_response` | the text the agent says to the user: the reply, short and speakable | the draft writer, the answer writer and the editor in chief; the triage returns it as `""` | `FlowState.final_text()`, which becomes `reply` |
+
+`agent_response` is required in `full.schema.json` (the strict structured outputs always return the key) and may be blank in the domain (`AgentResponse`, whose `repr` hides the value). A missing `agent_response` in an answer or in `inputs` is read as blank. `final_text()` never falls back to `expected_outcome`: a flow whose writers leave `agent_response` blank gives an empty reply. Each writer prompt says to return `summary` and `expected_outcome` exactly as received.
+
 ## 3. How a phase gets its schema
 
 A step declaration (`step_defs/<name>.json`, T-05.16) lists the pieces it needs as `answer.pieces = [{name, file, key}]` (before T-05.16: `SCHEMAS = {name: SchemaRef(file, key)}` in the phase file). A step combines **existing** pieces of the schema tree; a new piece needs a developer (`full.schema.json` then `split_schemas.py --write`). `PhaseRunner` loads them
@@ -103,7 +113,7 @@ Claude models get a copy of the schema, not the files of `schema/response/`: `en
    (`session_runtime/domain/base_objects/default_response/`: `Response.from_model_json` reads every section) so the value is read.
 4. If a phase must use the new piece, add it to that phase's `SCHEMAS` (and `REQUIRED`) and to its `apply`.
 5. Run the tests. The golden test will fail because the schema or prompt changed: read the diff, and regenerate it on
-   purpose with `UPDATE_GOLDEN=1 python -m pytest tests/session_runtime/golden` (read its diff against the old one with `python tests/session_runtime/golden/compare_with_old.py` while `old/` exists).
+   purpose with `UPDATE_GOLDEN=1 python -m pytest tests/session_runtime/golden` (read its diff against the old one with `python tests/session_runtime/golden/compare_with_old.py` while `old/` exists). That comparison allows the wording of the messages, the operator's tools and, since T-14, one more kind (`AGENT_RESPONSE`: the prompt and schema hashes of the triage, draft writer, editor and answer writer, and the draft that moved from `expected_outcome` to `agent_response`); a change of any other step or field is reported as unexplained, and a new deliberate change needs its own explained kind there.
 
 ## 5. Known gaps
 

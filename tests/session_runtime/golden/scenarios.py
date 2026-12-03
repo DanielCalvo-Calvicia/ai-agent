@@ -51,7 +51,11 @@ def triage_for(domain):
     """The triage answer that sends the message to the flow of this domain."""
     return {
         "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
-        "user_goal": {"summary": "goal summary", "expected_outcome": "initial outcome"},
+        "user_goal": {
+            "summary": "goal summary",
+            "expected_outcome": "initial outcome",
+            "agent_response": "",
+        },
         "task_category": {"domain": domain, "type": "generation", "complexity": "low"},
         "next_step": NEXT,
     }
@@ -188,7 +192,11 @@ SCENARIOS: Dict[str, Dict[str, Any]] = {
         "run": ["special"],
         "llm": {"overrides": {TRIAGE: {
             "intent": {"primary": "clarification_request", "secondary": [], "confidence": 0.5},
-            "user_goal": {"summary": "unclear", "expected_outcome": "unclear"},
+            "user_goal": {
+                "summary": "unclear",
+                "expected_outcome": "unclear",
+                "agent_response": "",
+            },
             "task_category": {"domain": "system", "type": "analysis", "complexity": "low"},
             "next_step": {
                 **NEXT,
@@ -209,7 +217,8 @@ FAST_SELECTION = {
     },
     "answer_writer_phase51_response_format": {"user_goal": {
         "summary": "greeting",
-        "expected_outcome": "Hello! How can I help?",
+        "expected_outcome": "The user is greeted back.",
+        "agent_response": "Hello! How can I help?",
     }},
 }
 COMMUNICATION = SCENARIOS["communication_goes_to_the_conversation_flow"]["llm"]["overrides"]

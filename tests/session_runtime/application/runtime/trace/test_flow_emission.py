@@ -134,8 +134,10 @@ def test_each_step_writes_the_difference_it_made_to_the_state():
     } <= set(written["triage_specialist"]["added"])
     assert "actions" in written["project_manager"]["added"] or "actions" in written["project_manager"]["changed"]
     assert "safety_and_validation" in written["safety_quality_gatekeeper"]["added"]
-    assert written["editor_in_chief"]["changed"]["user_goal"]["after"]["expected_outcome"] == "The final answer."
-    assert written["editor_in_chief"]["changed"]["user_goal"]["before"]["expected_outcome"] == "The order is 1."
+    editor_goal = written["editor_in_chief"]["changed"]["user_goal"]
+    assert editor_goal["after"]["agent_response"] == "The final answer."
+    assert editor_goal["before"]["agent_response"] == "The order is 1."
+    assert editor_goal["after"]["expected_outcome"] == editor_goal["before"]["expected_outcome"] == "the triage outcome"
     assert written["triage_specialist"]["removed"] == {}
 
 

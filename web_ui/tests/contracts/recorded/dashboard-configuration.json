@@ -5,13 +5,13 @@
     "status": "success",
     "status_code": 200,
     "message": "Dashboard view read.",
-    "timestamp": 1796210043.6423612,
+    "timestamp": 1796230661.271447,
     "data": {
       "view": "configuration",
       "content": {
         "version": 1,
         "loaded_at": "2026-11-18T10:00:00+01:00",
-        "fingerprint": "cf53c06716147d768252d5c580cf68c5a28ac92380b80c0d2ba9338e5fac1d5b",
+        "fingerprint": "47e31a095f79d10613672cff661d3fd9c058fbc7258b34f3e7104dc52b7719ad",
         "kept_versions": [
           1
         ],

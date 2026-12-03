@@ -69,7 +69,7 @@ class TestR2TakeInputs:
     def test_the_values_go_into_the_fields(self):
         state = FlowState(message="m")
         goal = Response.from_model_json(
-            {"user_goal": {"summary": "s", "expected_outcome": "o"}},
+            {"user_goal": {"summary": "s", "expected_outcome": "o", "agent_response": "r"}},
             USAGE,
         ).user_goal
         state.take_inputs({"user_goal": goal})
@@ -157,7 +157,7 @@ class TestR5RequestForAStep:
 class TestR6ResponseToDictIsTheSectionsOnly:
     FULL = {
         "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
-        "user_goal": {"summary": "s", "expected_outcome": "o"},
+        "user_goal": {"summary": "s", "expected_outcome": "o", "agent_response": "r"},
         "task_category": {"domain": "data", "type": "analysis", "complexity": "low"},
         "actions": [{"id": "a1", "description": "d", "action_type": "analysis"}],
         "missing_information": [{"field": "f", "why_needed": "w", "blocking": True}],

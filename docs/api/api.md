@@ -57,7 +57,7 @@ Answer (`AIAgentMessageResponse`, plus the fields of a profile request, which ap
 | `flow` | Which flow answered: `identification`, `conversation`, `special`, `movement`, `expression`, `fast` or, for a profile with its own steps, the name of the profile (the flow of the profile that ran) |
 | `message`, `error_code` | The technical reason of a failure and a code |
 | `profile` | The profile that ran. Only when the request named one |
-| `output` | The `Response` of the run as JSON, in the shape of the sections of an LLM answer (`intent`, `user_goal`, `task_category`, `actions`, ...), **without** `tokens_usage` and `raw`. Only when `return` is `full` (or the profile's default is) and the run has a `user_goal`; send it back as `inputs` |
+| `output` | The `Response` of the run as JSON, in the shape of the sections of an LLM answer (`intent`, `user_goal`, `task_category`, `actions`, ...), **without** `tokens_usage` and `raw`. `user_goal` has `summary`, `expected_outcome` (the outcome the user wants, written by the triage) and `agent_response` (the reply; empty until a writer step writes it, so empty in the output of `identification`). Only when `return` is `full` (or the profile's default is) and the run has a `user_goal`; send it back as `inputs` |
 | `pause_id` | Only when `awaiting_user_input` is `true` and the request named a profile or a `pause_id`: send it back with the answer |
 | `discarded_pause` | `true` only when a question that was waiting was dropped because this message had a profile and no `pause_id` |
 

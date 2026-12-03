@@ -16,7 +16,7 @@ from tests.architecture.domain_guard.tree_builder import build_tree, nested_obje
 # The table of T-09.4, written by hand: it must equal what the schema gives with the renames of layout_rules.
 EXPECTED = {
     "llm/_shared/intent": {"primary_intent", "secondary_intents", "confidence"},
-    "llm/response/user_goal": {"summary", "expected_outcome"},
+    "llm/response/user_goal": {"summary", "expected_outcome", "agent_response"},
     "llm/response/task_category": {"task_domain", "task_type", "task_complexity"},
     "llm/response/action": {
         "action_id",
@@ -91,7 +91,7 @@ def test_an_object_that_is_not_written_yet_is_skipped(schema):
 
 
 def test_a_complete_object_passes(schema):
-    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome"})
+    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome", "agent_response"})
     assert schema_violations(domain, schema) == []
 
 
@@ -102,7 +102,10 @@ def test_a_missing_value_object_is_found(schema):
 
 
 def test_a_file_that_is_not_a_property_is_found(schema):
-    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome", "extra"})
+    domain = _tree(
+        "llm/response/user_goal",
+        {"summary", "expected_outcome", "agent_response", "extra"},
+    )
     found = schema_violations(domain, schema)
     assert any("extra" in violation and "not properties of the schema" in violation for violation in found), found
 
@@ -128,7 +131,7 @@ def test_the_intent_object_is_checked_in_llm_shared(schema):
 def test_a_new_schema_property_asks_for_a_file(schema):
     changed = copy.deepcopy(schema)
     changed["properties"]["user_goal"]["properties"]["deadline"] = {"type": "string"}
-    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome"})
+    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome", "agent_response"})
     found = schema_violations(domain, changed)
     assert any("deadline" in violation for violation in found), found
 
@@ -136,7 +139,7 @@ def test_a_new_schema_property_asks_for_a_file(schema):
 def test_a_removed_schema_property_leaves_a_file_without_a_property(schema):
     changed = copy.deepcopy(schema)
     del changed["properties"]["user_goal"]["properties"]["summary"]
-    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome"})
+    domain = _tree("llm/response/user_goal", {"summary", "expected_outcome", "agent_response"})
     found = schema_violations(domain, changed)
     assert any("summary" in violation and "not properties" in violation for violation in found), found
 

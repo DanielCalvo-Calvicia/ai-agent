@@ -187,7 +187,11 @@ class TestResponseToDict:
             {"user_goal": {"summary": "s", "expected_outcome": "o"}},
             USAGE,
         )
-        assert response.to_dict() == {"user_goal": {"summary": "s", "expected_outcome": "o"}}
+        assert response.to_dict() == {"user_goal": {
+            "summary": "s",
+            "expected_outcome": "o",
+            "agent_response": "",
+        }}
 
     def test_the_usage_the_text_and_the_raw_answer_are_not_part_of_it(self):
         assert Response.from_model_json("hello", USAGE).to_dict() == {}

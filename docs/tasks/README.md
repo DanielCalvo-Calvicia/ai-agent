@@ -54,6 +54,9 @@ docs/tasks/
 └── T-13_web-ui/                                epic (planned 2026-11-30)
     ├── T-13_web-ui.md
     └── T-13.1_decisions.md ... T-13.15_verification.md                     leaves
+└── T-14_agent-response/                        epic (planned 2026-12-02)
+    ├── T-14_agent-response.md
+    └── T-14.1_decisions.md ... T-14.8_verification.md                      leaves
 ```
 
 ## 2. Execution protocol
@@ -283,3 +286,12 @@ Verified on 2026-10-27 against both projects.
 | [T-13.13](T-13_web-ui/T-13.13_definition-forms.md) | `web_ui/`: new tagged versions of definitions | code | done (2026-12-01) |
 | [T-13.14](T-13_web-ui/T-13.14_deployment-and-documents.md) | Deployment files, scripts, CI and documents | docs | done (2026-12-02) |
 | [T-13.15](T-13_web-ui/T-13.15_verification.md) | Verification | test | todo |
+| [T-14](T-14_agent-response/T-14_agent-response.md) | **`user_goal.agent_response`: the reply gets its own field; `expected_outcome` stays as the outcome the user wants** (epic) | epic | done (2026-12-03; T-14.1 to T-14.8 done; scripted tests, one real run of `chat` and `special`, one real message traced on `default` (the triage left `agent_response` empty, `expected_outcome` kept), and all five Claude profiles run for real on 2026-12-03 (42 messages, $1.29); nothing committed) |
+| [T-14.1](T-14_agent-response/T-14.1_decisions.md) | Decisions | decision | done (2026-12-02) |
+| [T-14.2](T-14_agent-response/T-14.2_domain-and-schema.md) | Domain object, schema and the place the reply is read | code | done (2026-12-02) |
+| [T-14.3](T-14_agent-response/T-14.3_scripts-and-tests.md) | `mock_llm.py` and the tests that build a goal | code | done (2026-12-02) |
+| [T-14.4](T-14_agent-response/T-14.4_prompts.md) | The prompts | code | done (2026-12-02) |
+| [T-14.5](T-14_agent-response/T-14.5_golden-file.md) | The golden file | test | done (2026-12-02) |
+| [T-14.6](T-14_agent-response/T-14.6_web-ui-fixtures.md) | `web_ui/`: the recorded contract fixtures | code | done (2026-12-02) |
+| [T-14.7](T-14_agent-response/T-14.7_documentation.md) | Documentation and ADR | docs | done (2026-12-02) |
+| [T-14.8](T-14_agent-response/T-14.8_verification.md) | Verification | test | done (2026-12-03) |

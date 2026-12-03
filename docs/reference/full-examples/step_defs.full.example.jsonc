@@ -245,7 +245,7 @@
   //
   // SCHEMA PIECES you can reuse in answer.pieces[].file (folders of schema/response/; each folder also has its sub-pieces):
   //   general/intent/intent.schema.json                          (keys: intent; sub: primary, secondary, confidence)
-  //   general/user_goal/user_goal.schema.json                    (sub: summary, expected_outcome)
+  //   general/user_goal/user_goal.schema.json                    (sub: summary, expected_outcome, agent_response)
   //   general/mcp_routing/mcp_routing.schema.json                (sub: required_servers)
   //   general/task_category/task_category.schema.json            (sub: type, domain, complexity)
   //        type   values: analysis | design | generation | modification | validation | classification | orchestration

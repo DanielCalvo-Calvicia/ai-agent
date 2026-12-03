@@ -18,12 +18,31 @@ from session_runtime.domain.base_objects.default_response.user_goal import UserG
 
 class TestUserGoal:
     def test_it_is_made_read_and_written(self):
-        goal = UserGoal.of("Know the orders", "You have 3 open orders.")
-        assert goal.summary.value == "Know the orders" and goal.expected_outcome.value == "You have 3 open orders."
+        goal = UserGoal.of(
+            "Know the orders",
+            "The user hears how many orders are open.",
+            "You have 3 open orders.",
+        )
+        assert goal.summary.value == "Know the orders"
+        assert goal.expected_outcome.value == "The user hears how many orders are open."
+        assert goal.agent_response.value == "You have 3 open orders."
         assert UserGoal.from_dict(goal.to_dict()) == goal and goal.to_dict() == {
             "summary": "Know the orders",
-            "expected_outcome": "You have 3 open orders.",
+            "expected_outcome": "The user hears how many orders are open.",
+            "agent_response": "You have 3 open orders.",
         }
+
+    def test_the_agent_response_is_blank_until_a_step_writes_it(self):
+        goal = UserGoal.of("s", "o")
+        assert goal.agent_response.value == "" and goal.to_dict()["agent_response"] == ""
+
+    def test_an_answer_without_the_agent_response_still_loads_with_it_blank(self):
+        goal = UserGoal.from_dict({"summary": "s", "expected_outcome": "o"})
+        assert goal.agent_response.value == "" and goal.expected_outcome.value == "o"
+
+    def test_the_agent_response_is_not_the_expected_outcome(self):
+        goal = UserGoal.of("s", "the outcome", "the reply")
+        assert goal.agent_response.value == "the reply" and goal.expected_outcome.value == "the outcome"
 
     @pytest.mark.parametrize(
         "goal_dictionary",

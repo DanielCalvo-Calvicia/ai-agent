@@ -1,0 +1,6 @@
+{
+  "agent_response": {
+    "type": "string",
+    "description": "The text the agent says to the user: the reply, short and speakable. Empty until a step writes it"
+  }
+}

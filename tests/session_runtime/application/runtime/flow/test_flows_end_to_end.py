@@ -35,6 +35,36 @@ def test_the_conversation_flow_writes_and_edits_and_the_reply_is_the_final_text(
     assert run.steps_called() == ["draft_writer", "editor_in_chief"]
 
 
+def test_the_writer_and_the_editor_write_the_agent_response_and_never_overwrite_the_outcome_the_triage_wrote():
+    run = Run(
+        profile("conversation"),
+        ok(**goal("draft")),
+        ok(**EDITED),
+    )
+    state = run.runner.new_state("hello", [])
+    state.load_from(ok(**TRIAGE))
+    assert state.user_goal.agent_response.value == ""                    # the triage leaves the reply empty
+    flow_result = run.runner.run("hello", [], state=state)
+    assert state.user_goal.expected_outcome.value == "the triage outcome"
+    assert state.user_goal.agent_response.value == "The final answer."
+    assert flow_result.reply == state.user_goal.agent_response.value
+
+
+def test_an_editor_that_leaves_the_agent_response_blank_says_nothing_and_never_the_outcome():
+    run = Run(
+        profile("conversation"),
+        ok(**goal("draft")),
+        ok(
+            **goal(""),
+            next_step={"status": "complete"},
+        ),
+    )
+    state = run.runner.new_state("hello", [])
+    state.load_from(ok(**TRIAGE))
+    flow_result = run.runner.run("hello", [], state=state)
+    assert flow_result.reply == "" and state.user_goal.expected_outcome.value == "the triage outcome"
+
+
 def test_the_identification_flow_only_classifies_and_hands_the_state_over():
     run = Run(
         profile("identification"),

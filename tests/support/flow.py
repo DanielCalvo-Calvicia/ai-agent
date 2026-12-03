@@ -78,8 +78,21 @@ def own_steps_profile(steps, **profile_fields):
     return Profile.from_dict({"steps": steps, "models": "proven", **profile_fields}, "default")
 
 
-def goal(outcome):
-    return {"user_goal": {"summary": "s", "expected_outcome": outcome}}
+TRIAGE_OUTCOME = "the triage outcome"
+
+
+def triage_goal():
+    """The `user_goal` the triage writes: the outcome the user wants, and no reply yet (`agent_response` is empty)."""
+    return {"user_goal": {"summary": "s", "expected_outcome": TRIAGE_OUTCOME, "agent_response": ""}}
+
+
+def goal(agent_response, expected_outcome=TRIAGE_OUTCOME):
+    """The `user_goal` a writer or the editor returns: the reply in `agent_response`, the outcome the triage wrote kept as it was."""
+    return {"user_goal": {
+        "summary": "s",
+        "expected_outcome": expected_outcome,
+        "agent_response": agent_response,
+    }}
 
 
 def ok(**parts):
@@ -96,7 +109,7 @@ def text(answer_text):
 
 TRIAGE = dict(
     intent={"primary": "information_request", "secondary": [], "confidence": 0.9},
-    **goal("the triage outcome"),
+    **triage_goal(),
     task_category={"domain": "data", "type": "analysis", "complexity": "low"},
     next_step={"status": "proceed", "ready_to_execute": True},
 )

@@ -25,7 +25,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
 ANSWER = {
     "intent": {"primary": "information_request", "secondary": [], "confidence": 0.9},
-    "user_goal": {"summary": "the summary", "expected_outcome": "the outcome"},
+    "user_goal": {
+        "summary": "the summary",
+        "expected_outcome": "the outcome",
+        "agent_response": "",
+    },
     "task_category": {"domain": "data", "type": "analysis", "complexity": "low"},
     "actions": [{"id": "a1", "description": "look it up", "action_type": "analysis"}],
     "constraints": {"tone": "neutral", "length": "short", "language": "en", "format": "plain_text"},

@@ -18,7 +18,11 @@ def _told(function, outputs=None, subs=None):
 
 def test_the_worker_is_told_the_goal_and_no_results_when_nothing_is_needed():
     assert _told(worker_extra) == {
-        "user_goal": {"summary": "the summary", "expected_outcome": "the outcome"},
+        "user_goal": {
+            "summary": "the summary",
+            "expected_outcome": "the outcome",
+            "agent_response": "",
+        },
         "dependency_outputs": {},
     }
 

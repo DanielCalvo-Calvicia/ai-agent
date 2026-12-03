@@ -56,7 +56,11 @@ def test_the_project_manager_is_told_the_goal_the_category_and_the_servers():
         FakeMcpTools({"dynamics_microservice": [READ, WRITE]}),
     )
     assert list(told) == ["user_goal", "task_category", "available_mcp_servers"]
-    assert told["user_goal"] == {"summary": "the summary", "expected_outcome": "the outcome"}
+    assert told["user_goal"] == {
+        "summary": "the summary",
+        "expected_outcome": "the outcome",
+        "agent_response": "",
+    }
     assert told["available_mcp_servers"] == [{
         "name": "dynamics_microservice",
         "tools": [

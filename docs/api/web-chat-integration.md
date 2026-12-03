@@ -278,7 +278,7 @@ The robot's client (Orchestrator) chains profiles: it asks `identification` with
 | Section | What it holds |
 |---|---|
 | `intent` | `primary` (`information_request`, `task_execution`, `content_generation`, `decision_support`, `clarification_request`, `system_operation`), `secondary` (list), `confidence` (0 to 1) |
-| `user_goal` | `summary` (what the user wants) and `expected_outcome` |
+| `user_goal` | `summary` (what the user wants), `expected_outcome` (the outcome the user wants) and `agent_response` (the reply the agent says; empty in what `identification` returns, and a value you send back without it is read as empty) |
 | `task_category` | `domain` (`software`, `data`, `writing`, `design`, `research`, `operations`, `communication`, `system`, `movement`; it decides which flow answers), `type` (`analysis`, `design`, `generation`, `modification`, `validation`, `classification`, `orchestration`), `complexity` (`low`, `medium`, `high`) |
 | `actions` | The plan: a list of actions, each with `id`, `description`, `action_type` (`analysis`, `generation`, `transformation`, `decision`, `retrieval`, `clarification`, `mcp_tool_call`), `dependencies`, `mcp_context` (`server_id`, `tool_name`, `parameters`), `required_inputs`, `output`, `error` |
 | `missing_information` | What the user did not say: `field`, `why_needed`, `blocking` |
