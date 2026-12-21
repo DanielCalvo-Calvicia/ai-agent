@@ -1,6 +1,6 @@
 from typing import Optional
 
-from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
+from engine.application.dtos.outbound.usage import CallDetails, MessageEnd, RequestRecord, ToolCallRecord
 from engine.application.ports.inbound.usage_port import UsagePort
 from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 
@@ -30,5 +30,13 @@ class UsageReport(UsagePort):
             return
         try:
             self._reporter.report_tool_call(call, trace_id, session_id, details)
+        except Exception:
+            pass
+
+    def report_message_end(self, end: MessageEnd, trace_id: str, session_id: str) -> None:
+        if self._reporter is None:
+            return
+        try:
+            self._reporter.report_message_end(end, trace_id, session_id)
         except Exception:
             pass

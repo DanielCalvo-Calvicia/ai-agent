@@ -70,6 +70,7 @@ engine/domain/
                     cost.py                  An amount in US dollars: a finite number, zero or more.
                     generic_response.py      What ONE call to a model gave back, with no meaning given to it: the plain `text` of a call with no structure, or the JSON object the model answere...
                     known_models.py          The model ids the code knows, one enum per provider (the one file of the domain that holds several classes: test_shape).
+                    message_end.py           How ONE message ended: its outcome, its final reply and every call it made, so a reporter can close the run of the message with the totals.
                     provider.py              The providers whose models the code knows.
                     request_record.py        Immutable snapshot of a single LLM call: who asked, which step and model, the tokens, the cost.
                     response_metadata.py     What the engine knows about the call that gave a response: the model that answered, its provider, how long the call took and why the model stopped.
@@ -360,5 +361,6 @@ engine/infrastructure/
             system_random.py                 Random numbers: seeded when a seed is given (the gestures repeat), free otherwise.
         usage/
             langfuse.py                      Sends every LLM call to Langfuse (langfuse.com) to see, per message: model, tokens (thinking included) and cost.
+            telemetry_langfuse.py            Reports the runs, the model calls and the tool calls of every message through the telemetry library; it never raises.
 ```
 <!-- layers:end engine -->
