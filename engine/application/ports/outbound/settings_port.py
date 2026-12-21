@@ -3,7 +3,7 @@ from typing import Optional
 
 
 # Used by: `CapabilitiesContainer`, `McpAdapters`, `PlatformContainer`, `new_config_source()`, `new_llm()`, `new_mcp()`, `new_platform_adapter()`,
-# `new_settings()`, `new_usage_reporter()`, `PlatformService` and 9 more; the tests also use it.
+# `new_settings()`, `new_telemetry_usage_reporter()`, `new_usage_reporter()` and 10 more; the tests also use it.
 # Path: composition_root/containers/engine/capabilities_container.py, composition_root/containers/engine/mcp_adapters.py,
 # composition_root/containers/engine/platform_container.py, composition_root/dependencies/engine/config_source_dependencies.py,
 # composition_root/dependencies/engine/llm_dependencies.py, composition_root/dependencies/engine/mcp_dependencies.py,

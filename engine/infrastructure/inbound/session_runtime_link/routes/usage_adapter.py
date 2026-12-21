@@ -1,4 +1,4 @@
-from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
+from engine.application.dtos.outbound.usage import CallDetails, MessageEnd, RequestRecord, ToolCallRecord
 from engine.application.ports.inbound.usage_port import UsagePort
 
 
@@ -19,3 +19,6 @@ class UsageAdapter:
 
     def report_tool_call(self, call: ToolCallRecord, trace_id: str, session_id: str, details: CallDetails) -> None:
         self._port.report_tool_call(call, trace_id, session_id, details)
+
+    def report_message_end(self, end: MessageEnd, trace_id: str, session_id: str) -> None:
+        self._port.report_message_end(end, trace_id, session_id)

@@ -24,6 +24,14 @@ pytest==9.0.2
 # folder so the service builds on its own. Refresh with contracts/scripts/bundle.py
 ./vendor/contracts_microservice-0.15.0-py3-none-any.whl
 
+# Telemetry library (Langfuse sink), bundled in this folder for the development and testing stage; it is only imported when
+# AI_AGENT_LANGFUSE_BACKEND=telemetry. Built from commit 5ab919b of the telemetry repository plus the `started_at` change of AIRunStarted and the run totals, tools and tool calls fields (2026-12-04, not committed there yet): copy its python/ folder without
+# build/ and *.egg-info, run `pip wheel --no-deps -w vendor <copy>`, then update the name below. It needs the three pins after it.
+./vendor/telemetry-0.1.0.dev0-py3-none-any.whl
+opentelemetry-sdk==1.45.3
+opentelemetry-exporter-otlp-proto-http==1.45.3
+protobuf==7.36.2
+
 # Listed before but not imported by any code today. Kept pinned until confirmed unused.
 google-genai==1.64.0
 langchain==1.2.10

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord
+from engine.application.dtos.outbound.usage import CallDetails, MessageEnd, RequestRecord, ToolCallRecord
 
 
 # Used by: `UsageReport`, `UsageAdapter`.
@@ -16,4 +16,9 @@ class UsagePort(ABC):
 
     @abstractmethod
     def report_tool_call(self, call: ToolCallRecord, trace_id: str, session_id: str, details: CallDetails) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def report_message_end(self, end: MessageEnd, trace_id: str, session_id: str) -> None:
+        """One message ended: its outcome, its final reply and every call it made."""
         raise NotImplementedError

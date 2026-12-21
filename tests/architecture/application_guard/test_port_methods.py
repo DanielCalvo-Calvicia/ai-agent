@@ -20,7 +20,7 @@ PORTS = {
     ),
     "engine.application.ports.outbound.usage_reporter_port": (
         "UsageReporterPort",
-        {"report", "report_tool_call"},
+        {"report", "report_tool_call", "report_message_end", "close"},
     ),
     "engine.application.ports.outbound.config_source_port": (
         "ConfigSourcePort",

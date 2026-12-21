@@ -24,7 +24,13 @@ SURFACE = {
         "ToolDefinition",
     },
     "prices": {"PriceList"},
-    "usage": {"RequestRecord", "CallDetails", "ToolCallRecord", "billed_output_tokens"},
+    "usage": {
+        "RequestRecord",
+        "CallDetails",
+        "MessageEnd",
+        "ToolCallRecord",
+        "billed_output_tokens",
+    },
 }
 
 

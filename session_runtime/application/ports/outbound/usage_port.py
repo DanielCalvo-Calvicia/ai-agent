@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from engine.domain.base_objects.llm._shared.value_objects.call_details import CallDetails
+from engine.domain.base_objects.llm._shared.value_objects.message_end import MessageEnd
 from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
 
@@ -19,4 +20,8 @@ class UsagePort(ABC):
 
     @abstractmethod
     def report_tool_call(self, call: ToolCallRecord, trace_id: str, session_id: str, details: CallDetails) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def report_message_end(self, end: MessageEnd, trace_id: str, session_id: str) -> None:
         raise NotImplementedError

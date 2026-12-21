@@ -16,7 +16,7 @@ import urllib.request
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from engine.application.dtos.outbound.usage import CallDetails, RequestRecord, ToolCallRecord, billed_output_tokens
+from engine.application.dtos.outbound.usage import CallDetails, MessageEnd, RequestRecord, ToolCallRecord, billed_output_tokens
 from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.application.ports.outbound.usage_reporter_port import UsageReporterPort
 from shared_logging import get_logger
@@ -232,6 +232,17 @@ class LangfuseUsageReporter(UsageReporterPort):
                 )
             finally:
                 self.queue.task_done()
+
+    def report_message_end(self, end: MessageEnd, trace_id: str, session_id: str) -> None:
+        """The older reporter closes no run: it sends each call as it comes, so there is nothing to do here."""
+        return None
+
+    def close(self) -> None:
+        """Called when the service stops: waits for what is queued to be sent (it never raises)."""
+        try:
+            self.flush(15.0)
+        except Exception:
+            logger.exception("Could not send the last Langfuse reports")
 
     def flush(self, timeout: float = 15.0) -> bool:
         """Waits until everything queued was sent (for scripts that end right after a run)."""

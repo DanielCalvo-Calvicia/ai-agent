@@ -153,4 +153,6 @@ def create_app(
     if watcher is not None:
         app.add_event_handler("startup", watcher.start)
         app.add_event_handler("shutdown", watcher.stop)
+    if capabilities.usage_reporter is not None:
+        app.router.add_event_handler("shutdown", capabilities.usage_reporter.close)
     return app

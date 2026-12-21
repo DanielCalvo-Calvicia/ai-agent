@@ -1,4 +1,4 @@
-from typing import Callable, Optional
+from typing import Callable, Optional, Tuple
 
 from shared_logging import get_logger
 
@@ -94,6 +94,8 @@ class MessageService:
         message_started = flow_trace.now()
         metrics: Optional[MessageMetrics] = None
         failed = False
+        error_code = ""
+        final_reply = ""
         pinned: Optional[int] = None
         try:
             current = self._selector.pin_current()
@@ -164,6 +166,7 @@ class MessageService:
                 flow_trace,
             )
 
+            final_reply = flow_result.reply
             response = flow_result.as_response()
             if response is not None:                     # a run with no user_goal (the gesture, a movement nobody classified) adds no entry
                 session.remember(
@@ -210,6 +213,7 @@ class MessageService:
         except Exception as error:
             logger.exception("Failed to process message", session_id=request.session_id)
             failed = True
+            error_code = self._code_of(error)
             if flow_trace.active and not flow_trace.stopped:
                 self._stop_with(
                     flow_trace,
@@ -225,7 +229,22 @@ class MessageService:
             if pinned is not None:
                 self._selector.release(pinned)
             self._end_trace(flow_trace, metrics, message_started)
+            message_duration_ms = flow_trace.elapsed_milliseconds(message_started)
+            self._report_message_end(metrics, final_reply, failed, error_code, message_duration_ms)
             self._report_activity(request.session_id, metrics, failed)
+
+    @staticmethod
+    def _report_message_end(metrics: Optional[MessageMetrics], final_reply: str, failed: bool, error_code: str, duration_ms: int) -> None:
+        """Closes the run of the message in the usage report, with its final reply and its totals. A failure to report never reaches the message."""
+        if metrics is None:
+            return
+        try:
+            metrics.end_message(final_reply, failed, error_code, duration_ms)
+        except Exception as error:
+            logger.warning(
+                "The end of a message was not reported",
+                error_type=type(error).__name__,
+            )
 
     def _report_activity(self, session_id: str, metrics: Optional[MessageMetrics], failed: bool) -> None:
         """Tells the dashboard's counters that a message ended, with the calls it made (the step, the model, the tokens and the cost: the records of its metrics). Nothing runs
@@ -394,5 +413,17 @@ class MessageService:
             flow=configuration.flow_of(profile).name.value,
             client=request.client or "",
             profile_hash=self._selector.hash_of(snapshot, profile_name),
+            user_id=request.user_id,
+            available_tools=_tools_named_by(profile),
         )
         return metrics
+
+
+def _tools_named_by(profile: object) -> Tuple[str, ...]:
+    """The tools a profile names: `server.*` for a whole server and the tool names it lists. A profile that sets no limit names none (every tool a server lists is open to it)."""
+    limit = getattr(profile, "tools", None)
+    if limit is None:
+        return ()
+    names = [f"{server}.*" for server in sorted(limit.servers)]
+    names.extend(sorted(limit.tools))
+    return tuple(names)

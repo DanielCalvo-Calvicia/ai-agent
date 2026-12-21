@@ -1,7 +1,8 @@
 import threading
-from typing import Callable, List, Optional
+from typing import Callable, List, Optional, Tuple
 
 from engine.domain.base_objects.llm._shared.value_objects.call_details import CallDetails
+from engine.domain.base_objects.llm._shared.value_objects.message_end import MessageEnd
 from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from engine.domain.base_objects.mcp.value_objects.tool_call_record import ToolCallRecord
 from session_runtime.application.ports.outbound.usage_port import UsagePort
@@ -43,6 +44,8 @@ class MessageMetrics:
     flow: str
     client: str
     profile_hash: str
+    user_id: str
+    available_tools: Tuple[str, ...]
 
     def __init__(self, ids: IdsPort, prices: PriceList, call_log: Callable[[RequestRecord], None], usage_report: UsagePort) -> None:
         self._ids = ids
@@ -55,14 +58,18 @@ class MessageMetrics:
         self.session_id = ""
         self.user_message = ""
         self.profile = self.flow = self.client = self.profile_hash = ""
+        self.user_id = ""
+        self.available_tools = ()
 
     def begin_message(self, trace_id: Optional[str], session_id: str, message: str = "", profile: str = "", flow: str = "", client: str = "",
-                      profile_hash: str = "") -> None:
+                      profile_hash: str = "", user_id: str = "", available_tools: Tuple[str, ...] = ()) -> None:
         """Names the message the next calls belong to (the trace of the usage report) and what it runs. A message with no trace id gets one from `IdsPort`."""
         self.trace_id = str(trace_id) if trace_id else self._ids.new_trace_id()
         self.session_id = session_id
         self.user_message = message
         self.profile, self.flow, self.client, self.profile_hash = profile, flow, client, profile_hash
+        self.user_id = user_id
+        self.available_tools = tuple(available_tools)
 
     def _details(self, input_text: Optional[str], output_text: Optional[str], started_ns: Optional[int], ended_ns: Optional[int]) -> CallDetails:
         return CallDetails(
@@ -75,6 +82,7 @@ class MessageMetrics:
             self.flow,
             self.client,
             self.profile_hash,
+            self.user_id,
         )
 
     def record_request(self, phase_id: int, step_name: str, model: str, prompt_tokens: int, completion_tokens: int, total_tokens: int, action_id: Optional[str] = None,
@@ -142,6 +150,31 @@ class MessageMetrics:
             self.trace_id,
             self.session_id,
             self._details(None, None, call.started_ns, call.ended_ns),
+        )
+
+    def end_message(self, final_response: str, failed: bool, error_code: str, duration_ms: int) -> None:
+        """Tells the usage report that the message ended, with every call it made (which may fail: it never breaks the message)."""
+        whole_milliseconds = int(duration_ms)
+        whole_duration_ms = max(0, whole_milliseconds)
+        end = MessageEnd(
+            message=self.user_message,
+            outcome="failed" if failed else "succeeded",
+            error_code=error_code,
+            duration_ms=whole_duration_ms,
+            final_response=final_response,
+            user_id=self.user_id,
+            profile=self.profile,
+            flow=self.flow,
+            client=self.client,
+            profile_hash=self.profile_hash,
+            available_tools=self.available_tools,
+            requests=tuple(self.request_log),
+            tool_calls=tuple(self.tool_calls),
+        )
+        self._usage_report.report_message_end(
+            end,
+            self.trace_id,
+            self.session_id,
         )
 
     # -- what was recorded -----------------------------------------------------------------------------------------------------
