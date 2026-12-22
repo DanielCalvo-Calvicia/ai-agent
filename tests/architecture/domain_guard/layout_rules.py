@@ -13,10 +13,11 @@ import ast
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
+from tests.support.flat_resources import RESOURCES_VIEW
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DOMAIN = PROJECT_ROOT / "domain"
-SCHEMA_FILE = PROJECT_ROOT / "resources" / "schema" / "response" / "general" / "full.schema.json"
+SCHEMA_FILE = RESOURCES_VIEW / "schema" / "response" / "general" / "full.schema.json"
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -159,6 +160,7 @@ def real_tree() -> DomainTree:
 # ---------------------------------------------------------------------------------------------------------------------
 LAYER: Dict[str, int] = {
     "_shared": 0,
+    "pack": 1,
     "llm/_shared": 1,
     "prompt": 1,
     "movement": 1,
@@ -176,6 +178,7 @@ LAYER: Dict[str, int] = {
 _LLM = {"llm/_shared", "llm/request", "llm/response"}
 ALLOWED_IMPORTS: Dict[str, Set[str]] = {
     "_shared": set(),
+    "pack": {"_shared"},
     "llm/_shared": {"_shared"},
     "prompt": {"_shared"},
     "movement": {"_shared"},
@@ -186,8 +189,8 @@ ALLOWED_IMPORTS: Dict[str, Set[str]] = {
     "mcp": _LLM | {"_shared"},
     "step": {"prompt", "model_set", "mcp", "llm/_shared", "_shared"},
     "flow": {"step", "mcp", "model_set", "movement", "_shared"} | _LLM,
-    "profile": {"flow", "step", "prompt", "model_set", "mcp", "_shared"},
-    "agent_configuration": {"profile", "flow", "step", "prompt", "model_set", "_shared"},
+    "profile": {"flow", "step", "prompt", "model_set", "mcp", "pack", "_shared"},
+    "agent_configuration": {"profile", "flow", "step", "prompt", "model_set", "pack", "_shared"},
     "session": {"user", "profile", "flow", "mcp", "movement", "_shared"} | _LLM,
 }
 LLM_PARTS = ("_shared", "request", "response")
@@ -196,6 +199,7 @@ LLM_PARTS = ("_shared", "request", "response")
 # The shape
 # ---------------------------------------------------------------------------------------------------------------------
 BASE_OBJECTS = {
+    "pack",
     "_shared",
     "user",
     "prompt",

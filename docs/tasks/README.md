@@ -57,6 +57,9 @@ docs/tasks/
 └── T-14_agent-response/                        epic (planned 2026-12-02)
     ├── T-14_agent-response.md
     └── T-14.1_decisions.md ... T-14.8_verification.md                      leaves
+└── T-15_resource-packs/                        epic (planned 2026-12-21)
+    ├── T-15_resource-packs.md
+    └── T-15.1_decisions.md ... T-15.15_packs-hold-only-what-they-use.md                     leaves
 ```
 
 ## 2. Execution protocol
@@ -295,3 +298,19 @@ Verified on 2026-10-27 against both projects.
 | [T-14.6](T-14_agent-response/T-14.6_web-ui-fixtures.md) | `web_ui/`: the recorded contract fixtures | code | done (2026-12-02) |
 | [T-14.7](T-14_agent-response/T-14.7_documentation.md) | Documentation and ADR | docs | done (2026-12-02) |
 | [T-14.8](T-14_agent-response/T-14.8_verification.md) | Verification | test | done (2026-12-03) |
+| [T-15](T-15_resource-packs/T-15_resource-packs.md) | **Resource packs: the configuration is a set of self-contained plugins (`<pack>-<profile>` names, a broken pack stops the service)** (epic, T-15.1 to T-15.13 in its table) | epic | todo (planned 2026-12-21; [ADR-025](../decisions/ADR-025-resource-packs.md) accepted; nothing built) |
+| [T-15.1](T-15_resource-packs/T-15.1_decisions.md) | Decisions (Q16 answered, 35 rows) | decision | done (2026-12-21; the three follow-up points confirmed) |
+| [T-15.2](T-15_resource-packs/T-15.2_pack-model.md) | Pack model | code | done (2026-12-21; venv recreated, `Pack` and the profile public name; 4,171 tests pass) |
+| [T-15.3](T-15_resource-packs/T-15.3_loader.md) | Loader: one pack, then all the packs | code | done (2026-12-21; `PackConfigSource`, `load_packs`; 4,203 tests pass) |
+| [T-15.4](T-15_resource-packs/T-15.4_assembly-and-startup.md) | Assembly and start-up | code | done (2026-12-21; the engine side: `PackAssembler`, start-up and reload rules; 4,226 tests pass) |
+| [T-15.5](T-15_resource-packs/T-15.5_definitions-and-admin.md) | Definitions service and admin routes | code | done |
+| [T-15.6](T-15_resource-packs/T-15.6_move-default.md) | Move default into packs/default | code | done |
+| [T-15.7](T-15_resource-packs/T-15.7_move-dynamics-and-robot.md) | Move the Dynamics and robot packs | code | done |
+| [T-15.8](T-15_resource-packs/T-15.8_global-config-and-scripts.md) | Global prices, the scripts and the tools | code | done |
+| [T-15.9](T-15_resource-packs/T-15.9_names-in-every-consumer.md) | The new names in every consumer (stop for review after this) | test | done |
+| [T-15.10](T-15_resource-packs/T-15.10_packs-as-packages.md) | Packs as packages | code | done |
+| [T-15.11](T-15_resource-packs/T-15.11_delivery.md) | Delivery: requirements, tokens and the image | docs | done |
+| [T-15.12](T-15_resource-packs/T-15.12_documentation.md) | Documentation | docs | done |
+| [T-15.13](T-15_resource-packs/T-15.13_verification.md) | Verification | test | done |
+| [T-15.14](T-15_resource-packs/T-15.14_runtime-per-pack.md) | The runtime holds one configuration per pack, serves from the packs; the profile is compulsory (found in T-15.4) | code | done (2026-12-22; the service runs on packs when a `packs/` folder exists) |
+| [T-15.15](T-15_resource-packs/T-15.15_packs-hold-only-what-they-use.md) | A pack holds only what it uses (`default` excepted) | code | done (2026-12-22) |

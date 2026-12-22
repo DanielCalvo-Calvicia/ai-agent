@@ -5,8 +5,8 @@ from typing import Any
 from engine.application.ports.outbound.resource_port import ResourcePort
 
 
-# Used by: `new_resources()`; the tests also use it.
-# Path: composition_root/dependencies/engine/resources_dependencies.py
+# Used by: `new_resources()`, `PackConfigSource`; the tests also use it.
+# Path: composition_root/dependencies/engine/resources_dependencies.py, engine/infrastructure/outbound/config/pack_config_source.py
 # Used for: The files of the project folder, by a path from its root written with `/`.
 class FileResources(ResourcePort):
     """The files of the project folder, by a path from its root written with `/`. A path that leaves the folder (`..`, an absolute path) is refused: a name that comes from a

@@ -15,6 +15,7 @@ from engine.domain.base_objects.mcp.value_objects.job_settings import NO_JOBS, J
 from engine.domain.base_objects.mcp.value_objects.server_name import ServerName
 from engine.domain.base_objects.mcp.value_objects.transport import Transport
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 HTTP = {"type": "streamable_http", "url": "http://x.invalid/mcp"}
 
@@ -231,14 +232,18 @@ class TestTheServersOfTheRepository:
     @pytest.fixture(scope="class")
     def servers(self):
         found = {}
-        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "mcps", "*.json"))):
+        for path in sorted(glob.glob(os.path.join(
+            str(RESOURCES_VIEW),
+            "mcps",
+            "*.json",
+        ))):
             with open(path, encoding="utf-8") as handle:
                 for server in McpServer.many_from_dict(json.load(handle)):
                     found[server.name.value] = server
         return found
 
-    def test_there_are_four_servers_with_distinct_names(self, servers):
-        assert set(servers) == {"aws_microservice", "dynamics_microservice", "fetch", "filesystem"}
+    def test_the_packs_hold_one_server_the_dynamics_one(self, servers):
+        assert set(servers) == {"dynamics_microservice"}
 
     def test_each_one_is_written_and_read_back_the_same(self, servers):
         for name, server in servers.items():
@@ -247,21 +252,9 @@ class TestTheServersOfTheRepository:
                 server.to_dict(),
             ) == server, name
 
-    def test_the_servers_over_the_network_have_a_url_and_the_programs_a_command(self, servers):
-        transports_by_name = {}
-        for server_name, server in servers.items():
-            transports_by_name[server_name] = server.transport.value
-        assert transports_by_name == {
-            "aws_microservice": "sse",
-            "dynamics_microservice": "streamable_http",
-            "fetch": "stdio",
-            "filesystem": "stdio",
-        }
+    def test_the_server_is_over_the_network_and_has_a_url(self, servers):
         for server in servers.values():
-            if server.transport.reaches_by_url:
-                assert server.url
-            else:
-                assert server.command == "docker"
+            assert server.transport.value == "streamable_http" and server.transport.reaches_by_url and server.url
 
     def test_the_url_of_dynamics_is_a_placeholder_the_application_fills(self, servers):
         assert servers["dynamics_microservice"].url == "${DYNAMICS_MCP_URL}"
@@ -275,7 +268,3 @@ class TestTheServersOfTheRepository:
             ("order_shipments", "shipment_status", "shipment_tracking"),
         )
         assert len(dynamics.allowed_tools) == 10 and dynamics.allows_tool("customer_orders") and not dynamics.allows_tool("run_query")
-
-    def test_the_other_servers_have_no_jobs_and_no_limit_on_their_tools(self, servers):
-        for name in ("aws_microservice", "fetch", "filesystem"):
-            assert not servers[name].jobs.follows_jobs and servers[name].allowed_tools is None, name

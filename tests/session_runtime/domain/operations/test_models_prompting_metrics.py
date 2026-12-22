@@ -17,6 +17,7 @@ from engine.domain.operations.metrics.message_cost import message_cost
 from engine.domain.operations.metrics.total_by import RECORD_KEYS, duration_by, total_by
 from session_runtime.domain.operations.models.resolve_models import STEP_DEFAULT, resolve_models
 from session_runtime.domain.operations.prompting.build_system_prompt import build_system_prompt
+from tests.support.flat_resources import RESOURCES_VIEW
 
 LITE, FLASH, PRO, FAST = "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"
 TOKEN = "ab" * 32
@@ -217,7 +218,11 @@ class TestResolveModels:
 
         def load(kind, cls):
             out = {}
-            for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", kind, "*.json"))):
+            for path in sorted(glob.glob(os.path.join(
+                str(RESOURCES_VIEW),
+                kind,
+                "*.json",
+            ))):
                 with open(path, encoding="utf-8") as handle:
                     raw = json.load(handle)
                 name = os.path.basename(path)[:-5]

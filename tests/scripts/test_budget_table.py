@@ -75,25 +75,22 @@ class TestTheBudget:
             BUDGET,
         ) == pytest.approx(50)
 
-    def test_the_budget_profiles_fit_with_the_worst_plan(self):
+    def test_the_model_set_the_packs_run_on_fits_with_the_worst_plan(self):
         limit = budget_usd_per_message(BUDGET)
-        for name in ("budget", "budget50", "budget50_groq"):
+        for name in ("proven",):
             assert big_total(name) <= limit, name
 
     def test_the_active_profile_fits_the_budget(self):
         assert big_total(CONFIG["profile"]) <= budget_usd_per_message(BUDGET)
 
-    def test_google_free_does_not_fit_at_paid_prices(self):
-        assert big_total("google_free") > budget_usd_per_message(BUDGET)
-
     def test_a_small_plan_costs_less_than_a_big_one(self):
         small_plan = BUDGET["small_plan"]
-        choice = profile_choice(DATA, CONFIG, "budget50")
+        choice = profile_choice(DATA, CONFIG, "proven")
         small = total_row(rows_for(
             choice,
             usage(small_plan["actions"], small_plan["subactions"], small_plan["tools"]),
         ))["thinking"]
-        assert small < big_total("budget50")
+        assert small < big_total("proven")
 
     def test_measured_cost_uses_sent_answered_and_thinking(self):
         prices = {"m": {"input": 1.0, "output": 2.0}}

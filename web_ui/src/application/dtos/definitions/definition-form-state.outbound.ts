@@ -6,6 +6,7 @@ import type { JsonValue } from '../../../domain/base/json-value';
 
 /** DefinitionFormStateOutboundDTO is what the form that makes a new tagged version shows. */
 export interface DefinitionFormStateOutboundDTO {
+  readonly pack: string | undefined;
   readonly kind: string | undefined;
   readonly name: string | undefined;
   /** original is the stored content the new version starts from (read only). */
@@ -20,7 +21,7 @@ export interface DefinitionFormStateOutboundDTO {
   readonly dependents: readonly string[];
   /** status: `unavailable` means the admin switch is off in the service. */
   readonly status: 'idle' | 'loading' | 'ready' | 'saving' | 'saved' | 'failed' | 'unavailable';
-  readonly created: readonly { readonly kind: string; readonly name: string; readonly file: string }[];
+  readonly created: readonly { readonly pack: string; readonly kind: string; readonly name: string; readonly file: string }[];
   readonly rolledBack: readonly string[];
   readonly errorCode: string | undefined;
   /** problems are the reasons the service gave when it refused the definition. */

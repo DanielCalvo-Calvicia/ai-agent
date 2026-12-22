@@ -37,7 +37,7 @@ def test_the_configuration_door_describes_the_current_configuration(tmp_path):
 def test_the_configuration_door_reloads_and_says_what_changed(tmp_path):
     copy = copy_of_resources(tmp_path)
     door = ConfigurationAdapter(copy.service)
-    copy.edit_profile("chat", models="claude_sonnet")
+    copy.edit_profile("chat", models="claude_mixed")
     reload_result = door.reload()
     assert reload_result.status == "swapped" and reload_result.version == 2 and reload_result.profiles_changed == ("chat",)
     assert door.describe().version == 2

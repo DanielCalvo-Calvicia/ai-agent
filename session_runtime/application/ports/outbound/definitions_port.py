@@ -18,18 +18,18 @@ class DefinitionsPort(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def remove(self, kind: str, name: str) -> DefinitionResultDTO:
+    def remove(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def read(self, kind: str, name: str) -> DefinitionResultDTO:
+    def read(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def names(self, kind: str) -> DefinitionResultDTO:
+    def names(self, kind: str, pack: str = "") -> DefinitionResultDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def dependents(self, kind: str, name: str) -> DefinitionResultDTO:
+    def dependents(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
         """The definitions that use this one, as `<kind>/<name>` in `names`."""
         raise NotImplementedError

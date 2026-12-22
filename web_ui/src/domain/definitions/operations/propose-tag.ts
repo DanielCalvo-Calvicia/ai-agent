@@ -16,7 +16,7 @@ export function proposeTag(kind: string, name: string, existingNames: readonly s
   const hasExtension = kind === 'prompt' && dot > name.lastIndexOf('/');
   const stem = hasExtension ? name.slice(0, dot) : name;
   const extension = hasExtension ? name.slice(dot) : '';
-  const pattern = new RegExp(`^${escaped(stem)}_v(\\d+)-(\\d+)${escaped(extension)}$`);
+  const pattern = new RegExp(`^${escaped(stem)}_v(\\d+)[-_](\\d+)${escaped(extension)}$`);
   let best: [number, number] | undefined;
   for (const existing of existingNames) {
     const found = pattern.exec(existing);

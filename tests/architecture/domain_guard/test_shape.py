@@ -35,6 +35,7 @@ def test_a_correct_domain_has_no_violation():
 def test_every_base_object_of_the_layout_is_accepted():
     files = valid_domain()
     for name, cls in [
+        ("pack", "Pack"),
         ("prompt", "Prompt"),
         ("movement", "Movement"),
         ("model_set", "ModelSet"),

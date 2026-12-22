@@ -5,6 +5,7 @@ from typing import Optional, Tuple
 from engine.application.dtos.inbound.configuration.configuration_description_dto import ConfigurationDescriptionDTO
 from engine.application.dtos.inbound.configuration.configuration_snapshot_dto import ConfigurationSnapshotDTO
 from engine.application.dtos.inbound.configuration.mcp_server_description_dto import McpServerDescriptionDTO
+from engine.application.dtos.inbound.configuration.pack_configuration_dto import PackConfigurationDTO
 from engine.application.dtos.inbound.configuration.reload_result_dto import ReloadResultDTO
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_change import ConfigurationChange
 from engine.domain.base_objects.agent_configuration.value_objects.configuration_snapshot import ConfigurationSnapshot
@@ -28,6 +29,13 @@ def description_of(snapshot: ConfigurationSnapshot, kept_versions: Tuple[int, ..
     """The names a snapshot holds, with its version, fingerprint, when it was loaded, the versions the catalog keeps and how many runs refer to each, why a profile is disabled and the
     MCP servers that can be used (host name only). No declaration leaves the engine."""
     configuration = snapshot.assembly.configuration
+    profile_names = tuple(sorted(configuration.profiles))
+    flow_names = tuple(sorted(configuration.flows))
+    step_names = tuple(sorted(configuration.steps))
+    if snapshot.packed is not None:
+        profile_names = tuple(snapshot.packed.public_profiles())
+        flow_names = _names_of_packs(snapshot, "flows")
+        step_names = _names_of_packs(snapshot, "steps")
     servers = []
     for server in snapshot.assembly.mcp_servers:
         allowed = None
@@ -46,9 +54,9 @@ def description_of(snapshot: ConfigurationSnapshot, kept_versions: Tuple[int, ..
     return ConfigurationDescriptionDTO(
         version=snapshot.version,
         fingerprint=snapshot.fingerprint,
-        profiles=tuple(sorted(configuration.profiles)),
-        flows=tuple(sorted(configuration.flows)),
-        steps=tuple(sorted(configuration.steps)),
+        profiles=profile_names,
+        flows=flow_names,
+        steps=step_names,
         disabled_profiles=tuple(sorted(configuration.disabled())),
         loaded_at=snapshot.loaded_at,
         kept_versions=tuple(kept_versions),
@@ -58,6 +66,16 @@ def description_of(snapshot: ConfigurationSnapshot, kept_versions: Tuple[int, ..
         mcp_servers=tuple(servers),
         mcp_errors=tuple(sorted(snapshot.assembly.mcp_errors)),
     )
+
+
+def _names_of_packs(snapshot: ConfigurationSnapshot, kind: str) -> Tuple[str, ...]:
+    """The flows or the steps of every pack, each as `<pack>/<name>` (a name is local to its pack)."""
+    names = []
+    for pack_name in snapshot.packed.pack_names:
+        configuration = snapshot.packed.assemblies[pack_name].configuration
+        for name in getattr(configuration, kind):
+            names.append(f"{pack_name}/{name}")
+    return tuple(sorted(names))
 
 
 def reload_result_of(status: str, version: int, reason: str, change: Optional[ConfigurationChange], dropped_versions: Tuple[int, ...]) -> ReloadResultDTO:
@@ -86,10 +104,23 @@ def snapshot_dto_of(snapshot: ConfigurationSnapshot) -> ConfigurationSnapshotDTO
     hashes = {}
     for name in assembly.configuration.profiles:
         hashes[name] = assembly.hashes.hash_of(name)
+    packs = {}
+    if snapshot.packed is not None:
+        for pack_name in snapshot.packed.pack_names:
+            pack_assembly = snapshot.packed.assemblies[pack_name]
+            pack_hashes = {}
+            for name in pack_assembly.configuration.profiles:
+                pack_hashes[name] = pack_assembly.hashes.hash_of(name)
+            packs[pack_name] = PackConfigurationDTO(
+                configuration=pack_assembly.configuration,
+                profile_hashes=pack_hashes,
+                prompt_overrides=pack_assembly.prompt_overrides,
+            )
     return ConfigurationSnapshotDTO(
         version=snapshot.version,
         fingerprint=snapshot.fingerprint,
         configuration=assembly.configuration,
         profile_hashes=hashes,
         prompt_overrides=assembly.prompt_overrides,
+        packs=packs,
     )

@@ -6,6 +6,8 @@ import type { JsonValue } from '../../../domain/base/json-value';
 
 /** CreateTaggedDefinitionInboundDTO says which definition to copy, the tag the user typed, and whether to copy what uses it too. */
 export interface CreateTaggedDefinitionInboundDTO {
+  /** pack is the pack the definition lives in (ignored for a `price_list`, which belongs to no pack). */
+  readonly pack: string;
   readonly kind: string;
   readonly name: string;
   readonly tag: string;

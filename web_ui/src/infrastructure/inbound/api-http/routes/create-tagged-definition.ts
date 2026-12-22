@@ -10,8 +10,8 @@ import { segmentsAfter } from '../helpers/path-params';
 // CREATE TAGGED DEFINITION ROUTE
 // =============================================================================
 
-/** CREATE_TAGGED_DEFINITION_ROUTE declares where the create handler is served (`POST /api/v1/definitions/{kind}`). */
-export const CREATE_TAGGED_DEFINITION_ROUTE = { method: 'POST', path: '/api/v1/definitions/{kind}' } as const;
+/** CREATE_TAGGED_DEFINITION_ROUTE declares where the create handler is served (`POST /api/v1/definitions/{pack}/{kind}`). */
+export const CREATE_TAGGED_DEFINITION_ROUTE = { method: 'POST', path: '/api/v1/definitions/{pack}/{kind}' } as const;
 
 /**
  * createCreateTaggedDefinitionHandler makes a new tagged version of a definition (and, if asked, of what uses it).
@@ -23,9 +23,9 @@ export function createCreateTaggedDefinitionHandler(createTagged: CreateTaggedDe
       name: 'create-tagged-definition',
       method: 'POST',
       parse: async (request) => {
-        const [kind, ...rest] = segmentsAfter(request, 'definitions');
+        const [pack, kind, ...rest] = segmentsAfter(request, 'definitions');
         const body = createTaggedRequestSchema.safeParse(await readJsonBody(request));
-        return kind === undefined || rest.length > 0 || !body.success ? undefined : { kind, ...body.data, content: body.data.content as JsonValue | undefined };
+        return pack === undefined || kind === undefined || rest.length > 0 || !body.success ? undefined : { pack, kind, ...body.data, content: body.data.content as JsonValue | undefined };
       },
       run: (input) => createTagged.execute(input),
       toBody: (value) => value,

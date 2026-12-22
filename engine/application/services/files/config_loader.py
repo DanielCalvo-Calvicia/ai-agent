@@ -4,14 +4,15 @@ from engine.domain.operations.assembly.schema_version_check import SchemaVersion
 from engine.application.dtos.outbound.config import ConfigSnapshot
 from engine.application.dtos.outbound.tools import McpServer
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
+from engine.application.ports.outbound.pack_source_port import PackSourcePort
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 KINDS = ("profiles", "flows", "step_defs", "model_sets")
 
 
-# Used by: `new_assembler()`, `AgentAssembler`, `CandidateAssembly`; the tests also use it.
+# Used by: `new_assembler()`, `AgentAssembler`, `PackAssembler`, `CandidateAssembly`; the tests also use it.
 # Path: composition_root/dependencies/engine/assembly_dependencies.py, engine/application/assembly/agent_assembler.py,
-# engine/application/catalog/candidate_assembly.py
+# engine/application/assembly/pack_assembler.py, engine/application/catalog/candidate_assembly.py
 # Used for: Reads everything the agent is made of, once, through the configuration source: the profiles, flows, step declarations and model sets, and the
 # catalog of the fields of the state, as plain data in a `ConfigSnapshot`.
 class ConfigLoader:
@@ -68,3 +69,23 @@ class ConfigLoader:
             except (InvalidValue, ValueError, TypeError) as error:
                 errors[name] = f"mcps/{name}: {error}"
         return servers, errors
+
+    def load_packs(self, pack_source: PackSourcePort) -> ConfigSnapshot:
+        """Reads every pack through its own source (ADR-025): the snapshot has one block of definitions per good pack in `packs`, and in `errors` what is wrong with the
+        others (the listing's own problems and the problems inside a pack, each under `packs/<pack>/<kind>/<name>`). The top level holds no definition of its own."""
+        listing = pack_source.list_packs()
+        errors: Dict[str, str] = dict(listing.errors)
+        pack_snapshots: Dict[str, ConfigSnapshot] = {}
+        for pack_name in sorted(listing.packs):
+            pack_loader = ConfigLoader(
+                pack_source.source_of(pack_name),
+                self._versions,
+            )
+            pack_snapshot = pack_loader.load()
+            pack_snapshots[pack_name] = pack_snapshot
+            for key, message in pack_snapshot.errors.items():
+                errors[f"packs/{pack_name}/{key}"] = message
+        return ConfigSnapshot(
+            packs=pack_snapshots,
+            errors=errors,
+        )

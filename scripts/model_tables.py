@@ -30,7 +30,9 @@ ROOT = ScriptPaths.install()
 from composition_root.containers.engine.configuration_container import assemble_configuration  # noqa: E402
 from composition_root.containers.engine.platform_container import PlatformContainer  # noqa: E402
 from composition_root.containers.session_runtime.known_names_container import known_names  # noqa: E402
-from scripts.check_agent import CheckAgent  # noqa: E402
+from scripts.check_agent import CheckAgent, FilesOnlySettings  # noqa: E402
+from engine.application.assembly.pack_assembler import PackAssembler  # noqa: E402
+from scripts.tables.pack_tables import PackTables  # noqa: E402
 from scripts.tables.budget_table import DOC_PATH as BUDGET_DOC_PATH  # noqa: E402
 from scripts.tables.budget_table import MEASURED_PATH, combined, load_budget, markdown as budget_markdown, read as read_json  # noqa: E402
 from scripts.tables.cost_estimate import DOC_PATH as COST_DOC_PATH  # noqa: E402
@@ -53,8 +55,31 @@ def number(argv, name, default):
     return default
 
 
+def load_pack_tables() -> ProfileTables:
+    """The tables over every pack, each assembled on its own. Strict: a problem stops it (run `scripts/check_agent.py`)."""
+    platform = PlatformContainer.real(ROOT)
+    packed = PackAssembler(
+        platform.pack_source,
+        known_names(),
+        FilesOnlySettings(platform.settings),
+    ).assemble()
+    if packed.problems:
+        sys.exit("\n".join(f"error: {key}: {message}" for key, message in sorted(packed.problems.items())))
+    server_names = []
+    for assembly in packed.assemblies.values():
+        for server_name in CheckAgent.server_names(assembly):
+            if server_name not in server_names:
+                server_names.append(server_name)
+    return PackTables(
+        packed,
+        server_names,
+    )
+
+
 def load_tables() -> ProfileTables:
     """The tables over the assembled agent. Strict: a problem in the files stops it (run `scripts/check_agent.py`)."""
+    if os.path.isdir(os.path.join(ROOT, "packs")):
+        return load_pack_tables()
     assembly = assemble_configuration(
         PlatformContainer.real(ROOT),
         known_names(),

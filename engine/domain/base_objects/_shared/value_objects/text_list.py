@@ -4,8 +4,9 @@ from typing import ClassVar, Tuple
 from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
 
 
-# Used by: `Dependencies`, `RequiredInputs`, `RequiredServers`, `RequestedUserInput`.
-# Path: session_runtime/domain/base_objects/default_response/action/value_objects/dependencies.py,
+# Used by: `RequiredEnv`, `Dependencies`, `RequiredInputs`, `RequiredServers`, `RequestedUserInput`.
+# Path: engine/domain/base_objects/pack/value_objects/required_env.py,
+# session_runtime/domain/base_objects/default_response/action/value_objects/dependencies.py,
 # session_runtime/domain/base_objects/default_response/action/value_objects/required_inputs.py,
 # session_runtime/domain/base_objects/default_response/mcp_routing/value_objects/required_servers.py,
 # session_runtime/domain/base_objects/default_response/next_step/value_objects/requested_user_input.py

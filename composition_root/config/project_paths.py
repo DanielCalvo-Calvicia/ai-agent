@@ -13,6 +13,7 @@ class ProjectPaths:
 
     root: str
     resources_root: str
+    packs_root: str
 
     def __init__(self, root: str = "") -> None:
         if root:
@@ -24,6 +25,7 @@ class ProjectPaths:
                 "..",
             ))
         self.resources_root = os.path.join(self.root, "resources")
+        self.packs_root = os.path.join(self.root, "packs")
 
     def install(self) -> "ProjectPaths":
         """Makes the project importable when `main.py` is run as a script, and reads `.env` (never committed). A variable already set in the environment wins."""

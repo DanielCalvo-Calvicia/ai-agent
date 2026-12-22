@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Mapping
 
+from engine.application.dtos.inbound.configuration.pack_configuration_dto import PackConfigurationDTO
 from engine.domain.base_objects.agent_configuration.agent_configuration import AgentConfiguration
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 
@@ -21,3 +22,4 @@ class ConfigurationSnapshotDTO:
     configuration: AgentConfiguration
     profile_hashes: Mapping[str, str] = field(default_factory=dict)
     prompt_overrides: Mapping[str, Mapping[str, PromptOverride]] = field(default_factory=dict)
+    packs: Mapping[str, PackConfigurationDTO] = field(default_factory=dict)       # in pack mode (ADR-025) the configuration of each pack; the fields above are then the pack `default`'s

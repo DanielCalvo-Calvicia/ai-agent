@@ -8,7 +8,7 @@ from composition_root.config.project_paths import ProjectPaths
 from composition_root.containers.client_connection.http_container import http_app
 from composition_root.containers.client_connection.session_runtime_link_container import admin_port, dashboard_read_port, session_runtime_port, trace_read_port
 from composition_root.containers.engine.capabilities_container import CapabilitiesContainer
-from composition_root.containers.engine.configuration_container import assemble_configuration, config_watcher, configuration_service
+from composition_root.containers.engine.configuration_container import assemble_configuration, config_watcher, configuration_service, pack_assembler
 from composition_root.containers.engine.platform_container import PlatformContainer
 from composition_root.containers.engine.session_runtime_link_container import session_runtime_link
 from composition_root.containers.session_runtime.admin_container import configuration_admin
@@ -18,6 +18,7 @@ from composition_root.containers.session_runtime.dashboard_container import dash
 from composition_root.containers.session_runtime.services_container import session_service
 from composition_root.containers.session_runtime.trace_container import trace_container
 from composition_root.startup.internal_switches import InternalSwitches
+from composition_root.startup.pack_startup_report import PackStartupReport
 from composition_root.startup.startup_report import StartupReport
 from engine.application.services.settings.agent_settings import AgentSettings
 from session_runtime.application.runtime.session.session_registry import SessionRegistry
@@ -55,21 +56,32 @@ def create_app(
     switches.log()
 
     names = known_names()
-    assembly = assemble_configuration(
-        platform,
-        names,
-    )
+    packed = PackStartupReport(
+        pack_assembler(
+            platform,
+            names,
+        ),
+    ).check()
+    if packed is None:
+        assembly = assemble_configuration(
+            platform,
+            names,
+        )
+    else:
+        assembly = packed.merged_assembly()
     configuration = configuration_service(
         platform,
         names,
         assembly,
+        packed,
     )
-    report = StartupReport(
-        assembly,
-        configuration.version(),
-    )
-    report.log()
-    report.require_default()
+    if packed is None:
+        report = StartupReport(
+            assembly,
+            configuration.version(),
+        )
+        report.log()
+        report.require_default()
 
     activity = ContextToolActivity()
     mcp = capabilities.mcp(assembly.mcp_servers, activity, platform)
@@ -149,7 +161,11 @@ def create_app(
     app.state.trace_reader = trace_reader
     app.state.trace_port = trace_port
     app.state.dashboard_activity = activity_port
-    watcher = config_watcher(platform, configuration)
+    watcher = config_watcher(
+        platform,
+        configuration,
+        packed is not None,
+    )
     if watcher is not None:
         app.add_event_handler("startup", watcher.start)
         app.add_event_handler("shutdown", watcher.stop)

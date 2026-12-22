@@ -45,3 +45,15 @@ uv==0.10.6
 nodeenv==1.10.0
 pymongo==4.16.0
 mongomock==4.3.0
+
+# ------------------------------------------------------------------------------
+# Packs installed as packages (ADR-025, T-15.10/T-15.11). None is listed today: no pack repository exists yet.
+# One line per pack, from the git tag of its repository `ai-agent-resource-<pack>` (a pack called `default` is never a package):
+#
+#   a PUBLIC pack:   ai-agent-resource-robot @ git+https://github.com/<owner>/ai-agent-resource-robot.git@v1.0.0
+#   a PRIVATE pack:  ai-agent-resource-dynamics @ git+https://${PACK_TOKEN_DYNAMICS}@github.com/<owner>/ai-agent-resource-dynamics.git@v1.0.0
+#
+# `${PACK_TOKEN_<NAME>}` is NOT a value: pip replaces it with the environment variable of that name when it installs (only the `${NAME}` form is replaced). Write the NAME of the
+# variable, never a token: no file of the project holds one. The token is a read-only token of that one repository, kept as a repository Secret of the same name
+# (docs/deployment/deployment.md); the image build reads it from a BuildKit secret, never from an ARG or an ENV.
+# A variable that is not set is NOT replaced: git then asks for a login with the text `${PACK_TOKEN_<NAME>}` in the address and the install fails at that line.

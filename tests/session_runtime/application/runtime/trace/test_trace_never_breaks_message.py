@@ -20,7 +20,11 @@ def _client():
         "AI_AGENT_INTERNAL_TRACES": "1",
         "AI_AGENT_ADMIN_TOKEN": TOKEN,
     }
-    return TestClient(app_of(adapters(*PLAIN, settings=settings)))
+    return TestClient(app_of(adapters(
+        *PLAIN,
+        settings=settings,
+        packs=False,
+    )))
 
 
 def _answer(client):

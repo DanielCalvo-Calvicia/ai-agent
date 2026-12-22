@@ -11,6 +11,12 @@ export const TAG_PATTERN = /^v(0|[1-9][0-9]{0,3})-(0|[1-9][0-9]{0,3})$/;
 /** TAG_SUFFIX_PATTERN finds the tag at the end of a name made by the page: `<name>_<tag>`. */
 export const TAG_SUFFIX_PATTERN = /^(.+)_(v(?:0|[1-9][0-9]{0,3})-(?:0|[1-9][0-9]{0,3}))$/;
 
+/**
+ * PROFILE_TAG_SUFFIX_PATTERN finds the tag at the end of a PROFILE name made by the page: `<name>_v<major>_<minor>`. A profile name is
+ * public as `<pack>-<profile>` and `-` is the separator, so a profile name has only letters, digits and `_` (ADR-025): the hyphen of the tag becomes `_`.
+ */
+export const PROFILE_TAG_SUFFIX_PATTERN = /^(.+)_(v(?:0|[1-9][0-9]{0,3})_(?:0|[1-9][0-9]{0,3}))$/;
+
 // =============================================================================
 // DefinitionKind
 // =============================================================================
@@ -25,6 +31,18 @@ export const EDITABLE_KINDS: readonly DefinitionKindValue[] = ['profile', 'flow'
 
 /** CHAIN_ORDER is the order tagged copies are created in, what is used first: a prompt, then a step, a flow, then a profile; a model set and an MCP server are used by the others and have no copy of their own made as a dependent. */
 export const CHAIN_ORDER: readonly DefinitionKindValue[] = ['prompt', 'step', 'flow', 'profile'];
+
+// =============================================================================
+// DefinitionPack
+// =============================================================================
+/** DEFINITION_PACK_MAX_LENGTH is the longest pack name, in characters. */
+export const DEFINITION_PACK_MAX_LENGTH = 64;
+
+/** DEFINITION_PACK_PATTERN is what a pack name may contain: lower-case letters, digits and `_`; `-` is the separator of a public profile name (ADR-025). */
+export const DEFINITION_PACK_PATTERN = /^[a-z0-9][a-z0-9_]*$/;
+
+/** PROFILE_LOCAL_NAME_PATTERN is what the name of a profile inside its pack may contain: lower-case letters, digits and `_` (ADR-025). */
+export const PROFILE_LOCAL_NAME_PATTERN = /^[a-z0-9][a-z0-9_]*$/;
 
 // =============================================================================
 // DefinitionName

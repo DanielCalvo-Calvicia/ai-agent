@@ -1,6 +1,7 @@
 import { type AppError, joinErrors } from '../../../domain/base/app-error';
 import { type Result, err } from '../../../domain/base/result';
 import { newDefinitionKind } from '../../../domain/definitions/value-objects/definition-kind';
+import { newPackFor } from '../../../domain/definitions/value-objects/definition-pack';
 import { newDefinitionName } from '../../../domain/definitions/value-objects/definition-name';
 import type { DependentsOutboundDTO } from '../../dtos/definitions/dependents.outbound';
 import type { ListDependentsInboundDTO } from '../../dtos/definitions/list-dependents.inbound';
@@ -21,7 +22,9 @@ export class ListDependentsService implements ListDependentsPort {
     if (!kind.ok) return err(kind.error);
     const name = newDefinitionName(kind.value, input.name);
     if (!name.ok) return err(name.error);
-    const listed = await this.gateway.listDependents(kind.value, name.value);
+    const pack = newPackFor(kind.value, input.pack);
+    if (!pack.ok) return err(pack.error);
+    const listed = await this.gateway.listDependents(pack.value, kind.value, name.value);
     if (!listed.ok) return err(joinErrors(ErrListDependentsFailed, listed.error));
     return listed;
   }

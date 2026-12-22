@@ -4,6 +4,7 @@ import pytest
 from engine.application.services.files import price_list_loader
 from engine.application.services.files.price_list_loader import PriceListLoader
 from tests.support.fakes import FakeResources
+from tests.support.flat_resources import RESOURCES_VIEW
 
 GEMINI = {"models": [{"id": "gemini-x", "input": 0.1, "output": 0.4, "note": "free tier"}]}
 OTHER = {"models": [{"id": "claude-y", "input": "1.0", "output": "5.0"}]}
@@ -66,7 +67,7 @@ def test_the_real_price_files_of_the_repository_load():
     import json
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[5]
-    files = {f"config/{name}": json.loads((root / "resources" / "config" / name).read_text(encoding="utf-8")) for name in (
+    files = {f"config/{name}": json.loads((RESOURCES_VIEW / "config" / name).read_text(encoding="utf-8")) for name in (
         "gemini_models.json",
         "other_models.json",
     )}

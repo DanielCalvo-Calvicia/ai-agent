@@ -13,11 +13,12 @@ import { ErrPromptSelectionInvalid, ErrViewNameInvalid } from '@/domain/dashboar
 import { newPromptSelection } from '@/domain/dashboard/value-objects/prompt-selection';
 import { newViewName } from '@/domain/dashboard/value-objects/view-name';
 import { VIEW_NAMES } from '@/domain/dashboard/rules';
-import { ErrDefinitionKindInvalid, ErrDefinitionNameInvalid, ErrTagInvalid } from '@/domain/definitions/errors';
+import { ErrDefinitionKindInvalid, ErrDefinitionNameInvalid, ErrDefinitionPackInvalid, ErrTagInvalid } from '@/domain/definitions/errors';
 import { isTaggedName, taggedName } from '@/domain/definitions/operations/tagged-name';
 import { orderChain } from '@/domain/definitions/operations/order-chain';
 import { newDefinitionKind, isEditableKind } from '@/domain/definitions/value-objects/definition-kind';
 import { newDefinitionName } from '@/domain/definitions/value-objects/definition-name';
+import { newPackFor } from '@/domain/definitions/value-objects/definition-pack';
 import { newTag } from '@/domain/definitions/value-objects/tag';
 
 function errorOf<T>(result: { ok: boolean; error?: unknown; value?: T }): unknown {
@@ -63,7 +64,7 @@ describe('testing value objects', () => {
   });
 
   it('accepts the profile names of the service, including a tagged one, and refuses the rest', () => {
-    for (const good of ['default', 'dynamics_fast', 'special_v1-0', '0x']) expect(newProfileName(good).ok).toBe(true);
+    for (const good of ['default', 'default-chat', 'dynamics-dynamics_fast', 'dynamics-special_v1_0', '0x']) expect(newProfileName(good).ok).toBe(true);
     for (const bad of ['', 'Special', '-hidden', '_hidden', 'special_v1.0', 'with space', 'x'.repeat(65)]) expect(errorOf(newProfileName(bad))).toBe(ErrProfileNameInvalid);
   });
 
@@ -99,16 +100,19 @@ describe('definitions: the tag rules', () => {
   it('names the new version <name>_<tag>, and a prompt file keeps its extension', () => {
     const tag = newTag('v1-0');
     if (!tag.ok) throw new Error('tag');
-    expect(taggedName('profile', 'special', tag.value)).toBe('special_v1-0');
+    expect(taggedName('flow', 'special', tag.value)).toBe('special_v1-0');
+    expect(taggedName('profile', 'special', tag.value)).toBe('special_v1_0');
     expect(taggedName('prompt', 'prompts/1_triage.txt', tag.value)).toBe('prompts/1_triage_v1-0.txt');
     expect(taggedName('prompt', 'prompts/noextension', tag.value)).toBe('prompts/noextension_v1-0');
   });
 
   it('knows a tagged name, so only a version made on the page can be removed', () => {
-    expect(isTaggedName('profile', 'special_v1-0')).toBe(true);
+    expect(isTaggedName('flow', 'special_v1-0')).toBe(true);
+    expect(isTaggedName('profile', 'special_v1_0')).toBe(true);
+    expect(isTaggedName('profile', 'special_v1-0')).toBe(false);
     expect(isTaggedName('profile', 'special')).toBe(false);
     expect(isTaggedName('profile', 'special_v1.0')).toBe(false);
-    expect(isTaggedName('profile', 'v1-0')).toBe(false);
+    expect(isTaggedName('flow', 'v1-0')).toBe(false);
     expect(isTaggedName('prompt', 'prompts/1_triage_v1-0.txt')).toBe(true);
     expect(isTaggedName('prompt', 'prompts/1_triage.txt')).toBe(false);
   });
@@ -126,11 +130,20 @@ describe('definitions: the tag rules', () => {
   });
 
   it('refuses a name that could leave its folder', () => {
-    expect(newDefinitionName('profile', 'special_v1-0').ok).toBe(true);
+    expect(newDefinitionName('profile', 'special_v1_0').ok).toBe(true);
+    expect(newDefinitionName('flow', 'special_v1-0').ok).toBe(true);
+    expect(errorOf(newDefinitionName('profile', 'special_v1-0'))).toBe(ErrDefinitionNameInvalid);
     expect(newDefinitionName('prompt', 'prompts/1_triage.txt').ok).toBe(true);
     expect(errorOf(newDefinitionName('profile', 'a/b'))).toBe(ErrDefinitionNameInvalid);
     expect(errorOf(newDefinitionName('prompt', 'prompts/../x.txt'))).toBe(ErrDefinitionNameInvalid);
     expect(errorOf(newDefinitionName('profile', ''))).toBe(ErrDefinitionNameInvalid);
+  });
+
+  it('names a pack with lower-case letters, digits and `_` only, and a price list has none', () => {
+    for (const good of ['default', 'dynamics', 'robot', 'my_pack2']) expect(newPackFor('profile', good).ok).toBe(true);
+    for (const bad of ['', 'Default', 'a-b', 'a/b', '_x', 'x'.repeat(65)]) expect(errorOf(newPackFor('flow', bad))).toBe(ErrDefinitionPackInvalid);
+    expect(newPackFor('price_list', '')).toEqual({ ok: true, value: '' });
+    expect(newPackFor('price_list', 'whatever')).toEqual({ ok: true, value: '' });
   });
 
   it('orders a chain by what is used first, once each, and leaves out the kinds that have no copy', () => {

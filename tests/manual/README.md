@@ -21,12 +21,12 @@ The set: a greeting in English and in Spanish, a question with no tool, a Spanis
 ## Running it
 
 ```bash
-python scripts/run_profile.py movement --mock                 # a scripted model: no cost, no keys, checks the script and the report
-python scripts/run_profile.py special --label before          # REAL models: asks first, costs money; the Dynamics messages need the service
-python scripts/run_profile.py special --label after --yes     # does not ask (only when the maintainer said so)
+python scripts/run_profile.py robot-movement --mock                 # a scripted model: no cost, no keys, checks the script and the report
+python scripts/run_profile.py dynamics-special --label before          # REAL models: asks first, costs money; the Dynamics messages need the service
+python scripts/run_profile.py dynamics-special --label after --yes     # does not ask (only when the maintainer said so)
 ```
 
-- Use `--label before` and `--label after` around a change (T-06 rule: one change at a time, both reports kept). The report is `tests/output/profile_run_<profile>_<date>[_<label>].md`.
+- Use `--label before` and `--label after` around a change (T-06 rule: one change at a time, both reports kept). The report is `tests/output/profile_run_<pack>-<profile>_<date>[_<label>].md`.
 - A `--mock` run is not a real run: its report says so, and **it never writes `tested: <date>` in the profile file** (only a real run where every message got an answer does). The scripted model (`scripts/mock_llm.py`) has no tools, so the fast profiles (`dynamics_fast`, `dynamics_fast_triage`) cannot be run with `--mock`.
 - A real run needs the keys of `.env` (their values are never printed) and, for the Dynamics messages, the service running.
 

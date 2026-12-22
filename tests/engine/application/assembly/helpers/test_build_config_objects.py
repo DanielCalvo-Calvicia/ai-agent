@@ -64,7 +64,7 @@ def test_every_real_file_becomes_its_object_with_no_problem():
         9,
         6,
         16,
-        11,
+        4,
     ) and not report.has_problems
 
 

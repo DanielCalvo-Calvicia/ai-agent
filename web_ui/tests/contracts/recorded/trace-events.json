@@ -5,7 +5,7 @@
     "status": "success",
     "status_code": 200,
     "message": "Trace read.",
-    "timestamp": 1796230660.093879,
+    "timestamp": 1797939574.3192723,
     "data": {
       "trace_id": "3f2b8c1e-0000-4000-8000-000000000001",
       "ended": true,
@@ -20,7 +20,7 @@
           "attempt": 0,
           "node": "message",
           "data": {
-            "profile": "default",
+            "profile": "default-default",
             "flow": "special",
             "steps": [
               "triage_specialist",
@@ -36,13 +36,13 @@
             "request": {
               "request_id": "3f2b8c1e-0000-4000-8000-000000000001",
               "user_id": "user-1",
-              "correlation_id": "289d088800c363f73abe74489137cecd",
+              "correlation_id": "c9ea74d2a34bbff7ab9f050eb7cae26e",
               "metadata": null,
               "timestamp": null,
               "session_id": "session-1",
               "message": "hola",
               "speak_movements": false,
-              "profile": null,
+              "profile": "default-default",
               "inputs": null,
               "return": null,
               "pause_id": null,
@@ -1216,7 +1216,7 @@
             "gesture": false,
             "awaiting_user_input": false,
             "flow": "special",
-            "profile": null,
+            "profile": "default-default",
             "output": null,
             "pause_id": null,
             "discarded_pause": false

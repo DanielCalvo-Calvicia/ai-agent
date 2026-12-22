@@ -7,8 +7,8 @@ import { segmentsAfter } from '../helpers/path-params';
 // READ DEFINITION ROUTE
 // =============================================================================
 
-/** READ_DEFINITION_ROUTE declares where the read-definition handler is served (`/api/v1/definitions/{kind}/{name}`). */
-export const READ_DEFINITION_ROUTE = { method: 'GET', path: '/api/v1/definitions/{kind}/{name}' } as const;
+/** READ_DEFINITION_ROUTE declares where the read-definition handler is served (`/api/v1/definitions/{pack}/{kind}/{name}`). */
+export const READ_DEFINITION_ROUTE = { method: 'GET', path: '/api/v1/definitions/{pack}/{kind}/{name}' } as const;
 
 /** createReadDefinitionHandler reads a definition as the service stores it. */
 export function createReadDefinitionHandler(readDefinition: ReadDefinitionPort, options: HandlerOptions) {
@@ -17,8 +17,8 @@ export function createReadDefinitionHandler(readDefinition: ReadDefinitionPort, 
       name: 'read-definition',
       method: 'GET',
       parse: async (request) => {
-        const [kind, name, ...rest] = segmentsAfter(request, 'definitions');
-        return kind === undefined || name === undefined || rest.length > 0 ? undefined : { kind, name };
+        const [pack, kind, name, ...rest] = segmentsAfter(request, 'definitions');
+        return pack === undefined || kind === undefined || name === undefined || rest.length > 0 ? undefined : { pack, kind, name };
       },
       run: (input) => readDefinition.execute(input),
       toBody: (value) => value,

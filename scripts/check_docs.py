@@ -32,14 +32,12 @@ LINK = re.compile(r"\]\(([^)#\s]+)")
 
 SKIPPED_FOLDERS = {".git", "old", "windows", "__pycache__", "node_modules", ".pytest_cache"}
 README_FOLDERS = (
-    "resources/profiles",
-    "resources/flows",
-    "resources/step_defs",
-    "resources/model_sets",
-    "resources/mcps",
-    "resources/prompts",
-    "resources/schema",
-    "resources/config",
+    "packs/default/profiles",
+    "packs/default/flows",
+    "packs/default/step_defs",
+    "packs/default/model_sets",
+    "packs/default/mcps",
+    "packs/default/prompts/profiles",
     "scripts",
     "tests/manual",
 )   # the README of each data folder
@@ -48,6 +46,7 @@ TOP_LEVEL = {
     "session_runtime",
     "client_connection",
     "resources",
+    "packs",
     "application",
     "domain",
     "infrastructure",

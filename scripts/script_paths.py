@@ -3,9 +3,9 @@ import sys
 from pathlib import Path
 
 
-# Used by: `check_agent`, `main()`, `check_docs`, `check_layout`, `describe_class_usage`, `describe_layers`, `model_tables`, `run_profile`.
+# Used by: `check_agent`, `main()`, `check_docs`, `check_layout`, `describe_class_usage`, `describe_layers`, `make_pack_package`, `model_tables`, `run_profile`.
 # Path: scripts/check_agent.py, scripts/check_docs.py, scripts/check_layout.py, scripts/describe_class_usage.py, scripts/describe_layers.py,
-# scripts/model_tables.py, scripts/move_layout.py, scripts/run_profile.py
+# scripts/make_pack_package.py, scripts/model_tables.py, scripts/move_layout.py and 1 more files
 # Used for: What every script does first: make the project importable, and the bundled `shared_logging` too when it is not installed in the venv (the
 # application imports it; the wheel in `vendor/` is a pure-Python zip Python can import from).
 class ScriptPaths:

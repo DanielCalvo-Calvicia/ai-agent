@@ -18,6 +18,7 @@ from tests.engine.infrastructure.outbound.mcp.harness import FIXTURES, ScriptedM
 from tests.support.fakes import FakeSettings
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from tests.support.assembly import ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 PENDING_ONE = (
     "coverage: the order headers of one customer; steps: open_orders (pending); customer_no=CL-1001\n\n"
@@ -250,7 +251,7 @@ def test_both_protocols_are_registered():
 
 def test_the_dynamics_server_file_declares_a_protocol_its_tools_and_they_are_allowed():
     loaded = FileConfigSource(
-        str(ROOT / "resources"),
+        str(RESOURCES_VIEW),
         FakeSettings({"DYNAMICS_MCP_URL": "http://placeholder"}),
     ).load_mcp_servers()
     server = McpServer.from_dict("dynamics_microservice", loaded.items["dynamics_microservice"])

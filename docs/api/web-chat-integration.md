@@ -129,7 +129,7 @@ Fields of 4.1 plus:
 |---|---|---|---|---|
 | `session_id` | string | **Yes** | The id `start` returned. Unknown (service restarted, or already ended) gives `SESSION_NOT_FOUND` | Always |
 | `message` | string | **Yes** | The text the user wrote, as typed. Do not add instructions or system text to it; the service already builds its own prompts and keeps the history of the session | Always |
-| `profile` | string, max 64 | No | **Which recipe runs this message** (section 6). Leave it out: the `default` profile runs and needs no token. Naming a profile needs its `token` | Only to reach `dynamics` (or `special`) |
+| `profile` | string, max 64 | **Yes** | **Which recipe runs this message** (section 6). **Compulsory** (epic T-15): the public name `<pack>-<profile>`; with none the answer is `PROFILE_REQUIRED`. `default-default` needs no token; naming any other profile needs its `token` | Always (it names the pack and the profile) |
 | `token` | string, max 256 | Required with any profile except `default` | The profile's secret, in plain text (the service hashes it and compares with the SHA-256 stored in the profile). A wrong or missing token, an unknown profile and a disabled profile all give the **same** `INVALID_PROFILE` answer. Never logged by the service; never log it yourself | Only with `profile`, from backend secrets |
 | `client` | string, max 64 | No | A **name for the metrics** (which application is calling), e.g. `web-chat`. Written on every LLM call record and in Langfuse tags. Trust-based: nothing checks it | Yes, send `web-chat` |
 | `pause_id` | string, max 64 | Only to answer a question | The id of the question this message answers, as the previous answer returned it in `data.pause_id` (section 8) | Only after a question |
@@ -137,17 +137,17 @@ Fields of 4.1 plus:
 | `inputs` | object | Only for a profile that requires it | **Data a previous profile already found**, so this profile does not repeat that work (chaining, section 7). Never instructions: each field is read with the same code and checks as a model answer. Ignored when the message answers a question. A field the profile does not accept gives `INVALID_INPUT`; a missing required one gives `MISSING_INPUT` | Leave out |
 | `speak_movements` | boolean, default `true` | No | A **robot** setting: whether the movement flow also words a short spoken line ("Turning my left arm 90 degrees") besides moving. Only matters for the `movement` profile | Leave out |
 
-Minimal body (profile `default`, no token, no tools):
+Minimal body (profile `default-default`, no token, no tools):
 
 ```json
-{ "user_id": "web-user-123", "session_id": "a1b2c3d4-...", "message": "Hola, ¿qué puedes hacer?" }
+{ "user_id": "web-user-123", "session_id": "a1b2c3d4-...", "message": "Hola, ¿qué puedes hacer?", "profile": "default-default" }
 ```
 
 Body that asks for a profile:
 
 ```json
 { "user_id": "web-user-123", "session_id": "a1b2c3d4-...", "message": "¿Qué pedidos abiertos tiene el cliente C00123?",
-  "profile": "dynamics", "token": "<secret kept in the backend>", "client": "web-chat" }
+  "profile": "dynamics-dynamics", "token": "<secret kept in the backend>", "client": "web-chat" }
 ```
 
 #### Answer `data`
@@ -188,7 +188,7 @@ Example success:
 ```json
 { "action": "message_received", "status": "success", "status_code": 200, "message": "...",
   "data": { "success": true, "response": "El cliente C00123 tiene 2 pedidos abiertos: ...", "message": null, "error_code": null,
-            "directives": [], "awaiting_user_input": false, "flow": "special", "gesture": false, "profile": "dynamics" } }
+            "directives": [], "awaiting_user_input": false, "flow": "special", "gesture": false, "profile": "dynamics-dynamics" } }
 ```
 
 Example handled failure (HTTP 200, `status: "error"`):
@@ -243,35 +243,35 @@ Use it for a readiness check ("can the assistant answer at all"), not as proof t
 
 ## 6. Profiles: which one should the web chat use?
 
-A **profile** is a recipe: which steps run, which models answer, which tools may be used and which `inputs` are accepted. The service runs **one profile per message** and does not choose between them. Profiles are not listed by any route (so nobody can discover them); the set below is what exists today (`profiles/*.json`).
+A **profile** is a recipe: which steps run, which models answer, which tools may be used and which `inputs` are accepted. The service runs **one profile per message** and does not choose between them. Profiles are not listed by any route (so nobody can discover them). **Since epic T-15 (ADR-025) the profiles live in packs under `packs/` and a profile is named `<pack>-<profile>`**; the set below is what exists today (`packs/*/profiles/*.json`). **The `profile` field is compulsory**: a message with none is refused with `PROFILE_REQUIRED`, and an old name such as `chat` or `dynamics` with `INVALID_PROFILE`.
 
 | Profile | What it does | Needs a token | Tools | `inputs` | Returns by default | Web chat? |
 |---|---|---|---|---|---|---|
-| (none) = `default` | Plans and answers general questions: triage, project manager, safety gate, action executor, draft writer, editor | **No** | none | none | `text` | **Yes, start here** |
-| `dynamics` | The same steps as `special`, limited to the Business Central tools of `dynamics_microservice` (read-only: customers and orders) | Yes | only `dynamics_microservice` | none | `text` | **Yes**, for staff who may see customer data |
-| `special` | The same steps with **every** configured MCP server | Yes | every configured server | none | `text` | Rarely |
-| `chat` | A plain conversation reply (draft writer, editor), no planning | Yes | none | **requires** `user_goal` and `task_category` (accepts the rest of the classification) | `text` | Not alone (needs the output of `identification`) |
-| `identification` | Only the triage: classifies the message (`output.task_category.domain` says what kind it is) | Yes | none | none | `full` | No (robot chain) |
-| `movement` | Plans arm movements and validates them (motion planner, motion validator) | Yes | none | accepts the classification | `text` | **No** |
-| `gesture` | Reads the emotion of a reply and builds random arm movements that go with it | Yes | none | **requires** `reply` (accepts `speech_seconds`) | `text` | **No** |
+| `default-default` | Plans and answers general questions: triage, project manager, safety gate, action executor, draft writer, editor | **No** | none | none | `text` | **Yes, start here** |
+| `dynamics-dynamics` | The same steps as `dynamics-special`, limited to the Business Central tools of `dynamics_microservice` (read-only: customers and orders) | Yes | only `dynamics_microservice` | none | `text` | **Yes**, for staff who may see customer data |
+| `dynamics-special` | The same steps with **every** configured MCP server (those of the pack `dynamics`) | Yes | every server of its pack | none | `text` | Rarely |
+| `default-chat` | A plain conversation reply (draft writer, editor), no planning | Yes | none | **requires** `user_goal` and `task_category` (accepts the rest of the classification) | `text` | Not alone (needs the output of `identification`) |
+| `default-identification` | Only the triage: classifies the message (`output.task_category.domain` says what kind it is) | Yes | none | none | `full` | No (robot chain) |
+| `robot-movement` | Plans arm movements and validates them (motion planner, motion validator) | Yes | none | accepts the classification | `text` | **No** |
+| `robot-gesture` | Reads the emotion of a reply and builds random arm movements that go with it | Yes | none | **requires** `reply` (accepts `speech_seconds`) | `text` | **No** |
 
 Recommendation:
 
-1. **Start with no `profile`** (`default`): no token, nothing to set up.
-2. Use `dynamics` for logged-in staff who may see customer/order data. Send its token from the backend only.
+1. **Start with `profile: "default-default"`**: no token, nothing to set up (a message with no `profile` is refused).
+2. Use `dynamics-dynamics` for logged-in staff who may see customer/order data. Send its token from the backend only.
 3. Do not chain profiles (`identification` then another) unless needed: the triage would run twice and every extra call costs time and money.
 
 Profile behaviour to know:
 
 - A request with a **profile** is checked: unknown, disabled, or wrong token gives `INVALID_PROFILE`.
-- The tool profiles (`default`, `special`, `dynamics`) are bounded: `AI_AGENT_MAX_ATTEMPTS` (3), `AI_AGENT_MAX_MCP_CALLS_PER_MESSAGE` (5) and a 60 s total wait for tools in one message. The history sent to the model is the last `AI_AGENT_HISTORY_TURNS` (6) turns of the session.
+- The tool profiles (`default-default`, `dynamics-special`, `dynamics-dynamics`) are bounded: `AI_AGENT_MAX_ATTEMPTS` (3), `AI_AGENT_MAX_MCP_CALLS_PER_MESSAGE` (5) and a 60 s total wait for tools in one message. The history sent to the model is the last `AI_AGENT_HISTORY_TURNS` (6) turns of the session.
 - The `dynamics` tools are read-only: `customer_orders`, `order_status`, `customer_card`, the SEUR shipments (`shipment_tracking`, `order_shipments`, `shipment_status`), plus helpers (`get_guidance`, `list_workflows`, `get_job_result`, `cancel_job`). The service never sends an environment or a company; the Go service uses its defaults.
 
 **Getting a token** (an operator of ai-agent does this once; the file holds a placeholder of zeros until then, so nothing can use the profile): generate a random token, put its SHA-256 in `profiles/<name>.json` (`token_sha256`), and give the token itself to the web's backend secrets. Command in `profiles/README.md`, section 3.
 
 ## 7. Chaining profiles, `inputs` and `output` (advanced, not needed for a web chat)
 
-The robot's client (Orchestrator) chains profiles: it asks `identification` with `return: full`, reads `output.task_category.domain`, and asks the profile that answers (`communication` -> `chat` with `inputs = output`; `movement` -> `movement`; anything else -> `special` or `dynamics`), then `gesture` with `inputs = {reply}` for a spoken reply. A web chat does not need this: `default` and `dynamics` classify and answer on their own.
+The robot's client (Orchestrator) chains profiles: it asks `identification` with `return: full`, reads `output.task_category.domain`, and asks the profile that answers (`communication` -> `default-chat` with `inputs = output`; `movement` -> `robot-movement`; anything else -> `dynamics-special` or `dynamics-dynamics`), then `robot-gesture` with `inputs = {reply}` for a spoken reply. A web chat does not need this: `default-default` and `dynamics-dynamics` classify and answer on their own.
 
 `output` (when `return` is `full`) is the model's structured plan of the run, **without** `tokens_usage` and `raw`:
 
@@ -293,8 +293,8 @@ The robot's client (Orchestrator) chains profiles: it asks `identification` with
 
 If `data.awaiting_user_input` is `true`, show `response` as a normal assistant message and remember `data.pause_id`.
 
-- **With a profile** (`dynamics`, `special`): the user's **next** message must be sent with the **same `profile` and `token`** and `pause_id` set to the remembered id. The answer is judged (a real answer to the question, or something else) and the step that waited runs again. The id is used up; `inputs` is ignored; the token is checked again.
-- **Without a profile** (`default`): a question is answered by simply sending the next message. No `pause_id` is needed (and none is returned unless the request named a profile or a `pause_id`).
+- **Every message names its profile now** (epic T-15, `dynamics-dynamics`, `dynamics-special`, `default-default`...): the user's **next** message must be sent with the **same `profile` and `token`** and `pause_id` set to the remembered id. The answer is judged (a real answer to the question, or something else) and the step that waited runs again. The id is used up; `inputs` is ignored; the token is checked again.
+- A message with no profile is refused (`PROFILE_REQUIRED`), so the old case of a question answered by the next message with no `pause_id` does not exist on a service that runs on packs.
 - Only **one question waits per session**, and it is lost on a restart.
 - If the user ignores the question and the next message is sent with a profile and **no** `pause_id`, the question is dropped (`discarded_pause: true`). That is fine, and it is how a user leaves a question.
 - `PROFILE_MISMATCH` (the `pause_id` belongs to another profile) leaves the question waiting; `PAUSE_NOT_FOUND` (unknown, used, or nothing waits) means treat the message as a new one.

@@ -22,6 +22,7 @@ from engine.infrastructure.outbound.config.file_resources import FileResources
 from tests.support.assembly import ROOT
 from tests.support.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings
 from tests.session_runtime.golden.golden_llm import GoldenLLM
+from tests.support.flat_resources import RESOURCES_VIEW
 
 FIXED_START = datetime(
     2026,
@@ -73,9 +74,9 @@ class GoldenRun:
         self.ids = FakeIds()
         platform = PlatformContainer(
             settings=settings,
-            resources=FileResources(str(ROOT / "resources")),
+            resources=FileResources(str(RESOURCES_VIEW)),
             config_source=FileConfigSource(
-                str(ROOT / "resources"),
+                str(RESOURCES_VIEW),
                 settings,
             ),
             clock=FakeClock(FIXED_START),

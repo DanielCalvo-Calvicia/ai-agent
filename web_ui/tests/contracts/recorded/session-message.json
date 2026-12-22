@@ -5,7 +5,7 @@
     "status": "success",
     "status_code": 200,
     "message": null,
-    "timestamp": 1796210042.4141078,
+    "timestamp": 1797939574.295637,
     "data": {
       "success": true,
       "response": "The final answer.",
@@ -14,7 +14,8 @@
       "directives": [],
       "awaiting_user_input": false,
       "flow": "special",
-      "gesture": false
+      "gesture": false,
+      "profile": "default-default"
     }
   }
 }

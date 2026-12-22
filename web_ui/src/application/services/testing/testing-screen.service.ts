@@ -19,10 +19,13 @@ import type { FollowTracePort } from '../../public/trace';
 // TESTING SCREEN SERVICE
 // =============================================================================
 
+/** DEFAULT_PROFILE is the profile the form starts on: the service has no profile of its own choosing, a message always names one (`<pack>-<profile>`). */
+const DEFAULT_PROFILE = 'default-default';
+
 const INITIAL_STATE: TestingScreenStateOutboundDTO = {
   form: {
     username: 'web-ui',
-    profile: '',
+    profile: DEFAULT_PROFILE,
     token: '',
     inputsText: '',
     returnMode: 'default',
@@ -43,7 +46,7 @@ const INITIAL_STATE: TestingScreenStateOutboundDTO = {
 /**
  * TestingScreenService drives the Testing page: the session, the messages and the controls. Before it sends a
  * message it opens the live stream of that message's events (the id is the `request_id` it sends), so no event is
- * missed. It treats every profile alike: choosing one is a field of the form, and no profile is refused here.
+ * missed. It treats every profile alike: choosing one is a field of the form, and none is refused here except an empty one (the send use case answers ProfileRequired before any call).
  */
 export class TestingScreenService extends ObservableStore<TestingScreenStateOutboundDTO> implements TestingScreenPort {
   private userId = '';

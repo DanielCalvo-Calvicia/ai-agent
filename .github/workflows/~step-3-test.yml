@@ -57,6 +57,18 @@ jobs:
       #    "Cache folder path is retrieved for pip but doesn't exist" when that
       #    folder was never written.
       # --------------------------------------------------------------------------
+      - name: Export the pack tokens
+        env:
+          ALL_SECRETS: ${{ toJSON(secrets) }}
+        run: |
+          # The private pack lines of requirements.txt hold ${PACK_TOKEN_<NAME>}: pip reads it from the environment (T-15.11).
+          # Every Secret PACK_TOKEN_* becomes an environment variable of the next steps; GitHub masks its value in the logs.
+          jq -r 'to_entries[] | select(.key | startswith("PACK_TOKEN_")) | .key' <<< "$ALL_SECRETS" | while read -r NAME; do
+            VALUE=$(jq -r --arg name "$NAME" '.[$name]' <<< "$ALL_SECRETS")
+            echo "::add-mask::$VALUE"
+            echo "$NAME=$VALUE" >> "$GITHUB_ENV"
+          done
+
       - name: Install Dependencies
         run: python -m pip install -r requirements.txt
 

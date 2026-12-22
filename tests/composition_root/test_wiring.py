@@ -19,6 +19,7 @@ from engine.infrastructure.outbound.clock.system_clock import SystemClock
 from engine.infrastructure.outbound.config.environment_settings import EnvironmentSettings
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from engine.infrastructure.outbound.config.file_resources import FileResources
+from engine.infrastructure.outbound.config.pack_config_source import PackConfigSource
 from engine.infrastructure.outbound.ids.uuid_ids import UuidIds
 from engine.infrastructure.outbound.llm.vercel.adapter import VercelAIAdapter
 from engine.infrastructure.outbound.mcp.execution.tool_executor import MCPToolExecutor
@@ -54,6 +55,7 @@ def test_every_outbound_port_has_an_adapter_that_implements_it():
         platform.settings,
         platform.resources,
         platform.config_source,
+        platform.pack_source,
         platform.clock,
         platform.ids,
         platform.random,
@@ -102,6 +104,10 @@ def test_the_real_adapters_are_the_ones_the_service_runs_with():
     platform = PlatformContainer.real(str(ROOT))
     capabilities = CapabilitiesContainer.real(platform.settings)
     assert isinstance(
+        platform.pack_source,
+        PackConfigSource,
+    )
+    assert isinstance(
         platform.settings,
         EnvironmentSettings,
     ) and isinstance(
@@ -144,7 +150,8 @@ def test_the_app_is_built_from_the_real_files_and_answers_on_all_five_routes():
 
 def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_url_leaves_it_out(monkeypatch):
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
-    out = adapters()
+    out = adapters(packs=False)
+    out.settings.set("DYNAMICS_MCP_URL", None)
     assembly = assemble_configuration(
         out.platform,
         known_names(),
@@ -159,7 +166,7 @@ def test_the_mcp_adapter_gets_only_the_servers_it_can_use_and_an_unset_dynamics_
         mcp.tools,
         MCPToolExecutor,
     )
-    assert "aws_microservice" in mcp.server_names and "fetch" not in mcp.server_names           # sse is used, a program (stdio) is not
+    assert mcp.server_names == []                    # the only server of the packs has no url set here
 
 
 def test_a_server_with_its_url_set_is_used():

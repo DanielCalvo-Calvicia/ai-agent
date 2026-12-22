@@ -2,6 +2,7 @@
 import json
 
 from tests.scripts.helpers import copy_of_repository, script
+from tests.support.flat_resources import FLAT_ROOT
 
 check = script("check_agent")
 
@@ -20,14 +21,18 @@ def _run(*argv):
 
 def test_the_repository_passes_and_says_what_it_found():
     code, text = _run()
-    assert code == 0 and text.startswith("ok: 9 profile(s), 6 flow(s), 16 step declaration(s), 11 model set(s), 4 MCP server(s)")
+    assert code == 0
+    assert "ok: pack default: 3 profile(s), 4 flow(s), 12 step declaration(s), 2 model set(s), 0 MCP server(s)" in text
+    assert "ok: pack dynamics: 4 profile(s), 2 flow(s), 12 step declaration(s), 2 model set(s), 1 MCP server(s)" in text
+    assert "ok: pack robot: 2 profile(s), 2 flow(s), 4 step declaration(s), 1 model set(s), 0 MCP server(s)" in text
+    assert "ok: 9 profile(s) in 3 pack(s): default-chat, default-default, default-identification, dynamics-dynamics" in text
 
 
 def test_explain_shows_the_steps_models_tools_prompts_hash_and_cost_of_a_profile():
-    code, text = _run("--explain", "special")
+    code, text = _run("--explain", "dynamics-special")
     assert code == 0
-    assert "profile special: flow special, models claude_mixed" in text and "hash " in text and "triage_specialist" in text and "action_executor" in text
-    assert "cognitive_worker" in text and "claude-haiku-4-5" in text and "claude-sonnet-5-5" in text and "aws_microservice, dynamics_microservice" in text
+    assert "profile dynamics-special: flow special, models claude_mixed" in text and "hash " in text and "triage_specialist" in text and "action_executor" in text
+    assert "cognitive_worker" in text and "claude-haiku-4-5" in text and "claude-sonnet-5-5" in text and "dynamics_microservice" in text
     assert "prompts/profiles/tools/project_manager.txt" not in text and "(append)" in text and "cost of one message with a big plan" in text
 
 
@@ -68,8 +73,8 @@ def test_a_file_that_is_not_json_is_a_problem_by_file(tmp_path):
 
 def test_the_servers_are_the_ones_the_client_can_speak_not_the_ones_whose_url_is_set_today(monkeypatch):
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
-    names = check.CheckAgent.server_names(check.CheckAgent(check.ScriptPaths.root()).assemble())
-    assert "dynamics_microservice" in names and "aws_microservice" in names and "fetch" not in names
+    names = check.CheckAgent.server_names(check.CheckAgent(str(FLAT_ROOT)).assemble())
+    assert names == ["dynamics_microservice"]
 
 
 def test_main_reads_root_from_the_arguments(tmp_path):

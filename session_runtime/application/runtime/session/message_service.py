@@ -5,7 +5,7 @@ from shared_logging import get_logger
 from session_runtime.application.dtos.inbound.message.message_received_request_dto import MessageReceivedRequestDTO
 from session_runtime.application.dtos.inbound.message.message_received_response_dto import MessageReceivedResponseDTO
 from session_runtime.application.mappers.inbound.message.message_response_mapper import message_response_of
-from session_runtime.application.runtime.messages.messages import INVALID_PROFILE, INVALID_REQUEST
+from session_runtime.application.runtime.messages.messages import INVALID_PROFILE, INVALID_REQUEST, PROFILE_REQUIRED
 from engine.domain.base_objects.llm._shared.value_objects.request_record import RequestRecord
 from engine.domain.base_objects.llm._shared.value_objects.token_count import TokenCount
 from session_runtime.application.runtime.metrics.message_metrics import MessageMetrics
@@ -116,12 +116,22 @@ class MessageService:
                 elif self._answers(request, previous):
                     snapshot = kept
 
+            if request.profile is None and snapshot.packs:
+                return self._refuse(
+                    flow_trace,
+                    PROFILE_REQUIRED,
+                )        # on packs the profile is compulsory (ADR-025): no default, no answer with no profile
             selection = self._selector.select(request, snapshot)
             if selection is None:
                 return self._refuse(flow_trace, INVALID_PROFILE)
             profile = selection.profile
+            public_name = selection.public_name
+            snapshot = self._selector.view_of(
+                snapshot,
+                selection,
+            )         # the configuration of the profile's pack, the names local to it
 
-            resolution = resolve_waiting_question(session, request, profile.name)
+            resolution = resolve_waiting_question(session, request, public_name)
             if resolution.refusal is not None:
                 return self._refuse(flow_trace, _REFUSAL_CODES[resolution.refusal])
 
@@ -143,6 +153,7 @@ class MessageService:
                 profile.name.value,
                 snapshot,
                 flow_trace.trace_id if flow_trace.active else None,
+                public_name.value,
             )
             if flow_trace.active:
                 flow_trace.emit(
@@ -153,9 +164,13 @@ class MessageService:
                         profile.name.value,
                         snapshot,
                         resolution.run is not None,
+                        public_name.value,
                     ),
                 )
-            flow_result = self._selector.runner_for(snapshot).run(
+            flow_result = self._selector.runner_for(
+                snapshot,
+                selection.pack,
+            ).run(
                 profile.name.value,
                 request.message,
                 session.messages(),
@@ -181,7 +196,7 @@ class MessageService:
                 session.wait_for(Pause(
                     flow_result.paused,
                     PauseId(self._ids.new_pause_id()),
-                    profile.name,
+                    public_name,
                 ))
             else:
                 session.stop_waiting()
@@ -303,7 +318,7 @@ class MessageService:
             self._clock,
         )
 
-    def _accepted_data(self, request: MessageReceivedRequestDTO, profile_name: str, snapshot: ConfigurationSnapshotDTO, resumed: bool) -> dict:
+    def _accepted_data(self, request: MessageReceivedRequestDTO, profile_name: str, snapshot: ConfigurationSnapshotDTO, resumed: bool, public_name: str = "") -> dict:
         configuration = snapshot.configuration
         flow = configuration.flow_of(configuration.profiles[profile_name])
         step_names = []
@@ -311,7 +326,7 @@ class MessageService:
             step_names.append(reference.step.value)
         return accepted_event_data(
             request,
-            profile_name,
+            public_name or profile_name,
             flow.name.value,
             step_names,
             snapshot.version,
@@ -393,7 +408,7 @@ class MessageService:
         return failure_kind.value.upper()
 
     def _metrics_for(self, request: MessageReceivedRequestDTO, session_name: str, profile_name: str, snapshot: ConfigurationSnapshotDTO,
-                     traced_id: Optional[str] = None) -> MessageMetrics:
+                     traced_id: Optional[str] = None, public_name: str = "") -> MessageMetrics:
         configuration = snapshot.configuration
         profile = configuration.profiles[profile_name]
         metrics = MessageMetrics(
@@ -409,7 +424,7 @@ class MessageService:
             metrics_trace_id,
             session_name,
             request.message,
-            profile=profile_name,
+            profile=public_name or profile_name,
             flow=configuration.flow_of(profile).name.value,
             client=request.client or "",
             profile_hash=self._selector.hash_of(snapshot, profile_name),

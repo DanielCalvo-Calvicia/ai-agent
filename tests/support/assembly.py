@@ -9,6 +9,7 @@ from engine.application.services.files.config_loader import ConfigLoader
 from engine.application.services.files.file_existence_check import FileExistenceCheck
 from engine.application.services.files.prompt_reader import PromptReader
 from tests.support.fakes import FakeConfigSource, RepositoryConfigSource, RepositoryResources
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 KINDS = ("profiles", "flows", "step_defs", "model_sets")
@@ -16,7 +17,7 @@ KINDS = ("profiles", "flows", "step_defs", "model_sets")
 
 def _folder(name):
     documents = {}
-    for path in sorted((ROOT / "resources" / name).glob("*.json")):
+    for path in sorted((RESOURCES_VIEW / name).glob("*.json")):
         if path.name.startswith("_"):
             continue
         documents[path.stem] = json.loads(path.read_text(encoding="utf-8"))
@@ -30,12 +31,12 @@ def real_items():
     for file in _folder("mcps").values():
         servers.update(file)
     items["mcp_servers"] = servers
-    items["state_fields"] = json.loads((ROOT / "resources" / "config" / "state_fields.json").read_text(encoding="utf-8"))["fields"]
+    items["state_fields"] = json.loads((RESOURCES_VIEW / "config" / "state_fields.json").read_text(encoding="utf-8"))["fields"]
     return copy.deepcopy(items)
 
 
 def real_prompts():
-    return {path.relative_to(ROOT / "resources").as_posix(): path.read_text(encoding="utf-8") for path in (ROOT / "resources" / "prompts").rglob("*.txt")}
+    return {path.relative_to(RESOURCES_VIEW).as_posix(): path.read_text(encoding="utf-8") for path in (RESOURCES_VIEW / "prompts").rglob("*.txt")}
 
 
 def assembler(source=None, resources=None):

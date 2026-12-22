@@ -19,14 +19,14 @@ class DefinitionsLinkAdapter(DefinitionsPort):
     def upsert(self, definition: DefinitionDTO) -> DefinitionResultDTO:
         return definition_result_of(self._door.upsert(engine_definition_of(definition)))
 
-    def remove(self, kind: str, name: str) -> DefinitionResultDTO:
-        return definition_result_of(self._door.remove(kind, name))
+    def remove(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
+        return definition_result_of(self._door.remove(kind, name, pack))
 
-    def read(self, kind: str, name: str) -> DefinitionResultDTO:
-        return definition_result_of(self._door.read(kind, name))
+    def read(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
+        return definition_result_of(self._door.read(kind, name, pack))
 
-    def names(self, kind: str) -> DefinitionResultDTO:
-        return definition_result_of(self._door.names(kind))
+    def names(self, kind: str, pack: str = "") -> DefinitionResultDTO:
+        return definition_result_of(self._door.names(kind, pack))
 
-    def dependents(self, kind: str, name: str) -> DefinitionResultDTO:
-        return definition_result_of(self._door.dependents(kind, name))
+    def dependents(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
+        return definition_result_of(self._door.dependents(kind, name, pack))

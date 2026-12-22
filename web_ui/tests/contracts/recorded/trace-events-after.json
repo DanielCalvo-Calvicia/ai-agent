@@ -5,7 +5,7 @@
     "status": "success",
     "status_code": 200,
     "message": "Trace read.",
-    "timestamp": 1796230660.3257334,
+    "timestamp": 1797939574.3352678,
     "data": {
       "trace_id": "3f2b8c1e-0000-4000-8000-000000000001",
       "ended": true,
@@ -982,7 +982,7 @@
             "gesture": false,
             "awaiting_user_input": false,
             "flow": "special",
-            "profile": null,
+            "profile": "default-default",
             "output": null,
             "pause_id": null,
             "discarded_pause": false

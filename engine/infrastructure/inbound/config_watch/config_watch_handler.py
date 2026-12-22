@@ -1,10 +1,11 @@
 import threading
-from typing import Optional
+from typing import Union, Optional
 
 from shared_logging import get_logger
 
 from engine.application.catalog.configuration_service import ConfigurationService
 from engine.application.ports.outbound.config_source_port import ConfigSourcePort
+from engine.application.ports.outbound.pack_source_port import PackSourcePort
 
 logger = get_logger(__name__)
 
@@ -18,14 +19,14 @@ class ConfigWatchHandler:
     """Compares the fingerprint of the configuration source on an interval and asks for a reload when it changed. It starts only when `AI_AGENT_WATCH_CONFIG=1`. A refused or
     failed reload is logged and the watcher goes on; the fingerprint it saw is remembered, so a broken file is not reloaded again until it changes."""
 
-    _source: ConfigSourcePort
+    _source: Union[ConfigSourcePort, PackSourcePort]
     _service: ConfigurationService
     _interval: float
     _last_fingerprint: str
     _stop: threading.Event
     _thread: Optional[threading.Thread]
 
-    def __init__(self, source: ConfigSourcePort, service: ConfigurationService, interval_seconds: float = DEFAULT_INTERVAL_SECONDS) -> None:
+    def __init__(self, source: Union[ConfigSourcePort, PackSourcePort], service: ConfigurationService, interval_seconds: float = DEFAULT_INTERVAL_SECONDS) -> None:
         self._source = source
         self._service = service
         self._interval = interval_seconds

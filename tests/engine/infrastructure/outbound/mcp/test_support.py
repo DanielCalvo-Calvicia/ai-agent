@@ -14,6 +14,7 @@ from engine.infrastructure.outbound.mcp.quiet_libraries import CHATTY_LIBRARIES,
 from engine.infrastructure.outbound.mcp.reachable_servers import ReachableServers
 from tests.support.fakes import FakeSettings
 from tests.engine.infrastructure.outbound.mcp.harness import server_of
+from tests.support.flat_resources import RESOURCES_VIEW
 
 META = "returned: 2\ntotal: 2\ncoverage: x\n\n"
 
@@ -196,7 +197,7 @@ def test_the_shipped_dynamics_server_is_offered_when_its_url_is_set_and_left_out
     from tests.support.assembly import ROOT
     for settings, offered in (({"DYNAMICS_MCP_URL": "http://placeholder/mcp"}, True), ({}, False)):
         loaded = FileConfigSource(
-            str(ROOT / "resources"),
+            str(RESOURCES_VIEW),
             FakeSettings(settings),
         ).load_mcp_servers()
         dynamics_servers = []

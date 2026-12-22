@@ -5,11 +5,11 @@
     "status": "success",
     "status_code": 200,
     "message": "Dashboard view read.",
-    "timestamp": 1796230661.5456865,
+    "timestamp": 1797939574.5231774,
     "data": {
       "view": "prompt_preview",
       "content": {
-        "profile": "chat",
+        "profile": "default-default",
         "step": "draft_writer",
         "prompt_file": "prompts/7_drawf_writter.txt",
         "changed_by_profile": false,

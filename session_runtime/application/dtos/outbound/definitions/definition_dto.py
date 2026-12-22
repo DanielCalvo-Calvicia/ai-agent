@@ -13,3 +13,4 @@ class DefinitionDTO:
     name: str
     content: Any
     create_only: bool = False
+    pack: str = ""            # the pack the definition belongs to (ADR-025); the price list belongs to none

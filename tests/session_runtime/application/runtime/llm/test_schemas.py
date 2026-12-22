@@ -8,6 +8,7 @@ from session_runtime.application.runtime.llm.schemas.answer_schema import Answer
 from session_runtime.application.runtime.llm.schemas.schema_loader import SchemaLoader
 from engine.domain.base_objects.step.step import Step
 from tests.support.fakes import FakeResources, RepositoryResources
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 def _real():
@@ -18,7 +19,7 @@ def _real():
 
 def _step(name):
     import pathlib
-    root = pathlib.Path(__file__).resolve().parents[5] / "resources" / "step_defs"
+    root = RESOURCES_VIEW / "step_defs"
     return Step.from_dict(
         json.loads((root / f"{name}.json").read_text(encoding="utf-8")),
         name,

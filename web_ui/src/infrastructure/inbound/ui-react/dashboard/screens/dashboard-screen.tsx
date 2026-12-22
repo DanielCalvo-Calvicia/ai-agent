@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { PreviewPromptPort, ReadSwitchStatusPort, ViewScreenPort } from '@/application/public/dashboard';
+import type { PreviewPromptPort, ReadSwitchStatusPort, ReadViewPort, ViewScreenPort } from '@/application/public/dashboard';
 import type { DefinitionFormScreenPort, ListDefinitionNamesPort, ReadDefinitionPort } from '@/application/public/definitions';
 import { useController } from '@/infrastructure/inbound/ui-react/shared/bindings/use-controller';
 import { ErrorState, UnavailableState } from '@/infrastructure/inbound/ui-react/shared/components/data-table/table-states';
@@ -19,7 +19,7 @@ export const VIEW_TABS = ['sessions', 'profiles', 'flows', 'steps', 'models', 'p
 export const DASHBOARD_SWITCH = 'AI_AGENT_INTERNAL_DASHBOARD';
 
 /** DashboardScreen is the Dashboard menu: one tab per view, each a set of collapsible tables, and the prompt preview. It only renders what its controllers give. */
-export function DashboardScreen({ view, preview, switches, definitions }: Readonly<{ view: ViewScreenPort; preview: PreviewPromptPort; switches: ReadSwitchStatusPort; definitions?: { readonly form: DefinitionFormScreenPort; readonly names: ListDefinitionNamesPort; readonly read: ReadDefinitionPort } }>) {
+export function DashboardScreen({ view, preview, switches, definitions }: Readonly<{ view: ViewScreenPort; preview: PreviewPromptPort; switches: ReadSwitchStatusPort; definitions?: { readonly form: DefinitionFormScreenPort; readonly names: ListDefinitionNamesPort; readonly read: ReadDefinitionPort; readonly packs: ReadViewPort } }>) {
   const state = useController(view);
   const [onDefinitions, setOnDefinitions] = useState(false);
 
@@ -48,7 +48,7 @@ export function DashboardScreen({ view, preview, switches, definitions }: Readon
           {dashboardMessages.refresh}
         </Button>
       </div>
-      {onDefinitions && definitions !== undefined ? <div role="tabpanel"><DefinitionsPanel form={definitions.form} names={definitions.names} read={definitions.read} /></div> : null}
+      {onDefinitions && definitions !== undefined ? <div role="tabpanel"><DefinitionsPanel form={definitions.form} names={definitions.names} read={definitions.read} packs={definitions.packs} /></div> : null}
       <div role="tabpanel" hidden={onDefinitions}>
         {state.status === 'loading' || state.status === 'idle' ? <p className="text-sm text-muted-foreground">{dashboardMessages.loading}</p> : null}
         {state.status === 'unavailable' ? <UnavailableState text={dashboardMessages.unavailable(DASHBOARD_SWITCH)} /> : null}

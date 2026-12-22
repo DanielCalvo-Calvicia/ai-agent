@@ -21,7 +21,7 @@
 - Sessions live in process memory and are **not tied to any caller identity**: `user_id` (3 to 128 characters) is only length-checked and never read, `username` and `email` are stored and never compared, and a session is found by its random `session_id` alone, so whoever holds it can send messages to it and end it (checked in the code on 2026-12-01; details, evidence and the open questions in [api-security-notes.md](../api/api-security-notes.md), the per-operation facts in [openapi.json](../api/openapi.json)). The customer a tool profile reads is chosen by the words of the message, not by a field.
 - **`dynamics_microservice` has no authentication either**: its endpoint is open and ai-agent reaches it by a **public IP and port over plain HTTP**, set only in `DYNAMICS_MCP_URL` (never in git). Anyone who can reach that address can read what the service exposes. A Cognito identity service is planned; **who may see which customer is decided by a layer above ai-agent**, not here. Some requests will carry sensitive data (customer names, orders), but most are capped by the Go service, which forces what it returns. When ai-agent moves inside the Kubernetes network the address becomes a cluster service name.
 
-- **The config watcher (T-12.13, `AI_AGENT_WATCH_CONFIG=1`, off by default)** reads the files of `resources/` (profiles, flows, steps, model sets, MCP servers, prompts, the catalog of fields) every 5 s and reloads on a change; it sends nothing anywhere and logs only the version and the status. Whoever can write those files changes the agent, as before; the watcher only makes the change take effect without a restart.
+- **The config watcher (T-12.13, `AI_AGENT_WATCH_CONFIG=1`, off by default)** reads the files of the packs (`packs/<pack>/`: profiles, flows, steps, model sets, MCP servers, prompts, the catalog of fields) every 5 s and reloads on a change; it sends nothing anywhere and logs only the version and the status. Whoever can write those files changes the agent, as before; the watcher only makes the change take effect without a restart.
 - **The admin routes (T-12.20)** change what the agent is made of while it runs (its prompts, its models, its tools, which servers it calls). They exist only when `AI_AGENT_INTERNAL_ADMIN=1` **and** `AI_AGENT_ADMIN_TOKEN` (a secret) are set (since T-13.2 the token alone no longer enables them); every call needs `Authorization: Bearer <token>`, compared in constant time (`hmac.compare_digest`), never logged or answered. Anyone who has the token can change the prompts and the tools of every profile and point a server at any address, so give it only to the maintainer, set it only where it is needed, and keep the port closed outside the workspace as above. A definition is checked before it is written (name inside the folder, a prompt only under `prompts/`, the assembly of the start), but the check cannot tell a harmful prompt from a useful one.
 
 ## Data sent to third parties
@@ -37,7 +37,7 @@
 
 ## Which profile reaches business data (T-05.7)
 
-Only `special` (every configured MCP server) and `dynamics` (only the Dynamics server) have tools; `default`, the profile a request with no profile gets, and every other profile have none, so a client that sends nothing cannot read customers' orders (Q09-5). The files hold placeholder token hashes until the maintainer writes the real ones; nothing checks a token yet (T-05.9), so until then every client runs `default`.
+Only the profiles of the pack `dynamics` (`dynamics-special`, `dynamics-dynamics`, `dynamics-dynamics_fast`, `dynamics-dynamics_fast_triage`) have tools, and only the servers of their own pack (the Dynamics one); `default-default` and every other profile have none, and a request with no profile is refused (`PROFILE_REQUIRED`), so a client that sends nothing cannot read customers' orders (Q09-5). The files hold placeholder token hashes until the maintainer writes the real ones; nothing checks a token yet (T-05.9), so until then every client runs `default`.
 
 ## Profile tokens (T-05.9)
 
@@ -54,6 +54,15 @@ The dashboard routes (`/internal/dashboard/*`) exist only with `AI_AGENT_INTERNA
 ## The developer page `web_ui/` (ADR-023, T-13.8 to T-13.13)
 
 A separate project, local only: it listens on a local address (`WEB_UI_HOST`), answers 404 to everything when built for production, has no Dockerfile and is never deployed. Its browser talks only to its own server; **that server holds `AI_AGENT_ADMIN_TOKEN`** and sends it only to the internal routes (the public routes are called with none), so the token is in no answer, header or log line of the page (tests). It never saves the profile token a user types, never logs a body, a header or a token, and shows a failure as a code, never as a message of the service. A definition is only ever created with `If-None-Match: *` (the service refuses a name that exists) and removed only if its name ends in a tag. What it shows holds customer data while the switches are on (the trace and the dashboard keep Dynamics answers in memory): the protection is the switch, the token, local use and the 404 in production. Details: [web_ui/docs/security](../../web_ui/docs/security/README.md).
+
+## Packs (ADR-025, T-15.10 and T-15.11)
+
+A pack decides **which models, which prompts and which MCP servers receive a user's words and the data the tools return**: its `model_sets` choose the provider, its `mcps/` the servers and their URLs (taken from the variables it lists in `pack.json`). So installing a pack is as sensitive as installing code. Today the only packs are the three of this repository.
+
+- A pack installed as a package is code from another repository: install only packs whose repository you trust; a tag (`vX.Y.Z`) pins what is installed and a new tag is a new review.
+- The token that lets the build read a private pack repository is a Secret (`PACK_TOKEN_<NAME>`) that can only read that one repository; it is used only to build, goes through a BuildKit secret (never an `ARG`, `ENV` or file of the image) and the service never reads it. Whoever can read the Secrets of the repository can read it.
+- A pack that is a package is read-only for the admin routes (`PACK_READ_ONLY`). A pack cannot add a route, and its prompts and servers are checked when the service starts (a broken one stops it).
+- **Not done:** no signing of packs and no allowlist of sources; the second stage has no store (the store would need a trust model first, ADR-025).
 
 ## Dependencies
 

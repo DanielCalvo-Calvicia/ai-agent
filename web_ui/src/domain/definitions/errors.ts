@@ -21,6 +21,12 @@ export const ErrTagInvalid = createAppError('TagInvalid');
 export const ErrDefinitionKindInvalid = createAppError('DefinitionKindInvalid');
 
 // =============================================================================
+// DefinitionPack
+// =============================================================================
+/** ErrDefinitionPackInvalid: the pack is empty, too long, or not lower-case letters, digits and `_` (a definition lives in one pack, ADR-025). */
+export const ErrDefinitionPackInvalid = createAppError('DefinitionPackInvalid');
+
+// =============================================================================
 // DefinitionName
 // =============================================================================
 /** ErrDefinitionNameInvalid: the name is empty, too long, or has a character outside letters, digits, `_`, `-` and, for a prompt, `/` and `.`. */

@@ -7,8 +7,8 @@ import { segmentsAfter } from '../helpers/path-params';
 // LIST DEFINITION NAMES ROUTE
 // =============================================================================
 
-/** LIST_DEFINITION_NAMES_ROUTE declares where the list-names handler is served (`/api/v1/definitions/{kind}`). */
-export const LIST_DEFINITION_NAMES_ROUTE = { method: 'GET', path: '/api/v1/definitions/{kind}' } as const;
+/** LIST_DEFINITION_NAMES_ROUTE declares where the list-names handler is served (`/api/v1/definitions/{pack}/{kind}`). */
+export const LIST_DEFINITION_NAMES_ROUTE = { method: 'GET', path: '/api/v1/definitions/{pack}/{kind}' } as const;
 
 /** createListDefinitionNamesHandler lists the names of one kind of definition. */
 export function createListDefinitionNamesHandler(listNames: ListDefinitionNamesPort, options: HandlerOptions) {
@@ -17,8 +17,8 @@ export function createListDefinitionNamesHandler(listNames: ListDefinitionNamesP
       name: 'list-definition-names',
       method: 'GET',
       parse: async (request) => {
-        const [kind, ...rest] = segmentsAfter(request, 'definitions');
-        return kind === undefined || rest.length > 0 ? undefined : { kind };
+        const [pack, kind, ...rest] = segmentsAfter(request, 'definitions');
+        return pack === undefined || kind === undefined || rest.length > 0 ? undefined : { pack, kind };
       },
       run: (input) => listNames.execute(input),
       toBody: (value) => value,

@@ -16,15 +16,18 @@ from session_runtime.application.dtos.inbound.configuration.definition_content_d
 # Path: client_connection/infrastructure/inbound/rest/rest_handler.py
 # Used for: The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`.
 CONFLICT = 409
+PRICE_LIST = "price_list"
 DEFINITION_EXISTS = "DEFINITION_EXISTS"
 CREATE_ONLY_HEADER = "if-none-match"       # `If-None-Match: *` on a PUT means: create it, never replace one
 
 
 # Used by: `RestHandler`.
 # Path: client_connection/infrastructure/inbound/rest/rest_handler.py
-# Used for: The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`.
+# Used for: The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{pack}/{kind}/{name}`, `GET /admin/definitions/{pack}/{kind}`, the same for
+# the price list with no pack (`/admin/prices/{name}`, `GET /admin/prices`) and `POST ...
 class AdminRoutes:
-    """The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}` and `POST /admin/reload`. They are registered ONLY when
+    """The admin door over HTTP: `PUT`, `GET` and `DELETE /admin/definitions/{pack}/{kind}/{name}`, `GET /admin/definitions/{pack}/{kind}`, the same for the price list with no pack
+    (`/admin/prices/{name}`, `GET /admin/prices`) and `POST /admin/reload`. A definition belongs to a pack (ADR-025). They are registered ONLY when
     `AI_AGENT_ADMIN_TOKEN` is set (without it the routes do not exist). Every call must carry `Authorization: Bearer <token>`; the token is compared in constant time and is never
     logged or answered. The routes only translate between HTTP and the `ConfigurationAdminPort`; a definition that does not validate is an error envelope with its problems and
     changes nothing."""
@@ -65,73 +68,140 @@ class AdminRoutes:
 
     def register(self) -> None:
         @self.app.put(
-            "/admin/definitions/{kind}/{name:path}",
+            "/admin/definitions/{pack}/{kind}/{name:path}",
             tags=["Admin"],
-            summary="Add or replace a definition",
-            description="Adds or replaces a definition of the agent while it runs (kind: profile, flow, step, model_set, mcp_server, prompt, state_fields or price_list). The body is "
-                        "`{\"content\": ...}`. The definition is checked with the rules of the start before any file changes; one that does not validate changes nothing and "
-                        "`data.problems` says why. With `If-None-Match: *` it only CREATES: when a definition of that name exists the answer is `409` with `error_code` "
-                        "`DEFINITION_EXISTS` and nothing changes. Needs `Authorization: Bearer <AI_AGENT_ADMIN_TOKEN>`.",
+            summary="Add or replace a definition of a pack",
+            description="Adds or replaces a definition of a pack while the service runs (kind: profile, flow, step, model_set, mcp_server, prompt or state_fields). The body is "
+                        "`{\"content\": ...}`. The definition is checked with the rules of the start, inside its pack, before any file changes; one that does not validate changes nothing "
+                        "and `data.problems` says why. With `If-None-Match: *` it only CREATES: when a definition of that name exists the answer is `409` with `error_code` "
+                        "`DEFINITION_EXISTS` and nothing changes. `PACK_NOT_FOUND` for a pack that does not exist; `PACK_READ_ONLY` for a pack installed as a package. Needs "
+                        "`Authorization: Bearer <AI_AGENT_ADMIN_TOKEN>`.",
         )
-        async def upsert_definition(kind: str, name: str, body: DefinitionContentDTO, request: Request):
+        async def upsert_definition(pack: str, kind: str, name: str, body: DefinitionContentDTO, request: Request):
             create_only = request.headers.get(CREATE_ONLY_HEADER, "").strip() == "*"
             return await self._handle(
                 request,
                 "upsert_definition",
-                partial(self.admin_port.upsert_definition, kind, name, body.content, create_only),
+                partial(
+                    self.admin_port.upsert_definition,
+                    kind,
+                    name,
+                    body.content,
+                    create_only,
+                    pack,
+                ),
             )
 
         @self.app.delete(
-            "/admin/definitions/{kind}/{name:path}",
+            "/admin/definitions/{pack}/{kind}/{name:path}",
             tags=["Admin"],
-            summary="Remove a definition",
-            description="Removes a definition. One that something still needs (a flow a profile runs, a step a flow lists, `default`...) is refused and nothing changes.",
+            summary="Remove a definition of a pack",
+            description="Removes a definition. One that something still needs (a flow a profile runs, a step a flow lists...) is refused and nothing changes.",
         )
-        async def remove_definition(kind: str, name: str, request: Request):
+        async def remove_definition(pack: str, kind: str, name: str, request: Request):
             return await self._handle(
                 request,
                 "remove_definition",
-                partial(self.admin_port.remove_definition, kind, name),
+                partial(self.admin_port.remove_definition, kind, name, pack),
             )
 
         @self.app.get(
-            "/admin/definitions/{kind}/{name:path}/dependents",
+            "/admin/definitions/{pack}/{kind}/{name:path}/dependents",
             tags=["Admin"],
-            summary="The definitions that use this one",
-            description="`data.names` lists, as `<kind>/<name>`, what uses the definition: a prompt its steps, a step the flows and the profiles with their own steps that list it, a flow the "
-                        "profiles that run it, a model set or an MCP server the profiles and flows that name it. `DEFINITION_NOT_FOUND` when there is no such definition.",
+            summary="The definitions of a pack that use this one",
+            description="`data.names` lists, as `<kind>/<name>`, what uses the definition inside the pack: a prompt its steps, a step the flows and the profiles with their own steps that list "
+                        "it, a flow the profiles that run it, a model set or an MCP server the profiles and flows that name it. `DEFINITION_NOT_FOUND` when there is no such definition.",
         )
-        async def dependents_of(kind: str, name: str, request: Request):
+        async def dependents_of(pack: str, kind: str, name: str, request: Request):
             return await self._handle(
                 request,
                 "dependents_of",
-                partial(self.admin_port.dependents_of, kind, name),
+                partial(self.admin_port.dependents_of, kind, name, pack),
             )
 
         @self.app.get(
-            "/admin/definitions/{kind}/{name:path}",
+            "/admin/definitions/{pack}/{kind}/{name:path}",
             tags=["Admin"],
-            summary="Read a definition",
+            summary="Read a definition of a pack",
             description="The content of a definition as it is stored.",
         )
-        async def read_definition(kind: str, name: str, request: Request):
+        async def read_definition(pack: str, kind: str, name: str, request: Request):
             return await self._handle(
                 request,
                 "read_definition",
-                partial(self.admin_port.read_definition, kind, name),
+                partial(self.admin_port.read_definition, kind, name, pack),
             )
 
         @self.app.get(
-            "/admin/definitions/{kind}",
+            "/admin/definitions/{pack}/{kind}",
             tags=["Admin"],
-            summary="List the definitions of a kind",
-            description="The names of the definitions of a kind.",
+            summary="List the definitions of a kind of a pack",
+            description="The names of the definitions of a kind in a pack.",
         )
-        async def list_definitions(kind: str, request: Request):
+        async def list_definitions(pack: str, kind: str, request: Request):
             return await self._handle(
                 request,
                 "list_definitions",
-                partial(self.admin_port.list_definitions, kind),
+                partial(self.admin_port.list_definitions, kind, pack),
+            )
+
+        @self.app.put(
+            "/admin/prices/{name:path}",
+            tags=["Admin"],
+            summary="Add or replace a price list",
+            description="The prices belong to the providers, not to a pack: they live in the global `resources/config/` and are read again on every message. The body is `{\"content\": ...}`.",
+        )
+        async def upsert_price_list(name: str, body: DefinitionContentDTO, request: Request):
+            return await self._handle(
+                request,
+                "upsert_definition",
+                partial(
+                    self.admin_port.upsert_definition,
+                    PRICE_LIST,
+                    name,
+                    body.content,
+                    False,
+                    "",
+                ),
+            )
+
+        @self.app.delete(
+            "/admin/prices/{name:path}",
+            tags=["Admin"],
+            summary="Remove a price list",
+            description="Removes a price list file of the global `resources/config/`.",
+        )
+        async def remove_price_list(name: str, request: Request):
+            return await self._handle(
+                request,
+                "remove_definition",
+                partial(self.admin_port.remove_definition, PRICE_LIST, name, ""),
+            )
+
+        @self.app.get(
+            "/admin/prices/{name:path}",
+            tags=["Admin"],
+            summary="Read a price list",
+            description="The content of a price list as it is stored.",
+        )
+        async def read_price_list(name: str, request: Request):
+            return await self._handle(
+                request,
+                "read_definition",
+                partial(self.admin_port.read_definition, PRICE_LIST, name, ""),
+            )
+
+        @self.app.get(
+            "/admin/prices",
+            tags=["Admin"],
+            summary="List the price lists",
+            description="The names of the price lists.",
+        )
+        async def list_price_lists(request: Request):
+            return await self._handle(
+                request,
+                "list_definitions",
+                partial(self.admin_port.list_definitions, PRICE_LIST, ""),
             )
 
         @self.app.post(

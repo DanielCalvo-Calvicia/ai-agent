@@ -1,7 +1,7 @@
 import { ConsoleLogger } from '@/infrastructure/outbound/_shared/runtime/console-logger.adapter';
 import { UuidIdGenerator } from '@/infrastructure/outbound/_shared/runtime/uuid-id-generator.adapter';
 import { DefinitionFormScreenService, type DefinitionFormScreenPort, type ListDefinitionNamesPort, type ReadDefinitionPort } from '@/application/public/definitions';
-import { ViewScreenService, type ViewScreenPort, type PreviewPromptPort, type ReadSwitchStatusPort } from '@/application/public/dashboard';
+import { ViewScreenService, type ViewScreenPort, type PreviewPromptPort, type ReadSwitchStatusPort, type ReadViewPort } from '@/application/public/dashboard';
 import { FollowTraceService, type FollowTracePort, type ForgetTracesPort, type ListTracesPort, type ReadTracePort } from '@/application/public/trace';
 import { TestingScreenService, type TestingScreenPort } from '@/application/public/testing';
 import { readPublicEnv, type PublicEnv } from '../config/env.public';
@@ -18,7 +18,8 @@ export interface BrowserControllers {
   readonly follower: FollowTracePort;
   readonly traces: { readonly list: ListTracesPort; readonly read: ReadTracePort; readonly forget: ForgetTracesPort };
   readonly dashboard: { readonly switches: ReadSwitchStatusPort; readonly view: ViewScreenPort; readonly preview: PreviewPromptPort };
-  readonly definitions: { readonly form: DefinitionFormScreenPort; readonly names: ListDefinitionNamesPort; readonly read: ReadDefinitionPort };
+  /** packs reads the Dashboard's `profiles` view, where the packs of the service are found. */
+  readonly definitions: { readonly form: DefinitionFormScreenPort; readonly names: ListDefinitionNamesPort; readonly read: ReadDefinitionPort; readonly packs: ReadViewPort };
 }
 
 /** BrowserOverrides replace the real parts in tests. */
@@ -42,6 +43,7 @@ export function createBrowserContainer(overrides: BrowserOverrides = {}): Browse
       form: new DefinitionFormScreenService(clients.readDefinition, clients.listDependents, clients.createTagged, clients.removeTagged, clients.listDefinitionNames),
       names: clients.listDefinitionNames,
       read: clients.readDefinition,
+      packs: clients.readView,
     },
   };
 }

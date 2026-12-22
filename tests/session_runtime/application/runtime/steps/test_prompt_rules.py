@@ -5,14 +5,15 @@ import re
 
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
 from tests.support.assembly import ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 def _read(*parts):
-    return (ROOT.joinpath("resources", *parts)).read_text(encoding="utf-8")
+    return (RESOURCES_VIEW.joinpath(*parts)).read_text(encoding="utf-8")
 
 
 def _prompt(prefix):
-    return next(path for path in sorted((ROOT / "resources" / "prompts").glob(f"{prefix}_*.txt"))).read_text(encoding="utf-8")
+    return next(path for path in sorted((RESOURCES_VIEW / "prompts").glob(f"{prefix}_*.txt"))).read_text(encoding="utf-8")
 
 
 def test_the_text_flows_have_no_movement_left_in_their_actions_or_prompts():

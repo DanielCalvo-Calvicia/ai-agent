@@ -30,12 +30,13 @@ class ProfileGate:
     def __init__(self, config: AgentConfiguration) -> None:
         self._config = config
 
-    def profile_for(self, request: MessageReceivedRequestDTO) -> Optional[Profile]:
-        """The profile the request may run, or None."""
-        if request.profile is None:
+    def profile_for(self, request: MessageReceivedRequestDTO, local_name: Optional[str] = None) -> Optional[Profile]:
+        """The profile the request may run, or None. `local_name` is the profile inside its pack when the request named `<pack>-<profile>` (ADR-025): the rules of the token follow the
+        profile inside its pack, so `default` of a pack needs none and the others do."""
+        if request.profile is None and local_name is None:
             return self._config.profiles.get(DEFAULT_PROFILE)
         try:
-            name = ProfileName(request.profile)
+            name = ProfileName(local_name or request.profile)
         except InvalidValue:
             logger.warning(
                 "Profile refused",

@@ -22,7 +22,7 @@ def test_a_reload_gives_the_next_snapshot_to_the_next_reader_and_a_pinned_one_st
     copy = copy_of_resources(tmp_path)
     port = configuration_link(copy.service)
     held = port.pin()
-    copy.edit_profile("chat", models="claude_sonnet")
+    copy.edit_profile("chat", models="claude_mixed")
     copy.service.reload()
     assert port.current().version == 2 and port.snapshot(1) is not None and port.snapshot(1).version == held.version
     assert port.current().profile_hashes["chat"] != held.profile_hashes["chat"]
@@ -33,7 +33,7 @@ def test_a_reload_gives_the_next_snapshot_to_the_next_reader_and_a_pinned_one_st
 def test_pinning_a_version_that_is_gone_fails_and_an_unknown_one_is_none(tmp_path):
     copy = copy_of_resources(tmp_path)
     port = configuration_link(copy.service)
-    copy.edit_profile("chat", models="claude_sonnet")
+    copy.edit_profile("chat", models="claude_mixed")
     copy.service.reload()
     with pytest.raises(KeyError):
         port.pin(1)

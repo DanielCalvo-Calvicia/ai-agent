@@ -2,7 +2,8 @@
 Runs the fixed set of messages (tests/manual/profile_messages.json) on a profile with the REAL models, saves the answers in tests/output/ and writes `tested: <date>` in the
 profile (PR-005 section 10, Q06-27, Q08-5, T-05.17; rebuilt on the new layers in T-10.15).
 
-    python scripts/run_profile.py <profile>                     asks before it runs: it costs money (a few cents per profile)
+    python scripts/run_profile.py <pack>-<profile>              asks before it runs: it costs money (a few cents per profile). With a `packs/` folder a profile is named
+                                                                `<pack>-<profile>` (`dynamics-special`); a root with no `packs/` (the old flat layout) takes the local name
     python scripts/run_profile.py <profile> --yes               does not ask
     python scripts/run_profile.py <profile> --mock              a scripted model, no cost, no keys: for the tests of this script; it never writes the `tested` note
     python scripts/run_profile.py <profile> --root <dir>        another folder with the same layout (profiles/, flows/, ...)
@@ -47,7 +48,8 @@ from composition_root.containers.engine.mcp_adapters import McpAdapters  # noqa:
 from composition_root.containers.engine.platform_container import PlatformContainer  # noqa: E402
 from composition_root.containers.session_runtime.known_names_container import known_names  # noqa: E402
 from composition_root.containers.session_runtime.services_container import profile_runner  # noqa: E402
-from scripts.check_agent import CheckAgent  # noqa: E402
+from scripts.check_agent import CheckAgent, FilesOnlySettings  # noqa: E402
+from engine.application.assembly.pack_assembler import PackAssembler  # noqa: E402
 from scripts.mock_llm import MockLLM  # noqa: E402
 from scripts.tables.profile_tables import ProfileTables  # noqa: E402
 from engine.domain.base_objects.model_set.value_objects.price_list import PriceList  # noqa: E402
@@ -95,7 +97,7 @@ def classified_as(response) -> str:
             f"next_step={word_of(step.get('status'))}" + (f", asks: {asks}" if asks else ""))
 
 
-# Used by: `main()`.
+# Used by: `main()`, `main_packs()`.
 # Path: scripts/run_profile.py
 # Used for: The service of the agent without its sessions and gates: runs one profile on one message, the `identification` it needs included, and measures what
 # it took.
@@ -110,9 +112,13 @@ class ProfileRuns:
     runner: ProfileRunner
     prices: PriceList
     inputs: InputsReader
+    identifier: Optional["ProfileRuns"]
 
-    def __init__(self, platform: PlatformContainer, capabilities: CapabilitiesContainer, assembly: AssemblyResult) -> None:
+    def __init__(self, platform: PlatformContainer, capabilities: CapabilitiesContainer, assembly: AssemblyResult, prices: Optional[PriceList] = None,
+                 identifier: Optional["ProfileRuns"] = None) -> None:
+        """`prices`: the global price list (a pack holds none); `identifier`: the runs of the pack that holds `identification`, for a profile of another pack that needs its inputs."""
         self.assembly = assembly
+        self.identifier = identifier
         self.config = assembly.configuration
         self.platform = platform
         self.capabilities = capabilities
@@ -125,8 +131,16 @@ class ProfileRuns:
             activity,
             self.mcp,
         )
-        self.prices = PriceListLoader(platform.resources).load()
+        if prices is not None:
+            self.prices = prices
+        else:
+            self.prices = PriceListLoader(platform.resources).load()
         self.inputs = InputsReader()
+
+    def identification_runner(self) -> ProfileRunner:
+        if self.identifier is not None:
+            return self.identifier.runner
+        return self.runner
 
     def metrics_for(self, profile_name: str, message: str) -> MessageMetrics:
         metrics = MessageMetrics(
@@ -162,7 +176,7 @@ class ProfileRuns:
         if needs == ["reply"]:
             values = self.inputs.read(profile, {"reply": message})
         elif needs:
-            identified = self.runner.run(
+            identified = self.identification_runner().run(
                 "identification",
                 message,
                 None,
@@ -367,9 +381,12 @@ def write_report(root: str, profile_name: str, date: str, results: List[Dict[str
     return path
 
 
-def write_note(root: str, profile_name: str, date: str) -> str:
-    """`tested: <date>` in the profile file (its line endings are kept)."""
-    path = os.path.join(root, "resources", "profiles", f"{profile_name}.json")
+def write_note(root: str, profile_name: str, date: str, pack_name: str = "") -> str:
+    """`tested: <date>` in the profile file (its line endings are kept): in `packs/<pack>/profiles/` for a pack, in `resources/profiles/` for the old flat layout."""
+    if pack_name:
+        path = os.path.join(root, "packs", pack_name, "profiles", f"{profile_name}.json")
+    else:
+        path = os.path.join(root, "resources", "profiles", f"{profile_name}.json")
     with open(path, "rb") as profile_file:
         raw = profile_file.read().decode("utf-8")
     profile_document = json.loads(raw)
@@ -390,6 +407,89 @@ def confirm(assembly: AssemblyResult, profile_name: str, count: int) -> bool:
         print("Not an interactive terminal: pass --yes to run without asking.")
         return False
     return input("Run it? [y/N] ").strip().lower() in ("y", "yes")
+
+
+def main_packs(public_name: str, argv: List[str], root: str, platform: PlatformContainer, capabilities: CapabilitiesContainer) -> int:
+    """The same run over packs (ADR-025): the profile is named `<pack>-<profile>`, each pack is assembled on its own and a profile that needs its inputs gets them from the
+    `identification` of the pack `default`, as the client does."""
+    mock = "--mock" in argv
+    settings = platform.settings
+    if mock:
+        settings = FilesOnlySettings(platform.settings)
+    packed = PackAssembler(
+        platform.pack_source,
+        known_names(),
+        settings,
+    ).assemble()
+    if packed.problems:
+        for key, message in sorted(packed.problems.items()):
+            print(f"error: {key}: {message}")
+        return 1
+    located = packed.locate(public_name)
+    if located is None:
+        print(f"error: no profile {public_name!r}. Profiles: {', '.join(packed.public_profiles())}")
+        return 1
+    pack_name, local_name = located
+    assembly = packed.assemblies[pack_name]
+    messages_path = DEFAULT_MESSAGES
+    if "--messages" in argv and argv.index("--messages") + 1 < len(argv):
+        messages_path = argv[argv.index("--messages") + 1]
+    messages = messages_for(
+        local_name,
+        messages_path,
+    )
+    if not messages:
+        print(f"error: no message of the set applies to the profile {public_name!r}")
+        return 1
+    if not mock and "--yes" not in argv and not confirm(
+        assembly,
+        local_name,
+        len(messages),
+    ):
+        print("Nothing was run.")
+        return 2
+    prices = PriceListLoader(platform.resources).load()
+    runs_by_pack: Dict[str, ProfileRuns] = {}
+    for name in sorted(packed.assemblies):
+        pack_platform = dataclasses.replace(
+            platform,
+            resources=platform.pack_source.resources_of(name),
+        )
+        runs_by_pack[name] = ProfileRuns(
+            pack_platform,
+            capabilities,
+            packed.assemblies[name],
+            prices,
+        )
+    runs = runs_by_pack[pack_name]
+    if pack_name != "default" and "default" in runs_by_pack:
+        runs.identifier = runs_by_pack["default"]
+    results = runs.run_all(local_name, messages)
+    models = ProfileTables(assembly).explain(local_name)["models"]
+    date = datetime.date.today().isoformat()
+    if "--date" in argv and argv.index("--date") + 1 < len(argv):
+        date = argv[argv.index("--date") + 1]
+    label = ""
+    if "--label" in argv and argv.index("--label") + 1 < len(argv):
+        label = argv[argv.index("--label") + 1]
+    path = write_report(
+        root,
+        public_name,
+        date,
+        results,
+        models,
+        mock,
+        label,
+    )
+    print(f"answers saved: {path}")
+    if any(result_entry["error"] for result_entry in results):
+        print("some messages failed: the profile was NOT marked as tested")
+        return 1
+    if mock:
+        print("a scripted run: the profile was NOT marked as tested")
+        return 0
+    print(f"profile marked as tested: {write_note(root, local_name, date, pack_name)}")
+    return 0
 
 
 def main(argv: List[str]) -> int:
@@ -427,6 +527,14 @@ def main(argv: List[str]) -> int:
         usage_reporter=None,
         **({"llm": MockLLM()} if mock else {}),
     )          # nothing is reported from a script
+    if os.path.isdir(os.path.join(root, "packs")):
+        return main_packs(
+            profile_name,
+            argv,
+            root,
+            platform,
+            capabilities,
+        )
     assembly = assemble_configuration(
         platform,
         known_names(),

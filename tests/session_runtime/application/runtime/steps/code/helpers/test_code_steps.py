@@ -8,12 +8,13 @@ from session_runtime.application.runtime.steps.code.helpers.code_steps import bu
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
 from engine.domain.base_objects.step.step import Step
 from tests.support.code_steps import Parts
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[7]
 DECLARED = {path.stem: Step.from_dict(
     json.loads(path.read_text(encoding="utf-8")),
     path.stem,
-) for path in sorted((ROOT / "resources" / "step_defs").glob("*.json"))}
+) for path in sorted((RESOURCES_VIEW / "step_defs").glob("*.json"))}
 CODE = {name: step for name, step in DECLARED.items() if step.kind.value == "code"}
 
 

@@ -13,7 +13,12 @@ PROJECT_ROOT = os.path.abspath(os.path.join(
     '..',
 ))
 MODELS_PATH = os.path.join(PROJECT_ROOT, "resources", "config", "gemini_models.json")
-MODEL_SETS_DIR = os.path.join(PROJECT_ROOT, "resources", "model_sets")
+MODEL_SETS_DIR = os.path.join(
+    PROJECT_ROOT,
+    "resources",
+    "model_sets",
+)       # the flat layout of before the packs (a `--root` copy of it); the packs are read by `model_set_folders()`
+PACKS_DIR = os.path.join(PROJECT_ROOT, "packs")
 # The order the tables list the sets in (the order of the old step_models.json); a set that is not here goes after them, by name.
 SET_ORDER = (
     "proven",
@@ -258,12 +263,35 @@ def markdown(catalog: Dict[str, Any], config: Dict[str, Any]) -> str:
 #  THE MODEL SETS
 # ===============================================
 
-def read_model_sets(path: str = MODEL_SETS_DIR) -> Dict[str, Dict[str, Any]]:
-    """The files of model_sets/ by name (a name that starts with `_` is not a set)."""
-    names = []
-    for file_name in os.listdir(path):
-        if file_name.endswith(".json") and not file_name.startswith("_"):
-            names.append(file_name[:-5])
+def model_set_folders(path: Optional[str]) -> List[str]:
+    """The folders the model sets are read from: the one given, or every `packs/<pack>/model_sets/` (ADR-025), or the flat `resources/model_sets/` of before the packs."""
+    if path is not None:
+        return [path]
+    folders = []
+    if os.path.isdir(PACKS_DIR):
+        for pack_name in sorted(os.listdir(PACKS_DIR)):
+            folder = os.path.join(
+                PACKS_DIR,
+                pack_name,
+                "model_sets",
+            )
+            if os.path.isdir(folder):
+                folders.append(folder)
+    if not folders and os.path.isdir(MODEL_SETS_DIR):
+        folders.append(MODEL_SETS_DIR)
+    return folders
+
+
+def read_model_sets(path: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+    """The files of model_sets/ by name (a name that starts with `_` is not a set). A set a pack and another pack both hold is read once (the copies are meant to be equal)."""
+    files_by_name: Dict[str, str] = {}
+    for folder in model_set_folders(path):
+        for file_name in os.listdir(folder):
+            if file_name.endswith(".json") and not file_name.startswith("_") and file_name[:-5] not in files_by_name:
+                files_by_name[file_name[:-5]] = os.path.join(
+                    folder,
+                    file_name,
+                )
 
     def set_sort_key(set_name: str):
         if set_name in SET_ORDER:
@@ -272,11 +300,10 @@ def read_model_sets(path: str = MODEL_SETS_DIR) -> Dict[str, Dict[str, Any]]:
             position = len(SET_ORDER)
         return (position, set_name)
 
-    names.sort(key=set_sort_key)
     sets = {}
-    for name in names:
+    for name in sorted(files_by_name, key=set_sort_key):
         with open(
-            os.path.join(path, f"{name}.json"),
+            files_by_name[name],
             "r",
             encoding="utf-8",
         ) as set_file:
@@ -284,7 +311,7 @@ def read_model_sets(path: str = MODEL_SETS_DIR) -> Dict[str, Dict[str, Any]]:
     return sets
 
 
-def read_config(path: str = MODEL_SETS_DIR) -> Dict[str, Any]:
+def read_config(path: Optional[str] = None) -> Dict[str, Any]:
     """
     The model sets in the shape the tables use: `profile` is the set the service runs on and `profiles` has, for each set,
     the first model of every entry (the others of a list are its fallback) and its `_about` text.

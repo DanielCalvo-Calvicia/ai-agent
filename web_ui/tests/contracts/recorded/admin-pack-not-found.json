@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "json": {
+    "action": "list_definitions",
+    "status": "error",
+    "status_code": 200,
+    "message": "there is no pack named 'nowhere'; the packs are: default, dynamics, robot",
+    "timestamp": 1797939574.8514838,
+    "data": {
+      "success": false,
+      "message": "there is no pack named 'nowhere'; the packs are: default, dynamics, robot",
+      "error_code": "PACK_NOT_FOUND",
+      "version": 3,
+      "problems": [],
+      "names": [],
+      "content": null,
+      "status": null
+    }
+  }
+}

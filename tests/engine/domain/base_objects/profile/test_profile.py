@@ -22,6 +22,7 @@ from engine.domain.base_objects.profile.value_objects.step_override import StepO
 from engine.domain.base_objects.profile.value_objects.tested_on import TestedOn
 from engine.domain.base_objects.profile.value_objects.token_hash import NO_HASH, TokenHash
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 TOKEN = "ab" * 32
 
@@ -460,8 +461,7 @@ def _read(path):
 @pytest.fixture(scope="module")
 def raws():
     pattern = os.path.join(
-        PROJECT_ROOT,
-        "resources",
+        str(RESOURCES_VIEW),
         "profiles",
         "*.json",
     )
@@ -610,8 +610,7 @@ class TestTheProfilesOfTheRepository:
     def test_the_generic_profiles_kept_aside_are_not_a_problem_for_the_object(self):
         # They are not loaded by the service (their folder starts with `_`), but each one is still a valid declaration.
         for path in sorted(glob.glob(os.path.join(
-            PROJECT_ROOT,
-            "resources",
+            str(RESOURCES_VIEW),
             "profiles",
             "_unverified",
             "*.json",

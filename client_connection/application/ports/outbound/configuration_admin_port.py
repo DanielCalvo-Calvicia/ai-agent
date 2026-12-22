@@ -13,23 +13,23 @@ class ConfigurationAdminPort(ABC):
     """What the client (the admin routes) asks of the session runtime to change what the agent is made of while it runs."""
 
     @abstractmethod
-    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
+    def remove_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def read_definition(self, kind: str, name: str) -> AdminAnswerDTO:
+    def read_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def list_definitions(self, kind: str) -> AdminAnswerDTO:
+    def list_definitions(self, kind: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
+    def dependents_of(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod

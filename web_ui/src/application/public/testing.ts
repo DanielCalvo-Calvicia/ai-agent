@@ -19,6 +19,7 @@ export {
   ErrUserIdInvalid,
   ErrUsernameRequired,
   ErrInputsInvalid,
+  ErrProfileRequired,
   ErrNoSession,
 } from '../errors/testing';
 

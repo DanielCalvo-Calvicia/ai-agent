@@ -19,13 +19,14 @@ from engine.domain.base_objects.step.step import Step
 from tests.support.fakes import FakeClock, RepositoryResources, ScriptedLLM
 from tests.support.llm import FAST, SLOW, THIRD, Chain, HttpError, answer
 from engine.domain.base_objects.llm._shared.value_objects.selected_model import get_selected_model
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[5]
 
 
 def _step(name):
     return Step.from_dict(
-        json.loads((ROOT / "resources" / "step_defs" / f"{name}.json").read_text(encoding="utf-8")),
+        json.loads((RESOURCES_VIEW / "step_defs" / f"{name}.json").read_text(encoding="utf-8")),
         name,
     )
 
@@ -35,7 +36,7 @@ def _caller(llm, profile=None, server_names=("dynamics_microservice",), texts=No
     chain = Chain(llm)
     sets = {name: ModelSet.from_file(
         name,
-        json.loads((ROOT / "resources" / "model_sets" / f"{name}.json").read_text(encoding="utf-8")),
+        json.loads((RESOURCES_VIEW / "model_sets" / f"{name}.json").read_text(encoding="utf-8")),
     ) for name in ("proven",)}
     chooser = ModelChooser(
         profile or Profile.from_dict({"flow": "special", "models": "proven"}, "default"),
@@ -67,7 +68,7 @@ def test_a_step_is_called_with_the_models_of_the_profile_its_prompt_its_format_a
     (request,) = chain.llm.requests
     assert request.model.id == FAST and request.intent == step.intent and request.message.content.value == "what the user said"
     assert request.response_format.name.value == "project_manager_phase2_response_format" and request.response_format.schema.value["required"][0] == "actions"
-    assert request.system_prompt.content.value.endswith((ROOT / "resources" / "prompts" / "2_project_manager.txt").read_text(encoding="utf-8"))
+    assert request.system_prompt.content.value.endswith((RESOURCES_VIEW / "prompts" / "2_project_manager.txt").read_text(encoding="utf-8"))
 
 
 def test_the_servers_of_the_flow_are_named_in_the_actions_and_the_step_may_name_its_own():
@@ -199,7 +200,7 @@ def test_a_prompt_the_runtime_runs_itself_is_called_with_its_own_format_and_its_
 
 
 def test_every_declared_step_that_calls_a_model_can_build_its_request_from_the_real_files():
-    declared = sorted((ROOT / "resources" / "step_defs").glob("*.json"))
+    declared = sorted((RESOURCES_VIEW / "step_defs").glob("*.json"))
     built = 0
     for path in declared:
         step = _step(path.stem)

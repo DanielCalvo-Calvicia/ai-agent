@@ -5,7 +5,7 @@
     "status": "success",
     "status_code": 200,
     "message": "Dashboard view read.",
-    "timestamp": 1796210043.677959,
+    "timestamp": 1797939574.5028384,
     "data": {
       "view": "usage",
       "content": {
@@ -17,7 +17,7 @@
           "cost_usd": 5e-05
         },
         "by_profile": {
-          "default": {
+          "default-default": {
             "calls": 5,
             "prompt_tokens": 50,
             "completion_tokens": 25,

@@ -22,6 +22,7 @@ DEFAULT_CLARIFICATION = "Additional information is required to proceed. Please p
 
 # ---- the refusals of a request (one generic refusal for an unknown profile and a wrong token)
 INVALID_PROFILE = "INVALID_PROFILE"
+PROFILE_REQUIRED = "PROFILE_REQUIRED"
 PROFILE_MISMATCH = "PROFILE_MISMATCH"
 PAUSE_NOT_FOUND = "PAUSE_NOT_FOUND"
 INVALID_REQUEST = "INVALID_REQUEST"
@@ -31,6 +32,10 @@ REFUSALS = {
     INVALID_PROFILE: (
         "Invalid profile or token.",
         "Sorry, I cannot use that profile. Please check the profile and its token.",
+    ),
+    PROFILE_REQUIRED: (
+        "The request names no profile, and the service runs on packs: a profile is required.",
+        "Sorry, I need to know which profile to use. Please say it in the request as <pack>-<profile>.",
     ),
     PROFILE_MISMATCH: (
         "The question that is waiting for an answer belongs to another profile.",

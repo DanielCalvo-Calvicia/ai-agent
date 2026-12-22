@@ -13,6 +13,8 @@ const columns = dashboardMessages.columns;
 export interface ViewTable {
   readonly id: string;
   readonly title: string;
+  /** pack is the pack a table belongs to when the view is one view per pack (`models`, `mcp`, `prompts`, `schemas`); the panel groups the tables under its name. */
+  readonly pack?: string;
   readonly columns: readonly DataTableColumn[];
   readonly rows: readonly DataTableRow[];
   /** text is shown above the rows when the table is a block of text (the generic prompt, for example). */
@@ -91,19 +93,19 @@ function profiles(content: Json): readonly ViewTable[] {
     const item = obj(entry);
     return {
       id: String(item.name),
-      cells: { name: cell(item.name), enabled: item.enabled === true, flow: cell(item.flow), needsToken: item.needs_token === true, hash: short(item.profile_hash) },
+      cells: { name: cell(item.name), pack: cell(item.pack), enabled: item.enabled === true, flow: cell(item.flow), needsToken: item.needs_token === true, hash: short(item.profile_hash) },
       detail: item,
     };
   });
-  return [{ id: 'profiles', title: dashboardMessages.tables.profiles, columns: [col('name', columns.name), col('enabled', columns.enabled), col('flow', columns.flow), col('needsToken', columns.needsToken), col('hash', columns.hash)], rows }];
+  return [{ id: 'profiles', title: dashboardMessages.tables.profiles, columns: [col('name', columns.name), col('pack', columns.pack), col('enabled', columns.enabled), col('flow', columns.flow), col('needsToken', columns.needsToken), col('hash', columns.hash)], rows }];
 }
 
 function flows(content: Json): readonly ViewTable[] {
   const rows = list(content).map((entry): DataTableRow => {
     const item = obj(entry);
-    return { id: String(item.name), cells: { name: cell(item.name), steps: names(item.steps) }, detail: item };
+    return { id: String(item.name), cells: { name: cell(item.name), pack: cell(item.pack), steps: names(item.steps) }, detail: item };
   });
-  return [{ id: 'flows', title: dashboardMessages.tables.flows, columns: [col('name', columns.name), col('steps', columns.steps)], rows }];
+  return [{ id: 'flows', title: dashboardMessages.tables.flows, columns: [col('name', columns.name), col('pack', columns.pack), col('steps', columns.steps)], rows }];
 }
 
 function steps(content: Json): readonly ViewTable[] {
@@ -111,11 +113,11 @@ function steps(content: Json): readonly ViewTable[] {
     const item = obj(entry);
     return {
       id: String(item.name),
-      cells: { name: cell(item.name), kind: cell(item.kind), reads: names(item.reads), writes: names(item.writes), promptFile: cell(item.prompt_file), schema: item.has_schema === true, usedBy: names(item.used_by_flows) },
+      cells: { name: cell(item.name), pack: cell(item.pack), kind: cell(item.kind), reads: names(item.reads), writes: names(item.writes), promptFile: cell(item.prompt_file), schema: item.has_schema === true, usedBy: names(item.used_by_flows) },
       detail: item,
     };
   });
-  return [{ id: 'steps', title: dashboardMessages.tables.steps, columns: [col('name', columns.name), col('kind', columns.kind), col('reads', columns.reads), col('writes', columns.writes), col('promptFile', columns.promptFile), col('schema', columns.schema), col('usedBy', columns.usedBy)], rows }];
+  return [{ id: 'steps', title: dashboardMessages.tables.steps, columns: [col('name', columns.name), col('pack', columns.pack), col('kind', columns.kind), col('reads', columns.reads), col('writes', columns.writes), col('promptFile', columns.promptFile), col('schema', columns.schema), col('usedBy', columns.usedBy)], rows }];
 }
 
 function models(content: Json): readonly ViewTable[] {
@@ -213,15 +215,58 @@ function usage(content: Json): readonly ViewTable[] {
   ];
 }
 
-const BUILDERS: Readonly<Record<string, (content: Json) => readonly ViewTable[]>> = { sessions, profiles, flows, steps, models, prompts, schemas, mcp, configuration, usage };
+/**
+ * perPack builds a view that the service answers once per pack (`{ by_pack: { <pack>: <the view of that pack> } }`, ADR-025) with the builder of the
+ * flat view, on each pack's content: its tables are tagged with the pack and sorted by pack name. A flat content (a service with no packs) is built as it always was.
+ */
+function perPack(build: (content: Json) => readonly ViewTable[]): (content: Json) => readonly ViewTable[] {
+  return (content: Json): readonly ViewTable[] => {
+    const byPack = obj(content).by_pack;
+    if (typeof byPack !== 'object' || byPack === null || Array.isArray(byPack)) return build(content);
+    const tables: ViewTable[] = [];
+    for (const [pack, packContent] of Object.entries(byPack as Obj).sort(([first], [second]) => first.localeCompare(second))) {
+      for (const table of build(packContent)) tables.push({ ...table, id: `${pack}-${table.id}`, pack });
+    }
+    return tables;
+  };
+}
+
+const BUILDERS: Readonly<Record<string, (content: Json) => readonly ViewTable[]>> = {
+  sessions,
+  profiles,
+  flows,
+  steps,
+  models: perPack(models),
+  prompts: perPack(prompts),
+  schemas: perPack(schemas),
+  mcp: perPack(mcp),
+  configuration,
+  usage,
+};
+
+/** PACK_FILTER_VIEWS are the views whose rows carry a `pack` and can be filtered by it. */
+export const PACK_FILTER_VIEWS: readonly string[] = ['profiles', 'flows', 'steps'];
+
+/** packsInView returns the packs found in the rows of a view that can be filtered (sorted, each once); anything else gives none. */
+export function packsInView(view: string, content: unknown): readonly string[] {
+  if (!PACK_FILTER_VIEWS.includes(view)) return [];
+  const found = new Set<string>();
+  for (const entry of list(content)) {
+    const pack = obj(entry).pack;
+    if (typeof pack === 'string' && pack.length > 0) found.add(pack);
+  }
+  return [...found].sort((first, second) => first.localeCompare(second));
+}
 
 /**
- * tablesOf turns the content of a view into its tables. A view this page has no layout for, and a content that is not the shape
+ * tablesOf turns the content of a view into its tables; `pack` keeps only the rows of that pack in the views that have a pack column (`profiles`, `flows`, `steps`). A view this page has no layout for, and a content that is not the shape
  * expected (every table empty, yet the content is not), still show: one row whose detail is the whole content, so nothing is hidden.
  */
-export function tablesOf(view: string, content: unknown): readonly ViewTable[] {
+export function tablesOf(view: string, content: unknown, pack?: string): readonly ViewTable[] {
   const build = BUILDERS[view];
-  const tables = build === undefined ? [] : build(content);
+  const built = build === undefined ? [] : build(content);
+  const filtering = pack !== undefined && pack.length > 0 && PACK_FILTER_VIEWS.includes(view);
+  const tables = filtering ? built.map((table) => ({ ...table, rows: table.rows.filter((row) => row.cells.pack === pack) })) : built;
   const empty = content === null || content === undefined || (Array.isArray(content) && content.length === 0) || (typeof content === 'object' && Object.keys(content as object).length === 0);
   if (tables.some((table) => table.rows.length > 0) || (tables.length > 0 && empty)) return tables;
   return [{ id: 'other', title: dashboardMessages.tables.other, columns: [col('name', columns.name)], rows: [{ id: 'content', cells: { name: view }, detail: content }] }];

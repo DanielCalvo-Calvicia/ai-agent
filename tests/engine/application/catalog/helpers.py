@@ -12,8 +12,9 @@ from composition_root.dependencies.session_runtime.known_names_dependencies impo
 from engine.infrastructure.outbound.config.file_config_source import FileConfigSource
 from engine.infrastructure.outbound.config.file_resources import FileResources
 from tests.support.fakes import FakeSettings
+from tests.support.flat_resources import RESOURCES_VIEW
 
-REAL_RESOURCES = pathlib.Path(__file__).resolve().parents[4] / "resources"
+REAL_RESOURCES = RESOURCES_VIEW
 
 
 class Copy:

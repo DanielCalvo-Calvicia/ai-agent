@@ -22,5 +22,8 @@ export const ErrUsernameRequired = createAppError('UsernameRequired');
 /** ErrInputsInvalid: the inputs typed for a message are not a JSON object. */
 export const ErrInputsInvalid = createAppError('InputsInvalid');
 
+/** ErrProfileRequired: a message needs a profile (`<pack>-<profile>`, for example `default-chat`): the service refuses one with none (`PROFILE_REQUIRED`) and the page does not send it. */
+export const ErrProfileRequired = createAppError('ProfileRequired');
+
 /** ErrNoSession: there is no started session to send to or to end. */
 export const ErrNoSession = createAppError('NoSession');

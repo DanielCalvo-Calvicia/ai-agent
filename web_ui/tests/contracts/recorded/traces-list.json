@@ -5,13 +5,13 @@
     "status": "success",
     "status_code": 200,
     "message": "Traces listed.",
-    "timestamp": 1796210042.4577405,
+    "timestamp": 1797939574.310539,
     "data": {
       "traces": [
         {
           "trace_id": "3f2b8c1e-0000-4000-8000-000000000001",
           "session_id": "session-1",
-          "profile": "default",
+          "profile": "default-default",
           "started_at": "2026-11-18T10:00:00+01:00",
           "status": "ended",
           "events": 36

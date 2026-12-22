@@ -9,12 +9,13 @@ from session_runtime.domain.base_objects.session_objects.movement.value_objects.
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.direction import DIRECTIONS
 from tests.support.assembly import ROOT
 from tests.support.profile import ASSEMBLED
+from tests.support.flat_resources import RESOURCES_VIEW
 
 SMALL_STEPS = {"triage_specialist", "data_engineer", "tool_selector", "emotion_reader"}
 
 
 def _json(*parts):
-    return json.loads(ROOT.joinpath("resources", *parts).read_text(encoding="utf-8"))
+    return json.loads(RESOURCES_VIEW.joinpath(*parts).read_text(encoding="utf-8"))
 
 
 def _prices():
@@ -53,7 +54,7 @@ def test_the_small_steps_use_the_lite_model_and_the_others_the_flash_model():
 
 def test_the_shipped_google_sets_name_free_tier_fallbacks():
     prices = _prices()
-    for name in ("proven", "google_free"):
+    for name in ("proven",):
         model_set = _json("model_sets", f"{name}.json")
         for key, ids in model_set.items():
             if isinstance(ids, list):
@@ -83,7 +84,7 @@ def test_the_models_that_the_api_refused_are_not_used_by_any_model_set():
         if str(model.get("api_check", "")).startswith("FAILED"):
             refused.add(model["id"])
     used = set()
-    for path in (ROOT / "resources" / "model_sets").glob("*.json"):
+    for path in (RESOURCES_VIEW / "model_sets").glob("*.json"):
         model_set = json.loads(path.read_text(encoding="utf-8"))
         for ids in model_set.values():
             if isinstance(ids, list):
@@ -179,7 +180,7 @@ def test_every_schema_piece_the_catalog_of_fields_names_exists_under_schema_resp
     for spec in fields.values():
         if spec.get("schema"):
             named.append(spec["schema"])
-    assert len(named) >= 10 and all((ROOT / "resources" / "schema" / "response" / path).exists() for path in named), named
+    assert len(named) >= 10 and all((RESOURCES_VIEW / "schema" / "response" / path).exists() for path in named), named
 
 
 def test_a_whole_plan_read_from_a_model_gives_back_the_same_data_when_written_and_read_again():

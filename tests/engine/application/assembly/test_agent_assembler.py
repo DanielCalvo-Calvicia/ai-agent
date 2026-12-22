@@ -33,7 +33,7 @@ def test_the_real_repository_assembles_with_no_problem_in_strict_mode():
         9,
         6,
         16,
-        11,
+        4,
     )
     assert assembly_result.default_usable() and assembly_result.mcp_errors == {} and "dynamics_microservice" in assembly_result.server_names
 

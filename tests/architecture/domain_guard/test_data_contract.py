@@ -23,20 +23,28 @@ from engine.domain.operations.assembly.check_profile_references import check_pro
 from engine.domain.operations.assembly.check_step_names import check_step_names
 from engine.domain.operations.assembly.raise_on_errors import raise_on_errors
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 USAGE = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
 
 
 def read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, "resources", *parts),
+        os.path.join(
+            str(RESOURCES_VIEW),
+            *parts,
+        ),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
 
 
 def files(folder):
-    return sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", folder, "*.json")))
+    return sorted(glob.glob(os.path.join(
+        str(RESOURCES_VIEW),
+        folder,
+        "*.json",
+    )))
 
 
 def servers_of_mcps():
@@ -78,7 +86,7 @@ def real():
 class TestEveryRealFileLoads:
     @pytest.mark.parametrize(
         "folder, count",
-        [("profiles", 9), ("flows", 6), ("step_defs", 16), ("model_sets", 11), ("mcps", 4)],
+        [("profiles", 9), ("flows", 6), ("step_defs", 16), ("model_sets", 4), ("mcps", 1)],
     )
     def test_the_number_of_files_of_each_folder(self, real, folder, count):
         key = {

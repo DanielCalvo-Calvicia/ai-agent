@@ -13,7 +13,9 @@
 # venv or any .env.
 #
 # The two wheels in vendor/ (contracts and shared-logging) are installed from
-# requirements.txt: the build needs no sibling checkout.
+# requirements.txt: the build needs no sibling checkout. The pack packages (installed
+# from git tags, T-15.11) need their tokens as the BuildKit secret `pack_tokens`:
+#   docker build --secret id=pack_tokens,src=<file of NAME='value' lines> --target production .
 # ==============================================================================
 
 ARG PYTHON_VERSION=3.14
@@ -34,7 +36,11 @@ RUN python -m venv /opt/venv
 COPY requirements.txt ./
 COPY vendor ./vendor
 
-RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+# The tokens of the private packs (requirements.txt, ADR-025) come as ONE build secret, `pack_tokens`: a file of NAME='value' lines that the workflow writes from the repository
+# Secrets PACK_TOKEN_*. It is mounted for this command only, so it is in no layer, no ARG and no ENV of the image; without it (a local build) public packs still install.
+RUN --mount=type=secret,id=pack_tokens,required=false \
+    if [ -f /run/secrets/pack_tokens ]; then set -a; . /run/secrets/pack_tokens; set +a; fi; \
+    /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # ------------------------------------------------------------------------------
 # STAGE: production (last, so it is also the default target)
@@ -58,6 +64,8 @@ COPY session_runtime ./session_runtime
 COPY client_connection ./client_connection
 COPY composition_root ./composition_root
 COPY resources ./resources
+# The folders of packs/ (the pack `default`); the packs installed as packages are in /opt/venv.
+COPY packs ./packs
 
 # Numeric, so the kubelet can verify runAsNonRoot; uid 65534 is `nobody`.
 USER 65534:65534

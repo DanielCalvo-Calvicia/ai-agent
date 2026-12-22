@@ -13,7 +13,8 @@ const messages = definitionsMessages.form;
 /** DefinitionForm is the form of a new tagged version: the fields of the kind, the tag that is typed, the chain and the result. It only renders what its controller gives. */
 export function DefinitionForm({ form, onClose }: Readonly<{ form: DefinitionFormScreenPort; onClose: () => void }>) {
   const state = useController(form);
-  if (state.kind === undefined || state.name === undefined) return null;
+  if (state.pack === undefined || state.kind === undefined || state.name === undefined) return null;
+  const pack = state.pack;
   const kind = state.kind;
   const name = state.name;
   const disabled = state.status === 'unavailable' || state.status === 'saving' || state.status === 'loading';
@@ -23,9 +24,9 @@ export function DefinitionForm({ form, onClose }: Readonly<{ form: DefinitionFor
   const savedAs = state.tag.length > 0 && state.tagErrorCode === undefined ? taggedName(kind, name, state.tag as never) : undefined;
 
   return (
-    <section aria-label={messages.heading(kind, name)} className="space-y-3 rounded-md border bg-card p-3" data-testid="definition-form">
+    <section aria-label={messages.heading(pack, kind, name)} className="space-y-3 rounded-md border bg-card p-3" data-testid="definition-form">
       <div className="flex items-center justify-between">
-        <h3 className="font-medium">{messages.heading(kind, name)}</h3>
+        <h3 className="font-medium">{messages.heading(pack, kind, name)}</h3>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>
           {messages.close}
         </Button>

@@ -33,5 +33,6 @@ def session_runtime_link(
             platform.random,
             platform.settings,
             platform.resources,
+            platform.pack_source,
         ),
     )

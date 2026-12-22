@@ -20,6 +20,7 @@ from engine.domain.base_objects.profile.profile import Profile
 from tests.support.fakes import FakeRandom, FakeSettings, RepositoryResources, ScriptedLLM
 from tests.support.llm import Chain
 from tests.support.steps import ROOT, USAGE, step
+from tests.support.flat_resources import RESOURCES_VIEW
 
 STEPS = {name: step(name) for name in ("cognitive_worker", "mcp_operator", "data_engineer")}
 SERVER = "dynamics_microservice"
@@ -79,7 +80,7 @@ class Parts:
         resources = RepositoryResources()
         sets = {"proven": ModelSet.from_file(
             "proven",
-            json.loads((ROOT / "resources" / "model_sets" / "proven.json").read_text(encoding="utf-8")),
+            json.loads((RESOURCES_VIEW / "model_sets" / "proven.json").read_text(encoding="utf-8")),
         )}
         chooser = ModelChooser(
             Profile.from_dict({"flow": "special", "models": "proven"}, "default"),

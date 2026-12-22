@@ -21,6 +21,8 @@ export const API_ERROR_CODES = [
   'AgentRejected',
   'AgentAnswerInvalid',
   'DefinitionExists',
+  'PackNotFound',
+  'PackReadOnly',
   'NotFound',
   'StartSessionFailed',
   'SendMessageFailed',
@@ -28,6 +30,7 @@ export const API_ERROR_CODES = [
   'UserIdInvalid',
   'UsernameRequired',
   'InputsInvalid',
+  'ProfileRequired',
   'NoSession',
   'ListTracesFailed',
   'ReadTraceFailed',
@@ -55,6 +58,7 @@ export const API_ERROR_CODES = [
   'PromptSelectionInvalid',
   'TagInvalid',
   'DefinitionKindInvalid',
+  'DefinitionPackInvalid',
   'DefinitionNameInvalid',
 ] as const;
 

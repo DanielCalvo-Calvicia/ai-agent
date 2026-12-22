@@ -18,6 +18,7 @@ from engine.domain.base_objects.model_set.value_objects.model_choice import Mode
 from engine.domain.base_objects.model_set.value_objects.model_price import ModelPrice
 from engine.domain.base_objects.model_set.value_objects.model_set_name import DEFAULT_MODEL_SET, ModelSetName
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 LITE, FLASH = "gemini-3.1-flash-lite", "gemini-3.6-flash"
 
@@ -270,7 +271,10 @@ class TestPrices:
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, "resources", *parts),
+        os.path.join(
+            str(RESOURCES_VIEW),
+            *parts,
+        ),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
@@ -279,7 +283,11 @@ def _read(*parts):
 @pytest.fixture(scope="module")
 def shipped():
     sets = {}
-    for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "model_sets", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(
+        str(RESOURCES_VIEW),
+        "model_sets",
+        "*.json",
+    ))):
         name = os.path.basename(path)[:-5]
         sets[name] = ModelSet.from_file(
             name,
@@ -307,15 +315,9 @@ class TestTheModelSetsOfTheRepository:
         # ported: "every file loads and is right"
         assert set(shipped) >= {
             "proven",
-            "budget",
-            "balanced",
-            "quality",
-            "budget50",
-            "claude_sonnet",
-            "budget50_groq",
-            "google_free",
             "claude_haiku",
             "claude_mixed",
+            "claude_fast",
         }
         assert all(model_set.name.value == name for name, model_set in shipped.items())
 
@@ -331,21 +333,6 @@ class TestTheModelSetsOfTheRepository:
         ]
         assert proven.models_for("any_step").first.id == LITE
 
-    def test_google_free_uses_the_two_free_tier_models(self, shipped):
-        google_free = shipped["google_free"]
-        used = {models.first.id for models in [google_free.default, *google_free.steps.values()]}
-        gemini_models = _read(
-            "config",
-            "gemini_models.json",
-        )["models"]
-        free = set()
-        for entry in gemini_models:
-            if entry["free_tier"]:
-                free.add(entry["id"])
-        assert used == {LITE, FLASH} and used <= free
-        assert all(get_selected_model(model).is_google() for model in used)
-        assert google_free.steps["project_manager"].first.id == FLASH and google_free.default.first.id == LITE
-
     def test_claude_mixed_puts_sonnet_on_the_planner_the_writer_and_the_editor(self, shipped):
         assert shipped["claude_mixed"].to_dict() == {
             "default": ["claude-haiku-4-5"],
@@ -357,7 +344,7 @@ class TestTheModelSetsOfTheRepository:
 
     @pytest.mark.parametrize(
         "name",
-        ["claude_sonnet", "claude_haiku", "claude_mixed", "claude_fast"],
+        ["claude_haiku", "claude_mixed", "claude_fast"],
     )
     def test_a_claude_set_has_no_fallback_so_customer_data_stays_with_one_provider(self, shipped, name):
         # ported; claude_fast is the one that exists besides the three of the old test

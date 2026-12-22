@@ -20,6 +20,7 @@ from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.step.step import Step
 from tests.support.fakes import FakeClock, RepositoryResources
 from tests.support.llm import Chain
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
@@ -40,7 +41,7 @@ ANSWER = {
 
 def step(name):
     return Step.from_dict(
-        json.loads((ROOT / "resources" / "step_defs" / f"{name}.json").read_text(encoding="utf-8")),
+        json.loads((RESOURCES_VIEW / "step_defs" / f"{name}.json").read_text(encoding="utf-8")),
         name,
     )
 
@@ -71,7 +72,7 @@ def builder(llm, profile=None, server_names=("dynamics_microservice",)):
     chain = Chain(llm)
     sets = {name: ModelSet.from_file(
         name,
-        json.loads((ROOT / "resources" / "model_sets" / f"{name}.json").read_text(encoding="utf-8")),
+        json.loads((RESOURCES_VIEW / "model_sets" / f"{name}.json").read_text(encoding="utf-8")),
     ) for name in ("proven",)}
     chooser = ModelChooser(
         profile or Profile.from_dict({"flow": "special", "models": "proven"}, "default"),

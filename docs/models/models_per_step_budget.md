@@ -33,13 +33,6 @@ Cost of one message, thinking included. The limit is **$0.0575 (0.050 EUR)**. Bi
 |---|---|---|---|---|---|---|
 | strongest (per step, from the earlier table) | $1.34 | 1167.38 | no | $0.174 | Anthropic, Google |  |
 | proven | $0.044 | 37.90 | **yes** | $0.0069 | Google | yes |
-| budget | $0.050 | 43.45 | **yes** | $0.0078 | Google |  |
-| balanced | $0.104 | 90.28 | no | $0.021 | Google |  |
-| quality | $0.260 | 225.91 | no | $0.066 | Google |  |
-| budget50 | $0.048 | 41.38 | **yes** | $0.0078 | Google |  |
-| claude_sonnet | $0.316 | 275.00 | no | $0.050 | Anthropic |  |
-| budget50_groq | $0.038 | 32.76 | **yes** | $0.0060 | Google, Groq |  |
-| google_free | $0.201 | 174.89 | no | $0.033 | Google |  |
 | claude_haiku | $0.177 | 153.77 | no | $0.028 | Anthropic |  |
 | claude_mixed | $0.199 | 172.99 | no | $0.040 | Anthropic |  |
 | claude_fast | $0.158 | 137.50 | no | $0.025 | Anthropic |  |
@@ -63,60 +56,6 @@ Cost of one message, thinking included. The limit is **$0.0575 (0.050 EUR)**. Bi
 | **Total** | | 40 | **$0.044** = 37.90 EUR per 1,000 messages |
 
 Every step on gemini-3.1-flash-lite, which has an end-to-end run (2026-09-21) and answered a test call on 2026-10-28. It replaces gemini-2.5-flash, the first model tested end to end, which Google no longer gives to new keys. Active since 2026-10-28: on the free tier it answered 10 calls in a row, while gemini-3.6-flash (profile google_free) returned 429 after about 7 calls in 30 s.
-
-**budget**
-
-| Step | Model | Calls | Cost (thinking included) |
-|---|---|---|---|
-| triage_specialist | `gemini-3.1-flash-lite` | 1 | $0.0005 |
-| project_manager | `gemini-3.5-flash-lite` | 1 | $0.0095 |
-| safety_quality_gatekeeper | `gemini-3.1-flash-lite` | 1 | $0.0009 |
-| cognitive_worker | `gemini-3.1-flash-lite` | 25 | $0.022 |
-| mcp_operator | `gemini-3.5-flash-lite` | 5 | $0.0063 |
-| data_engineer | `gemini-3.1-flash-lite` | 5 | $0.0047 |
-| draft_writer | `gemini-3.1-flash-lite` | 1 | $0.0042 |
-| editor_in_chief | `gemini-3.1-flash-lite` | 1 | $0.0017 |
-| answer_checker | `gemini-3.1-flash-lite` | 0 | $0 |
-| user_clarification | `gemini-3.1-flash-lite` | 0 | $0 |
-| **Total** | | 40 | **$0.050** = 43.45 EUR per 1,000 messages |
-
-The cheapest that should work: gemini-3.1-flash-lite everywhere except the planner and the tool step (gemini-3.5-flash-lite). Untested. It replaces the gemini-2.5-flash-lite and gemini-2.5-flash of the first version, which Google no longer gives to new keys.
-
-**budget50**
-
-| Step | Model | Calls | Cost (thinking included) |
-|---|---|---|---|
-| triage_specialist | `gemini-3.1-flash-lite` | 1 | $0.0005 |
-| project_manager | `gemini-3.5-flash-lite` | 1 | $0.0095 |
-| safety_quality_gatekeeper | `gemini-3.1-flash-lite` | 1 | $0.0009 |
-| cognitive_worker | `gemini-3.1-flash-lite` | 25 | $0.022 |
-| mcp_operator | `gemini-3.1-flash-lite` | 5 | $0.0039 |
-| data_engineer | `gemini-3.1-flash-lite` | 5 | $0.0047 |
-| draft_writer | `gemini-3.1-flash-lite` | 1 | $0.0042 |
-| editor_in_chief | `gemini-3.1-flash-lite` | 1 | $0.0017 |
-| answer_checker | `gemini-3.1-flash-lite` | 0 | $0 |
-| user_clarification | `gemini-3.1-flash-lite` | 0 | $0 |
-| **Total** | | 40 | **$0.048** = 41.38 EUR per 1,000 messages |
-
-Fits 50 EUR for 1,000 messages even if every message has a plan of 30 actions. Google models only. gemini-3.1-flash-lite for almost everything (it does not think, so it costs little), gemini-3.5-flash-lite for the planner (the one step that needs reasoning: a Lite model, rated ok). Untested as a combination. It replaces gemini-2.5-flash for the planner and gemini-2.5-flash-lite for three steps, which Google no longer gives to new keys.
-
-**budget50_groq**
-
-| Step | Model | Calls | Cost (thinking included) |
-|---|---|---|---|
-| triage_specialist | `gemini-3.1-flash-lite` | 1 | $0.0005 |
-| project_manager | `openai/gpt-oss-120b` | 1 | $0.0054 |
-| safety_quality_gatekeeper | `openai/gpt-oss-120b` | 1 | $0.0006 |
-| cognitive_worker | `openai/gpt-oss-120b` | 25 | $0.018 |
-| mcp_operator | `gemini-3.1-flash-lite` | 5 | $0.0039 |
-| data_engineer | `gemini-3.1-flash-lite` | 5 | $0.0047 |
-| draft_writer | `openai/gpt-oss-120b` | 1 | $0.0030 |
-| editor_in_chief | `openai/gpt-oss-120b` | 1 | $0.0015 |
-| answer_checker | `gemini-3.1-flash-lite` | 0 | $0 |
-| user_clarification | `gemini-3.1-flash-lite` | 0 | $0 |
-| **Total** | | 40 | **$0.038** = 32.76 EUR per 1,000 messages |
-
-Cheaper than budget50: the planner, the gate, the worker, the draft and the editor use openai/gpt-oss-120b on Groq (strong reasoning at 0.15 in and 0.60 out per 1M tokens, tested end to end). Triage, tools, cleaning, the checker and the question use gemini-3.1-flash-lite. Needs GROQ_API_KEY and GROQ_URL. Untested as a combination.
 
 To use one: name that model set in the profile (`"models": "budget50"`); to change a step, write its entry in `model_sets/<name>.json` (`--step=<step>` of `model_tables.py` shows the options).
 

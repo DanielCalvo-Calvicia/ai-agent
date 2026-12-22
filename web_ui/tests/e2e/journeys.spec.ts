@@ -7,8 +7,8 @@ import { expect, test } from '@playwright/test';
 const AGENT = `http://127.0.0.1:${process.env.FAKE_AGENT_PORT ?? '7997'}`;
 
 // The development token the recorded `chat` profile holds (the Testing menu fills it in when the profile is chosen).
-const recordedProfiles = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'contracts', 'recorded', 'dashboard-profiles.json'), 'utf8')) as { json: { data: { content: { name: string; declaration: { token?: string } }[] } } };
-const CHAT_TOKEN = recordedProfiles.json.data.content.find((profile) => profile.name === 'chat')?.declaration.token ?? '';
+const recordedProfiles = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'contracts', 'recorded', 'dashboard-profiles.json'), 'utf8')) as { json: { data: { content: { name: string; pack: string; declaration: { token?: string } }[] } } };
+const CHAT_TOKEN = recordedProfiles.json.data.content.find((profile) => profile.name === 'default-chat')?.declaration.token ?? '';
 
 test('the Dashboard shows the views of the service and the prompt preview', async ({ page }) => {
   await page.goto('/dashboard');
@@ -16,16 +16,17 @@ test('the Dashboard shows the views of the service and the prompt preview', asyn
   await expect(page.getByText(/switches: dashboard ✔ traces ✔ admin ✔ docs ✖/)).toBeVisible();
 
   await page.getByRole('tab', { name: 'Profiles' }).click();
-  await expect(page.getByTestId('view-profiles').locator('td').filter({ hasText: /^chat/ }).first()).toBeVisible();
+  await expect(page.getByTestId('view-profiles').locator('td').filter({ hasText: /^default-chat/ }).first()).toBeVisible();
+  await expect(page.getByTestId('view-profiles').getByLabel('Pack')).toBeVisible();
   await page.getByRole('tab', { name: 'Flows' }).click();
-  await expect(page.getByTestId('view-flows').locator('td').filter({ hasText: /^conversation/ }).first()).toBeVisible();
+  await expect(page.getByTestId('view-flows').locator('td').filter({ hasText: /^default\/conversation/ }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'Steps' }).click();
-  await expect(page.getByTestId('view-steps').locator('td').filter({ hasText: /^triage_specialist/ }).first()).toBeVisible();
+  await expect(page.getByTestId('view-steps').locator('td').filter({ hasText: /^default\/triage_specialist/ }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'Models' }).click();
   await expect(page.getByTestId('view-models').locator('td').filter({ hasText: 'claude-haiku-4-5' }).first()).toBeVisible();
 
   await page.getByRole('tab', { name: 'Prompts' }).click();
-  await page.getByLabel('Profile').fill('chat');
+  await page.getByLabel('Profile').fill('default-chat');
   await page.getByLabel('Step').fill('draft_writer');
   await page.getByRole('button', { name: 'Show the prompt' }).click();
   await expect(page.getByTestId('prompt-preview')).toContainText('DRAFT WRITER');
@@ -39,8 +40,9 @@ test('Testing: a session, a profile chosen from the dropdown with its token fill
 
   const profile = page.getByRole('combobox', { name: 'Profile' });
   await expect(profile.locator('option')).toHaveCount(9);
+  await expect(profile).toHaveValue('default-default');
   await expect(page.getByLabel('Profile token')).toHaveValue('');
-  await profile.selectOption('chat');
+  await profile.selectOption('default-chat');
   await expect(page.getByLabel('Profile token')).toHaveValue(CHAT_TOKEN);
   expect(CHAT_TOKEN.length).toBeGreaterThan(20);
   await page.getByLabel('Message', { exact: true }).fill('hola');
@@ -60,7 +62,7 @@ test('Testing: a session, a profile chosen from the dropdown with its token fill
   const seen = (await (await request.get(`${AGENT}/__seen`)).json()) as { path: string; authorization: string | null; body?: { token?: string; request_id?: string } }[];
   const sent = seen.find((call) => call.path === '/session/message');
   expect(sent?.body?.token).toBe(CHAT_TOKEN);
-  expect((sent?.body as { profile?: string })?.profile).toBe('chat');
+  expect((sent?.body as { profile?: string })?.profile).toBe('default-chat');
   expect(sent?.authorization).toBeNull();
   expect(sent?.body?.request_id).toMatch(/^[0-9a-f-]{36}$/);
 
@@ -79,14 +81,15 @@ test('Definitions: a new tagged version is created, and removed again; an origin
   await original.getByRole('button', { name: 'New version' }).click();
   const form = page.getByTestId('definition-form');
   await expect(form.getByLabel('Tag', { exact: true })).toHaveValue('v1-0');
+  await expect(form.getByRole('heading')).toContainText('pack default');
   await form.getByLabel('About', { exact: true }).fill('Edited in the end-to-end journey');
   await form.getByRole('button', { name: 'Create the new version' }).click();
-  await expect(page.getByTestId('saved')).toContainText('profiles/chat_v1-0.json');
+  await expect(page.getByTestId('saved')).toContainText('packs/default/profiles/chat_v1_0.json');
 
-  const made = page.getByTestId('definition-chat_v1-0');
+  const made = page.getByTestId('definition-chat_v1_0');
   await expect(made).toBeVisible();
   await made.getByRole('button', { name: 'Remove' }).click();
   await made.getByRole('button', { name: 'Confirm: remove it' }).click();
-  await expect(page.getByTestId('definition-chat_v1-0')).toHaveCount(0);
+  await expect(page.getByTestId('definition-chat_v1_0')).toHaveCount(0);
   await expect(page.getByTestId('definition-chat')).toBeVisible();
 });
