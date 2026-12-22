@@ -54,13 +54,30 @@ def test_every_pack_has_the_trees_its_profiles_use():
     }
 
 
-def test_the_copies_of_a_tree_are_equal_in_every_pack_that_has_it():
+def _the_fullest(copies):
+    fullest = copies[0][1]
+    for pack_name, files in copies:
+        if len(files) > len(fullest):
+            fullest = files
+    return fullest
+
+
+def test_a_pack_holds_only_nodes_equal_to_the_same_nodes_of_the_fullest_copy_of_a_tree():
+    """A pack holds what its steps use (T-15.15): `robot` keeps only `next_step` of the `general` tree. A node it keeps is the node of the full copy, word for word, and the packs that
+    hold the whole tree hold the same one."""
     for tree in split_schemas.TREES:
         copies = []
         for pack_name, response_dir, found_tree in _every_tree():
             if found_tree == tree:
-                copies.append(_expected(response_dir, tree))
-        assert all(copy == copies[0] for copy in copies), tree
+                copies.append((pack_name, _expected(response_dir, tree)))
+        fullest = _the_fullest(copies)
+        for pack_name, files in copies:
+            for file_name, text in files.items():
+                if file_name == "full.schema.json":
+                    continue
+                assert fullest.get(file_name) == text, (tree, pack_name, file_name)
+            if len(files) == len(fullest):
+                assert files == fullest, (tree, pack_name)
 
 
 def test_the_three_trees_are_general_motion_and_expression():

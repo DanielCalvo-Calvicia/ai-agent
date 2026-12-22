@@ -43,6 +43,7 @@ Sizes: S = under half a day, M = about a day, L = more than a day.
 | 11 | [T-15.10](T-15.10_packs-as-packages.md) | Packs as packages (every pack except `default`, which stays in `packs/default/`; the loader refuses a package called `default`): `pyproject.toml` and package data per pack, entry-point discovery (`ai_agent.packs`) next to `packs/`, read-only packs, an example pack repo | code | done 2026-12-22 | T-15.9 | L |
 | 12 | [T-15.11](T-15.11_delivery.md) | Delivery: `requirements.txt` git lines, the token for private repos in the build, the Dockerfile and workflows, `DEPLOY` documents | docs | done 2026-12-22 | T-15.10 | M |
 | 13 | [T-15.12](T-15.12_documentation.md) | Documentation: `architecture.md`, `engine.md`, `README.md`, `api.md`, `environment-variables.md`, `requirements.md`, `deployment.md`, `schemas-and-prompts.md`, `CLAUDE.md`, ADR-025 accepted | docs | done 2026-12-22 | T-15.11 | M |
+| 15 | [T-15.15](T-15.15_packs-hold-only-what-they-use.md) | A pack holds only what it uses (`dynamics` and `robot`; `default` keeps every basic step): the catalog of fields and `robot`'s `general` schema cut, a test that keeps it so | code | done 2026-12-22 | T-15.7, T-15.14 | S |
 | 14 | [T-15.13](T-15.13_verification.md) | Verification: suite, `check_agent.py` per pack, `check_docs.py`, `npm run check`, `--mock` runs; a real run only if the maintainer approves | test | done 2026-12-22 | T-15.12 | M |
 
 ## Points confirmed

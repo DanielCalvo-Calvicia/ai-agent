@@ -5,7 +5,7 @@ Splits the full response schema into one file per node, recursively.
     python scripts/split_schemas.py --write   # write the tree, remove files that are not in it
 
 `packs/<pack>/schema/response/<tree>/full.schema.json` (trees: `general`, `motion`, `expression`; a pack holds the ones its profiles use) is the one place a field is edited, in each pack
-that has the tree (ADR-025: a pack is self-contained, so the copies are checked one by one; they are meant to be equal today).
+that has the tree (ADR-025: a pack is self-contained, so the copies are checked one by one; a pack may hold only the nodes its steps read, each equal to the same node of the full copy, T-15.15).
 Everything else under that folder is generated from it, and `tests/test_schema_tree.py` fails when the two drift apart.
 
 Layout (a node is a property, at any depth):

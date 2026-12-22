@@ -4,7 +4,7 @@ How to make a pack of ai-agent ([ADR-025](../decisions/ADR-025-resource-packs.md
 
 ## 1. The pack
 
-The layout is the one of `packs/<pack>/` ([packs/README.md](../../packs/README.md)): `pack.json` (`{"requires_env": [...]}`, names only), `profiles/ flows/ step_defs/ model_sets/ mcps/ prompts/ schema/response/ config/state_fields.json`. The names rule: a pack and a profile use lower-case letters, digits and `_`; the public name of a profile is `<pack>-<profile>`. Copy what you need from `default` (the generic prompts, `state_fields.json`): the duplication is on purpose.
+The layout is the one of `packs/<pack>/` ([packs/README.md](../../packs/README.md)): `pack.json` (`{"requires_env": [...]}`, names only), `profiles/ flows/ step_defs/ model_sets/ mcps/ prompts/ schema/response/ config/state_fields.json`. The names rule: a pack and a profile use lower-case letters, digits and `_`; the public name of a profile is `<pack>-<profile>`. Copy what you need from `default` (the generic prompts and the steps your profiles use) and **keep only what your profiles reach**: a flow, step, model set, server, prompt or schema tree that no profile uses is refused by the repository's own test for its packs (T-15.15), and `config/state_fields.json` lists only the fields your steps and profiles declare. The duplication is on purpose.
 
 Check it before you publish it: put it in a `packs/` folder next to `default` and run `python scripts/check_agent.py` (every pack) or `--explain <pack>-<profile>`.
 

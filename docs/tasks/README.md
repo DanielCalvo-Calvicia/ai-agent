@@ -59,7 +59,7 @@ docs/tasks/
     └── T-14.1_decisions.md ... T-14.8_verification.md                      leaves
 └── T-15_resource-packs/                        epic (planned 2026-12-21)
     ├── T-15_resource-packs.md
-    └── T-15.1_decisions.md ... T-15.14_runtime-per-pack.md                     leaves
+    └── T-15.1_decisions.md ... T-15.15_packs-hold-only-what-they-use.md                     leaves
 ```
 
 ## 2. Execution protocol
@@ -313,3 +313,4 @@ Verified on 2026-10-27 against both projects.
 | [T-15.12](T-15_resource-packs/T-15.12_documentation.md) | Documentation | docs | done |
 | [T-15.13](T-15_resource-packs/T-15.13_verification.md) | Verification | test | done |
 | [T-15.14](T-15_resource-packs/T-15.14_runtime-per-pack.md) | The runtime holds one configuration per pack, serves from the packs; the profile is compulsory (found in T-15.4) | code | done (2026-12-22; the service runs on packs when a `packs/` folder exists) |
+| [T-15.15](T-15_resource-packs/T-15.15_packs-hold-only-what-they-use.md) | A pack holds only what it uses (`default` excepted) | code | done (2026-12-22) |

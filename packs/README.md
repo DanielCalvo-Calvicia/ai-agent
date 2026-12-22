@@ -17,7 +17,8 @@ packs/<pack>/
 
 - The pack `default` must exist; it is part of this repository for ever. The others can be their own repositories and be installed as pip packages ([guide](../docs/configuration/pack-authoring.md), T-15.10); a package pack is read-only and a pack name held twice is refused.
 - Names inside a pack are local: two packs may each have a step called `triage_specialist`. A pack is assembled on its own and a broken pack stops the service.
-- `prompts/0_generic_prompt.txt`, `prompts/capabilities.txt`, `prompts/9_answer_checker.txt` and `config/state_fields.json` are copied in every pack on purpose.
+- `prompts/0_generic_prompt.txt`, `prompts/capabilities.txt` and `prompts/9_answer_checker.txt` are copied in every pack on purpose: the runtime reads them for every call.
+- **A pack holds only what its profiles reach** (T-15.15), except `default`, which keeps every basic step and what is derived from them: no flow, step, model set, MCP server, prompt or schema tree that no profile of the pack uses, and `config/state_fields.json` lists only the fields its steps and profiles declare. `tests/packs/test_packs_hold_only_what_they_use.py` checks it. A schema tree is generated whole from its `full.schema.json`; a pack that reads one node of a tree (`robot` reads `next_step` of `general`) keeps a `full.schema.json` with only that node, the same word for word.
 - The prices, the budget and the measured runs are global, in `resources/config/`.
 - The folders of definitions have their README in `packs/default/`.
 - A request must name its profile (`PROFILE_REQUIRED` otherwise); an old name such as `chat` is `INVALID_PROFILE`.

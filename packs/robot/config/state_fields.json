@@ -50,15 +50,6 @@
       ],
       "schema": "general/user_goal/user_goal.schema.json"
     },
-    "mcp_routing": {
-      "type": "domain.value_objects.llm_response.mcp_routing.mcp_routing.MCPRouting",
-      "states": [
-        "FlowState",
-        "MotionFlowState",
-        "ExpressionFlowState"
-      ],
-      "schema": "general/mcp_routing/mcp_routing.schema.json"
-    },
     "task_category": {
       "type": "domain.value_objects.llm_response.task_category.task_category.TaskCategory",
       "states": [
@@ -67,15 +58,6 @@
         "ExpressionFlowState"
       ],
       "schema": "general/task_category/task_category.schema.json"
-    },
-    "actions": {
-      "type": "List[domain.entities.llm_response.action.Action]",
-      "states": [
-        "FlowState",
-        "MotionFlowState",
-        "ExpressionFlowState"
-      ],
-      "schema": "general/actions/actions.schema.json"
     },
     "missing_information": {
       "type": "List[domain.value_objects.llm_response.missing_information.missing_information.MissingInformation]",
@@ -93,15 +75,6 @@
         "ExpressionFlowState"
       ],
       "schema": "general/constraints/constraints.schema.json"
-    },
-    "safety_and_validation": {
-      "type": "domain.value_objects.llm_response.safety_and_validation.safety_and_validation.SafetyAndValidation",
-      "states": [
-        "FlowState",
-        "MotionFlowState",
-        "ExpressionFlowState"
-      ],
-      "schema": "general/safety_and_validation/safety_and_validation.schema.json"
     },
     "next_step": {
       "type": "domain.value_objects.llm_response.next_step.next_step.NextStep",

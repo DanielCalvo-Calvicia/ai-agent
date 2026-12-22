@@ -22,7 +22,7 @@ def _run(*argv):
 def test_the_repository_passes_and_says_what_it_found():
     code, text = _run()
     assert code == 0
-    assert "ok: pack default: 3 profile(s), 3 flow(s), 9 step declaration(s), 2 model set(s), 0 MCP server(s)" in text
+    assert "ok: pack default: 3 profile(s), 4 flow(s), 12 step declaration(s), 2 model set(s), 0 MCP server(s)" in text
     assert "ok: pack dynamics: 4 profile(s), 2 flow(s), 12 step declaration(s), 2 model set(s), 1 MCP server(s)" in text
     assert "ok: pack robot: 2 profile(s), 2 flow(s), 4 step declaration(s), 1 model set(s), 0 MCP server(s)" in text
     assert "ok: 9 profile(s) in 3 pack(s): default-chat, default-default, default-identification, dynamics-dynamics" in text
