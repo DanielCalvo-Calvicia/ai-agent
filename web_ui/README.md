@@ -4,6 +4,8 @@ An optional developer page for the AI Agent service: a **Dashboard** to see how 
 
 **State (T-13.10):** the project, its guards, the shell with the two empty menus, the framework-free core (the trace tree, the use cases and the screen services), and the wire: the zod contracts, the sixteen routes of this project's server (`docs/api`), the gateways to the service, the browser clients with the live stream, and the two composition roots, all tested against recordings of the service's real answers. The Dashboard screens are built (T-13.11: ten tabs, one table per view, the prompt preview); the Testing screens are built too (T-13.12: the client, each message with its request, response and time, and the live and finished flow tree); the Definitions tab of the Dashboard is built too (T-13.13: a structured form per kind that makes a new tagged version, never overwriting one).
 
+**Resource packs (T-15.9, [ADR-025](../docs/decisions/ADR-025-resource-packs.md)):** a profile is named `<pack>-<profile>` everywhere. The Testing page always sends a profile (it starts on `default-default` and offers the public names; with none the server answers `ProfileRequired`). The Dashboard tables of profiles, flows and steps have a `pack` column and a pack filter; `models`, `prompts` and `schemas` show one group of tables per pack. The Definitions tab has a pack select next to the kind and addresses `/api/v1/definitions/{pack}/{kind}/...`; a tagged copy and its chain stay in the pack, and the copy of a profile is `<name>_v1_0` (a profile name allows no `-`). The recorded answers in `tests/contracts/recorded/` are made again by `python web_ui/scripts/record_agent_answers.py` (scripted models, a temporary copy of `packs/`).
+
 ## Run
 
 ```powershell

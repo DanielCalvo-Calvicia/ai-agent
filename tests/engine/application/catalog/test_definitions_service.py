@@ -60,10 +60,10 @@ def test_a_profile_is_added_changed_and_removed(world):
     changed = world.upsert(
         "profile",
         "chat_copy",
-        {**chat, "name": "chat_copy", "models": "claude_sonnet"},
+        {**chat, "name": "chat_copy", "models": "claude_mixed"},
     )
     assert changed.accepted is True and world.version == 3
-    assert world.json("profiles", "chat_copy.json")["models"] == "claude_sonnet"
+    assert world.json("profiles", "chat_copy.json")["models"] == "claude_mixed"
     removed = world.definitions.remove_definition("profile", "chat_copy")
     assert removed.accepted is True and removed.outcome == "removed" and "chat_copy" not in world.configuration.profiles
     assert not world.path("profiles", "chat_copy.json").exists()
@@ -153,7 +153,7 @@ def test_a_model_set_is_added_and_one_a_profile_uses_cannot_be_removed(world):
 # ---- MCP servers ------------------------------------------------------------------------------------------------------------------------
 
 def test_an_mcp_server_is_added_and_removed_in_its_own_file(world):
-    settings = world.json("mcps", "fetch.json")["fetch"]
+    settings = world.json("mcps", "dynamics_microservice.json")["dynamics_microservice"]
     added = world.upsert("mcp_server", "fetch_two", settings)
     assert added.accepted is True and world.json(
         "mcps",
@@ -173,16 +173,16 @@ def test_an_mcp_server_a_profile_still_uses_cannot_be_removed(world):
 
 
 def test_a_server_that_is_a_key_of_an_existing_file_is_changed_in_that_file(world):
-    settings = world.json("mcps", "fetch.json")["fetch"]
+    settings = world.json("mcps", "dynamics_microservice.json")["dynamics_microservice"]
     changed = world.upsert(
         "mcp_server",
-        "fetch",
-        {**settings, "args": [*settings["args"], "--extra"]},
+        "dynamics_microservice",
+        {**settings, "allowed_tools": [*settings["allowed_tools"], "order_status_two"]},
     )
     assert changed.accepted is True and world.json(
         "mcps",
-        "fetch.json",
-    )["fetch"]["args"][-1] == "--extra"
+        "dynamics_microservice.json",
+    )["dynamics_microservice"]["allowed_tools"][-1] == "order_status_two"
 
 
 # ---- prompts, the fields of the state and the price lists -------------------------------------------------------------------------------

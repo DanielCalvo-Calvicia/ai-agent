@@ -21,20 +21,20 @@ class ScriptedDefinitions(DefinitionsPort):
         self.calls.append(("upsert", definition))
         return self.answer
 
-    def remove(self, kind, name):
-        self.calls.append(("remove", kind, name))
+    def remove(self, kind, name, pack=""):
+        self.calls.append(("remove", kind, name, pack))
         return self.answer
 
-    def read(self, kind, name):
-        self.calls.append(("read", kind, name))
+    def read(self, kind, name, pack=""):
+        self.calls.append(("read", kind, name, pack))
         return self.answer
 
-    def names(self, kind):
-        self.calls.append(("names", kind))
+    def names(self, kind, pack=""):
+        self.calls.append(("names", kind, pack))
         return self.answer
 
-    def dependents(self, kind, name):
-        self.calls.append(("dependents", kind, name))
+    def dependents(self, kind, name, pack=""):
+        self.calls.append(("dependents", kind, name, pack))
         return self.answer
 
 
@@ -84,6 +84,8 @@ def test_each_way_a_request_can_be_refused_has_its_error_code():
         "not_found": "DEFINITION_NOT_FOUND",
         "unknown_kind": "UNKNOWN_KIND",
         "exists": "DEFINITION_EXISTS",
+        "pack_not_found": "PACK_NOT_FOUND",
+        "pack_read_only": "PACK_READ_ONLY",
     }
     for outcome, code in cases.items():
         service, _ = _service(DefinitionResultDTO(
@@ -119,8 +121,8 @@ def test_reading_and_listing_give_the_content_and_the_names():
         "x",
         "y",
     ) and definitions.calls == [
-        ("read", "flow", "f"),
-        ("names", "flow"),
+        ("read", "flow", "f", ""),
+        ("names", "flow", ""),
     ]
 
 
@@ -194,6 +196,6 @@ def test_the_dependents_of_a_definition_are_its_names_and_a_missing_one_is_not_f
         ("flow/special", "profile/chat"),
         3,
     )
-    assert definitions.calls == [("dependents", "step", "triage_specialist")]
+    assert definitions.calls == [("dependents", "step", "triage_specialist", "")]
     missing, _ = _service(DefinitionResultDTO(False, "not_found", 3, message="no"))
     assert missing.dependents_of("step", "nothing").error_code == "DEFINITION_NOT_FOUND"

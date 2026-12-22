@@ -12,6 +12,7 @@ from engine.infrastructure.outbound.config.file_config_source import FileConfigS
 from tests.support.assembly import ROOT
 from tests.composition_root.helpers import WithoutDefault, adapters, app_of
 from tests.engine.infrastructure.outbound.mcp.test_executor import Recorder
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 class BrokenProfile(FileConfigSource):
@@ -24,10 +25,13 @@ class BrokenProfile(FileConfigSource):
 
 
 def test_without_the_default_profile_the_service_does_not_start_and_says_why():
-    out = adapters(config_source=WithoutDefault(
-        str(ROOT / "resources"),
-        adapters().settings,
-    ))
+    out = adapters(
+        packs=False,
+        config_source=WithoutDefault(
+            str(RESOURCES_VIEW),
+            adapters().settings,
+        ),
+    )
     with pytest.raises(StartupError, match="'default' profile is not usable.*check_agent"):
         app_of(out)
 
@@ -40,17 +44,20 @@ def test_a_broken_default_stops_the_start_too():
             return loaded
 
     with pytest.raises(StartupError):
-        app_of(adapters(config_source=BrokenDefault(
-            str(ROOT / "resources"),
-            adapters().settings,
-        )))
+        app_of(adapters(
+            packs=False,
+            config_source=BrokenDefault(
+                str(RESOURCES_VIEW),
+                adapters().settings,
+            ),
+        ))
 
 
 def test_another_profile_with_a_problem_is_disabled_and_the_service_serves_the_others(monkeypatch):
     log = Recorder()
     monkeypatch.setattr(startup_report, "logger", log)
     out = adapters(config_source=BrokenProfile(
-        str(ROOT / "resources"),
+        str(RESOURCES_VIEW),
         adapters().settings,
     ))
     assembly = assemble_configuration(
@@ -77,7 +84,7 @@ def test_the_log_says_the_file_and_a_count_and_never_the_text_of_a_problem(monke
     monkeypatch.setattr(startup_report, "logger", log)
     assembly = assemble_configuration(
         adapters(config_source=BrokenProfile(
-            str(ROOT / "resources"),
+            str(RESOURCES_VIEW),
             adapters().settings,
         )).platform,
         known_names(),
@@ -121,7 +128,7 @@ def test_a_server_left_out_is_logged_by_name_and_reason_and_never_a_url(monkeypa
     log = Recorder()
     monkeypatch.setattr(mcp_dependencies, "logger", log)
     monkeypatch.delenv("DYNAMICS_MCP_URL", raising=False)
-    out = adapters()
+    out = adapters(packs=False, settings={"DYNAMICS_MCP_URL": ""})
     assembly = assemble_configuration(
         out.platform,
         known_names(),
@@ -137,4 +144,4 @@ def test_a_server_left_out_is_logged_by_name_and_reason_and_never_a_url(monkeypa
     for _, message, fields in log.records:
         if message == "MCP server left out":
             left_out[fields["server_name"]] = fields["reason"]
-    assert "dynamics_microservice" in left_out and "fetch" in left_out and "http" not in repr(left_out)
+    assert "dynamics_microservice" in left_out and "http" not in repr(left_out)

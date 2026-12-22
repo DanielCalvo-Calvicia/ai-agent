@@ -27,7 +27,7 @@
 With `AI_AGENT_INTERNAL_TRACES=1` (and the token) `trace_container` builds the trace store, the redaction and the reader and the client doors get the reader; with it off nothing is built (T-13.3).
 
 Before step 1, `create_app` reads the internal switches (`startup/internal_switches.py`, `InternalSwitches`, ADR-023, T-13.2): a group that holds data is enabled only when its `AI_AGENT_INTERNAL_*` variable is `1` and the admin token is set; with `APP_ENV=production` and any switch on the service **does not start** (`StartupError`); one WARNING names the switches that are on (names only).
-7. With `AI_AGENT_WATCH_CONFIG=1`, the `ConfigWatchHandler` starts and stops with the application (every 5 s it compares the fingerprint of `resources/` and reloads on a change).
+7. With `AI_AGENT_WATCH_CONFIG=1`, the `ConfigWatchHandler` starts and stops with the application (every 5 s it compares the fingerprint of the packs (the folders of `packs/` and the installed packages) and reloads on a change).
 
 ## Rules
 

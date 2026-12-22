@@ -24,5 +24,11 @@ export const ErrAgentAnswerInvalid = createAppError('AgentAnswerInvalid');
 /** ErrDefinitionExists: a create-only request found the name taken (409): nothing was written. */
 export const ErrDefinitionExists = createAppError('DefinitionExists');
 
+/** ErrPackNotFound: the pack of the request does not exist in the service (`PACK_NOT_FOUND`, ADR-025). */
+export const ErrPackNotFound = createAppError('PackNotFound');
+
+/** ErrPackReadOnly: the pack is installed as a package and cannot be written (`PACK_READ_ONLY`): reading is allowed, writing is not. */
+export const ErrPackReadOnly = createAppError('PackReadOnly');
+
 /** ErrDefinitionNotFound: there is no such definition (or, for a trace, no such message). */
 export const ErrNotFound = createAppError('NotFound');

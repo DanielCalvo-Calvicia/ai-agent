@@ -5,10 +5,11 @@
 // Reading definitions and making new tagged versions of them (never overwriting).
 
 // Domain
-export { ErrDefinitionKindInvalid, ErrDefinitionNameInvalid, ErrTagInvalid } from '../../domain/definitions/errors';
+export { ErrDefinitionKindInvalid, ErrDefinitionNameInvalid, ErrDefinitionPackInvalid, ErrTagInvalid } from '../../domain/definitions/errors';
 export { DEFINITION_KINDS, EDITABLE_KINDS, type DefinitionKindValue } from '../../domain/definitions/rules';
 export { type Tag, newTag } from '../../domain/definitions/value-objects/tag';
 export { type DefinitionKind, isEditableKind, newDefinitionKind } from '../../domain/definitions/value-objects/definition-kind';
+export { type DefinitionPack, isPacklessKind, newDefinitionPack, newPackFor } from '../../domain/definitions/value-objects/definition-pack';
 export { type DefinitionName, newDefinitionName } from '../../domain/definitions/value-objects/definition-name';
 export { isTaggedName, taggedName } from '../../domain/definitions/operations/tagged-name';
 export { type ChainEntry, orderChain } from '../../domain/definitions/operations/order-chain';

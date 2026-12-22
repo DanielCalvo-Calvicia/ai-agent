@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "json": {
+    "action": "message_received",
+    "status": "error",
+    "status_code": 200,
+    "message": "The request names no profile, and the service runs on packs: a profile is required.",
+    "timestamp": 1797939574.8732853,
+    "data": {
+      "success": false,
+      "response": "Sorry, I need to know which profile to use. Please say it in the request as <pack>-<profile>.",
+      "message": "The request names no profile, and the service runs on packs: a profile is required.",
+      "error_code": "PROFILE_REQUIRED",
+      "directives": [],
+      "awaiting_user_input": false,
+      "flow": null,
+      "gesture": false
+    }
+  }
+}

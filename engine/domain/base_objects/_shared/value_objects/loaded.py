@@ -2,9 +2,10 @@ from dataclasses import dataclass, field
 from typing import Dict
 
 
-# Used by: `OverlayConfigSource`, `ConfigSourcePort`, `FileConfigSource`; the tests also use it.
+# Used by: `OverlayConfigSource`, `ConfigSourcePort`, `PackSourcePort`, `FileConfigSource`, `PackConfigSource`; the tests also use it.
 # Path: engine/application/catalog/overlay_config_source.py, engine/application/ports/outbound/config_source_port.py,
-# engine/infrastructure/outbound/config/file_config_source.py
+# engine/application/ports/outbound/pack_source_port.py, engine/infrastructure/outbound/config/file_config_source.py,
+# engine/infrastructure/outbound/config/pack_config_source.py
 # Used for: What one source gave for one kind of file: the files that could be read, and why the others could not.
 @dataclass
 class Loaded:

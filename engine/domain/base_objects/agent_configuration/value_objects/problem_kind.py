@@ -15,3 +15,4 @@ class ProblemKind(ValueEnum):
     STEP_DEFS = "step_defs"
     MODEL_SETS = "model_sets"
     STATE_FIELDS = "state_fields"
+    PACKS = "packs"

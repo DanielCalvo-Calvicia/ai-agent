@@ -78,7 +78,7 @@ describe('the browser clients against the real handlers in process', () => {
     await screen.start();
     expect(screen.getState()).toMatchObject({ sessionStatus: 'started', sessionId: 'session-1' });
 
-    screen.setField('profile', 'special_v1-0');
+    screen.setField('profile', 'dynamics-special_v1_0');
     screen.setField('token', 'profile-secret');
     screen.setField('message', 'hola');
     // The stream of the message is the recorded one; the fake service answers it whatever id the page chose.
@@ -89,7 +89,7 @@ describe('the browser clients against the real handlers in process', () => {
     expect(state.entries[0]).toMatchObject({ success: true, response: 'The final answer.', httpStatus: 200 });
     expect(JSON.stringify(state.entries)).not.toContain('profile-secret');
     const sent = server.agent.seen.find((call) => call.path === '/session/message');
-    expect(sent?.body).toMatchObject({ profile: 'special_v1-0', token: 'profile-secret', client: 'web_ui' });
+    expect(sent?.body).toMatchObject({ profile: 'dynamics-special_v1_0', token: 'profile-secret', client: 'web_ui' });
     expect((sent?.body as { request_id: string }).request_id).toBe(state.currentTraceId);
 
     await screen.end();
@@ -134,14 +134,14 @@ describe('the browser clients against the real handlers in process', () => {
     const on = browserOf(serverOf({ switches: { dashboard: true, traces: true, admin: false, docs: false } }));
     const switches = await on.controllers.dashboard.switches.execute();
     expect(switches.ok && switches.value.groups.filter((group) => group.on).map((group) => group.group)).toEqual(['dashboard', 'traces']);
-    await on.controllers.dashboard.view.select('profiles', 'chat');
-    expect(on.controllers.dashboard.view.getState()).toMatchObject({ status: 'ready', view: 'profiles', entry: 'chat' });
+    await on.controllers.dashboard.view.select('profiles', 'default-default');
+    expect(on.controllers.dashboard.view.getState()).toMatchObject({ status: 'ready', view: 'profiles', entry: 'default-default' });
 
     const off = browserOf(serverOf({ switches: { dashboard: false, traces: true, admin: true, docs: true } }));
     await off.controllers.dashboard.view.select('usage');
     expect(off.controllers.dashboard.view.getState()).toMatchObject({ status: 'unavailable', content: undefined });
 
-    const preview = await on.controllers.dashboard.preview.execute({ profile: 'chat', step: 'draft_writer' });
+    const preview = await on.controllers.dashboard.preview.execute({ profile: 'default-default', step: 'draft_writer' });
     expect(preview.ok && preview.value.prompt.length).toBeGreaterThan(100);
   });
 
@@ -157,27 +157,27 @@ describe('the browser clients against the real handlers in process', () => {
     const server = serverOf();
     const { controllers } = browserOf(server);
     const form = controllers.definitions.form;
-    await form.open('profile', 'chat');
+    await form.open('default', 'profile', 'chat');
     expect(form.getState()).toMatchObject({ status: 'ready', tag: 'v1-0', dependents: ['profile/chat'] });
     await form.save();
-    expect(form.getState()).toMatchObject({ status: 'saved', created: [{ kind: 'profile', name: 'chat_v1-0', file: 'profiles/chat_v1-0.json' }] });
+    expect(form.getState()).toMatchObject({ status: 'saved', created: [{ pack: 'default', kind: 'profile', name: 'chat_v1_0', file: 'packs/default/profiles/chat_v1_0.json' }] });
 
     await form.save();
     expect(form.getState()).toMatchObject({ status: 'failed', errorCode: 'DefinitionExists' });
     expect(server.agent.created.size).toBe(1);
 
     const off = browserOf(serverOf({ switches: { dashboard: true, traces: true, admin: false, docs: true } }));
-    await off.controllers.definitions.form.open('profile', 'chat');
+    await off.controllers.definitions.form.open('default', 'profile', 'chat');
     expect(off.controllers.definitions.form.getState().status).toBe('unavailable');
   });
 
   it('shows a chain that was refused and what it removed again', async () => {
     const server = serverOf();
     server.agent.dependents.set('flow/conversation', ['profile/chat']);
-    server.agent.refuseCreate.add('profile/chat_v1-0');
+    server.agent.refuseCreate.add('profile/chat_v1_0');
     const { controllers } = browserOf(server);
     const form = controllers.definitions.form;
-    await form.open('flow', 'conversation');
+    await form.open('default', 'flow', 'conversation');
     form.setWithChain(true);
     await form.save();
     expect(form.getState()).toMatchObject({ status: 'failed', errorCode: 'AgentRejected', rolledBack: ['flow/conversation_v1-0'], problems: ['the definition is not valid', 'flow `x` does not exist'] });
@@ -188,12 +188,12 @@ describe('the browser clients against the real handlers in process', () => {
     const server = serverOf();
     const { controllers } = browserOf(server);
     const form = controllers.definitions.form;
-    await form.open('profile', 'chat');
-    await form.remove('profile', 'chat');
+    await form.open('default', 'profile', 'chat');
+    await form.remove('default', 'profile', 'chat');
     expect(form.getState()).toMatchObject({ status: 'failed', errorCode: 'NotTagged' });
-    await form.remove('profile', 'chat_v1-0');
+    await form.remove('default', 'profile', 'chat_v1_0');
     expect(form.getState().status).toBe('ready');
-    expect(server.agent.removed).toEqual(['profile/chat_v1-0']);
+    expect(server.agent.removed).toEqual(['profile/chat_v1_0']);
   });
 
   it('never has the admin token: it is not in anything the browser got', async () => {

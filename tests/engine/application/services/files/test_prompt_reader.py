@@ -4,6 +4,7 @@ from engine.domain.base_objects.profile.profile import Profile
 from engine.domain.base_objects.step.step import Step
 from tests.support.assembly import ROOT, real_items, real_prompts
 from tests.support.fakes import FakeConfigSource, RepositoryConfigSource
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 def _steps():
@@ -22,7 +23,7 @@ def _profiles(**more):
 def test_every_step_that_calls_a_model_gets_its_prompt_text_and_a_code_step_gets_none():
     prompts, report = PromptReader(RepositoryConfigSource()).of_steps(_steps())
     assert not report.has_problems and len(prompts) == 12 and "action_executor" not in prompts and "tool_caller" not in prompts
-    assert prompts["project_manager"].text == (ROOT / "resources" / "prompts" / "2_project_manager.txt").read_text(encoding="utf-8")
+    assert prompts["project_manager"].text == (RESOURCES_VIEW / "prompts" / "2_project_manager.txt").read_text(encoding="utf-8")
     assert prompts["project_manager"].source.file == "prompts/2_project_manager.txt"
 
 
@@ -45,7 +46,7 @@ def test_what_a_profile_appends_is_the_text_of_its_file_and_a_profile_that_chang
         "chat",
     }
     assert found["chat"] == {} and set(found["special"]) == {"draft_writer", "project_manager"}
-    assert found["special"]["draft_writer"].append == (ROOT / "resources" / "prompts" / "profiles" / "tools" / "draft_writer.txt").read_text(encoding="utf-8")
+    assert found["special"]["draft_writer"].append == (RESOURCES_VIEW / "prompts" / "profiles" / "tools" / "draft_writer.txt").read_text(encoding="utf-8")
     assert found["special"]["draft_writer"].replace is None
 
 

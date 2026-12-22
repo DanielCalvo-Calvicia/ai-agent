@@ -7,7 +7,7 @@ import { newProfileName } from '../../../domain/testing/value-objects/profile-na
 import { newSessionId } from '../../../domain/testing/value-objects/session-id';
 import type { SendMessageInboundDTO } from '../../dtos/testing/send-message.inbound';
 import type { SendMessageOutboundDTO } from '../../dtos/testing/send-message.outbound';
-import { ErrUserIdInvalid, ErrSendMessageFailed } from '../../errors/testing';
+import { ErrProfileRequired, ErrUserIdInvalid, ErrSendMessageFailed } from '../../errors/testing';
 import { dataOf, flagOf, textOf } from '../../mappers/testing/envelope.mapper';
 import type { SendMessagePort } from '../../ports/inbound/testing/send-message.port';
 import type { AgentPublicGatewayPort } from '../../ports/outbound/testing/agent-public-gateway.port';
@@ -20,7 +20,7 @@ import type { LoggerPort } from '../../ports/outbound/shared/logger.port';
 // =============================================================================
 
 /**
- * SendMessageService builds the body of `/session/message` from what the page gives, adds only `client` and
+ * SendMessageService builds the body of `/session/message` from what the page gives (the profile is compulsory, written `<pack>-<profile>`), adds only `client` and
  * `request_id`, measures the time of the call and returns the envelope untouched. The request it returns for the
  * page to show has no `token`; the token is in the body that goes to the service and nowhere else.
  */
@@ -38,7 +38,9 @@ export class SendMessageService implements SendMessagePort {
     if (!sessionId.ok) return err(sessionId.error);
     const message = newMessageText(input.message);
     if (!message.ok) return err(message.error);
-    const profile = this.optional(input.profile, newProfileName);
+    // The service refuses a message with no profile (PROFILE_REQUIRED) and has no default one: nothing is sent without it.
+    if (input.profile === undefined || input.profile.trim().length === 0) return err(ErrProfileRequired);
+    const profile = newProfileName(input.profile.trim());
     if (!profile.ok) return err(profile.error);
     const pauseId = this.optional(input.pauseId, newPauseId);
     if (!pauseId.ok) return err(pauseId.error);
@@ -52,7 +54,7 @@ export class SendMessageService implements SendMessagePort {
       speak_movements: input.speakMovements,
       client: 'web_ui',
       request_id: traceId,
-      ...(profile.value === undefined ? {} : { profile: profile.value }),
+      profile: profile.value,
       ...(input.inputs === undefined ? {} : { inputs: input.inputs }),
       ...(input.returnMode === undefined ? {} : { return: input.returnMode }),
       ...(pauseId.value === undefined ? {} : { pause_id: pauseId.value }),

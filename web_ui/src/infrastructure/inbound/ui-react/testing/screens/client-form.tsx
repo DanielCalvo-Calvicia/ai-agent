@@ -46,7 +46,6 @@ export function ClientForm({ testing }: Readonly<{ testing: TestingScreenPort }>
           {messages.profile}
           {state.profiles.status === 'ready' ? (
             <select aria-label={messages.profile} className={field} value={form.profile} onChange={(event) => testing.setField('profile', event.target.value)}>
-              <option value="">{messages.profileDefault}</option>
               {state.profiles.options.map((option) => (
                 <option key={option.name} value={option.name}>
                   {option.name}

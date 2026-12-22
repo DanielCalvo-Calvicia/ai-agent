@@ -3,9 +3,10 @@ import pathlib
 from typing import Any
 
 from engine.application.ports.outbound.resource_port import ResourcePort
+from tests.support.flat_resources import RESOURCES_VIEW
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[3]
-RESOURCES = REPOSITORY / "resources"       # the folder the file adapters read: the paths of the ports are relative to it
+RESOURCES = RESOURCES_VIEW       # the folder the file adapters read: the paths of the ports are relative to it
 
 
 class RepositoryResources(ResourcePort):

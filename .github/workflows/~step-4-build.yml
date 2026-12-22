@@ -55,6 +55,20 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # --------------------------------------------------------------------------
+      # 2b. The tokens of the private packs (ADR-025, T-15.11): every repository Secret
+      #     named PACK_TOKEN_<NAME> goes into ONE file of NAME='value' lines (@sh quotes
+      #     it), which the build reads as the BuildKit secret `pack_tokens`. The file is
+      #     outside the build context, mode 600, and deleted at the end. No Secret of
+      #     that name: the file is empty and the public packs install as before.
+      # --------------------------------------------------------------------------
+      - name: Collect the pack tokens
+        env:
+          ALL_SECRETS: ${{ toJSON(secrets) }}
+        run: |
+          umask 077
+          jq -r 'to_entries[] | select(.key | startswith("PACK_TOKEN_")) | "\(.key)=\(.value | @sh)"' <<< "$ALL_SECRETS" > "$RUNNER_TEMP/pack_tokens.env"
+
+      # --------------------------------------------------------------------------
       # 3. Resolve image tags
       # --------------------------------------------------------------------------
       - name: Resolve short SHA
@@ -82,5 +96,11 @@ jobs:
             ghcr.io/${{ steps.meta.outputs.repo }}:${{ steps.meta.outputs.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          secret-files: |
+            pack_tokens=${{ runner.temp }}/pack_tokens.env
           build-args: |
             PYTHON_VERSION=${{ vars.PYTHON_VERSION || '3.14' }}
+
+      - name: Delete the pack tokens file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/pack_tokens.env"

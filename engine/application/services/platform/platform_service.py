@@ -7,6 +7,7 @@ from engine.application.ports.inbound.platform_port import PlatformPort
 from engine.application.ports.outbound.clock_port import ClockPort
 from engine.application.ports.outbound.ids_port import IdsPort
 from engine.application.ports.outbound.random_port import RandomPort
+from engine.application.ports.outbound.pack_source_port import PackSourcePort
 from engine.application.ports.outbound.resource_port import ResourcePort
 from engine.application.ports.outbound.settings_port import SettingsPort
 from engine.application.services.clock.current_date_text import CurrentDateText
@@ -26,16 +27,19 @@ class PlatformService(PlatformPort):
     _random: RandomPort
     _settings: SettingsPort
     _resources: ResourcePort
+    _packs: Optional[PackSourcePort]
     _date_text: CurrentDateText
     _agent_settings: AgentSettings
     _prices: PriceListLoader
 
-    def __init__(self, clock: ClockPort, ids: IdsPort, random_source: RandomPort, settings: SettingsPort, resources: ResourcePort) -> None:
+    def __init__(self, clock: ClockPort, ids: IdsPort, random_source: RandomPort, settings: SettingsPort, resources: ResourcePort,
+                 packs: Optional[PackSourcePort] = None) -> None:
         self._clock = clock
         self._ids = ids
         self._random = random_source
         self._settings = settings
         self._resources = resources
+        self._packs = packs
         self._date_text = CurrentDateText(clock)
         self._agent_settings = AgentSettings(settings)
         self._prices = PriceListLoader(resources)
@@ -93,3 +97,14 @@ class PlatformService(PlatformPort):
 
     def read_json(self, relative_path: str) -> Any:
         return self._resources.read_json(relative_path)
+
+    def read_pack_text(self, pack_name: str, relative_path: str) -> str:
+        return self._pack_files(pack_name).read_text(relative_path)
+
+    def read_pack_json(self, pack_name: str, relative_path: str) -> Any:
+        return self._pack_files(pack_name).read_json(relative_path)
+
+    def _pack_files(self, pack_name: str) -> ResourcePort:
+        if self._packs is None:
+            raise OSError("The service has no packs.")
+        return self._packs.resources_of(pack_name)

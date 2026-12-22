@@ -76,3 +76,13 @@ class PlatformPort(ABC):
     @abstractmethod
     def read_json(self, relative_path: str) -> Any:
         raise NotImplementedError
+
+    @abstractmethod
+    def read_pack_text(self, pack_name: str, relative_path: str) -> str:
+        """The text of a file of one pack (ADR-025), by a path from the pack's folder. Raises OSError when it cannot be read."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def read_pack_json(self, pack_name: str, relative_path: str) -> Any:
+        """The parsed JSON of a file of one pack, by a path from the pack's folder."""
+        raise NotImplementedError

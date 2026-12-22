@@ -14,20 +14,20 @@ class ConfigurationAdminRuntimeAdapter(ConfigurationAdminPort):
     def __init__(self, door: ConfigurationAdminLinkAdapter) -> None:
         self._door = door
 
-    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
-        return self._door.upsert_definition(kind, name, content, create_only)
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False, pack: str = "") -> AdminAnswerDTO:
+        return self._door.upsert_definition(kind, name, content, create_only, pack)
 
-    def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
-        return self._door.remove_definition(kind, name)
+    def remove_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        return self._door.remove_definition(kind, name, pack)
 
-    def read_definition(self, kind: str, name: str) -> AdminAnswerDTO:
-        return self._door.read_definition(kind, name)
+    def read_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        return self._door.read_definition(kind, name, pack)
 
-    def list_definitions(self, kind: str) -> AdminAnswerDTO:
-        return self._door.list_definitions(kind)
+    def list_definitions(self, kind: str, pack: str = "") -> AdminAnswerDTO:
+        return self._door.list_definitions(kind, pack)
 
-    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
-        return self._door.dependents_of(kind, name)
+    def dependents_of(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        return self._door.dependents_of(kind, name, pack)
 
     def reload_configuration(self) -> AdminAnswerDTO:
         return self._door.reload_configuration()

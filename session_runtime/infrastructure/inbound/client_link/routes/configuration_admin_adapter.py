@@ -18,31 +18,32 @@ class ConfigurationAdminLinkAdapter:
     def __init__(self, port: ConfigurationAdminPort) -> None:
         self._port = port
 
-    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
-        self._check(kind, name)
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False, pack: str = "") -> AdminAnswerDTO:
+        self._check(kind, name, pack)
         require_type(create_only, bool, "create_only is true or false.")
-        return self._port.upsert_definition(kind, name, content, create_only)
+        return self._port.upsert_definition(kind, name, content, create_only, pack)
 
-    def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
-        self._check(kind, name)
-        return self._port.remove_definition(kind, name)
+    def remove_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        self._check(kind, name, pack)
+        return self._port.remove_definition(kind, name, pack)
 
-    def read_definition(self, kind: str, name: str) -> AdminAnswerDTO:
-        self._check(kind, name)
-        return self._port.read_definition(kind, name)
+    def read_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        self._check(kind, name, pack)
+        return self._port.read_definition(kind, name, pack)
 
-    def list_definitions(self, kind: str) -> AdminAnswerDTO:
-        self._check(kind, "-")
-        return self._port.list_definitions(kind)
+    def list_definitions(self, kind: str, pack: str = "") -> AdminAnswerDTO:
+        self._check(kind, "-", pack)
+        return self._port.list_definitions(kind, pack)
 
-    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
-        self._check(kind, name)
-        return self._port.dependents_of(kind, name)
+    def dependents_of(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        self._check(kind, name, pack)
+        return self._port.dependents_of(kind, name, pack)
 
     def reload_configuration(self) -> AdminAnswerDTO:
         return self._port.reload_configuration()
 
     @staticmethod
-    def _check(kind: str, name: str) -> None:
-        require_type(kind, str, "The kind and the name of a definition are texts.")
-        require_type(name, str, "The kind and the name of a definition are texts.")
+    def _check(kind: str, name: str, pack: str = "") -> None:
+        require_type(kind, str, "The kind, the name and the pack of a definition are texts.")
+        require_type(name, str, "The kind, the name and the pack of a definition are texts.")
+        require_type(pack, str, "The kind, the name and the pack of a definition are texts.")

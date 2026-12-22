@@ -14,6 +14,8 @@ from tests.support.fakes import FakeClock, FakeIds, FakeRandom, FakeSettings, Re
 from tests.support.flow import EDITED, SAFE, TRIAGE, goal, ok
 from tests.support.profile import NO_ACTIONS
 from engine.infrastructure.outbound.config.file_resources import FileResources
+from engine.infrastructure.outbound.config.pack_config_source import PackConfigSource
+from tests.support.flat_resources import RESOURCES_VIEW
 
 PLAIN = [
     ok(**TRIAGE),
@@ -56,18 +58,32 @@ class FakeAdapters:
         return self.capabilities.usage_reporter
 
 
-def adapters(*script, settings: Optional[dict] = None, available: bool = True, config_source: Optional[ConfigSourcePort] = None) -> FakeAdapters:
-    fake_settings = FakeSettings({"AI_AGENT_RETRY_WAIT_SECONDS": "0", **(settings or {})})
+def adapters(*script, settings: Optional[dict] = None, available: bool = True, config_source: Optional[ConfigSourcePort] = None,
+             packs: bool = True) -> FakeAdapters:
+    fake_settings = FakeSettings({
+        "AI_AGENT_RETRY_WAIT_SECONDS": "0",
+        "GOOGLE_API_KEY": "set",
+        "ANTHROPIC_API_KEY": "set",
+        "DYNAMICS_MCP_URL": "http://placeholder.invalid/mcp",
+        **(settings or {}),
+    })
+    pack_source = None
+    if packs:
+        pack_source = PackConfigSource(
+            str(ROOT / "packs"),
+            fake_settings,
+        )
     platform = PlatformContainer(
         settings=fake_settings,
-        resources=FileResources(str(ROOT / "resources")),
+        resources=FileResources(str(RESOURCES_VIEW)),
         config_source=config_source or FileConfigSource(
-            str(ROOT / "resources"),
+            str(RESOURCES_VIEW),
             fake_settings,
         ),
         clock=FakeClock(),
         ids=FakeIds(),
         random=FakeRandom(1),
+        pack_source=pack_source,
     )
     capabilities = CapabilitiesContainer(
         llm=ScriptedLLM(*script, available=available),

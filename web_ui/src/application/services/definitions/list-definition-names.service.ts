@@ -1,6 +1,7 @@
 import { type AppError, joinErrors } from '../../../domain/base/app-error';
 import { type Result, err } from '../../../domain/base/result';
 import { newDefinitionKind } from '../../../domain/definitions/value-objects/definition-kind';
+import { newPackFor } from '../../../domain/definitions/value-objects/definition-pack';
 import type { ListDefinitionNamesInboundDTO } from '../../dtos/definitions/list-definition-names.inbound';
 import type { NameListOutboundDTO } from '../../dtos/definitions/name-list.outbound';
 import { ErrReadDefinitionFailed } from '../../errors/definitions';
@@ -18,7 +19,9 @@ export class ListDefinitionNamesService implements ListDefinitionNamesPort {
   async execute(input: ListDefinitionNamesInboundDTO): Promise<Result<NameListOutboundDTO, AppError>> {
     const kind = newDefinitionKind(input.kind);
     if (!kind.ok) return err(kind.error);
-    const listed = await this.gateway.listNames(kind.value);
+    const pack = newPackFor(kind.value, input.pack);
+    if (!pack.ok) return err(pack.error);
+    const listed = await this.gateway.listNames(pack.value, kind.value);
     if (!listed.ok) return err(joinErrors(ErrReadDefinitionFailed, listed.error));
     return listed;
   }

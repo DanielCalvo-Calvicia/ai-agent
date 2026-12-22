@@ -16,6 +16,7 @@ def configuration_admin(platform: PlatformContainer, known_names: KnownNames, co
                 platform.resources,
                 known_names,
                 configuration,
+                platform.pack_source,
             ),
         ),
         configuration_link(configuration),

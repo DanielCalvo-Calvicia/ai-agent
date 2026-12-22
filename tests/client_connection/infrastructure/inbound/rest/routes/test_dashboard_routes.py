@@ -33,7 +33,7 @@ THE_WORDS_OF_THE_USER = "mi número secreto es 12345 y vivo en Girona"
 
 
 def _app(*script, dashboard=True, traces=False, token=True, docs=False):
-    settings = {}
+    settings = {"DYNAMICS_MCP_URL": ""}
     if dashboard:
         settings["AI_AGENT_INTERNAL_DASHBOARD"] = "1"
     if traces:
@@ -42,7 +42,7 @@ def _app(*script, dashboard=True, traces=False, token=True, docs=False):
         settings["AI_AGENT_ADMIN_TOKEN"] = TOKEN
     if docs:
         settings["AI_AGENT_INTERNAL_DOCS"] = "1"
-    return app_of(adapters(*script, settings=settings))
+    return app_of(adapters(*script, settings=settings, packs=False))
 
 
 def _view(client, view, name=None):

@@ -11,27 +11,28 @@ from session_runtime.application.dtos.inbound.configuration.admin_answer_dto imp
 # kind, and ask for a reload of the files.
 class ConfigurationAdminPort(ABC):
     """What the client calls to change what the agent is made of while it runs (the admin door): add or replace a definition, remove one, read one, list a kind, and ask for a
-    reload of the files. A definition that does not validate changes nothing and the answer says why."""
+    reload of the files. A definition that does not validate changes nothing and the answer says why. A definition belongs to a pack (`pack`, ADR-025; the price list to none): the
+    answer is `PACK_NOT_FOUND` for a pack that does not exist and `PACK_READ_ONLY` for a write to one that cannot be written."""
 
     @abstractmethod
-    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False, pack: str = "") -> AdminAnswerDTO:
         """Adds or replaces a definition; with `create_only` it is refused (`DEFINITION_EXISTS`, nothing changes) when one of that name already exists."""
         raise NotImplementedError
 
     @abstractmethod
-    def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
+    def remove_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def read_definition(self, kind: str, name: str) -> AdminAnswerDTO:
+    def read_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def list_definitions(self, kind: str) -> AdminAnswerDTO:
+    def list_definitions(self, kind: str, pack: str = "") -> AdminAnswerDTO:
         raise NotImplementedError
 
     @abstractmethod
-    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
+    def dependents_of(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
         """The definitions that use this one, as `<kind>/<name>` in `names`."""
         raise NotImplementedError
 

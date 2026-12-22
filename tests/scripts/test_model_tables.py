@@ -63,7 +63,7 @@ def test_the_options_are_read_from_the_arguments():
 def test_the_models_of_every_profile_are_shown_with_no_provider(capsys):
     tables.main([])
     out = capsys.readouterr().out
-    assert "profile special: flow special" in out and "triage_specialist" in out and "claude-sonnet-5-5" in out and "? = not in config" in out
+    assert "profile dynamics-special: flow special" in out and "triage_specialist" in out and "claude-sonnet-5-5" in out and "? = not in config" in out
 
 
 def test_the_options_of_one_step_mark_what_a_profile_uses(capsys):

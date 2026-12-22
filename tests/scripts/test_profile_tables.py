@@ -3,9 +3,10 @@ import pytest
 
 from scripts.tables.profile_tables import DOC_PATH, ProfileTables, money
 from tests.scripts.helpers import script
+from tests.support.flat_resources import FLAT_ROOT
 
 check = script("check_agent")
-ASSEMBLY = check.CheckAgent(check.ScriptPaths.root()).assemble()
+ASSEMBLY = check.CheckAgent(str(FLAT_ROOT)).assemble()
 TABLES = ProfileTables(
     ASSEMBLY,
     check.CheckAgent.server_names(ASSEMBLY),
@@ -50,10 +51,8 @@ def test_a_code_step_has_no_model_and_an_llm_step_has_a_list_whose_first_answers
 def test_the_tools_column_is_for_the_planner_and_the_operator_only_and_default_has_none():
     special = {row["step"]: row["tools"] for row in TABLES.explain("special")["rows"]}
     assert special["project_manager"] == [
-        "aws_microservice",
         "dynamics_microservice",
     ] and special["mcp_operator"] == [
-        "aws_microservice",
         "dynamics_microservice",
     ] and special["draft_writer"] is None
     assert {row["step"]: row["tools"] for row in TABLES.explain("dynamics")["rows"]}["project_manager"] == ["dynamics_microservice"]
@@ -96,7 +95,7 @@ def test_the_document_is_up_to_date():
     ).read().replace(
         "\row\n",
         "\n",
-    ) == TABLES.markdown(), "run: windows\\Scripts\\python.exe scripts\\model_tables.py --profiles"
+    ) == script("model_tables").load_tables().markdown(), "run: windows\\Scripts\\python.exe scripts\\model_tables.py --profiles"
 
 
 def test_the_document_has_one_section_per_profile_and_says_it_is_generated():

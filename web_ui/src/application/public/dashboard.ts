@@ -10,6 +10,9 @@ export { VIEW_NAMES, VIEWS_WITH_ENTRIES, type ViewNameValue } from '../../domain
 export { type ViewName, newViewName } from '../../domain/dashboard/value-objects/view-name';
 export { type PromptSelection, newPromptSelection } from '../../domain/dashboard/value-objects/prompt-selection';
 
+// Application: mappers (what a screen reads out of a view)
+export { packsOf } from '../mappers/dashboard/packs.mapper';
+
 // Application: errors
 export {
   ErrReadViewFailed,

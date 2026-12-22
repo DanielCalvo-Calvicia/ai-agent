@@ -10,7 +10,7 @@ copy .env.example .env          # fill in at least one provider key and its URL;
 & windows\Scripts\python.exe main.py
 ```
 
-- Entry point: `main.py` at the root (it only re-exports `app` and `run()` of `composition_root/main.py`, `composition_root.main:app`, which also runs on its own as `python composition_root/main.py`; it puts the project on the path and reads `.env`, and the files of `resources/` are opened from `ProjectPaths.resources_root` by `FileResources`, so it works from any folder; nothing changes the working directory). **It does not start when the `default` profile is unusable** (`StartupError` with the advice to run `scripts/check_agent.py`); a server whose URL is unset is left out and logged, not an error.
+- Entry point: `main.py` at the root (it only re-exports `app` and `run()` of `composition_root/main.py`, `composition_root.main:app`, which also runs on its own as `python composition_root/main.py`; it puts the project on the path and reads `.env`, and the files of the packs are opened from `ProjectPaths.packs_root` (or `AI_AGENT_PACKS_DIR`) by `PackConfigSource` and the global prices from `ProjectPaths.resources_root` by `FileResources`, so it works from any folder; nothing changes the working directory). **It does not start when the `default` profile is unusable** (`StartupError` with the advice to run `scripts/check_agent.py`); a server whose URL is unset is left out and logged, not an error.
 - Bind: `HTTP_ADDR` (`host:port` or `:port`, default `:7998`: the name and the format `dynamics_microservice` reads; it replaced `AI_AGENT_HOST` and `AI_AGENT_PORT`, so an old `.env` that sets those is ignored).
 - `AI_AGENT_RELOAD` defaults to `1` (uvicorn auto-reload, for development). Use `0` for a stable run; the image and the deploy set `0`.
 - Check it with `GET /health`. Swagger (`/docs`) exists only on a developer machine that sets `AI_AGENT_INTERNAL_DOCS=1`: no deployed environment sets it (T-13.2, ADR-023).
@@ -23,6 +23,16 @@ copy .env.example .env          # fill in at least one provider key and its URL;
 docker build --target production -t ai-agent .
 docker run --rm -p 7998:7998 --env-file .env ai-agent      # the file is read at run time, it is not in the image
 ```
+
+## Packs in the image (ADR-025, T-15.11: written, never run)
+
+`COPY packs ./packs` puts the folder of the pack `default` (and any pack that is a folder) in the image; a pack that is **a package** is installed into `/opt/venv` from its git tag by `requirements.txt` (the line format and the rules are in the comment at the end of that file; [the guide](../configuration/pack-authoring.md)). No pack repository exists yet, so nothing is listed there today.
+
+- **One token per private pack.** A repository Secret named `PACK_TOKEN_<NAME>` (the pack's name in capitals), a token that can only read that repository; the pack's line says `git+https://${PACK_TOKEN_<NAME>}@github.com/<owner>/<repo>.git@vX.Y.Z` and **pip replaces `${PACK_TOKEN_<NAME>}` with the environment variable at install time** (only the `${NAME}` form; no value is in git). A public pack has no token. Different people may own different packs, each with their own Secret.
+- **How the build gets them.** `~step-4-build.yml` collects every Secret that starts with `PACK_TOKEN_` into one file of `NAME='value'` lines in `$RUNNER_TEMP` (mode 600, outside the build context) and passes it as the BuildKit secret `pack_tokens` (`secret-files`); the Dockerfile mounts it for the `pip install` command only (`RUN --mount=type=secret`), so it is in no `ARG`, no `ENV` and no layer; the workflow deletes the file at the end. `~step-3-test.yml` exports the same Secrets as environment variables (masked) before its own `pip install`. A new pack needs **no change** in a workflow. A local build without `--secret` still installs the public packs.
+- **If a variable is missing:** pip does not replace it, git asks for a login with `${PACK_TOKEN_<NAME>}` in the address and the install fails at that line: the image is not built, which is right for a service that stops on a broken pack.
+- **Not checked yet (the first real build must):** that the final image holds no token (`docker history`, and a search of `/opt/venv` for the token text), and that a private repository clones with a fine-grained read-only token. The service never reads a `PACK_TOKEN_*`; they are not in `~step-6-deploy.yml` and not in the cluster.
+- `AI_AGENT_PACKS_DIR` (Variable, optional) is passed to the pod like the other settings.
 
 ## `web_ui/` is not deployed (ADR-023)
 
@@ -75,7 +85,7 @@ Sessions are in process memory only. A restart loses every session; Orchestrator
 
 ## Definitions changed while the service runs (T-12.20)
 
-The admin routes (`AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN`, [api](../api/api.md); a deployed environment sets neither switch today) write a changed definition to its FILE in `resources/` inside the container. **On K3s the files of a container are lost when the pod restarts or is replaced**: the service then starts again with the files of the image, and every change made through the admin routes is gone. Mounting `resources/` as a volume would keep them; that is LATER and not part of the three-module epic (Q14-11 A). Until then treat the admin routes as a way to try a change and read what the service holds, and commit what must stay to the repository. With more than one instance a change is made in the one that received it only.
+The admin routes (`AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN`, [api](../api/api.md); a deployed environment sets neither switch today) write a changed definition to its FILE in its pack under `packs/` inside the container (a pack installed as a package answers `PACK_READ_ONLY`; a price list is written in `resources/config/`). **On K3s the files of a container are lost when the pod restarts or is replaced**: the service then starts again with the files of the image, and every change made through the admin routes is gone. Mounting `packs/` and `resources/config/` as volumes would keep them; that is LATER and not part of the three-module epic (Q14-11 A). Until then treat the admin routes as a way to try a change and read what the service holds, and commit what must stay to the repository. With more than one instance a change is made in the one that received it only.
 
 ## Tests before a release
 

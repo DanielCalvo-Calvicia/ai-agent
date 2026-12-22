@@ -2,7 +2,7 @@ import { type AppError, createAppError } from '@/domain/base/app-error';
 import type { JsonValue } from '@/domain/base/json-value';
 import { type Result, err, ok } from '@/domain/base/result';
 import { agentDefinitionResultSchema } from '@/contracts/agent/definitions.contract';
-import { ErrAgentAnswerInvalid, ErrAgentUnreachable, ErrUnauthorized } from '@/application/public/shared';
+import { ErrAgentAnswerInvalid, ErrAgentRejected, ErrAgentUnreachable, ErrNotFound, ErrPackNotFound, ErrPackReadOnly, ErrUnauthorized } from '@/application/public/shared';
 import type {
   CreatedDefinitionOutboundDTO,
   DefinitionOutboundDTO,
@@ -20,6 +20,22 @@ import { encodeName } from '../../_shared/agent-http/encode-name';
 // =============================================================================
 
 /**
+ * adminPath is the address of the definitions of one kind of one pack: `/admin/definitions/{pack}/{kind}` (ADR-025). A price list belongs to the
+ * providers and to no pack, so it has its own address, `/admin/prices`, and the pack is not used.
+ */
+function adminPath(pack: string, kind: string): string {
+  if (kind === 'price_list') return '/admin/prices';
+  return `/admin/definitions/${encodeURIComponent(pack)}/${encodeURIComponent(kind)}`;
+}
+
+/** REFUSALS are the error codes of the service that the page tells apart when the answer is a refusal inside a 200: the others stay a refusal it does not know. */
+const REFUSALS: Readonly<Record<string, AppError>> = {
+  PACK_NOT_FOUND: ErrPackNotFound,
+  PACK_READ_ONLY: ErrPackReadOnly,
+  DEFINITION_NOT_FOUND: ErrNotFound,
+};
+
+/**
  * FetchDefinitionsGateway calls the admin routes of the service with the admin token. A create is always
  * create-only (`If-None-Match: *`): the service answers 409 for a name that exists and writes nothing, so a
  * definition can never be overwritten from here, whatever the page asks.
@@ -30,35 +46,35 @@ export class FetchDefinitionsGateway implements DefinitionsGatewayPort {
     private readonly bearer: () => string | undefined,
   ) {}
 
-  async readDefinition(kind: string, name: string): Promise<Result<DefinitionOutboundDTO, AppError>> {
-    const answer = await this.call('GET', `/admin/definitions/${encodeURIComponent(kind)}/${encodeName(name)}`);
+  async readDefinition(pack: string, kind: string, name: string): Promise<Result<DefinitionOutboundDTO, AppError>> {
+    const answer = await this.call('GET', `${adminPath(pack, kind)}/${encodeName(name)}`);
     if (!answer.ok) return answer;
     if (answer.value.content === undefined || answer.value.content === null) return err(ErrAgentAnswerInvalid);
-    return ok({ kind, name, content: answer.value.content as JsonValue });
+    return ok({ pack, kind, name, content: answer.value.content as JsonValue });
   }
 
-  async listNames(kind: string): Promise<Result<NameListOutboundDTO, AppError>> {
-    const answer = await this.call('GET', `/admin/definitions/${encodeURIComponent(kind)}`);
+  async listNames(pack: string, kind: string): Promise<Result<NameListOutboundDTO, AppError>> {
+    const answer = await this.call('GET', adminPath(pack, kind));
     if (!answer.ok) return answer;
     return ok({ names: answer.value.names ?? [] });
   }
 
-  async listDependents(kind: string, name: string): Promise<Result<DependentsOutboundDTO, AppError>> {
-    const answer = await this.call('GET', `/admin/definitions/${encodeURIComponent(kind)}/${encodeName(name)}/dependents`);
+  async listDependents(pack: string, kind: string, name: string): Promise<Result<DependentsOutboundDTO, AppError>> {
+    const answer = await this.call('GET', `${adminPath(pack, kind)}/${encodeName(name)}/dependents`);
     if (!answer.ok) return answer;
     return ok({ names: answer.value.names ?? [] });
   }
 
-  async createDefinition(kind: string, name: string, content: JsonValue): Promise<Result<CreatedDefinitionOutboundDTO, AppError>> {
-    const answer = await this.call('PUT', `/admin/definitions/${encodeURIComponent(kind)}/${encodeName(name)}`, { content }, { 'If-None-Match': '*' });
+  async createDefinition(pack: string, kind: string, name: string, content: JsonValue): Promise<Result<CreatedDefinitionOutboundDTO, AppError>> {
+    const answer = await this.call('PUT', `${adminPath(pack, kind)}/${encodeName(name)}`, { content }, { 'If-None-Match': '*' });
     if (!answer.ok) return answer;
-    return ok({ kind, name, version: answer.value.version ?? 0 });
+    return ok({ pack, kind, name, version: answer.value.version ?? 0 });
   }
 
-  async removeDefinition(kind: string, name: string): Promise<Result<RemovedDefinitionOutboundDTO, AppError>> {
-    const answer = await this.call('DELETE', `/admin/definitions/${encodeURIComponent(kind)}/${encodeName(name)}`);
+  async removeDefinition(pack: string, kind: string, name: string): Promise<Result<RemovedDefinitionOutboundDTO, AppError>> {
+    const answer = await this.call('DELETE', `${adminPath(pack, kind)}/${encodeName(name)}`);
     if (!answer.ok) return answer;
-    return ok({ kind, name, version: answer.value.version ?? 0 });
+    return ok({ pack, kind, name, version: answer.value.version ?? 0 });
   }
 
   private async call(method: 'GET' | 'PUT' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>) {
@@ -77,6 +93,11 @@ export class FetchDefinitionsGateway implements DefinitionsGatewayPort {
       return err(problems.length > 0 ? { ...refusal, problems } : refusal);
     }
     if (!parsed.success) return err(createAppError(ErrAgentAnswerInvalid.code, parsed.error));
-    return parsed.data.data.success ? ok(parsed.data.data) : err(ErrAgentAnswerInvalid);
+    if (parsed.data.data.success) return ok(parsed.data.data);
+    // The service answers a refusal of a definition inside a 200 (`success: false`, `error_code`): the codes the page knows are told apart, anything with reasons is a rejection.
+    const known = REFUSALS[parsed.data.data.error_code ?? ''];
+    if (known !== undefined) return err(known);
+    const reasons = (parsed.data.data.problems ?? []).filter((entry): entry is string => typeof entry === 'string');
+    return err(reasons.length > 0 ? { ...ErrAgentRejected, problems: reasons } : ErrAgentAnswerInvalid);
   }
 }

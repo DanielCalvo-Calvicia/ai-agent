@@ -15,7 +15,7 @@ import type { AgentTransport } from '../../_shared/agent-http/agent-transport';
 const PROBES = [
   { group: 'dashboard', path: '/internal/dashboard/configuration' },
   { group: 'traces', path: '/internal/traces' },
-  { group: 'admin', path: '/admin/definitions/profile' },
+  { group: 'admin', path: '/admin/definitions/default/profile' },
   { group: 'docs', path: '/openapi.json' },
 ] as const;
 

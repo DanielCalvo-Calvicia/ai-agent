@@ -46,6 +46,7 @@ engine/domain/
                 configuration_snapshot.py    One configuration of the agent as the engine holds it: the number of its version (the first is 1; every swap gives a higher one), what assembling t...
                 definition_kind.py           The kinds of definition the agent is made of that can be added, edited or removed while it runs: each is one file (a prompt is a text, the rest are...
                 known_names.py               The names a step declaration may use that only the runtime can run: the code steps (`kind: code`) and, for each slot of an LLM step (`input`, `appl...
+                packed_assembly.py           What assembling the packs gives (ADR-025): the assembly of each pack on its own, with the names local to it, the declaration of each pack, and ever...
                 problem_key.py               What a problem of the configuration is about: a kind of file and the name of the file, written `<kind>/<name>` (`profiles/special`, `flows/fast`).
                 problem_kind.py              The kinds of file the configuration of the agent is made of; a problem is always about one of them.
         flow/
@@ -137,6 +138,13 @@ engine/domain/
                 model_price.py               What a model costs, in US dollars per million tokens: one price for what is sent and one for what is written.
                 model_set_name.py            The name of a model set, as the file `model_sets/<name>.json` and a profile call it: not blank.
                 price_list.py                The price of every model the service knows, by model id.
+        pack/
+            pack.py                          The DECLARATION of a pack (a folder of `packs/`, or a package): its name, the environment variables it needs and the names of its profiles.
+            value_objects/
+                local_profile_name.py        The name of a profile inside its pack (`chat` in `default-chat`): lower-case letters, digits and `_`, starting with a letter or a digit.
+                pack_listing.py              The packs a source found and why it could not use the others: the declaration of each good pack by its name, and for each folder or rule that faile...
+                pack_name.py                 The name of a pack, the folder of `packs/` it lives in: lower-case letters, digits and `_`, starting with a letter or a digit.
+                required_env.py              The names of the environment variables a pack needs (`requires_env` of its `pack.json`), never their values.
         profile/
             profile.py                       The DECLARATION of a profile (a `profiles/<name>.json`): what a client asks for.
             entities/
@@ -201,6 +209,7 @@ engine/domain/
 engine/application/
     assembly/
         agent_assembler.py                   Builds the whole agent from the files, once, at start, and refuses what cannot work: every file into its object, the checks over objects of `operat...
+        pack_assembler.py                    Assembles every pack on its own (ADR-025), with the same checks as the assembly of the whole agent: its files are read through its own source and i...
         helpers/
             build_config_objects.py
             check_known_names.py
@@ -211,6 +220,9 @@ engine/application/
         configuration_service.py             The first version of the engine's configuration door: the current snapshot, its version and the reload.
         definitions_service.py               Adds, replaces and removes the definitions the agent is made of while it runs.
         overlay_config_source.py             A configuration source that is another one with ONE definition added, replaced or removed, held in memory: nothing is written.
+        pack_catalog_view.py                 The catalog of snapshots as ONE pack sees it: `current()` answers the version of the snapshot and the assembly of that pack.
+        pack_snapshot_view.py                What the definitions service of ONE pack reads of the current snapshot: its version and the assembly of that pack (its names are local to it).
+        packed_definitions_service.py        The definitions door when the agent is made of packs (ADR-025): the pack is part of the address of a definition.
         reload_outcome.py                    What a reload came to: its status, the version that is current after it, what changed (when it swapped), why it was refused (the names of the files...
         reload_status.py                     How a reload ended: `SWAPPED` (a new snapshot is current), `UNCHANGED` (the files gave the same agent: nothing swapped) or `REFUSED` (the files can...
         helpers/
@@ -221,6 +233,7 @@ engine/application/
                 configuration_description_dto.py  What the engine says about its current configuration: the version, the fingerprint of the files it was read from and the names of what can run, plu...
                 configuration_snapshot_dto.py  One configuration of the agent as the runtime reads it to serve a message: its version, the fingerprint of the files it came from, the configuratio...
                 mcp_server_description_dto.py  What the engine says about an MCP server it can use: its name, how it is reached (`transport`), **the host name only** (no path, no query, no user...
+                pack_configuration_dto.py    The configuration of ONE pack as the runtime reads it to serve a message to one of its profiles (ADR-025): the profiles, flows, steps and model set...
                 reload_result_dto.py         How a reload came out: `status` is `swapped`, `unchanged` or `refused`, `version` the one that is current after it, `reason` why it was refused (na...
             definitions/
                 definition_dto.py            One definition of the agent as plain data: its kind (`profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields` or `price_list`...
@@ -239,6 +252,7 @@ engine/application/
         outbound/
             config.py                        What an adapter that reads the configuration exchanges with the application.
             llm.py                           What an LLM adapter exchanges with the application.
+            packs.py                         What an adapter that finds the packs exchanges with the application.
             prices.py                        What an adapter that gives the prices of the models exchanges with the application.
             tools.py                         What an MCP adapter exchanges with the application.
             usage.py                         What a usage reporter receives from the application.
@@ -270,6 +284,7 @@ engine/application/
             ids_port.py                      Makes the ids the service hands out, so a test can know them.
             llm_port.py
             mcp_tools_port.py                What the agent needs from the MCP servers: which tools each one offers and a way to call one.
+            pack_source_port.py              The packs the agent is made of (ADR-025): each one is a self-contained folder with the layout of `resources/`, read through its own `ConfigSourcePo...
             random_port.py                   Where randomness comes from (the arm gestures).
             resource_port.py                 The files that ship with the project (prompts, JSON schemas, price files), read by a path relative to the project root, written with `/`.
             settings_port.py                 The settings of a run (today environment variables).
@@ -316,6 +331,8 @@ engine/infrastructure/
             environment_settings.py          The environment variables of the process, read each time (a setting may change while the service runs, as it does in the tests).
             file_config_source.py            Reads the configuration from the folders of the project: `profiles/`, `flows/`, `step_defs/`, `model_sets/` (one JSON file each, a file or a folder...
             file_resources.py                The files of the project folder, by a path from its root written with `/`.
+            installed_pack_finder.py         Finds the packs installed as pip packages (ADR-025, T-15.10): every entry point of the group `ai_agent.packs` is one pack.
+            pack_config_source.py            Finds the packs in a folder (`packs/`, or the one `AI_AGENT_PACKS_DIR` names): every subfolder is a pack whose name is the folder's, with the layou...
         ids/
             uuid_ids.py                      Random ids: the session id as a UUID text (as before), the others as 32 hex characters, and the 12-character id of an LLM call.
         llm/

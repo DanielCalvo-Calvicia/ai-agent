@@ -12,6 +12,7 @@ from engine.domain.base_objects.prompt.value_objects.prompt_override import Prom
 from engine.domain.base_objects.prompt.value_objects.prompt_ref import SOURCE_KEYS, PromptRef
 from engine.domain.base_objects.prompt.value_objects.schema_ref import SchemaRef
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 class TestApplyOverride:
@@ -129,8 +130,7 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
     def _references(self):
         found = []
         for path in sorted(glob.glob(os.path.join(
-            PROJECT_ROOT,
-            "resources",
+            str(RESOURCES_VIEW),
             "profiles",
             "*.json",
         ))):
@@ -149,8 +149,7 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
         for profile, step, which, reference_dictionary in self._references():
             ref = PromptRef.from_dict(reference_dictionary)
             assert ref.file is None or os.path.isfile(os.path.join(
-                PROJECT_ROOT,
-                "resources",
+                str(RESOURCES_VIEW),
                 ref.file,
             )), (
                 profile,
@@ -165,7 +164,10 @@ class TestPromptRefsOfTheProfilesOfTheRepository:
             text = ref.text
             if text is None:
                 with open(
-                    os.path.join(PROJECT_ROOT, "resources", ref.file),
+                    os.path.join(
+                        str(RESOURCES_VIEW),
+                        ref.file,
+                    ),
                     encoding="utf-8",
                 ) as handle:
                     text = handle.read()

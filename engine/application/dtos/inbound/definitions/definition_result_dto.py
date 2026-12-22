@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 
-# Used by: `DefinitionsService`, `DefinitionsPort`, `DefinitionsAdapter`, `definition_result_of()`.
-# Path: engine/application/catalog/definitions_service.py, engine/application/ports/inbound/definitions_port.py,
-# engine/infrastructure/inbound/session_runtime_link/routes/definitions_adapter.py,
+# Used by: `DefinitionsService`, `PackedDefinitionsService`, `DefinitionsPort`, `DefinitionsAdapter`, `definition_result_of()`.
+# Path: engine/application/catalog/definitions_service.py, engine/application/catalog/packed_definitions_service.py,
+# engine/application/ports/inbound/definitions_port.py, engine/infrastructure/inbound/session_runtime_link/routes/definitions_adapter.py,
 # session_runtime/application/mappers/outbound/definitions/definition_mappers.py
 # Used for: What asking to add, change, remove, read or list a definition came to: `outcome` is `written`, `removed`, `found`, `listed`, `refused` (it did not
 # validate, nothing changed: `problems` say why), `exists` (create-only and the name ...

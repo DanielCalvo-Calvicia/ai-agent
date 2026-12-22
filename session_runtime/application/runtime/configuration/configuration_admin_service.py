@@ -10,6 +10,8 @@ _ERROR_CODES = {
     "not_found": "DEFINITION_NOT_FOUND",
     "unknown_kind": "UNKNOWN_KIND",
     "exists": "DEFINITION_EXISTS",
+    "pack_not_found": "PACK_NOT_FOUND",
+    "pack_read_only": "PACK_READ_ONLY",
 }
 
 
@@ -28,7 +30,7 @@ class ConfigurationAdminService(ConfigurationAdminPort):
         self._definitions = definitions
         self._configuration = configuration
 
-    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False) -> AdminAnswerDTO:
+    def upsert_definition(self, kind: str, name: str, content: object, create_only: bool = False, pack: str = "") -> AdminAnswerDTO:
         return self._answer(
             self._definitions.upsert(
                 DefinitionDTO(
@@ -36,21 +38,22 @@ class ConfigurationAdminService(ConfigurationAdminPort):
                     name,
                     content,
                     create_only,
+                    pack,
                 ),
             ),
         )
 
-    def remove_definition(self, kind: str, name: str) -> AdminAnswerDTO:
-        return self._answer(self._definitions.remove(kind, name))
+    def remove_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        return self._answer(self._definitions.remove(kind, name, pack))
 
-    def read_definition(self, kind: str, name: str) -> AdminAnswerDTO:
-        return self._answer(self._definitions.read(kind, name))
+    def read_definition(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        return self._answer(self._definitions.read(kind, name, pack))
 
-    def list_definitions(self, kind: str) -> AdminAnswerDTO:
-        return self._answer(self._definitions.names(kind))
+    def list_definitions(self, kind: str, pack: str = "") -> AdminAnswerDTO:
+        return self._answer(self._definitions.names(kind, pack))
 
-    def dependents_of(self, kind: str, name: str) -> AdminAnswerDTO:
-        return self._answer(self._definitions.dependents(kind, name))
+    def dependents_of(self, kind: str, name: str, pack: str = "") -> AdminAnswerDTO:
+        return self._answer(self._definitions.dependents(kind, name, pack))
 
     def reload_configuration(self) -> AdminAnswerDTO:
         reloaded = self._configuration.reload()

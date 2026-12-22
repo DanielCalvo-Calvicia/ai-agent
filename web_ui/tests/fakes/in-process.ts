@@ -43,11 +43,11 @@ export function route(server: Server, method: string, pathname: string): RouteHa
   if (is(/^\/api\/v1\/traces\/[^/]+$/, 'GET')) return server.trace.readTrace;
   if (is(/^\/api\/v1\/traces\/[^/]+$/, 'DELETE')) return server.trace.forgetTrace;
   if (is(/^\/api\/v1\/traces\/[^/]+\/stream$/, 'GET')) return server.trace.followTrace;
-  if (is(/^\/api\/v1\/definitions\/[^/]+$/, 'GET')) return server.definitions.listNames;
-  if (is(/^\/api\/v1\/definitions\/[^/]+$/, 'POST')) return server.definitions.createTagged;
-  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+$/, 'GET')) return server.definitions.readDefinition;
-  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+$/, 'DELETE')) return server.definitions.removeTagged;
-  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+\/dependents$/, 'GET')) return server.definitions.listDependents;
+  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+$/, 'GET')) return server.definitions.listNames;
+  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+$/, 'POST')) return server.definitions.createTagged;
+  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+\/[^/]+$/, 'GET')) return server.definitions.readDefinition;
+  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+\/[^/]+$/, 'DELETE')) return server.definitions.removeTagged;
+  if (is(/^\/api\/v1\/definitions\/[^/]+\/[^/]+\/[^/]+\/dependents$/, 'GET')) return server.definitions.listDependents;
   return undefined;
 }
 

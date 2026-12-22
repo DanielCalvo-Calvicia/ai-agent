@@ -23,6 +23,7 @@ from engine.domain.operations.assembly.check_tool_names import check_tool_names
 from engine.domain.operations.assembly.raise_on_errors import raise_on_errors
 from engine.domain.operations.assembly.runtime_steps import RUNTIME_PROMPT_STEPS
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 LITE = "gemini-3.1-flash-lite"
 TOKEN = "ab" * 32
@@ -754,7 +755,11 @@ class TestTheRepositoryAssembles:
     def real(self):
         def load(kind, cls):
             loaded = {}
-            pattern = os.path.join(PROJECT_ROOT, "resources", kind, "*.json")
+            pattern = os.path.join(
+                str(RESOURCES_VIEW),
+                kind,
+                "*.json",
+            )
             for file_path in sorted(glob.glob(pattern)):
                 file_name = os.path.basename(file_path)[:-5]
                 loaded[file_name] = cls.from_dict(
@@ -763,7 +768,11 @@ class TestTheRepositoryAssembles:
                 )
             return loaded
         servers = {}
-        for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "mcps", "*.json"))):
+        for path in sorted(glob.glob(os.path.join(
+            str(RESOURCES_VIEW),
+            "mcps",
+            "*.json",
+        ))):
             server_dictionary = _read(path)
             servers[server_dictionary.get("name") or os.path.basename(path)[:-5]] = server_dictionary.get("allowed_tools")
         return dict(
@@ -772,8 +781,7 @@ class TestTheRepositoryAssembles:
             steps=load("step_defs", Step),
             model_sets=load("model_sets", ModelSet),
             fields=_read(os.path.join(
-                PROJECT_ROOT,
-                "resources",
+                str(RESOURCES_VIEW),
                 "config",
                 "state_fields.json",
             ))["fields"],

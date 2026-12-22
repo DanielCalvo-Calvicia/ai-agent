@@ -31,7 +31,7 @@ def _app(*script, traces=True, token=True, docs=False):
         settings["AI_AGENT_ADMIN_TOKEN"] = TOKEN
     if docs:
         settings["AI_AGENT_INTERNAL_DOCS"] = "1"
-    return app_of(adapters(*script, settings=settings))
+    return app_of(adapters(*script, settings=settings, packs=False))
 
 
 def _send_message(client, request_id=MESSAGE_ID, message="hello"):

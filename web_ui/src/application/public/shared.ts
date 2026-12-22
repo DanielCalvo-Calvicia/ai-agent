@@ -10,6 +10,8 @@ export {
   ErrAgentRejected,
   ErrAgentAnswerInvalid,
   ErrDefinitionExists,
+  ErrPackNotFound,
+  ErrPackReadOnly,
   ErrNotFound,
 } from '../errors/shared';
 export type { NoticeOutboundDTO } from '../dtos/shared/notice.outbound';

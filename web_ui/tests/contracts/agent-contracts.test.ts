@@ -63,6 +63,27 @@ describe('the recorded answers of the service match the contracts', () => {
     expect(agentDefinitionResultSchema.parse(recorded('admin-create-exists').json).data.error_code).toBe('DEFINITION_EXISTS');
   });
 
+  it('answers a pack that does not exist, and a message with no profile, inside a 200 with their own codes', () => {
+    const missing = agentDefinitionResultSchema.parse(recorded('admin-pack-not-found').json);
+    expect(missing.data.error_code).toBe('PACK_NOT_FOUND');
+    const noProfile = agentEnvelopeSchema.parse(recorded('session-message-no-profile').json);
+    expect((noProfile.data as { error_code?: string }).error_code).toBe('PROFILE_REQUIRED');
+  });
+
+  it('gives every entry of the profiles, flows and steps views its pack, and one view per pack to the four others', () => {
+    for (const view of ['profiles', 'flows', 'steps']) {
+      const content = (recorded(`dashboard-${view}`).json as { data: { content: { pack?: string; local_name?: string }[] } }).data.content;
+      expect(content.length, view).toBeGreaterThan(0);
+      expect(content.every((entry) => typeof entry.pack === 'string' && typeof entry.local_name === 'string'), view).toBe(true);
+    }
+    for (const view of ['models', 'prompts', 'schemas']) {
+      const content = (recorded(`dashboard-${view}`).json as { data: { content: { by_pack?: Record<string, unknown> } } }).data.content;
+      expect(Object.keys(content.by_pack ?? {}), view).toEqual(['default', 'dynamics', 'robot']);
+    }
+    const configuration = (recorded('dashboard-configuration').json as { data: { content: { packs: string[] } } }).data.content;
+    expect(configuration.packs).toEqual(['default', 'dynamics', 'robot']);
+  });
+
   it('answers a route whose switch is off like a route that is not there, not like a thing that is not there', () => {
     for (const name of ['off-traces', 'off-dashboard', 'off-admin', 'off-openapi']) {
       expect(recorded(name)).toEqual({ status: 404, json: { detail: 'Not Found' } });

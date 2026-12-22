@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 
 from tests.support.assembly import ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 CONFIG_FOLDERS = (
     "profiles",
@@ -18,9 +19,10 @@ CONFIG_FOLDERS = (
 
 
 def copy_of_repository(destination: Path) -> Path:
-    """The folders the agent is made of, copied (not the code, not `.env`): `--root` of a script can point at it."""
+    """The folders the agent is made of, copied in the flat layout `resources/` had before the packs (not the code, not `.env`): `--root` of a script can point at it. The flat layout is
+    still read by the scripts when the root has no `packs/` folder; the scripts over packs are T-15.8."""
     for folder in CONFIG_FOLDERS:
-        shutil.copytree(ROOT / "resources" / folder, destination / "resources" / folder)
+        shutil.copytree(RESOURCES_VIEW / folder, destination / "resources" / folder)
     (destination / "tests" / "manual").mkdir(parents=True)
     shutil.copy(
         ROOT / "tests" / "manual" / "profile_messages.json",

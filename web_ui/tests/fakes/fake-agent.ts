@@ -36,11 +36,22 @@ export interface FakeAgentOptions {
   readonly switches?: { dashboard: boolean; traces: boolean; admin: boolean; docs: boolean };
   /** down makes every call fail like a service that is not running. */
   readonly down?: boolean;
-  /** definitions the admin routes start with. */
+  /** definitions the admin routes start with, as `<kind>/<name>` (all in the pack `default`). */
   readonly existing?: readonly string[];
 }
 
+/** PACKS are the packs the fake service has; any other is a PACK_NOT_FOUND. */
+export const PACKS = ['default', 'dynamics', 'robot'];
+
+/** READ_ONLY_PACKS are the packs the fake service has installed as a package: a write to one is a PACK_READ_ONLY. */
+export const READ_ONLY_PACKS = ['robot'];
+
 const NOT_THERE = { status: 404, json: { detail: 'Not Found' } };
+
+/** refusal is a refusal of the service inside a 200: `success: false` with the error code. */
+function refusal(code: string): Recorded {
+  return { status: 200, json: { action: 'x', status: 'error', status_code: 200, message: code, timestamp: 0, data: { success: false, message: code, error_code: code, version: 1, problems: [], names: [], content: null, status: null } } };
+}
 
 function reply(source: Recorded): Response {
   return new Response(JSON.stringify(source.json), { status: source.status, headers: { 'Content-Type': 'application/json' } });
@@ -55,7 +66,7 @@ export class FakeAgent {
   down: boolean;
   /** dependents answers the dependents route by `<kind>/<name>`; without an entry the recorded answer is used. */
   readonly dependents = new Map<string, string[]>();
-  /** refuseCreate makes a create of these `<kind>/<name>` fail with a 422 of the service. */
+  /** refuseCreate makes a create of these `<kind>/<name>` (in any pack) fail with a 422 of the service. */
   readonly refuseCreate = new Set<string>();
   /** streamBody replaces the stream of a message with a body the test controls. */
   streamBody: ReadableStream<Uint8Array> | undefined;
@@ -131,8 +142,15 @@ export class FakeAgent {
   }
 
   private admin(method: string, path: string, body: unknown, headers: Headers): Response {
-    const parts = path.split('/').filter(Boolean).slice(2).map((part) => decodeURIComponent(part));
-    const [kind, ...rest] = parts;
+    const segments = path.split('/').filter(Boolean).slice(1).map((part) => decodeURIComponent(part));
+    // `/admin/prices/...` is the price list of the providers (no pack); `/admin/definitions/{pack}/{kind}/...` is a definition of a pack (ADR-025).
+    const prices = segments[0] === 'prices';
+    const pack = prices ? '' : segments[1];
+    const kind = prices ? 'price_list' : segments[2];
+    const rest = prices ? segments.slice(1) : segments.slice(3);
+    if (!prices && (segments[0] !== 'definitions' || pack === undefined || kind === undefined)) return reply(NOT_THERE);
+    if (!prices && !PACKS.includes(pack)) return reply(refusal('PACK_NOT_FOUND'));
+    if (!prices && method !== 'GET' && READ_ONLY_PACKS.includes(pack)) return reply(refusal('PACK_READ_ONLY'));
     if (rest.length === 0) return reply(recorded('admin-list-profile'));
     if (rest[rest.length - 1] === 'dependents') {
       const names = this.dependents.get(`${kind}/${rest.slice(0, -1).join('/')}`);

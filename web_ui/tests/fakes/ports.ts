@@ -169,53 +169,63 @@ export class FakeDashboardGateway implements DashboardGatewayPort {
 
 export const ErrRefused = createAppError('Refused');
 
-/** FakeDefinitionsGateway keeps definitions in memory and behaves like the admin routes: a create-only request never replaces. */
+/** FakeDefinitionsGateway keeps definitions in memory, by pack, and behaves like the admin routes: a create-only request never replaces. */
 export class FakeDefinitionsGateway implements DefinitionsGatewayPort {
+  /** store holds `<pack>/<kind>/<name>`. */
   readonly store = new Map<string, JsonValue>();
+  /** dependents is answered by `<kind>/<name>` (inside whatever pack is asked). */
   readonly dependents = new Map<string, string[]>();
+  /** log lists the calls as `<verb> <kind>/<name>`; packsAsked lists the pack of each call, in order. */
   readonly log: string[] = [];
+  readonly packsAsked: string[] = [];
   refuseCreate = new Map<string, AppError>();
   refuseRemove = new Set<string>();
   switchOff = false;
 
-  put(kind: string, name: string, content: JsonValue): this {
-    this.store.set(`${kind}/${name}`, content);
+  put(kind: string, name: string, content: JsonValue, pack = 'default'): this {
+    this.store.set(`${pack}/${kind}/${name}`, content);
     return this;
   }
 
-  async readDefinition(kind: string, name: string): Promise<Result<DefinitionOutboundDTO, AppError>> {
+  async readDefinition(pack: string, kind: string, name: string): Promise<Result<DefinitionOutboundDTO, AppError>> {
+    this.packsAsked.push(pack);
     if (this.switchOff) return err(ErrSwitchOff);
-    const content = this.store.get(`${kind}/${name}`);
+    const content = this.store.get(`${pack}/${kind}/${name}`);
     if (content === undefined) return err(ErrNotFound);
-    return ok({ kind, name, content });
+    return ok({ pack, kind, name, content });
   }
 
-  async listNames(kind: string): Promise<Result<NameListOutboundDTO, AppError>> {
+  async listNames(pack: string, kind: string): Promise<Result<NameListOutboundDTO, AppError>> {
+    this.packsAsked.push(pack);
     if (this.switchOff) return err(ErrSwitchOff);
-    return ok({ names: [...this.store.keys()].filter((key) => key.startsWith(`${kind}/`)).map((key) => key.slice(kind.length + 1)) });
+    const prefix = `${pack}/${kind}/`;
+    return ok({ names: [...this.store.keys()].filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length)) });
   }
 
-  async listDependents(kind: string, name: string): Promise<Result<DependentsOutboundDTO, AppError>> {
+  async listDependents(pack: string, kind: string, name: string): Promise<Result<DependentsOutboundDTO, AppError>> {
+    this.packsAsked.push(pack);
     if (this.switchOff) return err(ErrSwitchOff);
     return ok({ names: this.dependents.get(`${kind}/${name}`) ?? [] });
   }
 
-  async createDefinition(kind: string, name: string, content: JsonValue): Promise<Result<CreatedDefinitionOutboundDTO, AppError>> {
+  async createDefinition(pack: string, kind: string, name: string, content: JsonValue): Promise<Result<CreatedDefinitionOutboundDTO, AppError>> {
     this.log.push(`create ${kind}/${name}`);
+    this.packsAsked.push(pack);
     if (this.switchOff) return err(ErrSwitchOff);
     const refusal = this.refuseCreate.get(`${kind}/${name}`);
     if (refusal !== undefined) return err(refusal);
-    if (this.store.has(`${kind}/${name}`)) return err(ErrDefinitionExists);
-    this.store.set(`${kind}/${name}`, content);
-    return ok({ kind, name, version: this.store.size });
+    if (this.store.has(`${pack}/${kind}/${name}`)) return err(ErrDefinitionExists);
+    this.store.set(`${pack}/${kind}/${name}`, content);
+    return ok({ pack, kind, name, version: this.store.size });
   }
 
-  async removeDefinition(kind: string, name: string): Promise<Result<RemovedDefinitionOutboundDTO, AppError>> {
+  async removeDefinition(pack: string, kind: string, name: string): Promise<Result<RemovedDefinitionOutboundDTO, AppError>> {
     this.log.push(`remove ${kind}/${name}`);
+    this.packsAsked.push(pack);
     if (this.switchOff) return err(ErrSwitchOff);
     if (this.refuseRemove.has(`${kind}/${name}`)) return err(ErrRefused);
-    if (!this.store.delete(`${kind}/${name}`)) return err(ErrNotFound);
-    return ok({ kind, name, version: this.store.size });
+    if (!this.store.delete(`${pack}/${kind}/${name}`)) return err(ErrNotFound);
+    return ok({ pack, kind, name, version: this.store.size });
   }
 }
 

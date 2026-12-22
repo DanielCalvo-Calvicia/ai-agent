@@ -68,13 +68,13 @@ describe('the Dashboard', () => {
 
   it.each([
     ['Sessions', 'sessions', 'session-1'],
-    ['Profiles', 'profiles', 'chat'],
-    ['Flows', 'flows', 'conversation'],
-    ['Steps', 'steps', 'triage_specialist'],
+    ['Profiles', 'profiles', 'default-chat'],
+    ['Flows', 'flows', 'default/conversation'],
+    ['Steps', 'steps', 'default/triage_specialist'],
     ['Models', 'models', 'claude-haiku-4-5'],
     ['Prompts', 'prompts', 'prompts/7_drawf_writter.txt'],
     ['Schemas', 'schemas', 'draft_writer'],
-    ['MCP', 'mcp', 'aws_microservice'],
+    ['MCP', 'mcp', 'dynamics_microservice'],
     ['Configuration', 'configuration', 'fingerprint'],
     ['Usage', 'usage', 'total'],
   ])('shows the %s view with the rows of the real service', async (tab, view, text) => {
@@ -89,7 +89,7 @@ describe('the Dashboard', () => {
     mount();
     await open('MCP');
     const panel = await screen.findByTestId('view-mcp');
-    expect(within(panel).getAllByText('localhost').length).toBeGreaterThan(0);
+    expect(within(panel).getAllByText('placeholder.invalid').length).toBeGreaterThan(0);
     expect(panel.textContent).not.toMatch(/https?:\/\//);
   });
 
@@ -97,10 +97,112 @@ describe('the Dashboard', () => {
     mount();
     await open('Models');
     const panel = await screen.findByTestId('view-models');
-    const sections = Array.from(panel.querySelectorAll(':scope > details'));
-    expect(sections.length).toBe(4);
+    const sections = Array.from(panel.querySelectorAll('details')).filter((section) => section.querySelector(':scope > summary') !== null && !section.closest('td'));
+    expect(sections.length).toBe(12);
     expect(sections.every((section) => section.hasAttribute('open'))).toBe(true);
     expect(sections[0].querySelector('summary')?.textContent).toMatch(/Models per profile and step.*\d+ rows/);
+  });
+
+  it('shows the views that are one per pack as one group of tables under the name of each pack, sorted', async () => {
+    mount();
+    await open('Models');
+    const panel = await screen.findByTestId('view-models');
+    const groups = Array.from(panel.querySelectorAll('[data-testid^="pack-"]'));
+    expect(groups.map((group) => group.getAttribute('data-testid'))).toEqual(['pack-default', 'pack-dynamics', 'pack-robot']);
+    expect(within(groups[1] as HTMLElement).getByRole('heading', { name: 'Pack dynamics' })).toBeTruthy();
+    expect(within(groups[1] as HTMLElement).getAllByText('claude_mixed', { exact: false }).length).toBeGreaterThan(0);
+    expect(within(groups[2] as HTMLElement).queryByText('claude_mixed', { exact: false })).toBeNull();
+    expect(within(groups[0] as HTMLElement).getByTestId('table-default-models-by-step')).toBeTruthy();
+    for (const [tab, view] of [['Prompts', 'prompts'], ['Schemas', 'schemas']] as const) {
+      await open(tab);
+      const other = await screen.findByTestId(`view-${view}`);
+      expect(Array.from(other.querySelectorAll('[data-testid^="pack-"]')).map((group) => group.getAttribute('data-testid'))).toEqual(['pack-default', 'pack-dynamics', 'pack-robot']);
+    }
+  });
+
+  it('shows the MCP view of a service that answers one per pack, and the flat one it answers today, both', async () => {
+    const flat = contentOf('mcp');
+    const views = new RecordedViews();
+    views.override = (view) => (view === 'mcp' ? ok({ view, content: { by_pack: { dynamics: flat, default: { servers: [], left_out: [], profiles: [] } } } as never }) : undefined);
+    mount(views);
+    await open('MCP');
+    const panel = await screen.findByTestId('view-mcp');
+    expect(Array.from(panel.querySelectorAll('[data-testid^="pack-"]')).map((group) => group.getAttribute('data-testid'))).toEqual(['pack-default', 'pack-dynamics']);
+    expect(within(within(panel).getByTestId('pack-dynamics')).getAllByText('dynamics_microservice').length).toBeGreaterThan(0);
+    cleanup();
+    mount();
+    await open('MCP');
+    const plain = await screen.findByTestId('view-mcp');
+    expect(plain.querySelectorAll('[data-testid^="pack-"]').length).toBe(0);
+    expect(within(plain).getAllByText('dynamics_microservice').length).toBeGreaterThan(0);
+  });
+
+  it('shows the packs of the configuration and the public names of the profiles that run', async () => {
+    mount();
+    await open('Configuration');
+    const panel = await screen.findByTestId('view-configuration');
+    expect(within(panel).getByText('packs')).toBeTruthy();
+    expect(within(panel).getByText('default-chat, default-default, default-identification', { exact: false })).toBeTruthy();
+  });
+
+  it.each([
+    ['Profiles', 'profiles', 'table-profiles', 'robot-gesture', 'default-chat'],
+    ['Flows', 'flows', 'table-flows', 'robot/movement', 'default/conversation'],
+    ['Steps', 'steps', 'table-steps', 'robot/motion_planner', 'default/triage_specialist'],
+  ])('has a pack column and a pack filter in the %s view: the packs found and "all packs"', async (tab, view, tableId, robotRow, defaultRow) => {
+    mount();
+    await open(tab);
+    const panel = await screen.findByTestId(`view-${view}`);
+    const table = within(panel).getByTestId(tableId);
+    expect(within(table).getByRole('columnheader', { name: 'Pack' })).toBeTruthy();
+    const filter = within(panel).getByLabelText('Pack') as HTMLSelectElement;
+    expect(Array.from(filter.options).map((option) => option.textContent)).toEqual(['all packs', 'default', 'dynamics', 'robot']);
+    const rowsOf = () => Array.from(within(panel).getByTestId(tableId).querySelectorAll('tbody tr')).filter((row) => row.querySelector('td') !== null);
+    const all = rowsOf().length;
+    expect(within(panel).getAllByText(defaultRow).length).toBeGreaterThan(0);
+    await act(async () => {
+      fireEvent.change(filter, { target: { value: 'robot' } });
+    });
+    expect(within(panel).getAllByText(robotRow).length).toBeGreaterThan(0);
+    expect(within(panel).queryByText(defaultRow)).toBeNull();
+    expect(rowsOf().length).toBeLessThan(all);
+    expect(rowsOf().every((row) => row.textContent?.includes('robot'))).toBe(true);
+    await act(async () => {
+      fireEvent.change(filter, { target: { value: '' } });
+    });
+    expect(rowsOf().length).toBe(all);
+  });
+
+  it('has no pack filter in a view that has no pack column, and forgets a filter whose pack is gone', async () => {
+    const views = new RecordedViews();
+    mount(views);
+    await open('Usage');
+    expect(within(await screen.findByTestId('view-usage')).queryByLabelText('Pack')).toBeNull();
+    await open('Profiles');
+    const panel = await screen.findByTestId('view-profiles');
+    await act(async () => {
+      fireEvent.change(within(panel).getByLabelText('Pack'), { target: { value: 'robot' } });
+    });
+    views.override = (view) => (view === 'profiles' ? ok({ view, content: (contentOf('profiles') as { pack: string }[]).filter((entry) => entry.pack === 'default') as never }) : undefined);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    });
+    await waitFor(() => expect(Array.from((within(screen.getByTestId('view-profiles')).getByLabelText('Pack') as HTMLSelectElement).options).map((option) => option.textContent)).toEqual(['all packs', 'default']));
+    expect(within(screen.getByTestId('view-profiles')).getAllByText('default-chat').length).toBeGreaterThan(0);
+  });
+
+  it('still shows a service that has no packs: no pack column value, no filter', async () => {
+    const views = new RecordedViews();
+    views.override = (view) => (view === 'profiles' ? ok({ view, content: [{ name: 'chat', enabled: true, flow: 'conversation', needs_token: true, profile_hash: 'abcdef0123456789' }] as never }) : view === 'models' ? ok({ view, content: contentOf('models') && (Object.values((contentOf('models') as { by_pack: Record<string, JsonValue> }).by_pack)[0] as never) }) : undefined);
+    mount(views);
+    await open('Profiles');
+    const panel = await screen.findByTestId('view-profiles');
+    expect(within(panel).getAllByText('chat').length).toBeGreaterThan(0);
+    expect(within(panel).queryByLabelText('Pack')).toBeNull();
+    await open('Models');
+    const models = await screen.findByTestId('view-models');
+    expect(models.querySelectorAll('[data-testid^="pack-"]').length).toBe(0);
+    expect(within(models).getAllByText('claude-haiku-4-5', { exact: false }).length).toBeGreaterThan(0);
   });
 
   it('gives each row its full detail, as the service sent it', async () => {

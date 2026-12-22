@@ -8,8 +8,8 @@ import type { DefinitionFormStateOutboundDTO } from '../../../dtos/definitions/d
 
 /** DefinitionFormScreenPort is what the form of a new tagged version calls and watches. */
 export interface DefinitionFormScreenPort extends Observable<DefinitionFormStateOutboundDTO> {
-  /** open reads a definition and what uses it, and proposes the next free tag. */
-  open(kind: string, name: string): Promise<void>;
+  /** open reads a definition of a pack and what uses it, and proposes the next free tag. */
+  open(pack: string, kind: string, name: string): Promise<void>;
   /** setDraft replaces the content the new version is made from (the form builds it from the original). */
   setDraft(content: JsonValue): void;
   /** close forgets the definition that was open. */
@@ -18,5 +18,5 @@ export interface DefinitionFormScreenPort extends Observable<DefinitionFormState
   setWithChain(value: boolean): void;
   save(): Promise<void>;
   /** remove removes a tagged version made on the page. */
-  remove(kind: string, name: string): Promise<void>;
+  remove(pack: string, kind: string, name: string): Promise<void>;
 }

@@ -17,10 +17,11 @@ const recordedTraceId = '3f2b8c1e-0000-4000-8000-000000000001';
 const NOT_THERE = { status: 404, json: { detail: 'Not Found' } };
 
 const definitions = new Map([
-  ['profile/chat', recorded('admin-read-profile').json.data.content],
-  ['profile/default', { name: 'default', flow: 'special' }],
-  ['flow/conversation', { name: 'conversation', steps: [{ step: 'draft_writer' }], result_from: 'draft_writer' }],
+  ['default/profile/chat', recorded('admin-read-profile').json.data.content],
+  ['default/profile/default', { name: 'default', flow: 'special' }],
+  ['default/flow/conversation', { name: 'conversation', steps: [{ step: 'draft_writer' }], result_from: 'draft_writer' }],
 ]);
+const PACKS = ['default', 'dynamics', 'robot'];
 const sessions = [];
 const seen = [];
 
@@ -58,7 +59,10 @@ const server = createServer(async (request, response) => {
     sessions.push(data);
     return send(response, recorded('session-start'));
   }
-  if (path === '/session/message') return send(response, recorded('session-message'));
+  if (path === '/session/message') {
+    if (data?.profile === undefined || data.profile === '') return send(response, recorded('session-message-no-profile'));
+    return send(response, recorded('session-message'));
+  }
   if (path === '/session/end') return send(response, recorded('session-end'));
   if (path === '/openapi.json') return send(response, NOT_THERE);
 
@@ -84,14 +88,15 @@ const server = createServer(async (request, response) => {
   }
 
   const parts = path.split('/').filter(Boolean).slice(2).map(decodeURIComponent);
-  const [kind, ...rest] = parts;
+  const [pack, kind, ...rest] = parts;
+  if (!PACKS.includes(pack)) return send(response, recorded('admin-pack-not-found'));
   if (rest.length === 0) {
-    const names = [...definitions.keys()].filter((key) => key.startsWith(`${kind}/`)).map((key) => key.slice(kind.length + 1));
+    const names = [...definitions.keys()].filter((key) => key.startsWith(`${pack}/${kind}/`)).map((key) => key.slice(pack.length + kind.length + 2));
     const base = recorded('admin-list-profile');
     return send(response, { status: 200, json: { ...base.json, data: { ...base.json.data, names } } });
   }
   if (rest[rest.length - 1] === 'dependents') return send(response, recorded('admin-dependents'));
-  const key = `${kind}/${rest.join('/')}`;
+  const key = `${pack}/${kind}/${rest.join('/')}`;
   if (request.method === 'GET') {
     const content = definitions.get(key);
     if (content === undefined) return send(response, { status: 404, json: { status: 'error', data: { success: false } } });

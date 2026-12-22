@@ -18,6 +18,7 @@ from engine.domain.base_objects.flow.value_objects.step_ref import StepRef
 from engine.domain.base_objects.step import Step
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 class TestNames:
@@ -193,7 +194,10 @@ class TestFlow:
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, "resources", *parts),
+        os.path.join(
+            str(RESOURCES_VIEW),
+            *parts,
+        ),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
@@ -201,7 +205,11 @@ def _read(*parts):
 
 @pytest.fixture(scope="module")
 def flows():
-    pattern = os.path.join(PROJECT_ROOT, "resources", "flows", "*.json")
+    pattern = os.path.join(
+        str(RESOURCES_VIEW),
+        "flows",
+        "*.json",
+    )
     flows_by_name = {}
     for file_path in sorted(glob.glob(pattern)):
         file_name = os.path.basename(file_path)
@@ -223,7 +231,11 @@ def flows():
 
 @pytest.fixture(scope="module")
 def steps():
-    pattern = os.path.join(PROJECT_ROOT, "resources", "step_defs", "*.json")
+    pattern = os.path.join(
+        str(RESOURCES_VIEW),
+        "step_defs",
+        "*.json",
+    )
     steps_by_name = {}
     for file_path in sorted(glob.glob(pattern)):
         file_name = os.path.basename(file_path)

@@ -8,6 +8,7 @@ import pytest
 
 from tests.support.assembly import ROOT
 from tests.scripts.helpers import copy_of_repository, script
+from tests.support.flat_resources import RESOURCES_VIEW
 
 run_profile = script("run_profile")
 mock_llm = script("mock_llm")
@@ -61,11 +62,18 @@ def test_what_the_triage_decided_is_one_line_of_classification_fields_only():
 
 def test_the_scripted_model_answers_every_format_the_steps_declare_except_the_ones_that_need_a_tool():
     formats = set()
-    for file_name in os.listdir(os.path.join(ROOT, "resources", "step_defs")):
+    for file_name in os.listdir(os.path.join(
+        str(RESOURCES_VIEW),
+        "step_defs",
+    )):
         if not file_name.endswith(".json"):
             continue
         with open(
-            os.path.join(ROOT, "resources", "step_defs", file_name),
+            os.path.join(
+                str(RESOURCES_VIEW),
+                "step_defs",
+                file_name,
+            ),
             encoding="utf-8",
         ) as step_file:
             formats.add(json.load(step_file).get("format_name"))
@@ -206,3 +214,41 @@ def test_the_report_path_has_the_label_only_when_there_is_one():
         "2099-01-01",
         "before",
     ).endswith("profile_run_chat_2099-01-01_before.md")
+
+
+def test_a_mock_run_over_the_packs_names_the_profile_by_its_pack_and_leaves_the_profile_file_as_it_was(capsys):
+    profile_file = ROOT / "packs" / "robot" / "profiles" / "gesture.json"
+    before = profile_file.read_bytes()
+    code = run_profile.main([
+        "robot-gesture",
+        "--mock",
+        "--date",
+        "2099-01-02",
+        "--label",
+        "t",
+    ])
+    out = capsys.readouterr().out
+    report = ROOT / "tests" / "output" / "profile_run_robot-gesture_2099-01-02_t.md"
+    assert code == 0 and "answered" in out and "ERROR" not in out and "NOT marked as tested" in out and report.is_file()
+    assert profile_file.read_bytes() == before
+    report.unlink()
+
+
+def test_a_profile_of_another_pack_gets_its_inputs_from_the_identification_of_the_default_pack(capsys):
+    code = run_profile.main([
+        "dynamics-special",
+        "--mock",
+        "--date",
+        "2099-01-03",
+        "--label",
+        "t",
+    ])
+    out = capsys.readouterr().out
+    report = ROOT / "tests" / "output" / "profile_run_dynamics-special_2099-01-03_t.md"
+    assert code == 0 and "ERROR" not in out and report.is_file()
+    report.unlink()
+
+
+def test_an_old_name_without_its_pack_is_not_a_profile_over_the_packs(capsys):
+    assert run_profile.main(["special", "--mock"]) == 1
+    assert "no profile 'special'" in capsys.readouterr().out

@@ -16,6 +16,7 @@ from session_runtime.domain.base_objects.session_objects.movement import Movemen
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.emotion import Emotion
 from session_runtime.domain.base_objects.session_objects.movement.value_objects.intensity import Intensity
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 CLASSES = {
     "FlowState": FlowState,
@@ -158,7 +159,11 @@ class TestPausedRunAndFlowResult:
 
 def _catalog():
     with open(
-        os.path.join(PROJECT_ROOT, "resources", "config", "state_fields.json"),
+        os.path.join(
+            str(RESOURCES_VIEW),
+            "config",
+            "state_fields.json",
+        ),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)["fields"]

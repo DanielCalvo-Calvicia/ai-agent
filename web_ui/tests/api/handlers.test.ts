@@ -16,7 +16,7 @@ import { VIEW_NAMES } from '@/domain/dashboard/rules';
 import { ADMIN_TOKEN, TRACE_ID } from '../fakes/fake-agent';
 import { del, get, postJson, serverOf } from '../fakes/in-process';
 
-const message = { userId: 'user-1', sessionId: 'session-1', message: 'hola', speakMovements: false };
+const message = { userId: 'user-1', sessionId: 'session-1', message: 'hola', speakMovements: false, profile: 'default-chat' };
 
 async function json(response: Response): Promise<{ error: { code: string }; names?: string[]; content?: unknown; [key: string]: unknown }> {
   return JSON.parse(await response.text());
@@ -41,7 +41,7 @@ describe('the Testing routes', () => {
 
   it('forwards the body to the service as the page built it, plus client and request_id, and the profile token only to the service', async () => {
     const server = serverOf();
-    const response = await server.testing.sendMessage(postJson('/api/v1/sessions/message', { ...message, profile: 'special_v1-0', token: 'profile-secret', inputs: { user_goal: 'x' }, returnMode: 'full', pauseId: 'p-1' }));
+    const response = await server.testing.sendMessage(postJson('/api/v1/sessions/message', { ...message, profile: 'dynamics-special_v1_0', token: 'profile-secret', inputs: { user_goal: 'x' }, returnMode: 'full', pauseId: 'p-1' }));
     const text = await response.text();
     expect(text).not.toContain('profile-secret');
     const upstream = server.agent.seen[0];
@@ -53,7 +53,7 @@ describe('the Testing routes', () => {
       speak_movements: false,
       client: 'web_ui',
       request_id: 'id-1',
-      profile: 'special_v1-0',
+      profile: 'dynamics-special_v1_0',
       inputs: { user_goal: 'x' },
       return: 'full',
       pause_id: 'p-1',
@@ -105,6 +105,16 @@ describe('the Testing routes', () => {
     expect(await json(down)).toEqual({ error: { code: 'SendMessageFailed', cause: 'AgentUnreachable' } });
   });
 
+  it('never sends a message with no profile: the service refuses it, so this server does before any call', async () => {
+    const server = serverOf();
+    const { profile, ...withoutProfile } = message;
+    void profile;
+    const response = await server.testing.sendMessage(postJson('/api/v1/sessions/message', withoutProfile));
+    expect(response.status).toBe(400);
+    expect(await json(response)).toEqual({ error: { code: 'ProfileRequired' } });
+    expect(server.agent.seen).toEqual([]);
+  });
+
   it('refuses a user id that is too short or a message that is blank, before any call', async () => {
     const server = serverOf();
     const short = await server.testing.sendMessage(postJson('/api/v1/sessions/message', { ...message, userId: 'ab' }));
@@ -127,9 +137,9 @@ describe('the Dashboard routes', () => {
 
   it('reads one entry with ?name= and the prompt preview', async () => {
     const server = serverOf();
-    const entry = await server.dashboard.readView(get('/api/v1/dashboard/profiles?name=chat'));
-    expect(viewResponseSchema.parse(await json(entry)).content).toMatchObject({ name: 'chat' });
-    const preview = await server.dashboard.previewPrompt(get('/api/v1/dashboard/prompt-preview?profile=chat&step=draft_writer'));
+    const entry = await server.dashboard.readView(get('/api/v1/dashboard/profiles?name=default-default'));
+    expect(viewResponseSchema.parse(await json(entry)).content).toMatchObject({ name: 'default-default' });
+    const preview = await server.dashboard.previewPrompt(get('/api/v1/dashboard/prompt-preview?profile=default-default&step=draft_writer'));
     expect(promptPreviewResponseSchema.parse(await json(preview))).toMatchObject({ changedByProfile: false });
   });
 
@@ -267,35 +277,35 @@ describe('the live stream of a message', () => {
 describe('the definitions routes', () => {
   it('reads a definition, lists the names of a kind and what uses a definition', async () => {
     const server = serverOf();
-    const chat = definitionResponseSchema.parse(await json(await server.definitions.readDefinition(get('/api/v1/definitions/profile/chat'))));
-    expect(chat).toMatchObject({ kind: 'profile', name: 'chat', content: { name: 'chat' } });
-    expect(nameListResponseSchema.parse(await json(await server.definitions.listNames(get('/api/v1/definitions/profile')))).names).toContain('chat');
-    const dependents = await server.definitions.listDependents(get('/api/v1/definitions/flow/conversation/dependents'));
+    const chat = definitionResponseSchema.parse(await json(await server.definitions.readDefinition(get('/api/v1/definitions/default/profile/chat'))));
+    expect(chat).toMatchObject({ pack: 'default', kind: 'profile', name: 'chat', content: { name: 'chat' } });
+    expect(nameListResponseSchema.parse(await json(await server.definitions.listNames(get('/api/v1/definitions/default/profile')))).names).toContain('chat');
+    const dependents = await server.definitions.listDependents(get('/api/v1/definitions/default/flow/conversation/dependents'));
     expect(await json(dependents)).toEqual({ names: ['profile/chat'] });
   });
 
   it('reads a prompt whose name has a slash, sent as one encoded segment', async () => {
     const server = serverOf();
-    const response = await server.definitions.readDefinition(get(`/api/v1/definitions/prompt/${encodeURIComponent('prompts/7_drawf_writter.txt')}`));
+    const response = await server.definitions.readDefinition(get(`/api/v1/definitions/default/prompt/${encodeURIComponent('prompts/7_drawf_writter.txt')}`));
     expect(response.status).toBe(200);
     expect(typeof (await json(response)).content).toBe('string');
-    expect(server.agent.seen[0].path).toBe('/admin/definitions/prompt/prompts/7_drawf_writter.txt');
+    expect(server.agent.seen[0].path).toBe('/admin/definitions/default/prompt/prompts/7_drawf_writter.txt');
   });
 
   it('creates a tagged version, create-only, and says the file the service wrote', async () => {
     const server = serverOf();
-    const response = await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
-    expect(createTaggedResponseSchema.parse(await json(response))).toEqual({ created: [{ kind: 'profile', name: 'chat_v1-0', file: 'profiles/chat_v1-0.json' }] });
+    const response = await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
+    expect(createTaggedResponseSchema.parse(await json(response))).toEqual({ created: [{ pack: 'default', kind: 'profile', name: 'chat_v1_0', file: 'packs/default/profiles/chat_v1_0.json' }] });
     const put = server.agent.seen.find((call) => call.method === 'PUT');
-    expect(put).toMatchObject({ path: '/admin/definitions/profile/chat_v1-0', ifNoneMatch: '*', authorization: `Bearer ${ADMIN_TOKEN}` });
-    expect(put?.body).toMatchObject({ content: { name: 'chat_v1-0' } });
+    expect(put).toMatchObject({ path: '/admin/definitions/default/profile/chat_v1_0', ifNoneMatch: '*', authorization: `Bearer ${ADMIN_TOKEN}` });
+    expect(put?.body).toMatchObject({ content: { name: 'chat_v1_0' } });
   });
 
   it('answers 409 when the name exists and never overwrites; an original is untouched', async () => {
     const server = serverOf();
-    const first = await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
+    const first = await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
     expect(first.status).toBe(200);
-    const again = await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
+    const again = await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
     expect(again.status).toBe(409);
     expect(await json(again)).toEqual({ error: { code: 'CreateFailed', cause: 'DefinitionExists' } });
     expect(server.agent.created.size).toBe(1);
@@ -303,56 +313,80 @@ describe('the definitions routes', () => {
 
   it('creates the definition from the content the form edited, and the chain from what is stored', async () => {
     const server = serverOf();
-    const response = await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v4-0', withChain: false, content: { name: 'chat', about: 'edited in the form' } }));
+    const response = await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v4-0', withChain: false, content: { name: 'chat', about: 'edited in the form' } }));
     expect(response.status).toBe(200);
     const put = server.agent.seen.find((call) => call.method === 'PUT');
-    expect(put?.body).toEqual({ content: { name: 'chat_v4-0', about: 'edited in the form' } });
-    expect(server.agent.seen.some((call) => call.method === 'GET' && call.path.includes('/admin/definitions/profile/chat'))).toBe(false);
+    expect(put?.body).toEqual({ content: { name: 'chat_v4_0', about: 'edited in the form' } });
+    expect(server.agent.seen.some((call) => call.method === 'GET' && call.path.includes('/admin/definitions/default/profile/chat'))).toBe(false);
   });
 
   it('makes a chain, and rolls it back and says so when one definition is refused', async () => {
     const server = serverOf();
     server.agent.dependents.set('flow/conversation', ['profile/chat']);
-    const ok = await server.definitions.createTagged(postJson('/api/v1/definitions/flow', { name: 'conversation', tag: 'v2-0', withChain: true }));
-    expect(createTaggedResponseSchema.parse(await json(ok)).created.map((entry) => entry.name)).toEqual(['conversation_v2-0', 'chat_v2-0']);
+    const ok = await server.definitions.createTagged(postJson('/api/v1/definitions/default/flow', { name: 'conversation', tag: 'v2-0', withChain: true }));
+    expect(createTaggedResponseSchema.parse(await json(ok)).created.map((entry) => entry.name)).toEqual(['conversation_v2-0', 'chat_v2_0']);
 
     const refusing = serverOf();
     refusing.agent.dependents.set('flow/conversation', ['profile/chat']);
-    refusing.agent.refuseCreate.add('profile/chat_v3-0');
-    const refused = await refusing.definitions.createTagged(postJson('/api/v1/definitions/flow', { name: 'conversation', tag: 'v3-0', withChain: true }));
+    refusing.agent.refuseCreate.add('profile/chat_v3_0');
+    const refused = await refusing.definitions.createTagged(postJson('/api/v1/definitions/default/flow', { name: 'conversation', tag: 'v3-0', withChain: true }));
     expect(refused.status).toBe(409);
     expect(errorResponseSchema.parse(await json(refused))).toEqual({
-      error: { code: 'ChainRolledBack', chain: { refused: 'profile/chat_v3-0', refusalCode: 'AgentRejected', rolledBack: ['flow/conversation_v3-0'], stuck: [], problems: ['the definition is not valid', 'flow `x` does not exist'] } },
+      error: { code: 'ChainRolledBack', chain: { refused: 'profile/chat_v3_0', refusalCode: 'AgentRejected', rolledBack: ['flow/conversation_v3-0'], stuck: [], problems: ['the definition is not valid', 'flow `x` does not exist'] } },
     });
     expect(refusing.agent.created.size).toBe(0);
   });
 
   it('refuses a tag with a dot, a kind with no tagged copy, and a bad name, before any write', async () => {
     const server = serverOf();
-    expect((await json(await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1.0', withChain: false })))).error.code).toBe('TagInvalid');
-    expect((await json(await server.definitions.createTagged(postJson('/api/v1/definitions/price_list', { name: 'gemini_models', tag: 'v1-0', withChain: false })))).error.code).toBe('KindReadOnly');
-    expect((await json(await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: '../chat', tag: 'v1-0', withChain: false })))).error.code).toBe('DefinitionNameInvalid');
+    expect((await json(await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1.0', withChain: false })))).error.code).toBe('TagInvalid');
+    expect((await json(await server.definitions.createTagged(postJson('/api/v1/definitions/default/price_list', { name: 'gemini_models', tag: 'v1-0', withChain: false })))).error.code).toBe('KindReadOnly');
+    expect((await json(await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: '../chat', tag: 'v1-0', withChain: false })))).error.code).toBe('DefinitionNameInvalid');
     expect(server.agent.seen.filter((call) => call.method === 'PUT')).toEqual([]);
   });
 
   it('removes only a tagged version: an original is refused before any call', async () => {
     const server = serverOf();
-    const original = await server.definitions.removeTagged(del('/api/v1/definitions/profile/chat'));
+    const original = await server.definitions.removeTagged(del('/api/v1/definitions/default/profile/chat'));
     expect(original.status).toBe(400);
     expect(await json(original)).toEqual({ error: { code: 'NotTagged' } });
     expect(server.agent.seen).toEqual([]);
-    const tagged = await server.definitions.removeTagged(del('/api/v1/definitions/profile/chat_v1-0'));
-    expect(removedResponseSchema.parse(await json(tagged))).toMatchObject({ kind: 'profile', name: 'chat_v1-0' });
-    expect(server.agent.removed).toEqual(['profile/chat_v1-0']);
+    const tagged = await server.definitions.removeTagged(del('/api/v1/definitions/default/profile/chat_v1_0'));
+    expect(removedResponseSchema.parse(await json(tagged))).toMatchObject({ pack: 'default', kind: 'profile', name: 'chat_v1_0' });
+    expect(server.agent.removed).toEqual(['profile/chat_v1_0']);
+  });
+
+  it('addresses every definition inside a pack, and refuses a pack that is not a name before any call', async () => {
+    const server = serverOf();
+    for (const pack of ['Default', 'a-b', '_x']) {
+      const response = await server.definitions.listNames(get(`/api/v1/definitions/${encodeURIComponent(pack)}/profile`));
+      expect(response.status, pack).toBe(400);
+      expect((await json(response)).error.code, pack).toBe('DefinitionPackInvalid');
+    }
+    expect(server.agent.seen).toEqual([]);
+    const names = await server.definitions.listNames(get('/api/v1/definitions/dynamics/profile'));
+    expect(names.status).toBe(200);
+    expect(server.agent.seen[0].path).toBe('/admin/definitions/dynamics/profile');
+  });
+
+  it('says a pack that does not exist and a pack that is read-only, with their own codes', async () => {
+    const server = serverOf();
+    const missing = await server.definitions.listNames(get('/api/v1/definitions/nowhere/profile'));
+    expect(missing.status).toBe(404);
+    expect(await json(missing)).toEqual({ error: { code: 'ReadDefinitionFailed', cause: 'PackNotFound' } });
+    const readOnly = await server.definitions.createTagged(postJson('/api/v1/definitions/robot/profile', { name: 'chat', tag: 'v1-0', withChain: false, content: { name: 'chat' } }));
+    expect(readOnly.status).toBe(422);
+    expect(await json(readOnly)).toEqual({ error: { code: 'CreateFailed', cause: 'PackReadOnly' } });
+    expect(server.agent.created.size).toBe(0);
   });
 
   it('says the admin switch is off with the cause, and never calls without a token', async () => {
     const off = serverOf({ switches: { dashboard: true, traces: true, admin: false, docs: true } });
-    const response = await off.definitions.readDefinition(get('/api/v1/definitions/profile/chat'));
+    const response = await off.definitions.readDefinition(get('/api/v1/definitions/default/profile/chat'));
     expect(response.status).toBe(404);
     expect(await json(response)).toEqual({ error: { code: 'ReadDefinitionFailed', cause: 'SwitchOff' } });
     const noToken = serverOf({}, { adminToken: undefined });
-    expect((await noToken.definitions.listNames(get('/api/v1/definitions/profile'))).status).toBe(401);
+    expect((await noToken.definitions.listNames(get('/api/v1/definitions/default/profile'))).status).toBe(401);
     expect(noToken.agent.seen).toEqual([]);
   });
 });
@@ -368,8 +402,8 @@ describe('what never leaves the server', () => {
       await server.trace.listTraces(get('/api/v1/traces')),
       await server.trace.readTrace(get(`/api/v1/traces/${TRACE_ID}`)),
       await server.trace.followTrace(get(`/api/v1/traces/${TRACE_ID}/stream`)),
-      await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1-0', withChain: false })),
-      await server.definitions.readDefinition(get('/api/v1/definitions/profile/nothing')),
+      await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1-0', withChain: false })),
+      await server.definitions.readDefinition(get('/api/v1/definitions/default/profile/nothing')),
       await serverOf({ down: true }).testing.sendMessage(postJson('/api/v1/sessions/message', message)),
     ];
     const everything: string[] = [];
@@ -387,7 +421,7 @@ describe('what never leaves the server', () => {
   it('keeps the words of the user and the answers of the service out of the log', async () => {
     const server = serverOf();
     await server.testing.sendMessage(postJson('/api/v1/sessions/message', { ...message, message: 'my private words' }));
-    await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
+    await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
     const log = JSON.stringify(server.logger.lines);
     expect(log).not.toContain('my private words');
     expect(log).not.toContain('The final answer.');
@@ -397,8 +431,8 @@ describe('what never leaves the server', () => {
 
   it('answers a failure with the code only, never a message of the service', async () => {
     const server = serverOf();
-    server.agent.refuseCreate.add('profile/chat_v1-0');
-    const response = await server.definitions.createTagged(postJson('/api/v1/definitions/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
+    server.agent.refuseCreate.add('profile/chat_v1_0');
+    const response = await server.definitions.createTagged(postJson('/api/v1/definitions/default/profile', { name: 'chat', tag: 'v1-0', withChain: false }));
     expect(response.status).toBe(422);
     expect(await json(response)).toEqual({ error: { code: 'CreateFailed', cause: 'AgentRejected', problems: ['the definition is not valid', 'flow `x` does not exist'] } });
   });
@@ -421,9 +455,9 @@ describe('the routes that exist', () => {
         'traces/route.ts',
         'traces/[id]/route.ts',
         'traces/[id]/stream/route.ts',
-        'definitions/[kind]/route.ts',
-        'definitions/[kind]/[name]/route.ts',
-        'definitions/[kind]/[name]/dependents/route.ts',
+        'definitions/[pack]/[kind]/route.ts',
+        'definitions/[pack]/[kind]/[name]/route.ts',
+        'definitions/[pack]/[kind]/[name]/dependents/route.ts',
       ].sort(),
     );
   });

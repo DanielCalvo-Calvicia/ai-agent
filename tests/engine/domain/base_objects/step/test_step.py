@@ -16,6 +16,7 @@ from engine.domain.base_objects.step import Step
 from engine.domain.base_objects.step.step import KNOWN_KEYS
 from engine.domain.base_objects.step.value_objects.step_kind import StepKind
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 LLM = {
     "name": "writer",
@@ -261,7 +262,10 @@ class TestWhatAnyDeclarationMustBe:
 # ---------------------------------------------------------------------------------------------------------------------
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, "resources", *parts),
+        os.path.join(
+            str(RESOURCES_VIEW),
+            *parts,
+        ),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
@@ -270,7 +274,11 @@ def _read(*parts):
 @pytest.fixture(scope="module")
 def declarations():
     found = {}
-    for path in sorted(glob.glob(os.path.join(PROJECT_ROOT, "resources", "step_defs", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(
+        str(RESOURCES_VIEW),
+        "step_defs",
+        "*.json",
+    ))):
         name = os.path.basename(path)[:-5]
         found[name] = (
             _read(
@@ -350,8 +358,7 @@ class TestTheStepsOfTheRepository:
         for name, (_, step) in declarations.items():
             if step.prompt is not None:
                 assert os.path.isfile(os.path.join(
-                    PROJECT_ROOT,
-                    "resources",
+                    str(RESOURCES_VIEW),
                     step.prompt.file,
                 )), name
 
@@ -384,8 +391,7 @@ class TestTheStepsOfTheRepository:
                     files.append(piece.schema.file)
             for file in files:
                 schema_path = os.path.join(
-                    PROJECT_ROOT,
-                    "resources",
+                    str(RESOURCES_VIEW),
                     "schema",
                     "response",
                     file,

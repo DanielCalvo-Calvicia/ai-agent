@@ -6,9 +6,10 @@ import pytest
 
 from session_runtime.application.runtime.steps.helpers.named_functions import FUNCTION_TABLES, named_function, named_function_names
 from engine.domain.base_objects._shared.errors.config_error import ConfigError
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[6]
-DECLARATIONS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((ROOT / "resources" / "step_defs").glob("*.json"))}
+DECLARATIONS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((RESOURCES_VIEW / "step_defs").glob("*.json"))}
 
 
 def test_the_names_of_each_slot():

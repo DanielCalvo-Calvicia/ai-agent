@@ -20,7 +20,7 @@ def test_nothing_is_reloaded_while_the_files_do_not_change(tmp_path):
 def test_a_changed_file_is_reloaded_once(tmp_path):
     copy = copy_of_resources(tmp_path)
     watcher = ConfigWatchHandler(copy.source, copy.service)
-    copy.edit_profile("chat", models="claude_sonnet")
+    copy.edit_profile("chat", models="claude_mixed")
     assert watcher.check_once() is True and copy.service.version() == 2
     assert watcher.check_once() is False and copy.service.version() == 2
 
@@ -51,7 +51,7 @@ def test_it_starts_and_stops_its_thread(tmp_path):
         interval_seconds=0.05,
     )
     watcher.start()
-    copy.edit_profile("chat", models="claude_sonnet")
+    copy.edit_profile("chat", models="claude_mixed")
     for _ in range(100):
         if copy.service.version() == 2:
             break

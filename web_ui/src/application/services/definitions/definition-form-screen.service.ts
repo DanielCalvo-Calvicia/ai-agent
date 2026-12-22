@@ -19,6 +19,7 @@ import type { ListDefinitionNamesPort } from '../../ports/inbound/definitions/li
 // =============================================================================
 
 const IDLE: DefinitionFormStateOutboundDTO = {
+  pack: undefined,
   kind: undefined,
   name: undefined,
   original: undefined,
@@ -46,16 +47,17 @@ export class DefinitionFormScreenService extends ObservableStore<DefinitionFormS
     super(IDLE);
   }
 
-  async open(kind: string, name: string): Promise<void> {
-    this.setState({ ...IDLE, kind, name, status: 'loading' });
-    const stored = await this.readDefinition.execute({ kind, name });
+  async open(pack: string, kind: string, name: string): Promise<void> {
+    this.setState({ ...IDLE, pack, kind, name, status: 'loading' });
+    const stored = await this.readDefinition.execute({ pack, kind, name });
     if (!stored.ok) return this.fail(stored.error);
-    const dependents = await this.listDependents.execute({ kind, name });
+    const dependents = await this.listDependents.execute({ pack, kind, name });
     if (!dependents.ok) return this.fail(dependents.error);
-    const existing = await this.names.execute({ kind });
+    const existing = await this.names.execute({ pack, kind });
     const tag = proposeTag(kind, name, existing.ok ? existing.value.names : []);
     this.setState({
       ...IDLE,
+      pack,
       kind,
       name,
       original: stored.value.content,
@@ -87,14 +89,14 @@ export class DefinitionFormScreenService extends ObservableStore<DefinitionFormS
 
   async save(): Promise<void> {
     const state = this.getState();
-    if (state.kind === undefined || state.name === undefined || state.status === 'saving') return;
+    if (state.pack === undefined || state.kind === undefined || state.name === undefined || state.status === 'saving') return;
     const tagError = validateTag(state.tag);
     if (tagError !== undefined) {
       this.setState({ ...state, tagErrorCode: tagError.code });
       return;
     }
     this.setState({ ...state, status: 'saving', errorCode: undefined, rolledBack: [], created: [], problems: [] });
-    const made = await this.createTagged.execute({ kind: state.kind, name: state.name, tag: state.tag, withChain: state.withChain, content: state.draft });
+    const made = await this.createTagged.execute({ pack: state.pack, kind: state.kind, name: state.name, tag: state.tag, withChain: state.withChain, content: state.draft });
     const after = this.getState();
     if (made.ok) {
       this.setState({ ...after, status: 'saved', created: made.value.created });
@@ -110,10 +112,10 @@ export class DefinitionFormScreenService extends ObservableStore<DefinitionFormS
     });
   }
 
-  async remove(kind: string, name: string): Promise<void> {
+  async remove(pack: string, kind: string, name: string): Promise<void> {
     const state = this.getState();
     this.setState({ ...state, status: 'saving', errorCode: undefined });
-    const removed = await this.removeTagged.execute({ kind, name });
+    const removed = await this.removeTagged.execute({ pack, kind, name });
     if (!removed.ok) {
       this.setState({ ...this.getState(), status: isCausedBy(removed.error, ErrSwitchOff) ? 'unavailable' : 'failed', errorCode: rootCode(removed.error), problems: [] });
       return;

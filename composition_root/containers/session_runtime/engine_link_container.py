@@ -12,7 +12,7 @@ from composition_root.dependencies.engine.session_runtime_link_dependencies impo
     new_usage_adapter,
 )
 from engine.application.catalog.configuration_service import ConfigurationService
-from engine.application.catalog.definitions_service import DefinitionsService
+from engine.application.catalog.packed_definitions_service import PackedDefinitionsService
 from engine.application.ports.outbound.llm_port import LLMOutboundPort
 from engine.infrastructure.inbound.session_runtime_link.routes.configuration_adapter import ConfigurationAdapter
 from engine.infrastructure.inbound.session_runtime_link.routes.platform_adapter import PlatformAdapter
@@ -68,6 +68,7 @@ def engine_link(platform: PlatformContainer) -> EngineLink:
             platform.random,
             platform.settings,
             platform.resources,
+            platform.pack_source,
         ),
     )
 
@@ -104,6 +105,6 @@ def configuration_overview_link(service: ConfigurationService) -> ConfigurationO
     return ConfigurationOverviewLinkAdapter(ConfigurationAdapter(service))
 
 
-def definitions_link(service: DefinitionsService) -> DefinitionsLinkAdapter:
+def definitions_link(service: PackedDefinitionsService) -> DefinitionsLinkAdapter:
     """The runtime's definitions port: add, change, remove, read and list the definitions of the agent, answered by the engine's definitions door."""
     return DefinitionsLinkAdapter(new_definitions_adapter(service))

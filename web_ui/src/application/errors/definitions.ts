@@ -19,7 +19,7 @@ export const ErrCreateFailed = createAppError('CreateFailed');
 /** ErrChainRolledBack: a definition of the chain was refused, so the ones already created were removed. The cause says which one and what was rolled back. */
 export const ErrChainRolledBack = createAppError('ChainRolledBack');
 
-/** ErrNotTagged: only a version made on the page (a name ending in `_v<major>-<minor>`) can be removed from it. */
+/** ErrNotTagged: only a version made on the page (a name ending in `_v<major>-<minor>`; for a profile `_v<major>_<minor>`) can be removed from it. */
 export const ErrNotTagged = createAppError('NotTagged');
 
 /** ErrRemoveFailed: the tagged version could not be removed (the service refuses a removal something still uses). */

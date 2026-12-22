@@ -39,8 +39,8 @@ export class ReadDefinitionHttpClient implements ReadDefinitionPort {
   constructor(private readonly transport: HttpTransport) {}
 
   async execute(input: ReadDefinitionInboundDTO): Promise<Result<DefinitionOutboundDTO, AppError>> {
-    const answer = await callApi(this.transport, { method: 'GET', path: definitionPath(input.kind, input.name), success: definitionResponseSchema });
-    return answer.ok ? { ok: true, value: { kind: answer.value.kind, name: answer.value.name, content: answer.value.content as DefinitionOutboundDTO['content'] } } : answer;
+    const answer = await callApi(this.transport, { method: 'GET', path: definitionPath(input.pack, input.kind, input.name), success: definitionResponseSchema });
+    return answer.ok ? { ok: true, value: { pack: answer.value.pack, kind: answer.value.kind, name: answer.value.name, content: answer.value.content as DefinitionOutboundDTO['content'] } } : answer;
   }
 }
 
@@ -49,7 +49,7 @@ export class ListDefinitionNamesHttpClient implements ListDefinitionNamesPort {
   constructor(private readonly transport: HttpTransport) {}
 
   execute(input: ListDefinitionNamesInboundDTO): Promise<Result<NameListOutboundDTO, AppError>> {
-    return callApi(this.transport, { method: 'GET', path: definitionsKindPath(input.kind), success: nameListResponseSchema });
+    return callApi(this.transport, { method: 'GET', path: definitionsKindPath(input.pack, input.kind), success: nameListResponseSchema });
   }
 }
 
@@ -58,7 +58,7 @@ export class ListDependentsHttpClient implements ListDependentsPort {
   constructor(private readonly transport: HttpTransport) {}
 
   execute(input: ListDependentsInboundDTO): Promise<Result<DependentsOutboundDTO, AppError>> {
-    return callApi(this.transport, { method: 'GET', path: dependentsPath(input.kind, input.name), success: dependentsResponseSchema });
+    return callApi(this.transport, { method: 'GET', path: dependentsPath(input.pack, input.kind, input.name), success: dependentsResponseSchema });
   }
 }
 
@@ -67,8 +67,8 @@ export class CreateTaggedDefinitionHttpClient implements CreateTaggedDefinitionP
   constructor(private readonly transport: HttpTransport) {}
 
   execute(input: CreateTaggedDefinitionInboundDTO): Promise<Result<CreateTaggedDefinitionOutboundDTO, AppError>> {
-    const { kind, name, tag, withChain, content } = input;
-    return callApi(this.transport, { method: 'POST', path: definitionsKindPath(kind), body: { name, tag, withChain, ...(content === undefined ? {} : { content }) }, success: createTaggedResponseSchema });
+    const { pack, kind, name, tag, withChain, content } = input;
+    return callApi(this.transport, { method: 'POST', path: definitionsKindPath(pack, kind), body: { name, tag, withChain, ...(content === undefined ? {} : { content }) }, success: createTaggedResponseSchema });
   }
 }
 
@@ -77,6 +77,6 @@ export class RemoveTaggedDefinitionHttpClient implements RemoveTaggedDefinitionP
   constructor(private readonly transport: HttpTransport) {}
 
   execute(input: RemoveTaggedDefinitionInboundDTO): Promise<Result<RemovedDefinitionOutboundDTO, AppError>> {
-    return callApi(this.transport, { method: 'DELETE', path: definitionPath(input.kind, input.name), success: removedResponseSchema });
+    return callApi(this.transport, { method: 'DELETE', path: definitionPath(input.pack, input.kind, input.name), success: removedResponseSchema });
   }
 }

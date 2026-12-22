@@ -196,6 +196,7 @@ session_runtime/application/
                 configuration_overview_dto.py  The state of the configuration of the agent as the runtime holds it for the dashboard: the current version, when it was loaded, the files' fingerpr...
                 configuration_snapshot_dto.py  One configuration of the agent as the runtime holds it to serve a message: its version, the configuration (profiles, flows, steps, model sets and p...
                 mcp_server_summary_dto.py    An MCP server as the dashboard shows it: its name, how it is reached, **the host name only**, which of its tools may be used (None: every tool it l...
+                pack_configuration_dto.py    The configuration of ONE pack as the runtime holds it (ADR-025): the profiles, flows, steps and model sets of that pack with their names local to i...
                 reload_result_dto.py         How a reload of the configuration came out, as the runtime holds it: `swapped`, `unchanged` or `refused`, the version that is current after it, why...
             definitions/
                 definition_dto.py            One definition of the agent as the runtime sends it to the engine: its kind, its name and its content (a JSON object, or the text of a prompt).
@@ -351,6 +352,8 @@ session_runtime/application/
         state_inputs.py                      What a new run starts with besides the user's message: the fields the profile fills itself (`initial_state` of its file, Q13-7 A: it was checked an...
         step_builder.py                      A domain `Step` turned into what a flow runs.
         tool_scopes.py                       The tools a step of a flow may use for one profile (PR-005 section 5, T-05.13): those that EVERY level that is set allows.
+        helpers/
+            pack_view.py
 session_runtime/infrastructure/
     inbound/
         client_link/
@@ -372,6 +375,7 @@ session_runtime/infrastructure/
             definitions_adapter.py           The runtime's definitions port, answered by the engine's definitions door: it maps the call and the answer and holds no other logic.
             ids_adapter.py                   The ids of the runtime, asked of the engine's platform door.
             model_adapter.py                 The runtime's model port, answered by the engine's model door: it maps the request, makes the one call and maps the answer.
+            pack_resource_adapter.py         The project files as ONE pack sees them (ADR-025): every path is read from the folder of the pack, through the engine's platform door, so a step of...
             prices_adapter.py                The prices of the models, asked of the engine's platform door on every call.
             random_adapter.py                The randomness of the runtime, asked of the engine's platform door.
             resource_adapter.py              The project files the runtime reads, asked of the engine's platform door.

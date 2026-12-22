@@ -91,7 +91,8 @@ engine/             what the agent is and can do: the configuration (loaded, che
 session_runtime/    sessions, messages, the selector, the runner, the steps (docs/architecture/session-runtime.md)
 client_connection/  the HTTP routes, the envelope and the admin routes (docs/architecture/client-connection.md)
 composition_root/   create_app() wires the three modules; main.py runs it (HTTP_ADDR, AI_AGENT_RELOAD) (docs/architecture/composition-root.md)
-resources/          the configuration, one JSON file each: profiles/ flows/ step_defs/ model_sets/ mcps/ (every folder has a README); prompts/ (one per step, the generic rules and capabilities.txt); schema/response/ (JSON Schemas of the answers); config/ (prices, budget, the catalog of state fields)
+packs/              the agent as resource packs (ADR-025): default/ dynamics/ robot/, each with pack.json, profiles/ flows/ step_defs/ model_sets/ mcps/ (one JSON file each), prompts/, schema/response/ and config/state_fields.json; a profile is `<pack>-<profile>`
+resources/          only config/: the prices, the budget and the measured runs, global to every pack
 scripts/            check_agent.py (assembles everything; `--explain <profile>`), check_docs.py, check_layout.py, describe_class_usage.py, describe_layers.py, model_tables.py, run_profile.py (the fixed messages on a profile; asks first; `--mock`), split_schemas.py
 docs/               documentation (index: docs/README.md)
 web_ui/             an optional developer page (Next.js): a Dashboard of what the service is configured with and has running, and a Testing menu that follows every message step by step (web_ui/README.md). Local use only, not served by the service, never deployed
@@ -143,7 +144,7 @@ Open:
    real model can prove it. A wrong domain sends the message to the wrong flow, and a message that mixes a reply and a movement
    goes to one flow only. The movement flow answers a non-movement message with the planner's honest line, never silence.
 3. **stdio MCP servers** (`fetch`, `filesystem`) are not supported, but the project manager is still told they exist, so it may plan
-   actions that cannot run. `mcps/aws_microservice.json` (SSE, hardcoded to `http://localhost:8080/mcp/sse`) is used by nothing; the Dynamics tools are `mcps/dynamics_microservice.json` (Streamable HTTP, the URL in `DYNAMICS_MCP_URL`).
+   actions that cannot run. the servers `aws_microservice`, `fetch` and `filesystem` are in no pack (ADR-025, T-15.7); the Dynamics tools are `packs/dynamics/mcps/dynamics_microservice.json` (Streamable HTTP, the URL in `DYNAMICS_MCP_URL`).
 4. **Langfuse receives the user's text and the prompts** (not only metadata) when its keys are set. Use a project you trust.
 5. (Closed by T-10: `MessageService` is made once; what belongs to one message is its metrics and the runner of its flow.)
 6. `constraints`, `mcp_routing` and `missing_information` are in the schemas and the domain but no phase writes them; `next_step.retry_action_id`

@@ -7,9 +7,10 @@ import pathlib
 import pytest
 
 from engine.infrastructure.outbound.llm.shared.schemas.anthropic_schema import ACTION_DEPTH, UNSUPPORTED_KEYWORDS, anthropic_response_format, sanitize_schema
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[7]
-ACTIONS = json.loads((ROOT / "resources" / "schema" / "response" / "general" / "actions" / "actions.schema.json").read_text(encoding="utf-8"))
+ACTIONS = json.loads((RESOURCES_VIEW / "schema" / "response" / "general" / "actions" / "actions.schema.json").read_text(encoding="utf-8"))
 ACTION = {
     "type": "object",
     "properties": {

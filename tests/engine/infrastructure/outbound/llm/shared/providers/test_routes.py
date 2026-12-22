@@ -131,7 +131,10 @@ def test_end_session_missing_session_id_is_422():
 # ---- messages -----------------------------------------------------------------------------------------------------------------------------------
 
 def test_a_message_gets_the_answer_of_the_default_profile_as_it_always_did():
-    test_client, session_id = _started(*PLAIN)
+    test_client, session_id = _started(
+        *PLAIN,
+        packs=False,
+    )
     body = _message(test_client, session_id).json()
     assert (body["action"], body["status"]) == ("message_received", "success")
     assert body["data"] == {
@@ -148,8 +151,14 @@ def test_a_message_gets_the_answer_of_the_default_profile_as_it_always_did():
 
 def test_a_message_that_names_a_profile_says_which_ran():
     test_client, session_id = _started(*PLAIN)
-    response_data = _message(test_client, session_id, profile="default").json()["data"]
-    assert response_data["profile"] == "default" and response_data["success"] is True
+    response_data = _message(test_client, session_id, profile="default-default").json()["data"]
+    assert response_data["profile"] == "default-default" and response_data["success"] is True
+
+
+def test_a_message_with_no_profile_is_refused_when_the_service_runs_on_packs():
+    test_client, session_id = _started()
+    response_data = _message(test_client, session_id).json()["data"]
+    assert response_data["error_code"] == "PROFILE_REQUIRED" and response_data["success"] is False
 
 
 def test_a_profile_that_needs_a_token_is_refused_without_one():
@@ -159,7 +168,11 @@ def test_a_profile_that_needs_a_token_is_refused_without_one():
 
 
 def test_multiple_messages_in_the_same_session_work():
-    test_client, session_id = _started(*PLAIN, *PLAIN)
+    test_client, session_id = _started(
+        *PLAIN,
+        *PLAIN,
+        packs=False,
+    )
     successes = []
     for _ in range(2):
         successes.append(_message(test_client, session_id).json()["data"]["success"])

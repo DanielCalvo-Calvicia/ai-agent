@@ -12,6 +12,9 @@ from session_runtime.application.ports.outbound.open_sessions_port import OpenSe
 from session_runtime.application.ports.outbound.prices_port import PricesPort
 from session_runtime.application.ports.outbound.resource_port import ResourcePort
 from session_runtime.application.runtime.dashboard.helpers.declaration_views import flows_view, profiles_view, steps_view
+from session_runtime.application.selector.helpers.pack_view import pack_view_of
+from engine.domain.base_objects._shared.errors.invalid_value import InvalidValue
+from engine.domain.base_objects.profile.value_objects.profile_name import ProfileName
 from session_runtime.application.runtime.dashboard.helpers.mcp_views import mcp_view
 from session_runtime.application.runtime.dashboard.helpers.model_views import models_view
 from session_runtime.application.runtime.dashboard.helpers.prompt_views import prompts_view
@@ -111,6 +114,30 @@ class DashboardService(DashboardReaderPort):
         """The final SYSTEM prompt a step of a profile would send (the generic rules, what the robot can do, the date, the step's prompt with what the profile does to it): **no
         user data**, no message."""
         snapshot = self._configuration.current()
+        resources = self._resources
+        shown_profile = profile
+        if snapshot.packs:
+            try:
+                public = ProfileName(profile)
+                pack_name = public.pack.value
+                profile = public.local.value
+            except InvalidValue:
+                return DashboardViewDTO(
+                    view="prompt_preview",
+                    found=False,
+                    message="No such profile.",
+                )
+            if pack_name not in snapshot.packs:
+                return DashboardViewDTO(
+                    view="prompt_preview",
+                    found=False,
+                    message="No such profile.",
+                )
+            snapshot = pack_view_of(
+                snapshot,
+                pack_name,
+            )
+            resources = self._resources.for_pack(pack_name)
         configuration = snapshot.configuration
         if profile not in configuration.profiles:
             return DashboardViewDTO(view="prompt_preview", found=False, message="No such profile.")
@@ -127,7 +154,7 @@ class DashboardService(DashboardReaderPort):
             step_text = prompt.text
         override = snapshot.prompt_overrides.get(profile, {}).get(step)
         message = SystemPromptBuilder(
-            self._resources,
+            resources,
             self._clock,
         ).build(
             declared.prompt.file,
@@ -138,7 +165,7 @@ class DashboardService(DashboardReaderPort):
             view="prompt_preview",
             found=True,
             content={
-                "profile": profile,
+                "profile": shown_profile,
                 "step": step,
                 "prompt_file": declared.prompt.file,
                 "changed_by_profile": override is not None,
@@ -155,15 +182,85 @@ class DashboardService(DashboardReaderPort):
         )
 
     def _profiles(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> List[Dict[str, Any]]:
+        if snapshot.packs:
+            return self._entries_of_packs(
+                snapshot,
+                "profiles",
+                "-",
+            )
         return profiles_view(snapshot, overview.disabled_profiles)
 
     def _flows(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> List[Dict[str, Any]]:
+        if snapshot.packs:
+            return self._entries_of_packs(
+                snapshot,
+                "flows",
+                "/",
+            )
         return flows_view(snapshot)
 
     def _steps(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> List[Dict[str, Any]]:
+        if snapshot.packs:
+            return self._entries_of_packs(
+                snapshot,
+                "steps",
+                "/",
+            )
         return steps_view(snapshot)
 
+    def _entries_of_packs(self, snapshot: ConfigurationSnapshotDTO, kind: str, separator: str) -> List[Dict[str, Any]]:
+        """The entries of a view of every pack as one list (ADR-025): each with its `pack`, and its `name` written `<pack>-<name>` for a profile (what a client sends) and
+        `<pack>/<name>` for a flow or a step (a name is local to its pack); the name inside the pack stays as `local_name`."""
+        entries: List[Dict[str, Any]] = []
+        for pack_name in sorted(snapshot.packs):
+            view = pack_view_of(
+                snapshot,
+                pack_name,
+            )
+            rows: List[Dict[str, Any]] = []
+            if kind == "profiles":
+                rows = profiles_view(
+                    view,
+                    (),
+                )
+            elif kind == "flows":
+                rows = flows_view(view)
+            else:
+                rows = steps_view(view)
+            for row in rows:
+                entry = dict(row)
+                entry["pack"] = pack_name
+                entry["local_name"] = row["name"]
+                entry["name"] = f"{pack_name}{separator}{row['name']}"
+                entries.append(entry)
+        return entries
+
+    def _by_pack(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO, build: Callable[[
+        ConfigurationSnapshotDTO,
+        ConfigurationOverviewDTO,
+    ], Any]) -> Dict[str, Any]:
+        """A view that is not a list, built for each pack on its own: `{"by_pack": {<pack>: <the view of that pack>}}` (the pages that read it learn about packs in T-15.9)."""
+        by_pack: Dict[str, Any] = {}
+        for pack_name in sorted(snapshot.packs):
+            by_pack[pack_name] = build(
+                pack_view_of(
+                    snapshot,
+                    pack_name,
+                ),
+                overview,
+            )
+        return {"by_pack": by_pack}
+
     def _models(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
+        if snapshot.packs:
+            return self._by_pack(
+                snapshot,
+                overview,
+                self._models_of_one,
+            )
+        return self._models_of_one(snapshot, overview)
+
+    def _models_of_one(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
         budget: Mapping[str, Any] = {}
         try:
             budget = self._resources.read_json(BUDGET_FILE)
@@ -181,6 +278,12 @@ class DashboardService(DashboardReaderPort):
         )
 
     def _prompts(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
+        if snapshot.packs:
+            return self._by_pack_with_files(
+                snapshot,
+                overview,
+                "prompts",
+            )
         return prompts_view(
             snapshot,
             self._resources.read_text(GENERIC_PROMPT_FILE),
@@ -188,6 +291,12 @@ class DashboardService(DashboardReaderPort):
         )
 
     def _schemas(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
+        if snapshot.packs:
+            return self._by_pack_with_files(
+                snapshot,
+                overview,
+                "schemas",
+            )
         server_names = []
         for server in overview.mcp_servers:
             server_names.append(server.name)
@@ -197,10 +306,47 @@ class DashboardService(DashboardReaderPort):
             server_names,
         )
 
+    def _by_pack_with_files(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO, kind: str) -> Dict[str, Any]:
+        """The prompts or the schemas view of each pack, read from the files of that pack (ADR-025)."""
+        server_names = []
+        for server in overview.mcp_servers:
+            server_names.append(server.name)
+        by_pack: Dict[str, Any] = {}
+        for pack_name in sorted(snapshot.packs):
+            view = pack_view_of(
+                snapshot,
+                pack_name,
+            )
+            files = self._resources.for_pack(pack_name)
+            if kind == "prompts":
+                by_pack[pack_name] = prompts_view(
+                    view,
+                    files.read_text(GENERIC_PROMPT_FILE),
+                    files.read_text(CAPABILITIES_FILE),
+                )
+            else:
+                by_pack[pack_name] = schemas_view(
+                    view,
+                    AnswerSchema(SchemaLoader(files)),
+                    server_names,
+                )
+        return {"by_pack": by_pack}
+
     def _mcp(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
         return mcp_view(snapshot, overview)
 
     def _configuration_state(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
+        state = self._configuration_of_service(snapshot, overview)
+        if snapshot.packs:
+            running: List[str] = []
+            for pack_name in sorted(snapshot.packs):
+                for local_name in snapshot.packs[pack_name].configuration.profiles:
+                    running.append(f"{pack_name}-{local_name}")
+            state["profiles_running"] = sorted(running)
+            state["packs"] = sorted(snapshot.packs)
+        return state
+
+    def _configuration_of_service(self, snapshot: ConfigurationSnapshotDTO, overview: ConfigurationOverviewDTO) -> Dict[str, Any]:
         return configuration_view(
             snapshot,
             overview,

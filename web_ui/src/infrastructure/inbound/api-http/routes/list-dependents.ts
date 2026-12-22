@@ -8,7 +8,7 @@ import { segmentsAfter } from '../helpers/path-params';
 // =============================================================================
 
 /** LIST_DEPENDENTS_ROUTE declares where the list-dependents handler is served. */
-export const LIST_DEPENDENTS_ROUTE = { method: 'GET', path: '/api/v1/definitions/{kind}/{name}/dependents' } as const;
+export const LIST_DEPENDENTS_ROUTE = { method: 'GET', path: '/api/v1/definitions/{pack}/{kind}/{name}/dependents' } as const;
 
 /** createListDependentsHandler lists what uses a definition. */
 export function createListDependentsHandler(listDependents: ListDependentsPort, options: HandlerOptions) {
@@ -17,8 +17,8 @@ export function createListDependentsHandler(listDependents: ListDependentsPort, 
       name: 'list-dependents',
       method: 'GET',
       parse: async (request) => {
-        const [kind, name, tail, ...rest] = segmentsAfter(request, 'definitions');
-        return kind === undefined || name === undefined || tail !== 'dependents' || rest.length > 0 ? undefined : { kind, name };
+        const [pack, kind, name, tail, ...rest] = segmentsAfter(request, 'definitions');
+        return pack === undefined || kind === undefined || name === undefined || tail !== 'dependents' || rest.length > 0 ? undefined : { pack, kind, name };
       },
       run: (input) => listDependents.execute(input),
       toBody: (value) => value,

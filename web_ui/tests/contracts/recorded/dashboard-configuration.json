@@ -5,27 +5,27 @@
     "status": "success",
     "status_code": 200,
     "message": "Dashboard view read.",
-    "timestamp": 1796230661.271447,
+    "timestamp": 1797939574.493852,
     "data": {
       "view": "configuration",
       "content": {
         "version": 1,
         "loaded_at": "2026-11-18T10:00:00+01:00",
-        "fingerprint": "47e31a095f79d10613672cff661d3fd9c058fbc7258b34f3e7104dc52b7719ad",
+        "fingerprint": "81f09286e686f29730473134d465e888e2458b0755d4adb8330275793cd48cf6",
         "kept_versions": [
           1
         ],
         "pinned": [],
         "profiles_running": [
-          "chat",
-          "default",
-          "dynamics",
-          "dynamics_fast",
-          "dynamics_fast_triage",
-          "gesture",
-          "identification",
-          "movement",
-          "special"
+          "default-chat",
+          "default-default",
+          "default-identification",
+          "dynamics-dynamics",
+          "dynamics-dynamics_fast",
+          "dynamics-dynamics_fast_triage",
+          "dynamics-special",
+          "robot-gesture",
+          "robot-movement"
         ],
         "disabled_profiles": [],
         "problems": 0,
@@ -43,7 +43,12 @@
           "docs": true,
           "dashboard": true,
           "traces": true
-        }
+        },
+        "packs": [
+          "default",
+          "dynamics",
+          "robot"
+        ]
       }
     }
   }

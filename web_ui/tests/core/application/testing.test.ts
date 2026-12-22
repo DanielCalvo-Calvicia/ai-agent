@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ErrAgentUnreachable, ErrSwitchOff } from '@/application/errors/shared';
-import { ErrEndSessionFailed, ErrInputsInvalid, ErrNoSession, ErrSendMessageFailed, ErrStartSessionFailed, ErrUserIdInvalid, ErrUsernameRequired } from '@/application/errors/testing';
+import { ErrEndSessionFailed, ErrInputsInvalid, ErrNoSession, ErrProfileRequired, ErrSendMessageFailed, ErrStartSessionFailed, ErrUserIdInvalid, ErrUsernameRequired } from '@/application/errors/testing';
 import { EndSessionService } from '@/application/services/testing/end-session.service';
 import { SendMessageService } from '@/application/services/testing/send-message.service';
 import { StartSessionService } from '@/application/services/testing/start-session.service';
@@ -12,11 +12,11 @@ import { ok, err } from '@/domain/base/result';
 import { FakeClock, FakeIds, FakeLogger, FakePublicGateway, FakeTraceStream } from '../../fakes/ports';
 
 const profilesContent = [
-  { name: 'chat', enabled: true, needs_token: true, declaration: { name: 'chat', token_sha256: 'h1', token: 'tok-chat' } },
-  { name: 'default', enabled: true, needs_token: false, declaration: { name: 'default' } },
-  { name: 'special', enabled: true, needs_token: true, declaration: { name: 'special', token_sha256: 'h2', token: 'tok-special' } },
-  { name: 'old', enabled: false, needs_token: true, declaration: { token: 'tok-old' } },
-  { name: 'nameless-token', enabled: true, needs_token: false, declaration: {} },
+  { name: 'default-chat', pack: 'default', local_name: 'chat', enabled: true, needs_token: true, declaration: { name: 'chat', token_sha256: 'h1', token: 'tok-chat' } },
+  { name: 'default-default', pack: 'default', local_name: 'default', enabled: true, needs_token: false, declaration: { name: 'default' } },
+  { name: 'dynamics-special', pack: 'dynamics', local_name: 'special', enabled: true, needs_token: true, declaration: { name: 'special', token_sha256: 'h2', token: 'tok-special' } },
+  { name: 'default-old', pack: 'default', local_name: 'old', enabled: false, needs_token: true, declaration: { token: 'tok-old' } },
+  { name: 'robot-nameless_token', pack: 'robot', local_name: 'nameless_token', enabled: true, needs_token: false, declaration: {} },
 ];
 
 /** profileView answers the Dashboard's profiles view the way the service does. */
@@ -35,7 +35,7 @@ function world() {
   return { gateway, logger, ids, stream, send, start, end, follower, screen };
 }
 
-const base = { userId: 'user-1', sessionId: 'sess-1', message: 'hola', speakMovements: true };
+const base = { userId: 'user-1', sessionId: 'sess-1', message: 'hola', speakMovements: true, profile: 'default-chat' };
 
 describe('StartSession', () => {
   it('sends only what the page gave and returns the session id and the envelope untouched', async () => {
@@ -65,7 +65,7 @@ describe('StartSession', () => {
 describe('SendMessage', () => {
   it('adds only client and request_id, and keeps the token out of the request it returns', async () => {
     const { send, gateway } = world();
-    const result = await send.execute({ ...base, profile: 'special', token: 'secret-token', inputs: { user_goal: 'x' }, returnMode: 'full', pauseId: 'p-1' });
+    const result = await send.execute({ ...base, profile: 'dynamics-special', token: 'secret-token', inputs: { user_goal: 'x' }, returnMode: 'full', pauseId: 'p-1' });
     const body = gateway.sent[0];
     expect(body).toEqual({
       user_id: 'user-1',
@@ -74,7 +74,7 @@ describe('SendMessage', () => {
       speak_movements: true,
       client: 'web_ui',
       request_id: 'id-1',
-      profile: 'special',
+      profile: 'dynamics-special',
       inputs: { user_goal: 'x' },
       return: 'full',
       pause_id: 'p-1',
@@ -89,9 +89,18 @@ describe('SendMessage', () => {
 
   it('does not send blank optional fields and uses the request id it was given', async () => {
     const { send, gateway, ids } = world();
-    await send.execute({ ...base, profile: '  ', token: '', pauseId: '', requestId: 'mine-1' });
-    expect(gateway.sent[0]).toEqual({ user_id: 'user-1', session_id: 'sess-1', message: 'hola', speak_movements: true, client: 'web_ui', request_id: 'mine-1' });
+    await send.execute({ ...base, token: '', pauseId: '', requestId: 'mine-1' });
+    expect(gateway.sent[0]).toEqual({ user_id: 'user-1', session_id: 'sess-1', message: 'hola', speak_movements: true, client: 'web_ui', request_id: 'mine-1', profile: 'default-chat' });
     expect(ids.newId()).toBe('id-1');
+  });
+
+  it('never sends a message with no profile: the service refuses it (PROFILE_REQUIRED), so the page does before any call', async () => {
+    const { send, gateway } = world();
+    const none = await send.execute({ ...base, profile: undefined });
+    const blank = await send.execute({ ...base, profile: '  ' });
+    expect(!none.ok && none.error).toBe(ErrProfileRequired);
+    expect(!blank.ok && blank.error).toBe(ErrProfileRequired);
+    expect(gateway.sent).toEqual([]);
   });
 
   it('sends the message exactly as typed', async () => {
@@ -110,7 +119,7 @@ describe('SendMessage', () => {
   it('reports a refusal inside the envelope as an answer, not as a failure', async () => {
     const { send, gateway } = world();
     gateway.messageData = { success: false, response: 'lo siento', error_code: 'INVALID_PROFILE' };
-    const result = await send.execute({ ...base, profile: 'nope' });
+    const result = await send.execute({ ...base, profile: 'nope-nope' });
     expect(result.ok && result.value).toMatchObject({ success: false, response: 'lo siento' });
   });
 
@@ -125,10 +134,10 @@ describe('SendMessage', () => {
     expect(gateway.sent).toEqual([]);
   });
 
-  it('accepts a tagged profile name', async () => {
+  it('accepts a public profile name, `<pack>-<profile>`, tagged or not', async () => {
     const { send, gateway } = world();
-    await send.execute({ ...base, profile: 'special_v1-0' });
-    expect(gateway.sent[0].profile).toBe('special_v1-0');
+    await send.execute({ ...base, profile: 'dynamics-special_v1_0' });
+    expect(gateway.sent[0].profile).toBe('dynamics-special_v1_0');
   });
 
   it('logs no token, no body and no words of the user', async () => {
@@ -172,7 +181,7 @@ describe('TestingScreenService', () => {
     expect(seen).toEqual(['starting', 'started']);
 
     screen.setField('message', 'hola');
-    screen.setField('profile', 'special');
+    screen.setField('profile', 'dynamics-special');
     screen.setField('token', 'tok');
     await screen.send();
     expect(stream.opened).toHaveLength(1);
@@ -181,7 +190,7 @@ describe('TestingScreenService', () => {
     expect(state.entries).toHaveLength(1);
     expect(state).toMatchObject({ sending: false, currentTraceId: gateway.sent[0].request_id, form: { message: '' } });
     expect(JSON.stringify(state.entries)).not.toContain('tok"');
-    expect(gateway.sent[0]).toMatchObject({ profile: 'special', token: 'tok' });
+    expect(gateway.sent[0]).toMatchObject({ profile: 'dynamics-special', token: 'tok' });
   });
 
   it('shows sending while the message is in flight', async () => {
@@ -286,37 +295,49 @@ describe('TestingScreenService', () => {
 });
 
 describe('the profile dropdown of the Testing screen', () => {
-  it('lists the enabled profiles but default, by name, and has no token for one until it is chosen', async () => {
+  it('lists the enabled profiles by their public name, and starts on default-default: a message always names a profile', async () => {
     const { screen } = world();
     expect(screen.getState().profiles).toEqual({ status: 'loading', options: [] });
     await screen.loadProfiles();
     expect(screen.getState().profiles).toEqual({
       status: 'ready',
       options: [
-        { name: 'chat', token: 'tok-chat' },
-        { name: 'nameless-token', token: '' },
-        { name: 'special', token: 'tok-special' },
+        { name: 'default-chat', token: 'tok-chat' },
+        { name: 'default-default', token: '' },
+        { name: 'dynamics-special', token: 'tok-special' },
+        { name: 'robot-nameless_token', token: '' },
       ],
     });
-    expect(screen.getState().form).toMatchObject({ profile: '', token: '' });
+    expect(screen.getState().form).toMatchObject({ profile: 'default-default', token: '' });
   });
 
   it('fills in the token of the profile that is chosen, clears it for no profile, and lets it be typed over', async () => {
     const { screen, gateway } = world();
     await screen.loadProfiles();
-    screen.setField('profile', 'chat');
-    expect(screen.getState().form).toMatchObject({ profile: 'chat', token: 'tok-chat' });
-    screen.setField('profile', 'special');
-    expect(screen.getState().form).toMatchObject({ profile: 'special', token: 'tok-special' });
+    screen.setField('profile', 'default-chat');
+    expect(screen.getState().form).toMatchObject({ profile: 'default-chat', token: 'tok-chat' });
+    screen.setField('profile', 'dynamics-special');
+    expect(screen.getState().form).toMatchObject({ profile: 'dynamics-special', token: 'tok-special' });
     screen.setField('token', 'typed-by-hand');
     expect(screen.getState().form.token).toBe('typed-by-hand');
-    screen.setField('profile', '');
-    expect(screen.getState().form).toMatchObject({ profile: '', token: '' });
-    screen.setField('profile', 'chat');
+    screen.setField('profile', 'default-default');
+    expect(screen.getState().form).toMatchObject({ profile: 'default-default', token: '' });
+    screen.setField('profile', 'default-chat');
     await screen.start();
     screen.setField('message', 'hola');
     await screen.send();
-    expect(gateway.sent[0]).toMatchObject({ profile: 'chat', token: 'tok-chat' });
+    expect(gateway.sent[0]).toMatchObject({ profile: 'default-chat', token: 'tok-chat' });
+  });
+
+  it('does not send when the profile is emptied: it says ProfileRequired and calls nothing', async () => {
+    const { screen, gateway } = world();
+    await screen.start();
+    screen.setField('profile', '');
+    screen.setField('message', 'hola');
+    await screen.send();
+    expect(screen.getState().errorCode).toBe(ErrProfileRequired.code);
+    expect(gateway.sent).toEqual([]);
+    expect(screen.getState().currentTraceId).toBeUndefined();
   });
 
   it('when the list is unavailable (the Dashboard switch is off) keeps what is typed, and says so', async () => {

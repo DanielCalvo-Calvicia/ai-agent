@@ -9,6 +9,8 @@ export const definitionsMessages = {
   heading: 'Definitions',
   intro: 'Make a new tagged version of a definition. An original is never changed, and a name that exists is never overwritten.',
   unavailable: 'unavailable: switch AI_AGENT_INTERNAL_ADMIN is off: the forms are disabled',
+  pack: 'Pack',
+  packHelp: 'A definition lives in one pack and a copy and its chain stay in it. A price list belongs to no pack.',
   kind: 'Kind',
   kinds: {
     profile: 'Profiles',
@@ -31,12 +33,12 @@ export const definitionsMessages = {
   removed: (name: string) => `Removed ${name}.`,
   tagged: 'made here',
   form: {
-    heading: (kind: string, name: string) => `New version of ${kind} ${name}`,
+    heading: (pack: string, kind: string, name: string) => `New version of ${kind} ${name} (pack ${pack})`,
     loading: 'Reading the definition…',
     fields: 'Fields',
     other: 'The whole content that will be saved',
     tag: 'Tag',
-    tagHelp: 'You type it: v<major>-<minor>, for example v1-0. The next free one is proposed.',
+    tagHelp: 'You type it: v<major>-<minor>, for example v1-0. The next free one is proposed. A profile has no `-` in its name, so its copy is written _v<major>_<minor> (chat_v1_0).',
     willBe: (name: string) => `It will be saved as ${name}`,
     chain: 'Also create tagged copies of what uses it',
     chainHelp: 'Created in this order, each pointing at the new names; if one is refused the ones already created are removed again.',

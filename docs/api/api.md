@@ -18,7 +18,7 @@ The service **decides and answers**; it never controls hardware (see [ADR-002](.
 | `GET /internal/dashboard/{view}`, `GET /internal/dashboard/{view}/{name}`, `GET /internal/dashboard/prompts/preview` | The dashboard (ADR-023, T-13.6): everything the service is configured with and has running, read-only. **They exist only when `AI_AGENT_INTERNAL_DASHBOARD=1` and `AI_AGENT_ADMIN_TOKEN` are set**; see [Dashboard routes](#dashboard-routes-internal) | Built |
 | `GET /internal/traces`, `GET /internal/traces/{trace_id}`, `GET /internal/traces/{trace_id}/stream`, `DELETE /internal/traces`, `DELETE /internal/traces/{trace_id}` | The trace of every message kept in memory (ADR-023, T-13.5): list, read the events after a sequence number, follow one live as server-sent events, forget. **They exist only when `AI_AGENT_INTERNAL_TRACES=1` and `AI_AGENT_ADMIN_TOKEN` are set**; see [Trace routes](#trace-routes-internal) | Built |
 | `GET /docs`, `/redoc`, `/openapi.json` | Swagger UI and the OpenAPI document. **They exist only when `AI_AGENT_INTERNAL_DOCS=1`** (T-13.2, ADR-023: an internal route, off by default; no deployed environment sets it); otherwise `404` | Built |
-| `PUT`, `GET`, `DELETE /admin/definitions/{kind}/{name}`, `GET /admin/definitions/{kind}`, `POST /admin/reload` | The admin door (T-12.20): add, replace, read and remove a definition of the agent while it runs, list a kind, load the files again. **They exist only when `AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN` are set**; see [Admin routes](#admin-routes) | Built |
+| `PUT`, `GET`, `DELETE /admin/definitions/{pack}/{kind}/{name}`, `GET /admin/definitions/{pack}/{kind}`, the same for the price list with no pack under `/admin/prices`, `POST /admin/reload` | The admin door (T-12.20): add, replace, read and remove a definition of the agent while it runs, list a kind, load the files again. **They exist only when `AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN` are set**; see [Admin routes](#admin-routes) | Built |
 
 Every request carries a `user_id` (3 to 128 characters) and may carry a `correlation_id`: when it has none, the service uses the id of the trace the request belongs to (`traceparent`). A body with a field the request does not have, or without a required one, is a `422` of FastAPI before the service sees it.
 
@@ -44,7 +44,7 @@ Request: `session_id`, `message`, `speak_movements` (Orchestrator's setting, def
 | `pause_id` | The id of the question this message answers |
 | `client` | A name for the metrics (trust-based; used from T-05.15) |
 
-`/session/start` takes **no** profile. A body with none of these fields gets exactly the answer it always got, and runs `default`.
+`/session/start` takes **no** profile. A body with none of these fields gets exactly the answer it always got and runs `default` **while the service runs on the old flat `resources/` layout**; on packs (every deployment since epic T-15) `profile` is compulsory and a body without it is `PROFILE_REQUIRED`.
 
 Answer (`AIAgentMessageResponse`, plus the fields of a profile request, which appear only when they apply):
 
@@ -65,7 +65,8 @@ Answer (`AIAgentMessageResponse`, plus the fields of a profile request, which ap
 
 | `error_code` | When | Notes |
 |---|---|---|
-| `INVALID_PROFILE` | the profile does not exist, is disabled, or its token is missing or wrong | **One generic answer for all of these**: the message never says which, so a client cannot find out which profiles exist. The reason is only in the service's log. Profiles are never listed |
+| `PROFILE_REQUIRED` | the request names no `profile` **and the service runs on packs** (epic T-15, ADR-025; a `packs/` folder exists) | No model is called. On packs there is no default profile and no alias: the client names `<pack>-<profile>` every time. With no `packs/` folder (today) a request with no profile still runs `default` |
+| `INVALID_PROFILE` | the profile does not exist, is disabled, or its token is missing or wrong | **One generic answer for all of these** (on packs also an old name such as `chat`, an unknown pack, or a name that is not written `<pack>-<profile>`): the message never says which, so a client cannot find out which profiles exist. The reason is only in the service's log. Profiles are never listed |
 | `MISSING_INPUT` | a required input of the profile is missing | Before any model call. The message names the field |
 | `INVALID_INPUT` | an input the profile does not take, or one that is not valid | Added in T-05.9 (not in PR-005): the message names the field, never its content |
 | `PROFILE_MISMATCH` | the `pause_id` belongs to a question of another profile | The question stays waiting and keeps its `pause_id` |
@@ -121,20 +122,21 @@ The names and parameters are pinned by a snapshot, `tests/fixtures/dynamics_tool
 
 Registered **only when `AI_AGENT_INTERNAL_ADMIN=1` and `AI_AGENT_ADMIN_TOKEN` are set** (T-12.20; the switch since T-13.2); without either these paths answer `404` and are not in `/openapi.json` (itself present only with `AI_AGENT_INTERNAL_DOCS=1`). Every call needs `Authorization: Bearer <token>`; a missing or wrong token (or another scheme) is a `401` with an error envelope. The token is compared in constant time and is never logged or answered. The admin routes use the same envelope as the others (`status` is `success` or `error`; both answer HTTP `200` except `401` and an internal failure `500`).
 
-`{kind}` is one of `profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields`, `price_list`. A definition is a file: a JSON object (a prompt is a text). `{name}` is the name of the file without `.json` (letters, digits, `_`, `-`, up to 64, not starting with `_` or `-`), the name of the server for `mcp_server`, the path under `prompts/` for a prompt (`prompts/7_drawf_writter.txt`), `state_fields` for the catalog of the fields and `gemini_models` or `other_models` for a price list.
+`{pack}` is the name of a pack (ADR-025): a definition is checked and written inside its own pack, with the names local to it, and only the profiles are named across packs. `{kind}` is one of `profile`, `flow`, `step`, `model_set`, `mcp_server`, `prompt`, `state_fields` (and `price_list`, which has no pack: use `/admin/prices`). A definition is a file: a JSON object (a prompt is a text). `{name}` is the name of the file without `.json` (letters, digits, `_`, `-`, up to 64, not starting with `_` or `-`), the name of the server for `mcp_server`, the path under `prompts/` for a prompt (`prompts/7_drawf_writter.txt`), `state_fields` for the catalog of the fields and `gemini_models` or `other_models` for a price list.
 
 | Call | Does | `data` |
 |---|---|---|
-| `PUT /admin/definitions/{kind}/{name}` with `{"content": ...}` | Adds or replaces a definition; with the header `If-None-Match: *` it only **creates** (T-13.7): a name that exists is refused with HTTP 409 and `DEFINITION_EXISTS`, nothing is written | `success`, `message`, `error_code`, `version` (the configuration after it), `problems` |
-| `DELETE /admin/definitions/{kind}/{name}` | Removes it | the same |
-| `GET /admin/definitions/{kind}/{name}` | Reads it as it is stored | the same, with `content` |
-| `GET /admin/definitions/{kind}` | Lists the names of a kind | the same, with `names` |
-| `GET /admin/definitions/{kind}/{name}/dependents` | The definitions that use this one (`step/<name>`, `flow/<name>`, `profile/<name>`), sorted (T-13.7) | the same, with `names` |
+| `PUT /admin/definitions/{pack}/{kind}/{name}` with `{"content": ...}` | Adds or replaces a definition; with the header `If-None-Match: *` it only **creates** (T-13.7): a name that exists is refused with HTTP 409 and `DEFINITION_EXISTS`, nothing is written | `success`, `message`, `error_code`, `version` (the configuration after it), `problems` |
+| `DELETE /admin/definitions/{pack}/{kind}/{name}` | Removes it | the same |
+| `GET /admin/definitions/{pack}/{kind}/{name}` | Reads it as it is stored | the same, with `content` |
+| `GET /admin/definitions/{pack}/{kind}` | Lists the names of a kind in a pack | the same, with `names` |
+| `PUT`, `DELETE`, `GET /admin/prices/{name}`, `GET /admin/prices` | The price lists (`kind` `price_list`), which belong to the providers and not to a pack: they live in the global `resources/config/` and are read again on every message | the same |
+| `GET /admin/definitions/{pack}/{kind}/{name}/dependents` | The definitions that use this one (`step/<name>`, `flow/<name>`, `profile/<name>`), sorted (T-13.7) | the same, with `names` |
 | `POST /admin/reload` | Loads the files again | `success`, `status` (`swapped`, `unchanged` or `refused`), `version`, `error_code` |
 
 A change is **assembled in memory with the same checks as the start before any file is written**: it is accepted only if it brings no problem the current configuration does not have, the definition itself has none and `default` can still run. One that does not validate changes nothing and answers `status: error`, `error_code: INVALID_DEFINITION` and `problems` (what is wrong, by file). So a profile cannot be removed while it is `default`, a flow while a profile runs it, a step while a flow lists it, a model set while a profile uses it, a prompt while a step reads it, an MCP server while a profile names its tools. The next message that starts after a change is served by the new configuration; a message that is running, and a question that waits for the user, keep the one they began with. The price list is checked as a price list and is read again on every message.
 
-Error codes of the admin routes: `INVALID_DEFINITION` (it does not validate, or the name or the body is not allowed), `DEFINITION_NOT_FOUND` (no such definition to read or remove), `DEFINITION_EXISTS` (create-only on a name that exists, HTTP 409), `UNKNOWN_KIND`, `RELOAD_REFUSED` (the files cannot be used: the current configuration stays). A definition lives in its file: see the limit on a restart in [deployment](../deployment/deployment.md).
+Error codes of the admin routes: `INVALID_DEFINITION` (it does not validate, or the name or the body is not allowed), `DEFINITION_NOT_FOUND` (no such definition to read or remove), `DEFINITION_EXISTS` (create-only on a name that exists, HTTP 409), `UNKNOWN_KIND`, `PACK_NOT_FOUND` (the pack of the address does not exist, or none was given; ADR-025), `PACK_READ_ONLY` (a write to a pack installed as a package, T-15.10; reading is allowed), `RELOAD_REFUSED` (the files cannot be used: the current configuration stays). A definition lives in its file: see the limit on a restart in [deployment](../deployment/deployment.md).
 
 ## Trace routes (internal)
 

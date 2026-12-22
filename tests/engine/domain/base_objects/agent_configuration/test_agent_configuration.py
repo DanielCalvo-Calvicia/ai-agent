@@ -21,6 +21,7 @@ from engine.domain.base_objects.profile import Profile
 from engine.domain.base_objects.prompt.prompt import Prompt
 from engine.domain.base_objects.step import Step
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 SPECIAL = ProblemKey(ProblemKind.PROFILES, "special")
 FLOW_FAST = ProblemKey(ProblemKind.FLOWS, "fast")
@@ -38,6 +39,7 @@ class TestProblemKey:
             "step_defs",
             "model_sets",
             "state_fields",
+            "packs",
         ]
 
     def test_it_is_read_back_from_its_text(self):
@@ -117,14 +119,21 @@ class TestAssemblyReport:
 
 def _read(*parts):
     with open(
-        os.path.join(PROJECT_ROOT, "resources", *parts),
+        os.path.join(
+            str(RESOURCES_VIEW),
+            *parts,
+        ),
         encoding="utf-8",
     ) as handle:
         return json.load(handle)
 
 
 def _all(kind, build):
-    pattern = os.path.join(PROJECT_ROOT, "resources", kind, "*.json")
+    pattern = os.path.join(
+        str(RESOURCES_VIEW),
+        kind,
+        "*.json",
+    )
     built = {}
     for file_path in sorted(glob.glob(pattern)):
         file_name = os.path.basename(file_path)

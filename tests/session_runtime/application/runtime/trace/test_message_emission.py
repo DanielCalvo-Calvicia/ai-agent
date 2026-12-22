@@ -35,7 +35,11 @@ def _app(*script, traces=True):
             "AI_AGENT_INTERNAL_TRACES": "1",
             "AI_AGENT_ADMIN_TOKEN": TOKEN,
         }
-    fakes = adapters(*script, settings=settings)
+    fakes = adapters(
+        *script,
+        settings=settings,
+        packs=False,
+    )
     app = app_of(fakes)
     return TestClient(app), app, fakes
 

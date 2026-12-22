@@ -5,7 +5,7 @@
     "status": "success",
     "status_code": 200,
     "message": "Dashboard view read.",
-    "timestamp": 1796210042.9181187,
+    "timestamp": 1797939574.3722231,
     "data": {
       "view": "sessions",
       "content": [
@@ -19,7 +19,7 @@
           "messages": 1,
           "failed_messages": 0,
           "profiles": [
-            "default"
+            "default-default"
           ],
           "prompt_tokens": 50,
           "completion_tokens": 25,

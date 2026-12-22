@@ -25,9 +25,8 @@ _OWN_PROBLEMS = {
 }
 
 
-# Used by: `definitions_link()`, `new_definitions_service()`, `new_definitions_adapter()`; the tests also use it.
-# Path: composition_root/containers/session_runtime/engine_link_container.py, composition_root/dependencies/engine/catalog_dependencies.py,
-# composition_root/dependencies/engine/session_runtime_link_dependencies.py
+# Used by: `new_definitions_service()`, `PackedDefinitionsService`; the tests also use it.
+# Path: composition_root/dependencies/engine/catalog_dependencies.py, engine/application/catalog/packed_definitions_service.py
 # Used for: Adds, replaces and removes the definitions the agent is made of while it runs.
 class DefinitionsService(DefinitionsPort):
     """Adds, replaces and removes the definitions the agent is made of while it runs. A change is first ASSEMBLED in memory (`OverlayConfigSource` over the real source, with the
@@ -51,7 +50,7 @@ class DefinitionsService(DefinitionsPort):
 
     # ------------------------------------------------------------------------------------------------ reading
 
-    def list_definitions(self, kind: str) -> DefinitionResultDTO:
+    def list_definitions(self, kind: str, pack: str = "") -> DefinitionResultDTO:
         known = self._kind_of(kind)
         if known is None:
             return self._unknown(kind)
@@ -63,7 +62,7 @@ class DefinitionsService(DefinitionsPort):
             names=tuple(names),
         )
 
-    def read_definition(self, kind: str, name: str) -> DefinitionResultDTO:
+    def read_definition(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
         known = self._kind_of(kind)
         if known is None:
             return self._unknown(kind)
@@ -85,7 +84,7 @@ class DefinitionsService(DefinitionsPort):
 
     # ------------------------------------------------------------------------------------------------ changing
 
-    def upsert_definition(self, definition: DefinitionDTO) -> DefinitionResultDTO:
+    def upsert_definition(self, definition: DefinitionDTO, pack: str = "") -> DefinitionResultDTO:
         known = self._kind_of(definition.kind)
         if known is None:
             return self._unknown(definition.kind)
@@ -99,7 +98,7 @@ class DefinitionsService(DefinitionsPort):
                     return taken
             return self._change(known, definition.name, definition.content)
 
-    def dependents_of(self, kind: str, name: str) -> DefinitionResultDTO:
+    def dependents_of(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
         known = self._kind_of(kind)
         if known is None:
             return self._unknown(kind)
@@ -120,7 +119,7 @@ class DefinitionsService(DefinitionsPort):
             names=tuple(dependents_of(snapshot.assembly.configuration, known.value, name)),
         )
 
-    def remove_definition(self, kind: str, name: str) -> DefinitionResultDTO:
+    def remove_definition(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
         known = self._kind_of(kind)
         if known is None:
             return self._unknown(kind)

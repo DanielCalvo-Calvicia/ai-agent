@@ -22,6 +22,7 @@ from engine.domain.base_objects.prompt.prompt import Prompt
 from engine.domain.base_objects.step.step import Step
 from tests.support.fakes import FakeClock, FakeIds, FakeMcpTools, FakeRandom, FakeSettings, RecordingUsageReporter, RepositoryResources, ScriptedLLM
 from tests.support.fakes.model_over import model_over
+from tests.support.flat_resources import RESOURCES_VIEW
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
@@ -36,25 +37,25 @@ READ_TOOL = ToolDefinition.of(
 
 
 def _json(*parts):
-    return json.loads(pathlib.Path(ROOT, "resources", *parts).read_text(encoding="utf-8"))
+    return json.loads(RESOURCES_VIEW.joinpath(*parts).read_text(encoding="utf-8"))
 
 
 def real_config() -> AgentConfiguration:
     """Every flow, step and model set of the repository, and the text of the prompt of each step, as the assembly will hold them."""
     steps = {}
-    for path in sorted((ROOT / "resources" / "step_defs").glob("*.json")):
+    for path in sorted((RESOURCES_VIEW / "step_defs").glob("*.json")):
         steps[path.stem] = Step.from_dict(
             _json("step_defs", path.name),
             path.stem,
         )
     flows = {}
-    for path in sorted((ROOT / "resources" / "flows").glob("*.json")):
+    for path in sorted((RESOURCES_VIEW / "flows").glob("*.json")):
         flows[path.stem] = Flow.from_dict(
             _json("flows", path.name),
             path.stem,
         )
     sets = {}
-    for path in sorted((ROOT / "resources" / "model_sets").glob("*.json")):
+    for path in sorted((RESOURCES_VIEW / "model_sets").glob("*.json")):
         sets[path.stem] = ModelSet.from_file(
             path.stem,
             _json("model_sets", path.name),
@@ -63,7 +64,7 @@ def real_config() -> AgentConfiguration:
     for name, step in steps.items():
         if step.prompt is None:
             continue
-        prompts[name] = Prompt((ROOT / "resources" / step.prompt.file).read_text(encoding="utf-8"))
+        prompts[name] = Prompt((RESOURCES_VIEW / step.prompt.file).read_text(encoding="utf-8"))
     return AgentConfiguration(flows=flows, steps=steps, model_sets=sets, step_prompts=prompts)
 
 

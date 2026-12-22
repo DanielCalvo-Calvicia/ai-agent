@@ -76,11 +76,11 @@ const switchesOf = (traces: boolean): ReadSwitchStatusPort => ({
 });
 
 const profilesContent = [
-  { name: 'chat', enabled: true, needs_token: true, declaration: { name: 'chat', token_sha256: 'h1', token: 'tok-chat' } },
-  { name: 'default', enabled: true, needs_token: false, declaration: { name: 'default' } },
-  { name: 'special', enabled: true, needs_token: true, declaration: { name: 'special', token_sha256: 'h2', token: 'tok-special' } },
-  { name: 'old', enabled: false, needs_token: true, declaration: { token: 'tok-old' } },
-  { name: 'nameless-token', enabled: true, needs_token: false, declaration: {} },
+  { name: 'default-chat', pack: 'default', enabled: true, needs_token: true, declaration: { name: 'chat', token_sha256: 'h1', token: 'tok-chat' } },
+  { name: 'default-default', pack: 'default', enabled: true, needs_token: false, declaration: { name: 'default' } },
+  { name: 'dynamics-special', pack: 'dynamics', enabled: true, needs_token: true, declaration: { name: 'special', token_sha256: 'h2', token: 'tok-special' } },
+  { name: 'default-old', pack: 'default', enabled: false, needs_token: true, declaration: { token: 'tok-old' } },
+  { name: 'robot-nameless_token', pack: 'robot', enabled: true, needs_token: false, declaration: {} },
 ];
 
 /** profileView answers the Dashboard's profiles view the way the service does. */
@@ -132,9 +132,9 @@ describe('the client', () => {
     const { session } = world({ listed: false });
     expect(screen.getByRole('note').textContent).toContain('Real models cost money');
     await startSession();
-    await type('Profile', 'anything_at_all');
+    await type('Profile', 'anything-at_all');
     await send('hola');
-    expect(session.sent[0].profile).toBe('anything_at_all');
+    expect(session.sent[0].profile).toBe('anything-at_all');
   });
 
   it('keeps the conversation in one session, and ends it', async () => {
@@ -216,21 +216,27 @@ describe('the client', () => {
     expect(follower.getState().status).toBe('waiting');
   });
 
-  it('offers the profiles in a dropdown and fills in the token of the one chosen', async () => {
+  it('offers the profiles by their public name in a dropdown, with no "no profile" choice, starts on default-default and fills in the token of the one chosen', async () => {
     const { session } = world();
     await startSession();
     const profile = (await screen.findByRole('combobox', { name: 'Profile' })) as HTMLSelectElement;
-    await waitFor(() => expect(Array.from(profile.options).map((option) => option.value)).toEqual(['', 'chat', 'nameless-token', 'special']));
-    expect(profile.options[0].textContent).toBe('default (no profile)');
+    await waitFor(() => expect(Array.from(profile.options).map((option) => option.value)).toEqual(['default-chat', 'default-default', 'dynamics-special', 'robot-nameless_token']));
+    expect(profile.value).toBe('default-default');
+    expect(screen.getByText(/A profile is compulsory/)).toBeTruthy();
     expect((screen.getByLabelText('Profile token') as HTMLInputElement).value).toBe('');
-    await type('Profile', 'special');
+    await type('Profile', 'dynamics-special');
     expect((screen.getByLabelText('Profile token') as HTMLInputElement).value).toBe('tok-special');
-    await type('Profile', 'chat');
+    await type('Profile', 'default-chat');
     expect((screen.getByLabelText('Profile token') as HTMLInputElement).value).toBe('tok-chat');
     await send('hola');
-    expect(session.sent[0]).toMatchObject({ profile: 'chat', token: 'tok-chat' });
-    await type('Profile', '');
+    expect(session.sent[0]).toMatchObject({ profile: 'default-chat', token: 'tok-chat' });
+    await type('Profile', 'default-default');
     expect((screen.getByLabelText('Profile token') as HTMLInputElement).value).toBe('');
+  });
+
+  it('starts on default-default even when the list of profiles cannot be read, in a text field', async () => {
+    world({ listed: false });
+    expect(((await screen.findByLabelText('Profile')) as HTMLInputElement).value).toBe('default-default');
   });
 
   it('falls back to a text field, with one line saying why, when the Dashboard switch is off', async () => {

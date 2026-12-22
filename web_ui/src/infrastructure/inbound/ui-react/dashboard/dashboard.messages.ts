@@ -28,6 +28,8 @@ export const dashboardMessages = {
   serviceDown: 'the service does not answer',
   groupLabels: { dashboard: 'dashboard', traces: 'traces', admin: 'admin', docs: 'docs' },
   openMessages: 'Open in Testing',
+  packFilter: { label: 'Pack', all: 'all packs', help: 'Show only the rows of one pack.' },
+  packGroup: (pack: string) => `Pack ${pack}`,
   columns: {
     session: 'Session',
     user: 'User',
@@ -40,6 +42,7 @@ export const dashboardMessages = {
     cost: 'Cost (USD)',
     waiting: 'Waiting',
     name: 'Name',
+    pack: 'Pack',
     enabled: 'Enabled',
     flow: 'Flow',
     needsToken: 'Token',

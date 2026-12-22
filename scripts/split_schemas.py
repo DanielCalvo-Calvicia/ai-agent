@@ -4,7 +4,8 @@ Splits the full response schema into one file per node, recursively.
     python scripts/split_schemas.py           # check: lists what differs from disk (exit 1 if anything)
     python scripts/split_schemas.py --write   # write the tree, remove files that are not in it
 
-`resources/schema/response/<tree>/full.schema.json` (trees: `general`, `motion`) is the one place a field is edited.
+`packs/<pack>/schema/response/<tree>/full.schema.json` (trees: `general`, `motion`, `expression`; a pack holds the ones its profiles use) is the one place a field is edited, in each pack
+that has the tree (ADR-025: a pack is self-contained, so the copies are checked one by one; they are meant to be equal today).
 Everything else under that folder is generated from it, and `tests/test_schema_tree.py` fails when the two drift apart.
 
 Layout (a node is a property, at any depth):
@@ -22,12 +23,13 @@ import os
 import sys
 from typing import Any, Dict, List
 
-RESPONSE_DIR = os.path.join(
+PROJECT_ROOT = os.path.abspath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "..",
-    "resources",
-    "schema",
-    "response",
+))
+PACKS_DIR = os.path.join(
+    PROJECT_ROOT,
+    "packs",
 )
 # One tree per agent answer. `general` is the answer of the text flows (identification, conversation, special); `expression` is the
 # emotion reader's (the gesture that goes with a reply); `motion` is the movement
@@ -115,20 +117,45 @@ def expected_tree(full: Dict[str, Any]) -> Dict[str, str]:
     return {path.lstrip("/"): text for path, text in out.items()}
 
 
-def tree_dir(tree: str) -> str:
-    return os.path.join(RESPONSE_DIR, tree)
-
-
-def _on_disk(tree: str) -> Dict[str, str]:
+def response_dirs() -> Dict[str, str]:
+    """`schema/response/` of every pack that has one, by pack name."""
     found: Dict[str, str] = {}
-    for base, _, files in os.walk(tree_dir(tree)):
+    if not os.path.isdir(PACKS_DIR):
+        return found
+    for pack_name in sorted(os.listdir(PACKS_DIR)):
+        response_dir = os.path.join(
+            PACKS_DIR,
+            pack_name,
+            "schema",
+            "response",
+        )
+        if os.path.isdir(response_dir):
+            found[pack_name] = response_dir
+    return found
+
+
+def trees_of(response_dir: str) -> List[str]:
+    return [tree for tree in TREES if os.path.isfile(os.path.join(
+        response_dir,
+        tree,
+        FULL_FILE,
+    ))]
+
+
+def tree_dir(response_dir: str, tree: str) -> str:
+    return os.path.join(response_dir, tree)
+
+
+def _on_disk(response_dir: str, tree: str) -> Dict[str, str]:
+    found: Dict[str, str] = {}
+    for base, _, files in os.walk(tree_dir(response_dir, tree)):
         for name in files:
             full_path = os.path.join(base, name)
             with open(full_path, "r", encoding="utf-8", newline="") as schema_file:
                 # A checkout with core.autocrlf=true holds CRLF; the generator writes LF. Only the content is compared.
                 found[os.path.relpath(
                     full_path,
-                    tree_dir(tree),
+                    tree_dir(response_dir, tree),
                 ).replace(
                     os.sep,
                     "/",
@@ -148,57 +175,66 @@ def differences(expected: Dict[str, str], actual: Dict[str, str]) -> List[str]:
     return problems
 
 
+def _check_or_write_tree(response_dir: str, label: str, tree: str, write: bool) -> bool:
+    """One tree of one pack: prints what it found and, with `write`, rewrites it. True when it had drifted."""
+    with open(
+        os.path.join(
+            tree_dir(response_dir, tree),
+            FULL_FILE,
+        ),
+        "r",
+        encoding="utf-8",
+    ) as full_schema_file:
+        expected = expected_tree(json.load(full_schema_file))
+    actual = _on_disk(response_dir, tree)
+    problems = differences(expected, actual)
+    if not write:
+        if problems:
+            print("\n".join(f"{label}/{tree}/{problem}" for problem in problems))
+        else:
+            print(f"ok: {label}/{tree}, {len(expected)} files match the full schema")
+        return bool(problems)
+    for path in set(actual) - set(expected):
+        os.remove(os.path.join(
+            tree_dir(response_dir, tree),
+            path,
+        ))
+    for path, text in expected.items():
+        target = os.path.join(
+            tree_dir(response_dir, tree),
+            path,
+        )
+        os.makedirs(
+            os.path.dirname(target),
+            exist_ok=True,
+        )
+        with open(target, "w", encoding="utf-8", newline="") as schema_file:
+            schema_file.write(text)
+    for base, dirs, files in os.walk(
+        tree_dir(response_dir, tree),
+        topdown=False,
+    ):
+        if not dirs and not files:
+            os.rmdir(base)
+    print(f"wrote {label}/{tree}: {len(expected)} files, {len(problems)} changes")
+    return bool(problems)
+
+
 def main(argv: List[str]) -> int:
     if "--help" in argv or "-h" in argv:
         print(__doc__.strip())
         return 0
     write = "--write" in argv
     failed = False
-    for tree in TREES:
-        with open(
-            os.path.join(
-                tree_dir(tree),
-                FULL_FILE,
-            ),
-            "r",
-            encoding="utf-8",
-        ) as full_schema_file:
-            expected = expected_tree(json.load(full_schema_file))
-        actual = _on_disk(tree)
-        problems = differences(expected, actual)
-        failed = failed or bool(problems)
-
-        if not write:
-            if problems:
-                print("\n".join(f"{tree}/{problem}" for problem in problems))
-            else:
-                print(f"ok: {tree}, {len(expected)} files match the full schema")
-            continue
-
-        for path in set(actual) - set(expected):
-            os.remove(os.path.join(
-                tree_dir(tree),
-                path,
-            ))
-        for path, text in expected.items():
-            target = os.path.join(
-                tree_dir(tree),
-                path,
+    for pack_name, response_dir in response_dirs().items():
+        for tree in trees_of(response_dir):
+            drifted = _check_or_write_tree(
+                response_dir,
+                pack_name,
+                tree,
+                write,
             )
-            os.makedirs(
-                os.path.dirname(target),
-                exist_ok=True,
-            )
-            with open(target, "w", encoding="utf-8", newline="") as schema_file:
-                schema_file.write(text)
-        for base, dirs, files in os.walk(
-            tree_dir(tree),
-            topdown=False,
-        ):
-            if not dirs and not files:
-                os.rmdir(base)
-        print(f"wrote {tree}: {len(expected)} files, {len(problems)} changes")
-
+            failed = failed or drifted
     return 1 if failed and not write else 0
 
 

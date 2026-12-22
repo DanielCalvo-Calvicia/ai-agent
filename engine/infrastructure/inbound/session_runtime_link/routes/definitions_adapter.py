@@ -16,22 +16,22 @@ class DefinitionsAdapter:
     def __init__(self, port: DefinitionsPort) -> None:
         self._port = port
 
-    def upsert(self, definition: DefinitionDTO) -> DefinitionResultDTO:
+    def upsert(self, definition: DefinitionDTO, pack: str = "") -> DefinitionResultDTO:
         require_type(
             definition,
             DefinitionDTO,
             "A definition is a DefinitionDTO.",
         )
-        return self._port.upsert_definition(definition)
+        return self._port.upsert_definition(definition, pack)
 
-    def remove(self, kind: str, name: str) -> DefinitionResultDTO:
-        return self._port.remove_definition(kind, name)
+    def remove(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
+        return self._port.remove_definition(kind, name, pack)
 
-    def read(self, kind: str, name: str) -> DefinitionResultDTO:
-        return self._port.read_definition(kind, name)
+    def read(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
+        return self._port.read_definition(kind, name, pack)
 
-    def names(self, kind: str) -> DefinitionResultDTO:
-        return self._port.list_definitions(kind)
+    def names(self, kind: str, pack: str = "") -> DefinitionResultDTO:
+        return self._port.list_definitions(kind, pack)
 
-    def dependents(self, kind: str, name: str) -> DefinitionResultDTO:
-        return self._port.dependents_of(kind, name)
+    def dependents(self, kind: str, name: str, pack: str = "") -> DefinitionResultDTO:
+        return self._port.dependents_of(kind, name, pack)

@@ -28,6 +28,7 @@ LOGICAL_APPLICATION_RENAMES = (
     ("dtos/outbound/definitions/", "dtos/outbound/"),
     ("mappers/inbound/http_request_mapper.py", "mappers/inbound/helpers/http_request_mapper.py"),
     ("selector/configuration_selector.py", "engine/session/configuration_selector.py"),
+    ("selector/helpers/pack_view.py", "mappers/inbound/helpers/pack_view.py"),
     ("dtos/outbound/configuration/", "dtos/outbound/"),
     ("mappers/outbound/configuration/", "mappers/inbound/helpers/"),
     ("dtos/inbound/configuration/", "dtos/inbound/"),

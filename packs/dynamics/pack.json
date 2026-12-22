@@ -1,0 +1,6 @@
+{
+  "requires_env": [
+    "ANTHROPIC_API_KEY",
+    "DYNAMICS_MCP_URL"
+  ]
+}

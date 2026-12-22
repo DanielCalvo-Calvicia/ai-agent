@@ -12,6 +12,7 @@ SCRIPTS = [
     "check_layout",
     "describe_class_usage",
     "describe_layers",
+    "make_pack_package",
     "model_tables",
     "move_layout",
     "run_profile",

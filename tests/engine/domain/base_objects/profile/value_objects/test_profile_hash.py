@@ -13,6 +13,7 @@ from engine.domain.base_objects.profile import Profile
 from engine.domain.base_objects.profile.value_objects.profile_hash import ProfileHash
 from engine.domain.base_objects.prompt.value_objects.prompt_override import PromptOverride
 from tests.architecture.domain_guard.layout_rules import PROJECT_ROOT
+from tests.support.flat_resources import RESOURCES_VIEW
 
 
 def _read(path):
@@ -147,8 +148,7 @@ class TestTheHashOfTheRealProfiles:
     def files(self):
         def read(kind):
             pattern = os.path.join(
-                PROJECT_ROOT,
-                "resources",
+                str(RESOURCES_VIEW),
                 kind,
                 "*.json",
             )
@@ -171,7 +171,10 @@ class TestTheHashOfTheRealProfiles:
             if ref.text is not None:
                 return ref.text
             with open(
-                os.path.join(PROJECT_ROOT, "resources", ref.file),
+                os.path.join(
+                    str(RESOURCES_VIEW),
+                    ref.file,
+                ),
                 encoding="utf-8",
             ) as handle:
                 return handle.read()

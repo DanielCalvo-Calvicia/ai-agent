@@ -7,7 +7,7 @@ from tests.support.fakes import FakeConfigSource, RepositoryConfigSource
 
 def test_the_real_files_are_read_into_a_snapshot_with_no_error():
     snapshot = ConfigLoader(RepositoryConfigSource()).load()
-    assert len(snapshot.profiles) == 9 and len(snapshot.flows) == 6 and len(snapshot.step_defs) == 16 and len(snapshot.model_sets) == 11
+    assert len(snapshot.profiles) == 9 and len(snapshot.flows) == 6 and len(snapshot.step_defs) == 16 and len(snapshot.model_sets) == 4
     assert snapshot.errors == {} and not snapshot.has_errors() and "message" in snapshot.state_fields and snapshot.state_fields["message"]["always"] is True
 
 

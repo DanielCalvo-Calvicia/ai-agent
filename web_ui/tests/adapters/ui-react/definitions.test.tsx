@@ -4,6 +4,8 @@ import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ErrAgentRejected } from '@/application/errors/shared';
+import type { ReadViewPort } from '@/application/public/dashboard';
+import { ok } from '@/domain/base/result';
 import { CreateTaggedDefinitionService } from '@/application/services/definitions/create-tagged-definition.service';
 import { DefinitionFormScreenService } from '@/application/services/definitions/definition-form-screen.service';
 import { ListDefinitionNamesService } from '@/application/services/definitions/list-definition-names.service';
@@ -34,12 +36,26 @@ function gatewayWithDefinitions() {
   return gateway;
 }
 
+/** packsView answers the Dashboard's profiles view the way a service on packs does: every entry carries its pack. */
+const packsView: ReadViewPort = {
+  execute: async () =>
+    ok({
+      view: 'profiles',
+      content: [
+        { name: 'default-chat', pack: 'default', local_name: 'chat' },
+        { name: 'dynamics-special', pack: 'dynamics', local_name: 'special' },
+        { name: 'default-default', pack: 'default', local_name: 'default' },
+        { name: 'robot-gesture', pack: 'robot', local_name: 'gesture' },
+      ] as never,
+    }),
+};
+
 function mount(gateway = gatewayWithDefinitions()) {
   const logger = new FakeLogger();
   const names = new ListDefinitionNamesService(gateway);
   const read = new ReadDefinitionService(gateway);
   const form = new DefinitionFormScreenService(read, new ListDependentsService(gateway), new CreateTaggedDefinitionService(gateway, logger), new RemoveTaggedDefinitionService(gateway), names);
-  render(<DefinitionsPanel form={form} names={names} read={read} />);
+  render(<DefinitionsPanel form={form} names={names} read={read} packs={packsView} />);
   return { gateway, form };
 }
 
@@ -93,32 +109,85 @@ describe('the list of definitions', () => {
   });
 });
 
+describe('the pack', () => {
+  it('offers the packs the profiles view names, once each and sorted, and starts on default', async () => {
+    mount();
+    await waitFor(() => expect(Array.from((screen.getByLabelText('Pack') as HTMLSelectElement).options ?? []).map((option) => option.value)).toEqual(['default', 'dynamics', 'robot']));
+    expect((screen.getByLabelText('Pack') as HTMLSelectElement).value).toBe('default');
+  });
+
+  it('lists the definitions of the pack that is chosen, and only those', async () => {
+    const gateway = gatewayWithDefinitions();
+    gateway.put('profile', 'special', { name: 'special', flow: 'special' }, 'dynamics').put('profile', 'dynamics', { name: 'dynamics', flow: 'special' }, 'dynamics');
+    mount(gateway);
+    await screen.findByTestId('definition-chat');
+    await waitFor(() => expect(Array.from((screen.getByLabelText('Pack') as HTMLSelectElement).options ?? [])).toHaveLength(3));
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('Pack'), { target: { value: 'dynamics' } });
+    });
+    await waitFor(() => expect(screen.queryByTestId('definition-chat')).toBeNull());
+    expect(screen.getByTestId('definition-dynamics')).toBeTruthy();
+    expect(gateway.packsAsked.at(-1)).toBe('dynamics');
+  });
+
+  it('opens, saves and removes inside the pack that is chosen, never in another one', async () => {
+    const gateway = gatewayWithDefinitions();
+    gateway.put('profile', 'special', { name: 'special', flow: 'special' }, 'dynamics');
+    mount(gateway);
+    await waitFor(() => expect(Array.from((screen.getByLabelText('Pack') as HTMLSelectElement).options ?? [])).toHaveLength(3));
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('Pack'), { target: { value: 'dynamics' } });
+    });
+    const form = await openForm('profile', 'special');
+    expect(within(form).getByRole('heading').textContent).toContain('pack dynamics');
+    await save();
+    await screen.findByTestId('saved');
+    expect(gateway.store.has('dynamics/profile/special_v1_0')).toBe(true);
+    expect(gateway.store.has('default/profile/special_v1_0')).toBe(false);
+    expect(screen.getByTestId('saved').textContent).toContain('packs/dynamics/profiles/special_v1_0.json');
+    expect(new Set(gateway.packsAsked.slice(-4))).toEqual(new Set(['dynamics']));
+  });
+
+  it('is a typed name when the service lists no pack (the profiles view is off), and still addresses that pack', async () => {
+    const gateway = gatewayWithDefinitions();
+    const names = new ListDefinitionNamesService(gateway);
+    const read = new ReadDefinitionService(gateway);
+    const form = new DefinitionFormScreenService(read, new ListDependentsService(gateway), new CreateTaggedDefinitionService(gateway, new FakeLogger()), new RemoveTaggedDefinitionService(gateway), names);
+    const nothing: ReadViewPort = { execute: async () => ok({ view: 'profiles', content: [] as never }) };
+    render(<DefinitionsPanel form={form} names={names} read={read} packs={nothing} />);
+    const box = (await screen.findByLabelText('Pack')) as HTMLInputElement;
+    expect(box.tagName).toBe('INPUT');
+    expect(box.value).toBe('default');
+    await screen.findByTestId('definition-chat');
+  });
+});
+
 describe('a new version', () => {
   it('starts from the stored content, proposes the next free tag and shows the name it will be saved as', async () => {
     const gateway = gatewayWithDefinitions();
-    gateway.put('profile', 'chat_v1-0', { name: 'chat_v1-0' }).put('profile', 'chat_v1-3', { name: 'chat_v1-3' });
+    gateway.put('profile', 'chat_v1_0', { name: 'chat_v1_0' }).put('profile', 'chat_v1_3', { name: 'chat_v1_3' });
     mount(gateway);
     const form = await openForm('profile', 'chat');
     expect((within(form).getByLabelText('About') as HTMLTextAreaElement).value).toBe('A plain reply');
     expect((within(form).getByLabelText('Flow') as HTMLInputElement).value).toBe('conversation');
     expect((within(form).getByLabelText('Tag') as HTMLInputElement).value).toBe('v1-4');
-    expect(within(form).getByText('It will be saved as chat_v1-4')).toBeTruthy();
+    expect(within(form).getByText('It will be saved as chat_v1_4')).toBeTruthy();
   });
 
   it('saves the edited content as <name>_<tag>, says the file the service wrote, and never touches the original', async () => {
     const { gateway } = mount();
-    const original = gateway.store.get('profile/chat');
+    const original = gateway.store.get('default/profile/chat');
     const form = await openForm('profile', 'chat');
     await change('About', 'A changed reply', within(form));
     await change('Tag', 'v2-0', within(form));
     await save();
     const saved = await screen.findByTestId('saved');
-    expect(saved.textContent).toContain('profiles/chat_v2-0.json');
+    expect(saved.textContent).toContain('packs/default/profiles/chat_v2_0.json');
     expect(saved.textContent).toContain('nothing is committed');
-    expect(gateway.store.get('profile/chat_v2-0')).toMatchObject({ name: 'chat_v2-0', about: 'A changed reply', flow: 'conversation', token_sha256: 'abc' });
-    expect(gateway.store.get('profile/chat')).toBe(original);
-    expect(gateway.log).toEqual(['create profile/chat_v2-0']);
-    await waitFor(() => expect(screen.getByTestId('definition-chat_v2-0')).toBeTruthy());
+    expect(gateway.store.get('default/profile/chat_v2_0')).toMatchObject({ name: 'chat_v2_0', about: 'A changed reply', flow: 'conversation', token_sha256: 'abc' });
+    expect(gateway.store.get('default/profile/chat')).toBe(original);
+    expect(gateway.log).toEqual(['create profile/chat_v2_0']);
+    await waitFor(() => expect(screen.getByTestId('definition-chat_v2_0')).toBeTruthy());
   });
 
   it('keeps every field the form does not offer, exactly as it was', async () => {
@@ -127,9 +196,9 @@ describe('a new version', () => {
     await change('Flow', 'other_flow', within(form));
     await save();
     await screen.findByTestId('saved');
-    expect(gateway.store.get('profile/chat_v1-0')).toEqual({
+    expect(gateway.store.get('default/profile/chat_v1_0')).toEqual({
       schema_version: 1,
-      name: 'chat_v1-0',
+      name: 'chat_v1_0',
       about: 'A plain reply',
       token_sha256: 'abc',
       flow: 'other_flow',
@@ -156,23 +225,23 @@ describe('a new version', () => {
   it('says "already exists" and changes nothing when the name is taken', async () => {
     const { gateway } = mount();
     const form = await openForm('profile', 'chat');
-    gateway.put('profile', 'chat_v1-0', { name: 'chat_v1-0', about: 'mine' });
+    gateway.put('profile', 'chat_v1_0', { name: 'chat_v1_0', about: 'mine' });
     await change('Tag', 'v1-0', within(form));
     await save();
     const failure = await screen.findByTestId('failure');
     expect(failure.textContent).toContain('A definition with that name already exists. Nothing was changed.');
-    expect(gateway.store.get('profile/chat_v1-0')).toEqual({ name: 'chat_v1-0', about: 'mine' });
+    expect(gateway.store.get('default/profile/chat_v1_0')).toEqual({ name: 'chat_v1_0', about: 'mine' });
   });
 
   it('shows the problems the service answered when it refuses the definition', async () => {
     const { gateway } = mount();
-    gateway.refuseCreate.set('profile/chat_v1-0', { ...ErrAgentRejected, problems: ['flow `nothing` does not exist', 'models: unknown set'] });
+    gateway.refuseCreate.set('profile/chat_v1_0', { ...ErrAgentRejected, problems: ['flow `nothing` does not exist', 'models: unknown set'] });
     const form = await openForm('profile', 'chat');
     await change('Tag', 'v1-0', within(form));
     await save();
     const problems = await screen.findByTestId('problems');
     expect(Array.from(problems.querySelectorAll('li')).map((item) => item.textContent)).toEqual(['flow `nothing` does not exist', 'models: unknown set']);
-    expect(gateway.store.has('profile/chat_v1-0')).toBe(false);
+    expect(gateway.store.has('default/profile/chat_v1_0')).toBe(false);
   });
 });
 
@@ -186,10 +255,10 @@ describe('the chain', () => {
     });
     await save();
     const saved = await screen.findByTestId('saved');
-    expect(Array.from(saved.querySelectorAll('li')).map((item) => item.textContent)).toEqual(['step_defs/draft_writer_v1-0.json', 'flows/conversation_v1-0.json', 'profiles/chat_v1-0.json']);
-    expect(gateway.store.get('flow/conversation_v1-0')).toMatchObject({ steps: [{ step: 'draft_writer_v1-0' }, { step: 'editor', retry_on_status: true }] });
-    expect(gateway.store.get('profile/chat_v1-0')).toMatchObject({ flow: 'conversation_v1-0' });
-    expect(gateway.log).toEqual(['create step/draft_writer_v1-0', 'create flow/conversation_v1-0', 'create profile/chat_v1-0']);
+    expect(Array.from(saved.querySelectorAll('li')).map((item) => item.textContent)).toEqual(['packs/default/step_defs/draft_writer_v1-0.json', 'packs/default/flows/conversation_v1-0.json', 'packs/default/profiles/chat_v1_0.json']);
+    expect(gateway.store.get('default/flow/conversation_v1-0')).toMatchObject({ steps: [{ step: 'draft_writer_v1-0' }, { step: 'editor', retry_on_status: true }] });
+    expect(gateway.store.get('default/profile/chat_v1_0')).toMatchObject({ flow: 'conversation_v1-0' });
+    expect(gateway.log).toEqual(['create step/draft_writer_v1-0', 'create flow/conversation_v1-0', 'create profile/chat_v1_0']);
   });
 
   it('without the checkbox makes the one definition only', async () => {
@@ -202,7 +271,7 @@ describe('the chain', () => {
 
   it('removes the copies already made when one is refused, and shows what was removed and why', async () => {
     const { gateway } = mount();
-    gateway.refuseCreate.set('profile/chat_v1-0', { ...ErrAgentRejected, problems: ['the profile is not valid'] });
+    gateway.refuseCreate.set('profile/chat_v1_0', { ...ErrAgentRejected, problems: ['the profile is not valid'] });
     const form = await openForm('step', 'draft_writer');
     await act(async () => {
       fireEvent.click(within(form).getByLabelText('Also create tagged copies of what uses it'));
@@ -211,8 +280,8 @@ describe('the chain', () => {
     const failure = await screen.findByTestId('failure');
     expect(within(failure).getByTestId('problems').textContent).toBe('the profile is not valid');
     expect(Array.from(within(failure).getByTestId('rolled-back').querySelectorAll('li')).map((item) => item.textContent)).toEqual(['flow/conversation_v1-0', 'step/draft_writer_v1-0']);
-    expect(gateway.store.has('step/draft_writer_v1-0')).toBe(false);
-    expect(gateway.store.has('flow/conversation_v1-0')).toBe(false);
+    expect(gateway.store.has('default/step/draft_writer_v1-0')).toBe(false);
+    expect(gateway.store.has('default/flow/conversation_v1-0')).toBe(false);
   });
 });
 
@@ -247,7 +316,7 @@ describe('a form per kind', () => {
     });
     await save();
     await screen.findByTestId('saved');
-    expect(gateway.store.get('flow/conversation_v1-0')).toMatchObject({ name: 'conversation_v1-0', steps: [{ step: 'editor', retry_on_status: true }, { step: 'safety_gate' }], result_from: 'editor' });
+    expect(gateway.store.get('default/flow/conversation_v1-0')).toMatchObject({ name: 'conversation_v1-0', steps: [{ step: 'editor', retry_on_status: true }, { step: 'safety_gate' }], result_from: 'editor' });
   });
 
   it('step: edits its kind, prompt file and default models', async () => {
@@ -258,7 +327,7 @@ describe('a form per kind', () => {
     await change('Default models (first answers)', 'model-2, model-3', within(form));
     await save();
     await screen.findByTestId('saved');
-    expect(gateway.store.get('step/draft_writer_v1-0')).toMatchObject({ kind: 'code', prompt: { file: 'prompts/8.txt' }, default_models: ['model-2', 'model-3'], group: 'common' });
+    expect(gateway.store.get('default/step/draft_writer_v1-0')).toMatchObject({ kind: 'code', prompt: { file: 'prompts/8.txt' }, default_models: ['model-2', 'model-3'], group: 'common' });
   });
 
   it('model set: edits the models of each row', async () => {
@@ -267,7 +336,7 @@ describe('a form per kind', () => {
     await change('Step or default project_manager', 'sonnet, opus', within(form));
     await save();
     await screen.findByTestId('saved');
-    expect(gateway.store.get('model_set/claude_mixed_v1-0')).toMatchObject({ name: 'claude_mixed_v1-0', default: ['haiku'], project_manager: ['sonnet', 'opus'] });
+    expect(gateway.store.get('default/model_set/claude_mixed_v1-0')).toMatchObject({ name: 'claude_mixed_v1-0', default: ['haiku'], project_manager: ['sonnet', 'opus'] });
   });
 
   it('MCP server: edits the fields inside the one key of its file, and the copy is keyed by its new name with no name field', async () => {
@@ -278,7 +347,7 @@ describe('a form per kind', () => {
     await change('Tag', 'v1-0', within(form));
     await save();
     await screen.findByTestId('saved');
-    expect(gateway.store.get('mcp_server/dynamics_v1-0')).toEqual({ 'dynamics_v1-0': { type: 'streamable_http', url: '${DYNAMICS_MCP_URL}', job_protocol: 'dynamics_v1', allowed_tools: ['customer_orders'] } });
+    expect(gateway.store.get('default/mcp_server/dynamics_v1-0')).toEqual({ 'dynamics_v1-0': { type: 'streamable_http', url: '${DYNAMICS_MCP_URL}', job_protocol: 'dynamics_v1', allowed_tools: ['customer_orders'] } });
   });
 
   it('prompt: edits the text, and the file name keeps its extension', async () => {
@@ -288,7 +357,7 @@ describe('a form per kind', () => {
     await save();
     const saved = await screen.findByTestId('saved');
     expect(saved.textContent).toContain('prompts/7_v1-0.txt');
-    expect(gateway.store.get('prompt/prompts/7_v1-0.txt')).toBe('You write better drafts.');
+    expect(gateway.store.get('default/prompt/prompts/7_v1-0.txt')).toBe('You write better drafts.');
   });
 
   it('shows the whole content that will be saved', async () => {
@@ -303,11 +372,11 @@ describe('a form per kind', () => {
 describe('removing a version', () => {
   it('is offered only for a name that ends in a tag, asks to confirm, and removes it', async () => {
     const gateway = gatewayWithDefinitions();
-    gateway.put('profile', 'chat_v1-0', { name: 'chat_v1-0' });
+    gateway.put('profile', 'chat_v1_0', { name: 'chat_v1_0' });
     mount(gateway);
     const original = await screen.findByTestId('definition-chat');
     expect(within(original).queryByRole('button', { name: 'Remove' })).toBeNull();
-    const tagged = await screen.findByTestId('definition-chat_v1-0');
+    const tagged = await screen.findByTestId('definition-chat_v1_0');
     expect(within(tagged).getByText('(made here)')).toBeTruthy();
     await act(async () => {
       fireEvent.click(within(tagged).getByRole('button', { name: 'Remove' }));
@@ -316,9 +385,9 @@ describe('removing a version', () => {
     await act(async () => {
       fireEvent.click(within(tagged).getByRole('button', { name: 'Confirm: remove it' }));
     });
-    await waitFor(() => expect(screen.queryByTestId('definition-chat_v1-0')).toBeNull());
-    expect(gateway.log).toEqual(['remove profile/chat_v1-0']);
-    expect(gateway.store.has('profile/chat')).toBe(true);
+    await waitFor(() => expect(screen.queryByTestId('definition-chat_v1_0')).toBeNull());
+    expect(gateway.log).toEqual(['remove profile/chat_v1_0']);
+    expect(gateway.store.has('default/profile/chat')).toBe(true);
   });
 
   it('can be cancelled, and shows the refusal of the service when something still uses it', async () => {
@@ -343,7 +412,7 @@ describe('removing a version', () => {
       fireEvent.click(within(row).getByRole('button', { name: 'Confirm: remove it' }));
     });
     expect(form.getState()).toMatchObject({ status: 'failed', errorCode: 'Refused' });
-    expect(gateway.store.has('flow/conversation_v1-0')).toBe(true);
+    expect(gateway.store.has('default/flow/conversation_v1-0')).toBe(true);
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Failed: Refused');
     expect(screen.queryByText(/Removed conversation_v1-0/)).toBeNull();

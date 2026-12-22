@@ -19,6 +19,7 @@ class ConfigSnapshot:
     step_defs: Dict[str, dict] = field(default_factory=dict)
     model_sets: Dict[str, dict] = field(default_factory=dict)
     state_fields: Dict[str, dict] = field(default_factory=dict)      # field name -> its entry of config/state_fields.json
+    packs: Dict[str, "ConfigSnapshot"] = field(default_factory=dict)      # pack name -> that pack's own definitions (ADR-025); empty while the agent is read from `resources/`
     errors: Dict[str, str] = field(default_factory=dict)
 
     def has_errors(self) -> bool:

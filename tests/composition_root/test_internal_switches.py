@@ -39,7 +39,7 @@ def test_with_every_switch_unset_the_documentation_and_admin_routes_do_not_exist
     client = _client({"AI_AGENT_ADMIN_TOKEN": TOKEN})                    # a token alone enables nothing
     for path in ("/docs", "/redoc", "/openapi.json"):
         assert client.get(path).status_code == 404, path
-    assert client.get("/admin/definitions/profile", headers=HEADERS).status_code == 404
+    assert client.get("/admin/definitions/default/profile", headers=HEADERS).status_code == 404
     assert client.post("/admin/reload", headers=HEADERS).status_code == 404
     assert client.get("/health").status_code == 200
 
@@ -85,15 +85,15 @@ def test_the_admin_switch_with_a_token_gives_the_admin_routes_and_not_the_docume
         ADMIN: "1",
         "AI_AGENT_ADMIN_TOKEN": TOKEN,
     })
-    assert client.get("/admin/definitions/profile").status_code == 401                       # exists, and needs the bearer token
-    assert client.get("/admin/definitions/profile", headers=HEADERS).status_code == 200
+    assert client.get("/admin/definitions/default/profile").status_code == 401                       # exists, and needs the bearer token
+    assert client.get("/admin/definitions/default/profile", headers=HEADERS).status_code == 200
     assert client.get("/docs").status_code == 404 and client.get("/openapi.json").status_code == 404
 
 
 def test_the_admin_switch_without_a_token_gives_nothing():
     client = _client({ADMIN: "1"})
-    assert client.get("/admin/definitions/profile", headers=HEADERS).status_code == 404
-    assert client.get("/admin/definitions/profile").status_code == 404
+    assert client.get("/admin/definitions/default/profile", headers=HEADERS).status_code == 404
+    assert client.get("/admin/definitions/default/profile").status_code == 404
 
 
 @pytest.mark.parametrize("switch_value", ["", "0", "true", "yes", "on", " 2 ", "enabled"])
